@@ -100,7 +100,11 @@ if (!hasClaims) die('claims.jsonl 이 비었다. 검증을 거치지 않은 문�
 if (/<figure\b[^>]*\bclass=["'][^"']*\bchart\b/.test(readFileSync(docPath, 'utf8'))) {
   const r = sh('node', ['scripts/render.mjs', `research/${slug}`]);
   gates.render = r.status === 0;
-  if (r.status !== 0) die(`render 가 막았다. 문서에 figure.chart 가 있어 마지막 문서를 찍어 본다\n${tail(r.stdout + r.stderr)}`);
+  if (r.status !== 0) {
+    const lines = (r.stdout + r.stderr).trim().split('\n');
+    const cut = lines.length > 6 ? ` (출력 ${lines.length}줄 가운데 마지막 6줄. 전체는 node scripts/render.mjs research/${slug} 로 본다)` : '';
+    die(`render 가 막았다. 문서에 figure.chart 가 있어 마지막 문서를 찍어 본다${cut}\n${tail(r.stdout + r.stderr)}`);
+  }
 }
 
 // 2. draft 판정

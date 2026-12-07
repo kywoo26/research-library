@@ -886,17 +886,24 @@ html:has(dialog.toc-sheet[open]) { overflow:hidden; }
       if (Array.isArray(d)) { d.forEach(take); return; }
       if (d && typeof d === 'object') fields.forEach(function (k) { if (!skip[k] && typeof d[k] === 'number') push(d[k]); });
     };
+    var blind = 0;
     ((cfg.data && cfg.data.datasets) || []).forEach(function (ds) {
-      fields = typeof ds.key === 'string' ? FIELDS.concat([ds.key]) : FIELDS;
+      // parsing 으로 칸 이름을 바꾼 점 객체는 그 칸을 잰다
+      var ps = [opt.parsing, ds.parsing], extra = typeof ds.key === 'string' ? [ds.key] : [];
+      ps.forEach(function (p) { if (p && typeof p === 'object') ['xAxisKey', 'yAxisKey', 'key'].forEach(function (k) { if (typeof p[k] === 'string') extra.push(p[k]); }); });
+      fields = FIELDS.concat(extra);
+      var before = out.length + nan, data = Array.isArray(ds.data) ? ds.data : [];
       // 맨 수는 값 축(y)의 값이다. 값 축이 시간이면 재지 않는다
-      (Array.isArray(ds.data) ? ds.data : []).forEach(function (d) { if (!(skip.y && typeof d === 'number')) take(d); });
+      data.forEach(function (d) { if (!(skip.y && typeof d === 'number')) take(d); });
+      // 점 객체가 있는데 잰 수가 하나도 없으면, 모르는 칸 이름을 쓴 것이라 표와 견주지 못한 채 그려진다
+      if (out.length + nan === before && data.some(function (d) { return d && typeof d === 'object' && !Array.isArray(d); })) blind++;
     });
     var ann = opt.plugins && opt.plugins.annotation && opt.plugins.annotation.annotations;
     if (ann && typeof ann === 'object') Object.keys(ann).forEach(function (k) {
       var a = ann[k] || {};
       ['xMin', 'xMax', 'xValue', 'yMin', 'yMax', 'yValue', 'value'].forEach(function (f) { if (!skip[f.charAt(0)] && typeof a[f] === 'number') push(a[f]); });
     });
-    return { values: out, nan: nan };
+    return { values: out, nan: nan, blind: blind };
   };
   function buildChart(fig) {
     var name = 'chart "' + (fig.id || '?') + '"';
@@ -947,6 +954,7 @@ html:has(dialog.toc-sheet[open]) { overflow:hidden; }
       var have = []; fig._rows.forEach(function (r) { r.forEach(function (c) { var n = num(c); if (isFinite(n)) have.push(n); }); });
       var dn = drawnNumbers(cfg);
       if (dn.nan) cwarn(fig._name, '수로 읽지 못한 값 ' + dn.nan + '개를 그린다. Chart.js 는 그 점을 말없이 뺀다. 표의 칸과 num() 에 넘긴 열을 확인한다');
+      if (dn.blind) cwarn(fig._name, '계열 ' + dn.blind + '개의 값을 표와 견주지 못했다. 점 객체는 x y v flow r 나 parsing 에 적은 칸 이름을 쓴다');
       var missing = dn.values.filter(function (x) {
         return !have.some(function (y) { return Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y)); });
       });

@@ -64,7 +64,8 @@ datalabels 를 맨 위 막대나 점에 쓰면 layout.padding.top 을 주어 글
 ── 검사와 그 한계 ──
   - render.mjs: 그림이 그리는 수는 모두 표의 어느 칸을 num() 으로 읽은 값이어야 한다. 계산한 값이나 기준선 값도 표에 먼저 쓴다.
     재는 것: datasets[].data 의 수와 배열 안의 수, 점 객체의 x y v flow r 와 상자 객체의 min q1 median q3 max,
-    데이터셋에 key 가 있으면(treemap) 객체의 그 칸, annotation 의 xMin xMax xValue yMin yMax yValue value.
+    데이터셋에 key 가 있으면(treemap) 객체의 그 칸, parsing 의 xAxisKey yAxisKey key 에 적은 칸,
+    annotation 의 xMin xMax xValue yMin yMax yValue value. 점 객체에서 잴 칸을 하나도 찾지 못한 계열도 실패다.
     시간 축의 값은 재지 않는다. num() 이 못 읽어 NaN 이 된 값을 그려도 실패다
   - 이 검사는 수가 표의 어느 칸에든 있는지만 본다. 계열이 서로 바뀌었거나 선이 다른 축에 놓인 것은 잡지 못하니
     찍힌 그림을 표와 견주어 읽는다
