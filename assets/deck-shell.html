@@ -942,7 +942,7 @@ html:has(dialog.toc-sheet[open]) { overflow:hidden; }
       if (!cfg || typeof cfg !== 'object') { cwarn(fig._name, 'builder 가 Chart.js 설정을 돌려주지 않았다'); return; }
       var types = [cfg.type].concat(((cfg.data && cfg.data.datasets) || []).map(function (ds) { return ds.type; }));
       var bad = types.filter(function (x) { return BANNED.indexOf(x) >= 0; });
-      if (bad.length) { cwarn(fig._name, bad[0] + ' 차트는 쓰지 않는다. 비율은 막대로 그린다'); return; }
+      if (bad.length) { cwarn(fig._name, bad[0] + ' 차트는 쓰지 않는다. 비율은 막대로, 여러 속성의 비교는 묶은 막대나 표로 그린다'); return; }
       // 표에 없는 수를 그리면 표와 그림이 다른 말을 한다. 표의 칸을 num() 으로 읽은 값과 견준다
       var have = []; fig._rows.forEach(function (r) { r.forEach(function (c) { var n = num(c); if (isFinite(n)) have.push(n); }); });
       var dn = drawnNumbers(cfg);

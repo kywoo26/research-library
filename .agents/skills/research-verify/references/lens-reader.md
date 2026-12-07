@@ -64,7 +64,8 @@ Open the screenshots of every chapter that carries a diagram or a source figure,
 - a chart's groups, units and reference line match its value table.
 
 Report a chain of claim sentences joined by arrows, a row of boxes that repeats chapter titles,
-an arrow that means only "next", and a picture made for content that has no shape. Report too
+an arrow that means only "next", and a picture drawn for a reason, an interpretation or a
+condition, which has no structure to show. Report too
 a structure the subject plainly has that no picture shows, and a source figure that would
 explain it better than the redraw.
 If there are no screenshots, say that you could not judge the rendered form.

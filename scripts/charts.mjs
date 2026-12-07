@@ -51,8 +51,8 @@ builder 글에 이 낱말이 있으면 넣는다 (플러그인은 낱말이 어�
   </script>
 
 builder(t, rows, num) 는 Chart.js 설정을 돌려준다.
-  rows   표 tbody 의 칸 글. [['Opus 5.5', 'low', '$1.29', '38.5%'], …]
-  num    셸의 수 읽기. num('$1.29') 1.29, num('38.5%') 38.5, num('1.2k') 1200, 못 읽으면 NaN
+  rows   표 tbody 의 칸 글. [['Alpha', 'low', '$1.3', '38%'], …]
+  num    셸의 수 읽기. num('$1.3') 1.3, num('38%') 38, num('1.2k') 1200, 못 읽으면 NaN
   t      셸 CSS 변수에서 읽은 색과 글꼴. ink muted rule card s1 s2 dim good warn bad sans
          s1 이 강조 계열, s2 가 둘째 계열, dim 이 나머지다. 색은 t 에서만 가져와야 다크 테마를 따라간다
 
@@ -61,16 +61,16 @@ builder(t, rows, num) 는 Chart.js 설정을 돌려준다.
 다시 불러 새로 그린다. 표는 「값 표 보기」 안으로 접히고, canvas 는 role="img" 와 figure 의 aria-label 을 받는다.
 datalabels 를 맨 위 막대나 점에 쓰면 layout.padding.top 을 주어 글이 잘리지 않게 한다.
 
-── 한계 (render.mjs 가 막는다) ──
-  - 그림이 그리는 수는 모두 표의 어느 칸을 num() 으로 읽은 값이어야 한다. 계산한 값이나 기준선 값도 표에 먼저 쓴다.
+── 검사와 그 한계 ──
+  - render.mjs: 그림이 그리는 수는 모두 표의 어느 칸을 num() 으로 읽은 값이어야 한다. 계산한 값이나 기준선 값도 표에 먼저 쓴다.
     재는 것: datasets[].data 의 수와 배열 안의 수, 점 객체의 x y v flow r 와 상자 객체의 min q1 median q3 max,
     데이터셋에 key 가 있으면(treemap) 객체의 그 칸, annotation 의 xMin xMax xValue yMin yMax yValue value.
     시간 축의 값은 재지 않는다. num() 이 못 읽어 NaN 이 된 값을 그려도 실패다
   - 이 검사는 수가 표의 어느 칸에든 있는지만 본다. 계열이 서로 바뀌었거나 선이 다른 축에 놓인 것은 잡지 못하니
     찍힌 그림을 표와 견주어 읽는다
-  - pie, doughnut, polarArea, radar 는 쓰지 않는다 (check-doc 의 chart-form 도 막는다)
-  - figure 와 builder 는 id 로 하나씩 짝이 맞아야 하고, builder 가 오류를 내면 실패다
-구조, 수 몇 개, 계열 하나는 차트로 그리지 않는다. SVG 구조도, 문장, 표, figure.plot 이 맞다.`;
+  - check-doc 과 render.mjs: pie, doughnut, polarArea, radar 는 쓰지 않는다. 비율은 막대로, 여러 속성의 비교는 묶은 막대나 표로 그린다
+  - render.mjs: figure 와 builder 는 id 로 하나씩 짝이 맞아야 하고, builder 가 오류를 내면 실패다
+figure.plot 이 그리는 선과 막대는 figure.plot 으로 그린다. 구조는 SVG 구조도로, 수 몇 개는 문장이나 표로 쓴다.`;
 
 const args = process.argv.slice(2);
 if (!args.length || args.includes('--help') || args.includes('-h')) { console.log(HELP); process.exit(args.length ? 0 : 1); }

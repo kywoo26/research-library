@@ -55,7 +55,8 @@ Write the values in a `table.plot-data`, then the builder, then run
 `node scripts/charts.mjs research/<slug>`; its `--help` holds the markup, the theme keys, the
 plugins and the limits. `render.mjs` fails a chart that draws a number its table lacks. It
 cannot see two series swapped or a line on the wrong axis, so read the rendered chart against
-its table. Shares are bars, not pie or radar: readers misjudge angles and areas.
+its table. Draw shares as bars, not a pie, and a comparison on several attributes as grouped bars
+or a table, not a radar: readers misjudge angles and areas.
 
 ## The source's own figures
 

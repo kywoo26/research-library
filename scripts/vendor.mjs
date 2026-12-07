@@ -16,8 +16,9 @@ const HELP = `사용법: node scripts/vendor.mjs [--check | --update]
   --check      받지 않는다. assets/vendor 의 파일이 manifest 의 sha256 과 같은지, 목록에 없는 파일이 없는지만 본다.
   --update     version 을 고친 뒤에 쓴다. 받은 파일로 file 이름, bytes, sha256 을 다시 적는다.
 
-버전을 올리는 순서: manifest.json 의 version 을 고친다 → node scripts/vendor.mjs --update →
-이미 발행한 문서는 옛 파일을 가리키므로 옛 파일은 지우지 않는다(같은 id 의 옛 항목을 manifest 에 남긴다).`;
+버전을 올리는 순서: manifest.json 에서 그 항목을 복사해 옛 항목에 "retired": true 를 적고, 새 항목의 version 을 고친다 →
+node scripts/vendor.mjs --update. 이미 발행한 문서는 옛 파일을 가리키므로 옛 항목과 파일은 지우지 않는다.
+charts.mjs 는 retired 가 아닌 항목만 새로 쓰고, check-doc 은 옛 문서의 retired 항목도 받아들인다.`;
 
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(HELP); process.exit(0); }

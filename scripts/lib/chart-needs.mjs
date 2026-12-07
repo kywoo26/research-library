@@ -19,8 +19,8 @@ export const NEEDS = {
 
 export const VENDOR_SRC = '../../assets/vendor/';
 
-// manifest 의 libraries 가운데 이 builder 글이 쓰는 것, manifest 순서로
+// manifest 의 libraries 가운데 이 builder 글이 쓰는 것, manifest 순서로. retired 항목은 이미 발행한 문서가 가리키는 옛 판이라 새로 쓰지 않는다
 export function neededLibraries(libraries, builderText) {
   for (const l of libraries) if (!(l.id in NEEDS)) throw new Error(`manifest.json 의 ${l.id} 를 언제 넣는지 scripts/lib/chart-needs.mjs 의 NEEDS 에 없다`);
-  return libraries.filter((l) => NEEDS[l.id] === null || NEEDS[l.id].test(builderText));
+  return libraries.filter((l) => !l.retired && (NEEDS[l.id] === null || NEEDS[l.id].test(builderText)));
 }

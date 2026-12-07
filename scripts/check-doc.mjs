@@ -392,14 +392,15 @@ function checkCharts(html, body, add) {
     if (!/<figcaption\b/.test(f.inner)) add('chart-form', `${name} 에 figcaption 이 없다`);
   });
   const banned = [...src.matchAll(/type\s*:\s*['"]([A-Za-z]+)['"]/g)].map((m) => m[1]).filter((t) => BANNED_CHARTS.includes(t));
-  for (const t of new Set(banned)) add('chart-form', `${t} 차트를 쓴다. 비율은 막대로 그린다`);
+  for (const t of new Set(banned)) add('chart-form', `${t} 차트를 쓴다. 비율은 막대로, 여러 속성의 비교는 묶은 막대나 표로 그린다`);
   if (!figs.length) return;
   // 플러그인 태그가 빠지면 Chart.js 는 그 옵션을 말없이 무시한다. 기준선이나 값 글이 없는 그림이 그대로 통과하지 않게 태그를 견준다
   const pins = vendorPins();
   if (!pins.error) {
     let want = null;
-    try { want = neededLibraries([...pins.byKey.values()], src).map((l) => `${l.id}@${l.version}`); } catch (e) { add('chart-form', e.message); }
-    const have = scripts.map((m) => attrOf(m[1], 'data-vendor')).filter(Boolean);
+    // 어느 라이브러리인지만 견준다. 버전이 manifest 에 있는지는 vendor-pin 이 본다(옛 문서는 retired 판을 가리킨다)
+    try { want = neededLibraries([...pins.byKey.values()], src).map((l) => l.id); } catch (e) { add('chart-form', e.message); }
+    const have = scripts.map((m) => attrOf(m[1], 'data-vendor')).filter(Boolean).map((v) => v.split('@')[0]);
     if (want && want.join(' ') !== have.join(' ')) {
       add('chart-form', `라이브러리 태그가 builder 가 쓰는 것과 다르다 (있는 것: ${have.join(', ') || '없음'}, 필요한 것: ${want.join(', ')}). node scripts/charts.mjs research/<slug> 를 돌린다`);
     }

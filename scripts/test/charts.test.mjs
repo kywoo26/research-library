@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { visibleProse, bodyLatinOf } from '../check-prose.mjs';
+import { neededLibraries } from '../lib/chart-needs.mjs';
 
 const REPO = resolve(import.meta.dirname, '..', '..');
 const SPEC = join(REPO, '.agents/skills/research-doc/references/specimens');
@@ -196,6 +197,17 @@ test('check-doc 은 vendor-pin 과 dup-script 위반을 막고, 저장소 밖 sc
       assert.notEqual(r.status, 0, `${name}: 통과했다`);
       assert.match(r.stdout, new RegExp(`\\[${rule}\\]`), `${name}: ${r.stdout}`);
     }
+    // 버전을 올린 뒤에도 옛 판(retired)을 가리키는 발행 문서는 통과하고, charts.mjs 는 옛 판을 새로 쓰지 않는다
+    const mfPath = join(g.root, 'assets/vendor/manifest.json');
+    const mf = JSON.parse(readFileSync(mfPath, 'utf8'));
+    const cur = mf.libraries.find((l) => l.id === 'chart');
+    copyFileSync(join(g.root, 'assets/vendor', cur.file), join(g.root, 'assets/vendor/chart-0.0.1.min.js'));
+    mf.libraries.unshift({ ...cur, version: '0.0.1', file: 'chart-0.0.1.min.js', retired: true });
+    writeFileSync(mfPath, JSON.stringify(mf, null, 2));
+    g.write(good.replace(`data-vendor="chart@${cur.version}" src="../../assets/vendor/${cur.file}"`, 'data-vendor="chart@0.0.1" src="../../assets/vendor/chart-0.0.1.min.js"'));
+    const old = g.run();
+    assert.equal(old.status, 0, old.stdout + old.stderr);
+    assert.deepEqual(neededLibraries(mf.libraries, '').map((l) => l.version), [cur.version]);
     // 고정본 파일이 바뀌면 문서가 그대로여도 막는다
     g.write(good);
     assert.equal(g.run().status, 0);
