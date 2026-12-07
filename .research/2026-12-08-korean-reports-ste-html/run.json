@@ -1,0 +1,680 @@
+{
+ "request": "아직도 쓰여지는 리서치를 보면, 한국어로 서술되는 리포트가 너무 읽기 장황하고 어색하고, 휴먼리더블 하지않아.\n\n보통 잘쓰여졌다고 얘기하는 (한국어 진영에서의) 글, 보고서, 분석결과리포트 등 이 어떤 형태를 띄고있는지 잘 조사해오고\n\n우리가 부족한 부분이나 시도해왔지만 무의미한 부분, 걷어낼 부분이 뭔디 알아내야하고\n\n어떤 문체나 스타일, 문장구성들을 갖춰야 정말 봤을때 이 목적에 와닿는 글을 서술해주는가를 심층분석해야함.\n\n특히 karpathy의 에이전트 글을 읽을때 얘기하는 팁에 대해 자세히 알아오고 항공정비 문서라는게 영어에는 좋을 수 있지만 한글에서도 유의미한지 , 어떻게 적합하게 변형을 가하고, 실제 이를 실증하거나 도입해서 제공하는 생태계는 없는지 알아볼 필요도 있음. \n\n그리고 도식화나 다이어그램 등을 통한 문서로 먼저드러내라고 얘기하던데, 우리가 레거시로 쓰는 도식, 테이블 만이 아니라 진짜 chart.js 응을 비롯한 모던한 디자인한 html과 결합하여 디자인/가시성 측면을 높힐수 있는 어떤 리포트 형태도 선호될수 있도록해야해. 그렇다고 억지스러운 욱여넣음은 아니고, 흐름, 상태, 관계, 구분, 등등 이런 요소 등을 표현하는 단계에서 쓸 수 있는 적절한 도식과 상호작용(chart js 등을 응용) 할 수 있게하여 갖춰나가면 좋음. 그리고 20 30k 이상의 이런 프론트엔드 디자인을 잘 만들게하는 스킬이나 지침, lib요소등도 알아봐. 당연하지만 ppt같은건 아니고 단일 html로 git pages로 게시될수 있는 그런것들. github시스템상 단일 페이지는 아니여도 웹으로 잘 드러날수있으면 되긴해.\n\n필요한건 fanout해서 조사해",
+ "asks": [
+  {
+   "id": "a1",
+   "text": "한국어에서 잘 읽히는 글·보고서·분석 사례와 문체·문장·문단·정보배치의 원리를 분석한다",
+   "chapters": [
+    "한국어 사례",
+    "문장과 문단",
+    "한국어 STE",
+    "출처"
+   ]
+  },
+  {
+   "id": "a2",
+   "text": "현행 저장소의 지침과 산출물을 비교해 부족한 점, 무의미한 시도, 걷어낼 규칙과 유지할 원칙을 찾는다",
+   "chapters": [
+    "현행 진단",
+    "문장과 문단",
+    "도입 순서",
+    "출처"
+   ]
+  },
+  {
+   "id": "a3",
+   "text": "Karpathy의 조언 원문과 ASD-STE100의 목적·효과·한국어 변형·실증·도구 생태계를 확인한다",
+   "chapters": [
+    "Karpathy",
+    "한국어 STE",
+    "도구와 실증",
+    "출처"
+   ]
+  },
+  {
+   "id": "a4",
+   "text": "흐름·상태·관계·구분·수치에 맞는 현대적 HTML 시각화·인터랙션·리포트 형태를 제안한다",
+   "chapters": [
+    "표현과 상호작용",
+    "HTML 출판",
+    "도입 순서",
+    "출처"
+   ]
+  },
+  {
+   "id": "a5",
+   "text": "인기 있는 프런트엔드 디자인 스킬·지침·라이브러리를 조사하고 GitHub Pages 배포와 검증 가능한 도입안을 제시한다",
+   "chapters": [
+    "HTML 출판",
+    "디자인 스킬",
+    "도입 순서",
+    "출처"
+   ]
+  }
+ ],
+ "decided": [
+  "사용자가 요청한 fanout을 한국어 글쓰기, Karpathy/STE, HTML 디자인 생태계, 현행 저장소 감사로 나누어 병렬 조사한다.",
+  "20 30k는 문맥상 GitHub stars로 잠정 해석하되 토큰 길이 해석도 별도로 설명한다.",
+  "기존 지침과 산출물은 이번 요청의 비교 대상이므로 최근 표본만 감사한다. 기존 동일 주제 리서치를 새 근거로 재사용하지 않는다.",
+  "이번 작업은 조사 보고서와 구체적 도입안까지이며 전역 skill·gate·shell 수정은 후속 구현으로 분리한다.",
+  "plan-review의 고친 뒤 진행 판정을 반영해 현행 문단 전후 편집, 사례 공통 기준, 실제 Distill 상호작용 관찰을 보강한다.",
+  "첫 통독에서 가짜 아래 표 참조를 지우고 한국어 주어 생략·어순 근거를 본문으로 옮겼다. 단어 수는 영어 words 대신 한국어로 풀었다.",
+  "B의 지적에 따라 토스의 약관 응답과 개인정보 공유 피해를 구분하고 KDI의 실제 개념 소개 순서를 고쳤다.",
+  "heading-form의 대조 금지를 단정한 문구를 실제 라벨·콜론 검사로 좁혔다.",
+  "A의 지적에 따라 og:description TODO를 고쳤다. 판단 항목은 분량을 늘리지 않고 원문 구절 분석·화면 비교·단일 HTML의 Pages 표기를 보완했다.",
+  "새 recheck가 수정 범위의 의미 오류와 이해 장애가 없고 A/B 지적을 모두 해결했다고 판정했다. 전역 지침·gate·shell은 이번 조사에서 수정하지 않았다."
+ ],
+ "needs_owner": [],
+ "unverified": [
+  "X origin에 직접 접근하지 못해 FxTwitter 중계본과 metadata로 확인했다.",
+  "한국어 난이도 연구와 한일 통제언어 연구는 초록만 열람했다.",
+  "KSTE 비공개 corpus와 자체평가를 독립 재현하지 못했다. T1 및 실제 editor hook은 실행하지 않았다.",
+  "문체·시각화·디자인 스킬의 한국어 독자 이해도 효과는 이번 조사에서 실험하지 않았다.",
+  "Chart.js·Plot·ECharts·Quarto·Framework·Svelte의 완성 리포트 성능·접근성 비교는 실행하지 않았다.",
+  "키보드·스크린리더·인쇄·JS 비활성화는 직접 실행하지 않았다.",
+  "최근 세 문서의 감사는 목적표본의 편집 관찰이며 전체 실패율이나 이해도 실험이 아니다."
+ ],
+ "unfixed": [],
+ "commands": [
+  {
+   "command": "node .research/2026-12-08-readable-korean-reports/notes/ste-run/kste/bin/kste.js check .research/2026-12-08-readable-korean-reports/notes/ste-run/before.md --t1 off --json",
+   "scope": "synthetic CLI fixture; T0 only; no reading-effect study",
+   "result": {
+    "summary": {
+     "total": 1,
+     "hidden": 1,
+     "error": 1,
+     "warn": 0,
+     "info": 0,
+     "tier": "T0",
+     "t1": false,
+     "t1Findings": 0,
+     "mode": "80%",
+     "genre": "descriptive",
+     "genreSource": "auto"
+    },
+    "findings": [
+     {
+      "tier": 0,
+      "show": true,
+      "ruleId": "K2.6-001",
+      "base": "K2.6",
+      "kind": "dict",
+      "source": "pattern",
+      "severity": "error",
+      "line": 3,
+      "col": 20,
+      "match": "되어지",
+      "suggest": "이중피동. '-되다' 또는 '-어지다' 하나만 쓴다."
+     }
+    ],
+    "meta": {
+     "genre": "descriptive",
+     "genreSource": "auto",
+     "gaejosik": false,
+     "imperativeRatio": 0,
+     "sentenceCount": 3,
+     "charCount": 81,
+     "tier": "T0",
+     "t1": false
+    },
+    "t1Skipped": 3,
+    "t1Only": [
+     "K1.7",
+     "K2.3",
+     "K2.5",
+     "K2.6(정밀)",
+     "K2.7(정밀)",
+     "K2.9",
+     "K3.1",
+     "K3.2",
+     "K3.4",
+     "K4.1",
+     "K4.2",
+     "K4.3",
+     "K4.5",
+     "K6.2",
+     "K7.4",
+     "K8.3"
+    ],
+    "t1Partial": [],
+    "outOfScope": [
+     {
+      "id": "K1.1",
+      "note": "통일표에 없는 변이형"
+     },
+     {
+      "id": "K1.5",
+      "note": "사전 밖 한자어 교체"
+     },
+     {
+      "id": "K1.6",
+      "note": "사전 밖 외래어 교체"
+     },
+     {
+      "id": "K1.9",
+      "note": "지시어 대상 확인"
+     },
+     {
+      "id": "K2.3",
+      "note": "조사 누락의 정확한 판정"
+     },
+     {
+      "id": "K2.8",
+      "note": "주어 복원"
+     },
+     {
+      "id": "K4.7",
+      "note": "참고 블록 안의 지시"
+     },
+     {
+      "id": "K5.2",
+      "note": "단락 주제"
+     },
+     {
+      "id": "K5.4",
+      "note": "핵심어 반복"
+     },
+     {
+      "id": "K6.5",
+      "note": "위험 수준"
+     },
+     {
+      "id": "K8.4",
+      "note": "부정 극성 판정"
+     },
+     {
+      "id": "중의성",
+      "note": "한 문장이 두 뜻으로 읽히는지"
+     }
+    ],
+    "title": "KSTE"
+   },
+   "reproduce_after_rename": "node .research/2026-12-08-korean-reports-ste-html/notes/ste-run/kste/bin/kste.js check .research/2026-12-08-korean-reports-ste-html/notes/ste-run/before.md --t1 off --json"
+  },
+  {
+   "command": "node .research/2026-12-08-readable-korean-reports/notes/ste-run/kste/bin/kste.js check .research/2026-12-08-readable-korean-reports/notes/ste-run/after.md --t1 off --json",
+   "scope": "synthetic CLI fixture; T0 only; no reading-effect study",
+   "result": {
+    "summary": {
+     "total": 0,
+     "hidden": 0,
+     "error": 0,
+     "warn": 0,
+     "info": 0,
+     "tier": "T0",
+     "t1": false,
+     "t1Findings": 0,
+     "mode": "80%",
+     "genre": "descriptive",
+     "genreSource": "auto"
+    },
+    "findings": [],
+    "meta": {
+     "genre": "descriptive",
+     "genreSource": "auto",
+     "gaejosik": false,
+     "imperativeRatio": 0,
+     "sentenceCount": 3,
+     "charCount": 78,
+     "tier": "T0",
+     "t1": false
+    },
+    "t1Skipped": 3,
+    "t1Only": [
+     "K1.7",
+     "K2.3",
+     "K2.5",
+     "K2.6(정밀)",
+     "K2.7(정밀)",
+     "K2.9",
+     "K3.1",
+     "K3.2",
+     "K3.4",
+     "K4.1",
+     "K4.2",
+     "K4.3",
+     "K4.5",
+     "K6.2",
+     "K7.4",
+     "K8.3"
+    ],
+    "t1Partial": [],
+    "outOfScope": [
+     {
+      "id": "K1.1",
+      "note": "통일표에 없는 변이형"
+     },
+     {
+      "id": "K1.5",
+      "note": "사전 밖 한자어 교체"
+     },
+     {
+      "id": "K1.6",
+      "note": "사전 밖 외래어 교체"
+     },
+     {
+      "id": "K1.9",
+      "note": "지시어 대상 확인"
+     },
+     {
+      "id": "K2.3",
+      "note": "조사 누락의 정확한 판정"
+     },
+     {
+      "id": "K2.8",
+      "note": "주어 복원"
+     },
+     {
+      "id": "K4.7",
+      "note": "참고 블록 안의 지시"
+     },
+     {
+      "id": "K5.2",
+      "note": "단락 주제"
+     },
+     {
+      "id": "K5.4",
+      "note": "핵심어 반복"
+     },
+     {
+      "id": "K6.5",
+      "note": "위험 수준"
+     },
+     {
+      "id": "K8.4",
+      "note": "부정 극성 판정"
+     },
+     {
+      "id": "중의성",
+      "note": "한 문장이 두 뜻으로 읽히는지"
+     }
+    ],
+    "title": "KSTE"
+   },
+   "reproduce_after_rename": "node .research/2026-12-08-korean-reports-ste-html/notes/ste-run/kste/bin/kste.js check .research/2026-12-08-korean-reports-ste-html/notes/ste-run/after.md --t1 off --json"
+  },
+  {
+   "command": "node .research/2026-12-08-readable-korean-reports/notes/ste-run/kste/bin/kste.js diff .research/2026-12-08-readable-korean-reports/notes/ste-run/before.md .research/2026-12-08-readable-korean-reports/notes/ste-run/after.md --t1 off --json",
+   "scope": "synthetic CLI fixture; T0 only; no reading-effect study",
+   "result": {
+    "summary": {
+     "total": 0,
+     "hidden": 0,
+     "error": 0,
+     "warn": 0,
+     "info": 0,
+     "tier": "T0",
+     "t1": false,
+     "t1Findings": 0,
+     "mode": "80%",
+     "genre": null,
+     "genreSource": null
+    },
+    "findings": [],
+    "meta": {
+     "stats": {
+      "numbersOriginal": [
+       "503",
+       "5초"
+      ],
+      "numbersRevised": [
+       "503",
+       "5초"
+      ],
+      "missing": [],
+      "added": [],
+      "sentences": [
+       2,
+       2
+      ],
+      "negations": [
+       0,
+       0
+      ]
+     },
+     "tier": "T0",
+     "t1": false
+    },
+    "t1Skipped": null,
+    "t1Only": [
+     "K1.7",
+     "K2.3",
+     "K2.5",
+     "K2.6(정밀)",
+     "K2.7(정밀)",
+     "K2.9",
+     "K3.1",
+     "K3.2",
+     "K3.4",
+     "K4.1",
+     "K4.2",
+     "K4.3",
+     "K4.5",
+     "K6.2",
+     "K7.4",
+     "K8.3"
+    ],
+    "t1Partial": [],
+    "outOfScope": [
+     {
+      "id": "K1.1",
+      "note": "통일표에 없는 변이형"
+     },
+     {
+      "id": "K1.5",
+      "note": "사전 밖 한자어 교체"
+     },
+     {
+      "id": "K1.6",
+      "note": "사전 밖 외래어 교체"
+     },
+     {
+      "id": "K1.9",
+      "note": "지시어 대상 확인"
+     },
+     {
+      "id": "K2.3",
+      "note": "조사 누락의 정확한 판정"
+     },
+     {
+      "id": "K2.8",
+      "note": "주어 복원"
+     },
+     {
+      "id": "K4.7",
+      "note": "참고 블록 안의 지시"
+     },
+     {
+      "id": "K5.2",
+      "note": "단락 주제"
+     },
+     {
+      "id": "K5.4",
+      "note": "핵심어 반복"
+     },
+     {
+      "id": "K6.5",
+      "note": "위험 수준"
+     },
+     {
+      "id": "K8.4",
+      "note": "부정 극성 판정"
+     },
+     {
+      "id": "중의성",
+      "note": "한 문장이 두 뜻으로 읽히는지"
+     }
+    ],
+    "title": "KSTE diff",
+    "stats": {
+     "numbersOriginal": [
+      "503",
+      "5초"
+     ],
+     "numbersRevised": [
+      "503",
+      "5초"
+     ],
+     "missing": [],
+     "added": [],
+     "sentences": [
+      2,
+      2
+     ],
+     "negations": [
+      0,
+      0
+     ]
+    }
+   },
+   "reproduce_after_rename": "node .research/2026-12-08-korean-reports-ste-html/notes/ste-run/kste/bin/kste.js diff .research/2026-12-08-korean-reports-ste-html/notes/ste-run/before.md .research/2026-12-08-korean-reports-ste-html/notes/ste-run/after.md --t1 off --json"
+  },
+  {
+   "command": "node .research/2026-12-08-readable-korean-reports/notes/ste-run/kste/bin/kste.js diff .research/2026-12-08-readable-korean-reports/notes/ste-run/original-meaning.md .research/2026-12-08-readable-korean-reports/notes/ste-run/reversed-meaning.md --t1 off --json",
+   "scope": "synthetic CLI fixture; T0 only; no reading-effect study",
+   "result": {
+    "summary": {
+     "total": 0,
+     "hidden": 0,
+     "error": 0,
+     "warn": 0,
+     "info": 0,
+     "tier": "T0",
+     "t1": false,
+     "t1Findings": 0,
+     "mode": "80%",
+     "genre": null,
+     "genreSource": null
+    },
+    "findings": [],
+    "meta": {
+     "stats": {
+      "numbersOriginal": [
+       "200ms",
+       "100ms"
+      ],
+      "numbersRevised": [
+       "100ms",
+       "200ms"
+      ],
+      "missing": [],
+      "added": [],
+      "sentences": [
+       1,
+       1
+      ],
+      "negations": [
+       0,
+       0
+      ]
+     },
+     "tier": "T0",
+     "t1": false
+    },
+    "t1Skipped": null,
+    "t1Only": [
+     "K1.7",
+     "K2.3",
+     "K2.5",
+     "K2.6(정밀)",
+     "K2.7(정밀)",
+     "K2.9",
+     "K3.1",
+     "K3.2",
+     "K3.4",
+     "K4.1",
+     "K4.2",
+     "K4.3",
+     "K4.5",
+     "K6.2",
+     "K7.4",
+     "K8.3"
+    ],
+    "t1Partial": [],
+    "outOfScope": [
+     {
+      "id": "K1.1",
+      "note": "통일표에 없는 변이형"
+     },
+     {
+      "id": "K1.5",
+      "note": "사전 밖 한자어 교체"
+     },
+     {
+      "id": "K1.6",
+      "note": "사전 밖 외래어 교체"
+     },
+     {
+      "id": "K1.9",
+      "note": "지시어 대상 확인"
+     },
+     {
+      "id": "K2.3",
+      "note": "조사 누락의 정확한 판정"
+     },
+     {
+      "id": "K2.8",
+      "note": "주어 복원"
+     },
+     {
+      "id": "K4.7",
+      "note": "참고 블록 안의 지시"
+     },
+     {
+      "id": "K5.2",
+      "note": "단락 주제"
+     },
+     {
+      "id": "K5.4",
+      "note": "핵심어 반복"
+     },
+     {
+      "id": "K6.5",
+      "note": "위험 수준"
+     },
+     {
+      "id": "K8.4",
+      "note": "부정 극성 판정"
+     },
+     {
+      "id": "중의성",
+      "note": "한 문장이 두 뜻으로 읽히는지"
+     }
+    ],
+    "title": "KSTE diff",
+    "stats": {
+     "numbersOriginal": [
+      "200ms",
+      "100ms"
+     ],
+     "numbersRevised": [
+      "100ms",
+      "200ms"
+     ],
+     "missing": [],
+     "added": [],
+     "sentences": [
+      1,
+      1
+     ],
+     "negations": [
+      0,
+      0
+     ]
+    }
+   },
+   "reproduce_after_rename": "node .research/2026-12-08-korean-reports-ste-html/notes/ste-run/kste/bin/kste.js diff .research/2026-12-08-korean-reports-ste-html/notes/ste-run/original-meaning.md .research/2026-12-08-korean-reports-ste-html/notes/ste-run/reversed-meaning.md --t1 off --json"
+  },
+  {
+   "command": "node scripts/check-doc.mjs research/<sample>",
+   "targets": [
+    "2026-11-28-multi-harness-audit",
+    "2026-11-28-rust-anything",
+    "2026-11-23-xyeval-agents-bad-advice"
+   ],
+   "result": "all pass"
+  },
+  {
+   "command": "node scripts/check-prose.mjs research/<sample>",
+   "result": "same three samples all pass"
+  },
+  {
+   "command": "node scripts/check-prose.mjs research/<sample> --counts",
+   "result": "diagnostics printed; not a quality score"
+  },
+  {
+   "command": "node scripts/render.mjs research/2026-11-28-rust-anything --out=.research/2026-12-08-readable-korean-reports/notes/audit-render-rust",
+   "result": "exit 0; 1280/390; no warnings/overflowX",
+   "opened": [
+    "w390-ch04-1.png",
+    "w1280-ch07-1.png"
+   ],
+   "reproduce_after_rename": "node scripts/render.mjs research/2026-11-28-rust-anything --out=.research/2026-12-08-korean-reports-ste-html/notes/audit-render-rust"
+  }
+ ],
+ "rendered": "수정 뒤 1280/390, light/dark 렌더를 다시 실행했다. 저자는 최종 표지·STE 차트·상태도·배포도·Distill 화면 및 수정한 한국어 사례 화면을 실제 열어 봤다. A 렌즈도 1280/390 light/dark의 모든 주요 그림을 실제 확인했다. 수정 후 recheck도 1280/390 light/dark의 변경 화면을 직접 열어 새 잘림이나 관계 오독이 없음을 확인했다.",
+ "commitSubject": "한국어 리서치 문체와 HTML 리포트 개선안을 조사했다",
+ "commitBody": "한국어 기술글·KDI 보고서와 현행 세 문서를 비교해 중복 편집과 정보 위계의 문제를 분석했다. Karpathy의 STE 조언, ASD-STE100 Issue 9, 항공정비 실험과 한국어 통제언어 연구를 대조했다. KSTE 복사본을 실행해 의미 반전이 검사에서 빠지는 반례를 확인하고 HTML 시각화·출판·디자인 스킬의 도입 범위를 제안했다.\n\n원자료는 토스·KDI·국립국어원, FAA·ACM/PACLIC 계열 연구, KSTE 고정 코드, Chart.js·Observable·ECharts·Quarto·Svelte 공식 문서와 디자인 스킬의 고정 판이다. 외부 자료는 원문 텍스트와 해시로 보존했다.",
+ "shippedAt": "2026-12-07T18:40:14.114Z",
+ "usage": {
+  "tokens": 30842481,
+  "usd": 6.34,
+  "roles": {
+   "researcher": {
+    "models": [
+     "gpt-6.1-sol"
+    ],
+    "input": 197076,
+    "cache_write": 0,
+    "cache_read": 12378496,
+    "output": 57737,
+    "usd": 2.21
+   },
+   "default": {
+    "models": [
+     "gpt-6.1-sol"
+    ],
+    "input": 467224,
+    "cache_write": 0,
+    "cache_read": 12775680,
+    "output": 51401,
+    "usd": 2.73
+   },
+   "plan-review": {
+    "models": [
+     "gpt-6.1-sol"
+    ],
+    "input": 35537,
+    "cache_write": 0,
+    "cache_read": 98816,
+    "output": 2072,
+    "usd": 0.1
+   },
+   "lens-numbers": {
+    "models": [
+     "gpt-6.1-sol"
+    ],
+    "input": 160171,
+    "cache_write": 0,
+    "cache_read": 2596992,
+    "output": 7634,
+    "usd": 0.66
+   },
+   "lens-reader": {
+    "models": [
+     "gpt-6.1-sol"
+    ],
+    "input": 92394,
+    "cache_write": 0,
+    "cache_read": 1012992,
+    "output": 5160,
+    "usd": 0.34
+   },
+   "recheck": {
+    "models": [
+     "gpt-6.1-sol"
+    ],
+    "input": 94475,
+    "cache_write": 0,
+    "cache_read": 804864,
+    "output": 3760,
+    "usd": 0.31
+   }
+  }
+ },
+ "ship": {
+  "branch": "doc/2026-12-08-korean-reports-ste-html",
+  "draft": false,
+  "draftReasons": [],
+  "gates": {
+   "check-doc": true,
+   "check-prose": true,
+   "check-claims": true
+  },
+  "docSha": "8050cd98a0641570f3232dc86bcba7841e7f8598ce398db6cfc01422fd23f11f",
+  "unreviewed": false,
+  "harness": "codex",
+  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 0/5, lens 일부 없음(Codex 로그의 서버 모델 보고). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다"
+ }
+}

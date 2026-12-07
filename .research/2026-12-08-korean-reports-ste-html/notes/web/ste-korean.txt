@@ -1,0 +1,4242 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+		
+			
+		
+		
+		
+			
+		
+		
+			
+		
+		
+			
+		
+		
+			
+			
+			
+		
+			
+			
+			
+		
+	
+	
+
+
+
+
+
+
+	A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’— (기술문서의 한일기계번역 문제에 대한 통제언어 연구 —‘-되다’ 구문의 기계번역수월성 제고를 위한 통제규칙 )
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	 
+	
+	
+	
+	
+	
+	
+
+
+
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+
+	
+	
+	
+	
+
+	
+	
+
+
+	
+
+		
+			
+			
+			
+		
+		
+
+
+
+
+
+
+
+
+	본문 바로가기
+
+
+
+
+	
+KJCKorea
+Journal Central
+	
+		
+			
+About KJC
+
+			
+Statistics
+
+			
+Journal List
+
+		
+	
+	
+
+		
+			
+				
+About KJC
+
+				
+Statistics
+
+				
+Journal List
+
+			
+		
+	
+	
+		
+			
+			
+			언어변경 버튼
+		
+		
+		
+			
+				
+					
+				
+				
+			
+			
+				
+
+					한국어
+				
+
+				
+
+					 English
+				
+
+			
+		
+	
+	
+
+		
+			toggle menu
+		
+	
+
+		
+		
+
+			
+				
+				
+			
+
+
+
+
+
+
+
+	
+		
+
+			
+
+				
+					
+						
+							
+								
+									The Journal of Translation Studies
+								
+								
+							
+						
+						
+					
+				
+				
+					
+						2025 KCI Impact Factor : 2.77
+					
+					
+				
+			
+			
+				
+
+					
+						
+							
+							
+								
+pISSN : 1229-795X
+
+							
+							
+						
+					
+				
+
+				
+
+					https://journal.kci.go.kr/kats 
+				
+
+			
+		
+	
+	
+	
+
+		
+
+			
+				
+Home
+
+				
+About
+
+				
+Author
+
+				
+Explore Content
+
+			
+			
+				
+				검색버튼
+			
+		
+		
+
+			
+				
+Aims and Scope
+
+				
+Journal Metrics
+
+				
+Editorial Board
+
+				
+Journal Staff
+
+				
+Best Practice
+
+				
+Journal Information
+
+				
+Publisher
+
+				
+Contact Us
+
+			
+			
+
+		
+		
+
+			
+				
+Information for Authors
+
+				
+Review Process
+
+				
+Editorial Policy
+
+				
+Article Processing Charge
+
+				
+Copyright
+
+			
+			
+
+		
+		
+
+			
+				
+Current Issue
+
+				
+All Issues
+
+				
+Most Read
+
+				
+Most Cited
+
+			
+			
+
+		
+		
+		
+	
+	
+	
+	
+
+		
+
+			 
+				
+
+					
+						Home
+					
+				
+
+				
+
+					About
+					
+						
+Aims and Scope
+
+						
+Journal Metrics
+
+						
+Editorial Board
+
+						
+Journal Staff
+
+						
+Best Practice
+
+						
+Journal Information
+
+						
+Publisher
+
+						
+Contact Us
+
+					
+				
+
+				
+
+					Author
+					
+						
+Information for Authors
+
+						
+Review Process
+
+						
+Editorial Policy
+
+						
+Article Processing Charge
+
+						
+Copyright
+
+					
+				
+
+				
+
+					Explore Content
+					
+						
+Current Issue
+
+						
+All Issues
+
+						
+Most Read
+
+						
+Most Cited
+
+					
+				
+
+			
+			
+				
+
+					
+					
+					검색 버튼
+					Basic Search
+				
+			
+		
+	
+	
+
+			
+
+				
+					Home > Explore Content > All Issues > Article View
+					
+
+						
+						
+						
+							
+						
+						
+							
+						
+						
+							
+							이전논문
+						
+						9 of 11
+						
+							
+							다음논문
+						
+					
+				
+			
+			
+				
+					
+
+						
+
+							
+								
+									
+										
+											
+A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—
+
+										
+										
+									
+								
+								
+							
+						
+						
+							
+							
+								
+									
+
+										
+											
+												
+											
+											Facebook
+										
+									
+
+									
+
+										
+											
+												
+											
+											X(Twitter)
+										
+									
+
+								
+							
+						
+						
+
+							
+
+								
+									
+
+										
+											
+												
+													
+														The Journal of Translation Studies
+													
+													
+												
+											
+											
+										
+									
+
+									
+										
+
+											Abbr : 
+												
+													
+														
+															
+																JTS
+															
+															
+														
+													
+													
+												
+										
+
+									
+									
+
+										
+											2010,
+											11(4),
+											
+												
+												
+													pp.191~238
+												
+											
+										
+									
+
+									
+										
+
+											DOI : 10.15749/jts.2010.11.4.009
+										
+
+									
+									
+
+										Publisher :
+										
+											
+												
+													
+														The Korean Association for Translation Studies
+													
+													
+												
+											
+											
+										
+									
+
+									
+
+										Research Area : 
+										
+											
+												
+													
+														Humanities > Interpretation and Translation Studies
+													
+													
+												
+											
+											
+										
+									
+
+									
+										
+										
+										
+									
+									
+								
+							
+							
+
+								
+									
+									
+									
+										
+											
+										
+										
+									
+									
+									
+										함수진
+									
+									
+									1, 
+								
+									
+									
+									
+										
+											
+										
+										
+									
+									
+									
+										RYU Su-Rin
+									
+									
+									2
+								
+							
+
+							
+
+								
+									1한국외국어대학교
+
+								
+									2서울대학교
+								
+							
+
+							number of Cited : 14
+							
+
+							
+								
+									
+										
+											
+Accredited
+										
+										
+										
+									
+								
+								
+								
+							
+						
+						
+
+							
+
+								
+ABSTRACT
+								
+
+									
+										
+											
+												
+													
+														
+															Technical documents refer to documents produced for the purpose of recording knowledge or information in the area of education, science and technology. Translation of such documents becomes more and more important as their use and application keeps expanding along with globalization reaching readers of different languages. However, the structural ambiguity and vagueness found in such technical texts, as well as several other factors, hinder the comprehension, and therefore, the effective translation of technical documents, especially in the case of machine translations which are used for mass translation.
+Many errors appear in terms of style, lexicon, and grammar when machine translation is used for translating technical documents from Korean into Japanese. Among the 1,473 [되다] examples of syntax extracted from the Korean-into-Japanese technical document corpus, which is the subject of this study, errors(16.09%) have been found where [N-이/가 되다] syntaxes indicating ‘passive voice’ have been automatically translated into [N-になる] which indicate ‘a change of state’. A deeper inquiry into previous studies revealed that these errors were caused by a structural ambiguity lying at a grammatical layer where the [N-이/가 되다] syntax can imply both ‘a change of state’ as well as ‘passive voice’.
+This study proposes an approach that uses controlled language to avoid errors caused by polysemic and structural ambiguity of the [N-이/가 되다] syntax which are often found in Korean-Japanese machine translations. The controlled language approach aims to effectively control language from the initial stage of text production with the purpose of enhancing comprehensibility and the facilitation of machine translation.
+First, the distinct properties and characteristics of said syntax have been analyzed from reference studies to deduce formalized standards and values to resolve the ambiguity of [N-이/가 되다]. Second, controlled grammar and lexicon writing rules presented in previous studies have been considered or applied to form and implement a set of control rules that include writing rules and writing proscriptive rules.
+There should be follow-up studies to categorize errors found in various layers of style, lexicon, grammar that can affect the quality of Korean-Japanese machine translation and continuous research should be conducted regarding the cause-and-effect relationship in applying the rules of the controlled language to ensure that the rules function complementary to one another.
+														
+														
+													
+												
+												
+											
+										
+										
+									
+								
+							
+							
+
+								
+KEYWORDS
+								
+
+									
+										
+										
+											
+											
+												
+													
+														
+															
+																
+																	controlled language, 
+																
+															
+																
+																	Korean-Japanese machine translation, 
+																
+															
+																
+																	technical document translation, 
+																
+															
+																
+																	facilitation of machine translation, 
+																
+															
+																
+																	structural ambiguity
+																
+															
+														
+														
+													
+												
+												
+											
+											
+										
+										
+									
+								
+								
+							
+							
+							
+							
+							
+
+
+
+
+
+
+
+
+							
+								
+
+									
+Journal Copyright Policy
+									
+
+										
+										
+											
+											
+											
+											
+											
+											
+											
+												
+No CCL information provided
+
+											
+										
+									
+								
+							
+						
+					
+					
+
+						
+
+							
+Statistics
+							
+								
+
+									
+
+										
+										1,377 Viewed
+									
+								
+
+								
+
+									
+
+										
+										1,767 Downloaded
+									
+								
+
+							
+						
+						
+
+							
+Tools
+							
+								
+Print this page
+
+								
+									
+Download PDF
+
+								
+								
+								
+Export Citation
+
+							
+						
+						
+
+							
+Issue List
+							
+								
+									
+
+										
+											
+											
+												Vol.27 No.3
+												
+											
+										
+									
+
+								
+									
+
+										
+											
+											
+												Vol.27 No.2
+												
+											
+										
+									
+
+								
+									
+
+										
+											
+											
+												Vol.27 No.1
+												
+											
+										
+									
+
+								
+							
+						
+					
+				
+				
+					
+Citation status
+					
+
+						
+							KCI Citation Counts (14)
+						
+						
+
+							
+
+								
+
+							
+						
+					
+					
+					
+					
+
+						
+							REFERENCES (75)
+							* References for papers published after 2025 are currently being built.
+						
+						
+
+							
+
+								
+
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													권민재
+												
+												
+													/ 2008
+												
+												
+												
+													
+														/ 
+															
+															
+																Technische Kommunikation und Kontrollierte Sprache
+															
+														
+													
+													
+												
+												
+													/ 독어학
+												
+												
+													/ 한국독어학회
+												
+												(17)
+												: 45~68
+												
+												
+												
+												
+												
+													
+														
+													
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													기타무라 다다시
+												
+												
+													/ 1999
+												
+												
+												
+													
+													
+														/ 보조용언의 판별 기준에 대한 고찰
+													
+												
+												
+													/ 한국어교육
+												
+												
+												9(1)
+												: 201~218
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													기타무라 다다시
+												
+												
+													/ 2000
+												
+												
+												
+													
+													
+														/ ‘동사성 명사+되-’구성의 ‘되-’에 대한 경동사적 접근
+													
+												
+												
+													/ 형태론
+												
+												
+												2(2)
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													기타무라 다다시
+												
+												
+													/ 2004
+												
+												
+												
+													
+													
+														/ 한국어 피동 표현 연구
+													
+												
+												
+													/ J&C
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												
+												
+												[thesis]
+												
+												
+												
+													김경아
+												
+												
+													/ 2009
+												
+												
+												
+													
+													
+														/ 독일어 기술문서의 가독성 향상 방안 연구-통제언어이론을 중심으로
+													
+												
+												
+												
+												
+												
+												
+													/ 석사
+												
+												
+													/ 서울대
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													김동식
+												
+												
+													/ 1984
+												
+												
+												
+													
+													
+														/ 동사 되다의 연구
+													
+												
+												
+													/ 국어국문학
+												
+												
+												92
+												: 395~420
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													김문오
+												
+												
+													/ 2002
+												
+												
+												
+													
+													
+														/ 제품설명서의 문장실태연구1
+													
+												
+												
+													/ 국립국어연구원
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													김문오
+												
+												
+													/ 2003
+												
+												
+												
+													
+													
+														/ 제품설명서의 문장실태연구2
+													
+												
+												
+													/ 국립국어연구원
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													김석득
+												
+												
+													/ 1987
+												
+												
+												
+													
+													
+														/ 시킴(사동)법과 입음(피동)법
+													
+												
+												
+													/ 국어생활
+												
+												
+												8
+												: 89~103
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													김진섭
+												
+												
+													/ 1997
+												
+												
+												
+													
+													
+														/ 동사 ‘되-’에 관하여
+													
+												
+												
+													/ 어문학 교육
+												
+												
+												19
+												: 93~114
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													김한식
+												
+												
+													/ 2003
+												
+												
+												
+													
+													
+														/ 한일 통역과 번역
+													
+												
+												
+													/ 한국문화사
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												
+												
+												[thesis]
+												
+												
+												
+													김한식
+												
+												
+													/ 2010
+												
+												
+												
+													
+													
+														/ 가독성의 요인별 표현 분석을 통한 번역전략 연구-한일 기사문을 중심으로
+													
+												
+												
+												
+												
+												
+												
+													/ 박사
+												
+												
+													/ 동덕여대
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													남기심
+												
+												
+													/ 1991
+												
+												
+												
+													
+													
+														/ 표준국어문법론
+													
+												
+												
+													/ 탑출판사
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													남영복
+												
+												
+													/ 1998
+												
+												
+												
+													
+													
+														/ ‘X가 Y니 나루(XがYになる)’구문과 ‘X가 Y가 되다’구문의 대조연구
+													
+												
+												
+													/ 일어일문학연구
+												
+												
+												32(1)
+												: 117~143
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													두산동아편집국
+												
+												
+													/ 2009
+												
+												
+												
+													
+													
+														/ 프라임 일한사전
+													
+												
+												
+													/ 두산동아
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													류수린
+												
+												
+													/ 2008
+												
+												
+												
+													
+														/ 
+															
+															
+																Kontrollierte Sprachen: Entwicklung des theoretischen Modells am Beispiel der koreanischen technischen Dokumentation
+															
+														
+													
+													
+												
+												
+													/ 독어학
+												
+												
+													/ 한국독어학회
+												
+												(17)
+												: 69~95
+												
+												
+												
+												
+												
+													
+														
+													
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													류수린
+												
+												
+													/ 2009
+												
+												
+												
+													
+														/ 
+															
+															
+																인지언어학적 명제분석과 기술문서의 가독성
+															
+														
+													
+													
+												
+												
+													/ 독어학
+												
+												
+													/ 한국독어학회
+												
+												(20)
+												: 61~86
+												
+												
+												
+												
+												
+													
+														
+													
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													류수린
+												
+												
+													/ 2010
+												
+												
+												
+													
+													
+														/ 한국어 기술문서의 번역성 제고를 위한 다중주어의 통제
+													
+												
+												
+													/ 독어문학
+												
+												
+												114
+												: 181~204
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												
+												
+												[thesis]
+												
+												
+												
+													박성종
+												
+												
+													/ 1984
+												
+												
+												
+													
+													
+														/ 국어 피동 연구
+													
+												
+												
+												
+												
+												
+												
+													/ 석사
+												
+												
+													/ 서울대
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													배희임
+												
+												
+													/ 1988
+												
+												
+												
+													
+													
+														/ 국어 피동 연구
+													
+												
+												
+													/ 고려대학교 민족문화연구소
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													손동주
+												
+												
+													/ 2008
+												
+												
+												
+													
+														/ 
+															
+															
+																A Study of ‘Naru’ and ‘toeda’ in terms of their semantic extensions
+															
+														
+													
+													
+												
+												
+													/ 동북아 문화연구
+												
+												
+													/ 동북아시아문화학회
+												
+												1(17)
+												: 401~415
+												
+												
+												
+												
+												
+													
+														
+													
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													서승현
+												
+												
+													/ 2002
+												
+												
+												
+													
+													
+														/ 국어의 형태 통사적 구성에 관한 연구
+													
+												
+												
+													/ 보고사
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													서정수
+												
+												
+													/ 1975
+												
+												
+												
+													
+													
+														/ 동사 ‘하-’의 기능
+													
+												
+												
+													/ 국어국문학
+												
+												
+												68
+												: 262~265
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													서정수
+												
+												
+													/ 1991
+												
+												
+												
+													
+													
+														/ 동사 ‘되-’에 관하여
+													
+												
+												
+													/ 동방학지
+												
+												
+												71
+												: 173~204
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													서정수
+												
+												
+													/ 2006
+												
+												
+												
+													
+													
+														/ 국어문법
+													
+												
+												
+													/ 뿌리깊은 나무
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													성광수
+												
+												
+													/ 1976
+												
+												
+												
+													
+													
+														/ 국어 간접피동에 대하여
+													
+												
+												
+													/ 문법연구
+												
+												
+													/ 문법연구회
+												
+												3
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													송현정
+												
+												
+													/ 1994
+												
+												
+												
+													
+													
+														/ 국어피동담화특성연구
+													
+												
+												
+													/ 先淸語文
+												
+												
+												22
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													安平鎬
+												
+												
+													/ 2006
+												
+												
+												
+													
+														/ 
+															
+															
+																A Contrastive Study on the 'Ergativity' in the Korean and Japanese ―On the 'VN(Verbal Noun)-hata'and 'VN-suru'
+															
+														
+													
+													
+												
+												
+													/ 일본학보
+												
+												
+													/ 한국일본학회
+												
+												66(0)
+												: 79~90
+												
+												
+												
+												
+												
+													
+														
+													
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													양정석
+												
+												
+													/ 1987
+												
+												
+												
+													
+													
+														/ 이중주어문과 이중목적어문에 대하여
+													
+												
+												
+													/ 연세어문학
+												
+												
+												20
+												: 255~318
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												
+												
+												[thesis]
+												
+												
+												
+													오인희
+												
+												
+													/ 2007
+												
+												
+												
+													
+													
+														/ 글로벌 커뮤니케이션을 위한 픽토그램(Pictogram)의 활용성 연구: 사용설명서의 ‘안전한 사용’ 중심으로
+													
+												
+												
+												
+												
+												
+												
+													/ 석사
+												
+												
+													/ 상명대
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												
+												
+												[thesis]
+												
+												
+												
+													우인혜
+												
+												
+													/ 1993
+												
+												
+												
+													
+													
+														/ 국어의 피동법과 피동표현의 연구
+													
+												
+												
+												
+												
+												
+												
+													/ 박사
+												
+												
+													/ 한양대
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													이기동
+												
+												
+													/ 1991
+												
+												
+												
+													
+													
+														/ 동사 되다의 의미분석
+													
+												
+												
+													/ 동방학지
+												
+												
+												71
+												: 205~231
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												
+												
+												[thesis]
+												
+												
+												
+													이선희
+												
+												
+													/ 1993
+												
+												
+												
+													
+													
+														/ 복합술어 구문 연구
+													
+												
+												
+												
+												
+												
+												
+													/ 석사
+												
+												
+													/ 연세대
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													이성규
+												
+												
+													/ 2001
+												
+												
+												
+													
+													
+														/ 한일 양언어의 수동문의 대조적 고찰
+													
+												
+												
+													/ 불이문화
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													이성규
+												
+												
+													/ 2004
+												
+												
+												
+													
+													
+														/ 일본어 조동사 연구 I
+													
+												
+												
+													/ 불이문화
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												[confproc]
+												
+												
+												
+												
+												
+												
+													이은미
+												
+												
+													/ 2003
+												
+												
+												
+													
+													
+														/ なる‘와 ‘되다’의 통사 구조
+													
+												
+												
+													/ 한국일본어문학회 학술발표대회논문집
+												
+												
+												
+												: 30~35
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													이정택
+												
+												
+													/ 1992
+												
+												
+												
+													
+													
+														/ 용언 ‘되다’와 피동법
+													
+												
+												
+													/ 한글
+												
+												
+												218
+												: 89~118
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													이정택
+												
+												
+													/ 2001
+												
+												
+												
+													
+													
+														/ 피동성 표현에 관한 연구 - ‘되다, 받다, 당하다’를 대상으로
+													
+												
+												
+													/ 한글
+												
+												
+												251
+												: 143~166
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												
+												
+												[thesis]
+												
+												
+												
+													이향천
+												
+												
+													/ 1990
+												
+												
+												
+													
+													
+														/ 피동의 의미와 기원
+													
+												
+												
+												
+												
+												
+												
+													/ 박사
+												
+												
+													/ 서울대
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													임홍빈
+												
+												
+													/ 1977
+												
+												
+												
+													
+													
+														/ 피동성과 피동구문
+													
+												
+												
+													/ 국민대학교 논문집
+												
+												
+												12(1)
+												: 35~60
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													임병화
+												
+												
+													/ 2009
+												
+												
+												
+													
+														/ 
+															
+															
+																Eine Kontrolle der Konditionalbestimmung in der technischen Dokumentation - in Bezug auf die Erhöhung der Übersetzbarkeit -
+															
+														
+													
+													
+												
+												
+													/ 독어학
+												
+												
+													/ 한국독어학회
+												
+												(20)
+												: 217~243
+												
+												
+												
+												
+												
+													
+														
+													
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												
+												
+												[thesis]
+												
+												
+												
+													임인숙
+												
+												
+													/ 1993
+												
+												
+												
+													
+													
+														/ 동사 되다의 의미 연구
+													
+												
+												
+												
+												
+												
+												
+													/ 석사
+												
+												
+													/ 전북대학교 교육대학원
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													최지영
+												
+												
+													/ 2008
+												
+												
+												
+													
+														/ 
+															
+															
+																Sprechakte in den technischen Dokumentationen - unter dem Aspekt von Controlled Language -
+															
+														
+													
+													
+												
+												
+													/ 독어학
+												
+												
+													/ 한국독어학회
+												
+												(17)
+												: 351~380
+												
+												
+												
+												
+												
+													
+														
+													
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													최지영
+												
+												
+													/ 2009
+												
+												
+												
+													
+														/ 
+															
+															
+																Wortstellungspräferenz in der Techinischen Dokumentation
+															
+														
+													
+													
+												
+												
+													/ 독일문학
+												
+												
+													/ 한국독어독문학회
+												
+												50(3)
+												: 320~346
+												
+												
+												
+												
+												
+													
+														
+													
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													최현배
+												
+												
+													/ 1961
+												
+												
+												
+													
+													
+														/ 우리말본
+													
+												
+												
+													/ 정음문화사
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													홍문표
+												
+												
+													/ 2008
+												
+												
+												
+													
+														/ 
+															
+															
+																Komparative Untersuchung über Kontrolliertes Deutsch, Kontrolliertes Englisch und Kontrolliertes Koreanisch im Hinblick auf die Übersetzbarkeit
+															
+														
+													
+													
+												
+												
+													/ 독일문학
+												
+												
+													/ 한국독어독문학회
+												
+												49(3)
+												: 286~308
+												
+												
+												
+												
+												
+													
+														
+													
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													홍우평
+												
+												
+													/ 2009
+												
+												
+												
+													
+														/ 
+															
+															
+																Linguistische Beschränkungen zur Verbesserung der Lesbarkeit von Dokumenten
+															
+														
+													
+													
+												
+												
+													/ 독어학
+												
+												
+													/ 한국독어학회
+												
+												(19)
+												: 1~21
+												
+												
+												
+												
+												
+													
+														
+													
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													홍재성
+												
+												
+													/ 1992
+												
+												
+												
+													
+													
+														/ 동사 먹다의 사전적 처리를 위한 몇 가지 논의
+													
+												
+												
+													/ 새국어생활
+												
+												
+												2(4)
+												: 14~37
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												[confproc]
+												
+												
+												
+												
+												
+												
+													Aikawa
+												
+												
+													/ 2007
+												
+												
+												
+													
+													
+														/ Impact of controlled language on translation quality and post-editing in a statistical machine translation environment
+													
+												
+												
+													/ Proceedings of MT Summit
+												
+												
+												
+												: 1~7
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												[confproc]
+												
+												
+												
+												
+												
+												
+													Bernth, Arendse
+												
+												
+													/ 2006
+												
+												
+												
+													
+													
+														/ Easy English Analyzer-Taking controlled language from sentence to discourse level
+													
+												
+												
+													/ Proceedings of the 5th International Workshop on Controlled Language Applications
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												[confproc]
+												
+												
+												
+												
+												
+												
+													Farrington, Gordon
+												
+												
+													/ 1996
+												
+												
+												
+													
+													
+														/ AECMA Simplified English, An Overview of the International Aerospace Maintenance Language
+													
+												
+												
+													/ Proceedings of the First International Workshop on Controlled Language Applications
+												
+												
+												
+												: 1~21
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												[confproc]
+												
+												
+												
+												
+												
+												
+													Godden, Kurt
+												
+												
+													/ 1998
+												
+												
+												
+													
+													
+														/ Controlling the Business Environment for Controlled Language
+													
+												
+												
+													/ Proceedings of the Second International Workshop on Controlled Language Application
+												
+												
+												
+												: 185~190
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													Göpferich, Susanne
+												
+												
+													/ 2006
+												
+												
+												
+													
+													
+														/ Textproduktion im Zeitalter der Globalisierung: Entwicklung einer Didaktik des Wissenstransfers
+													
+												
+												
+													/ Stauffenburg
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													Jackendoff, Ray
+												
+												
+													/ 1974
+												
+												
+												
+													
+													
+														/ A Deep Structure Projection Rule
+													
+												
+												
+													/ Linguistic Inquiry
+												
+												
+												5(4)
+												: 481~505
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													Klare, George R.
+												
+												
+													/ 1984
+												
+												
+												
+													
+													
+														/ Handbook of reading research
+													
+												
+												
+													/ Longman
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													Lehrndorfer, Anne
+												
+												
+													/ 1996
+												
+												
+												
+													
+													
+														/ Kontrolliertes Deutsch. Linguistische und sprachtypologische Leitlinien für eine (maschinell) kontrollierte Sprache in der technischen Dokumentatio
+													
+												
+												
+													/ Narr
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												
+												
+												[thesis]
+												
+												
+												
+													Ley, Martin
+												
+												
+													/ 2005
+												
+												
+												
+													
+													
+														/ Kontrollierte Textstrukturen: Ein (linguistisches) Informationsmodell für die Technische Kommunikation
+													
+												
+												
+												
+												
+												
+												
+													/ 박사
+												
+												
+													/ Justus-Liebig-U
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													Lyons, John
+												
+												
+													/ 1968
+												
+												
+												
+													
+													
+														/ Introduction to Theoretical Linguistics
+													
+												
+												
+													/ Cambridge U. P.
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												[confproc]
+												
+												
+												
+												
+												
+												
+													Mitamura, Teruko
+												
+												
+													/ 2001
+												
+												
+												
+													
+													
+														/ Automatic rewriting for controlled language translation
+													
+												
+												
+													/ Proceedings of NLPRS-2001
+												
+												
+												
+												: 101~12
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													Rechenberg, Peter
+												
+												
+													/ 2006
+												
+												
+												
+													
+													
+														/ Technisches Schreiben-für Informatiker
+													
+												
+												
+													/ Hanser
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												
+												
+												[thesis]
+												
+												
+												
+													Schwitter, Rolf
+												
+												
+													/ 1998
+												
+												
+												
+													
+													
+														/ Kontrolliertes Englisch-für Anforderungsspezifikationen
+													
+												
+												
+												
+												
+												
+												
+													/ 박사
+												
+												
+													/ Institut für Informatik, Zürich U
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													Shubert, Serena K.
+												
+												
+													/ 1995
+												
+												
+												
+													
+													
+														/ The Comprehensibility of Simplified English in Procedures
+													
+												
+												
+													/ Journal of Technical Writing and Communication
+												
+												
+												25(4)
+												: 347~369
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												[confproc]
+												
+												
+												
+												
+												
+												
+													Smart, John M
+												
+												
+													/ 2006
+												
+												
+												
+													
+													
+														/ SMART Controlled English
+													
+												
+												
+													/ Proceedings of CLAW
+												
+												
+												
+												: 1~9
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													生越直樹
+												
+												
+													/ 1982
+												
+												
+												
+													
+													
+														/ 日本語漢語動詞における能動と受動-朝鮮語動詞との對照
+													
+												
+												
+													/ 日本語敎育
+												
+												
+												48
+												: 53~65
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													久野章
+												
+												
+													/ 1983
+												
+												
+												
+													
+													
+														/ 新日本文法硏究
+													
+												
+												
+													/ 大修館書店
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													坂田雪子
+												
+												
+													/ 1982
+												
+												
+												
+													
+													
+														/ 日本文法大辭典
+													
+												
+												
+													/ 明治書院
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													菅井綾子
+												
+												
+													/ 2001
+												
+												
+												
+													
+													
+														/ ことになるについて
+													
+												
+												
+													/ 일본어문학
+												
+												
+												14
+												: 51~64
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													辻村敏樹
+												
+												
+													/ 1968
+												
+												
+												
+													
+													
+														/ 敬語の史的硏究-お-になる考
+													
+												
+												
+													/ 東京堂出版
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													寺村秀夫
+												
+												
+													/ 1984
+												
+												
+												
+													
+													
+														/ 日本語のシンタクスと意味Ⅰ
+													
+												
+												
+													/ くろしお出版
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													寺村秀夫
+												
+												
+													/ 1993
+												
+												
+												
+													
+													
+														/ ナル表現とスル表現 寺村秀夫論文集Ⅱ
+													
+												
+												
+													/ くろしお出版
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													新村出
+												
+												
+													/ 2008
+												
+												
+												
+													
+													
+														/ 廣辭苑 第六版
+													
+												
+												
+													/ 岩波書店
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												[journal]
+												
+												
+												
+												
+												
+												
+												
+													裵德姬
+												
+												
+													/ 1989
+												
+												
+												
+													
+													
+														/ ‘되다’と‘なる’について
+													
+												
+												
+													/ 상명대학교논문집
+												
+												
+												24
+												: 153~174
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													許明子
+												
+												
+													/ 2004
+												
+												
+												
+													
+													
+														/ 日本語と韓國語の受身文の對照硏究東京
+													
+												
+												
+													/ ひつじ書房
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													松尾捨次郞
+												
+												
+													/ 1961
+												
+												
+												
+													
+													
+														/ 國語法論攷
+													
+												
+												
+													/ 白帝社
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+										
+
+											
+
+												
+												
+												[book]
+												
+												
+												
+												
+												
+													三上章
+												
+												
+													/ 1972
+												
+												
+												
+													
+													
+														/ 現代語法諸說
+													
+												
+												
+													/ くろしお出版
+												
+												
+												
+												
+												
+												
+												
+												
+												
+											
+										
+									
+								
+							
+						
+					
+					
+				
+			
+			
+				
+
+					
+						
+
+							TOP
+						
+
+						
+
+							
+								ABSTRACT
+							
+						
+
+						
+
+							
+								KEYWORDS
+							
+						
+
+						
+						
+
+							
+								KCI Citation Counts (14)
+							
+						
+
+						
+						
+						
+
+							
+								REFERENCES (75)
+							
+						
+
+					
+				
+				toggle menu
+				
+			
+		
+		
+		
+
+
+
+
+
+	
+
+	
+
+		
+			
+
+				
+					
+						201 GAJEONG-RO, YUSEONG-GU, DAEJEON 34113 KOREA
+					
+					
+				
+			
+
+			
+TEL: 042-869-6674, 1544-6118
+
+			
+E-mail: kciadmin@nrf.re.kr
+
+		
+		
+COPYRIGHT BY 2024 NRF. ALL RIGHTS RESERVED.
+
+	
+
+
+		
+
+
+
+
+
+
+	
+
+		
+
+			
+			
+			
+			검색 버튼
+		
+		
+
+			
+
+				Basic Search
+				Advanced Search
+			
+		
+	
+
+	
+	
+	
+
+		
+
+			
+
+				
+Search PDF
+				
+			
+			
+
+				
+
+					
+						RISS
+						
+							
+								
+ScienceON
+
+								
+RISS
+
+								
+Google Search
+
+							
+						
+					
+				
+				
+				
+
+					
+LOADING
+					
+
+						
+						
+					
+				
+			
+		
+	
+	
+
+		
+
+			
+
+				
+
+					
+						 
+							Citation
+						
+						
+					
+				
+				
+			
+			
+
+				
+					타입을 선택하세요 : 
+					
+						
+							
+								BibTex
+							
+								RIS
+							
+								APA
+							
+								Harvard
+							
+								MLA
+							
+								Vancouver
+							
+								Chicago
+							
+								ACS
+							
+								AMA
+							
+								NLM
+							
+								IEEE
+							
+						
+					
+				
+				
+
+					
+						
+
+							@article{ART001502961},
+author={함수진 and RYU Su-Rin},
+title={A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—},
+journal={The Journal of Translation Studies},
+issn={1229-795X},
+year={2010},
+volume={11},
+number={4},
+pages={191-238},
+doi={10.15749/jts.2010.11.4.009}
+						
+					
+						
+
+							TY - JOUR
+AU - 함수진
+AU - RYU Su-Rin
+TI - A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—
+JO - The Journal of Translation Studies
+PY - 2010
+VL - 11
+IS - 4
+PB - The Korean Association for Translation Studies
+SP - 191
+EP - 238
+SN - 1229-795X
+AB - Technical documents refer to documents produced for the purpose of recording knowledge or information in the area of education, science and technology. Translation of such documents becomes more and more important as their use and application keeps expanding along with globalization reaching readers of different languages. However, the structural ambiguity and vagueness found in such technical texts, as well as several other factors, hinder the comprehension, and therefore, the effective translation of technical documents, especially in the case of machine translations which are used for mass translation.
+Many errors appear in terms of style, lexicon, and grammar when machine translation is used for translating technical documents from Korean into Japanese. Among the 1,473 [되다] examples of syntax extracted from the Korean-into-Japanese technical document corpus, which is the subject of this study, errors(16.09%) have been found where [N-이/가 되다] syntaxes indicating ‘passive voice’ have been automatically translated into [N-になる] which indicate ‘a change of state’. A deeper inquiry into previous studies revealed that these errors were caused by a structural ambiguity lying at a grammatical layer where the [N-이/가 되다] syntax can imply both ‘a change of state’ as well as ‘passive voice’.
+This study proposes an approach that uses controlled language to avoid errors caused by polysemic and structural ambiguity of the [N-이/가 되다] syntax which are often found in Korean-Japanese machine translations. The controlled language approach aims to effectively control language from the initial stage of text production with the purpose of enhancing comprehensibility and the facilitation of machine translation.
+First, the distinct properties and characteristics of said syntax have been analyzed from reference studies to deduce formalized standards and values to resolve the ambiguity of [N-이/가 되다]. Second, controlled grammar and lexicon writing rules presented in previous studies have been considered or applied to form and implement a set of control rules that include writing rules and writing proscriptive rules.
+There should be follow-up studies to categorize errors found in various layers of style, lexicon, grammar that can affect the quality of Korean-Japanese machine translation and continuous research should be conducted regarding the cause-and-effect relationship in applying the rules of the controlled language to ensure that the rules function complementary to one another.
+KW - controlled language;Korean-Japanese machine translation;technical document translation;facilitation of machine translation;structural ambiguity
+DO - 10.15749/jts.2010.11.4.009
+ER - 
+						
+					
+						
+
+							함수진 and RYU Su-Rin. (2010). A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—. The Journal of Translation Studies, 11(4), 191-238.
+						
+					
+						
+
+							함수진 and RYU Su-Rin. 2010, "A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—", The Journal of Translation Studies, vol.11, no.4 pp.191-238. Available from: doi:10.15749/jts.2010.11.4.009
+						
+					
+						
+
+							함수진, RYU Su-Rin "A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—" The Journal of Translation Studies 11.4 pp.191-238 (2010) : 191.
+						
+					
+						
+
+							함수진, RYU Su-Rin. A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—.  2010; 11(4), 191-238. Available from: doi:10.15749/jts.2010.11.4.009
+						
+					
+						
+
+							함수진 and RYU Su-Rin. "A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—" The Journal of Translation Studies 11, no.4 (2010) : 191-238.doi: 10.15749/jts.2010.11.4.009
+						
+					
+						
+
+							함수진; RYU Su-Rin. A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—. The Journal of Translation Studies, 11(4), 191-238. doi: 10.15749/jts.2010.11.4.009
+						
+					
+						
+
+							함수진; RYU Su-Rin. A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—. The Journal of Translation Studies. 2010; 11(4) 191-238. doi: 10.15749/jts.2010.11.4.009
+						
+					
+						
+
+							함수진, RYU Su-Rin. A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—.  2010; 11(4), 191-238. Available from: doi:10.15749/jts.2010.11.4.009
+						
+					
+						
+
+							함수진 and RYU Su-Rin. "A Study of Controlled Language in Korean-Japanese Technical Document Translation —Control Rules For the Facilitation of Machine Translation Regarding ‘-되다’—" The Journal of Translation Studies 11, no.4 (2010) : 191-238.doi: 10.15749/jts.2010.11.4.009
+						
+					
+				
+				
+
+					 텍스트파일로 저장
+				
+			
+		
+	
+	
+
