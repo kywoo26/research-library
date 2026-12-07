@@ -1,0 +1,19 @@
+sha: f6f0f792eade540d0ae0145bc187e59201e43dfa
+date: 2026-09-17T07:49:25Z
+
+fix(tool): enforce the global code search result limit (#1306)
+
+* fix(tool): enforce the global code search result limit
+
+* fix(tool): report matched-file count in code search truncation notice
+
+Scan all git-grep output to count distinct files with text matches instead
+of stopping at the 101st match, so the truncation note reports the true
+matched-file count and signals that some files are partially shown or omitted.
+
+* feat: Apply suggestion from @lizhengfeng101
+
+---------
+
+Co-authored-by: kite <lizhengfeng.lzf@alibaba-inc.com>
+Co-authored-by: Kite <254839944+lizhengfeng101@users.noreply.github.com>

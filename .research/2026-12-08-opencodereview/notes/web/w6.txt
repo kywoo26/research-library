@@ -1,0 +1,3 @@
+Title:AACR-Bench: Evaluating Automatic Code Review with Holistic Repository-Level Context
+Authors:Lei Zhang, Yongda Yu, Minghui Yu, Xinxin Guo, Zhengqi Zhuang, Guoping Rong, Dong Shao, Haifeng Shen, Hongyu Kuang, Zhengfeng Li, Boge Wang, Guoan Zhang, Bangyu Xiang, Xiaobin Xu
+https://arxiv.org/abs/2601.19494v3

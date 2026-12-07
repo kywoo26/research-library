@@ -1,0 +1,9 @@
+{
+  "title": "Alibaba 의 AI 코드 리뷰 CLI OpenCodeReview 는 어떻게 동작하고 논문 실험은 무엇을 보여 주는가",
+  "date": "2026-12-08",
+  "seq": 52,
+  "summary": "파일 선택과 규칙은 코드가, 판단은 LLM 이 맡는 리뷰 CLI. 같은 모델의 Claude Code 보다 정확하고 싸지만, 원인과 결정성은 재지 않았고 평가한 버전은 지금 버전과 다르다",
+  "category": "oss",
+  "format": "article",
+  "purpose": "report"
+}

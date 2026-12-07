@@ -1,0 +1,18 @@
+title: feat(delegate): add delegation mode for host-agent driven code review
+mergedAt: 2026-07-16T05:10:54Z
+
+## Summary
+
+- Add `ocr delegate` subcommand with two sub-commands: `preview` (outputs reviewable file list with mode/ref metadata) and `rule` (outputs review rules grouped by content)
+- Delegation mode requires no LLM configuration on the OCR side — AI coding agents use their own intelligence while OCR provides deterministic file selection and rule resolution
+- Include Claude Code plugin command (`delegate-review.md`), skill definitions for Claude Code / Codex / Cursor, and unit tests for `internal/delegate`
+- Sync delegate mode documentation across all 5 README locales (EN, zh-CN, ja-JP, ko-KR, ru-RU)
+
+## Test plan
+
+- [x] `make test` passes (including new `internal/delegate` unit tests)
+- [x] `make check` passes (format + vet)
+- [ ] Manual: build binary and run `ocr delegate preview` / `ocr delegate rule` against a sample repo
+- [ ] Verify skill installs correctly via `npx skills add`
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

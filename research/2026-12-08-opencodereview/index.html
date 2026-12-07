@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="ko" data-format="board">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alibaba 의 AI 코드 리뷰 CLI OpenCodeReview 는 어떻게 동작하고 논문 실험은 무엇을 보여 주는가</title>
+<meta name="description" content="파일 선택과 규칙은 코드가, 판단은 LLM 이 맡는 리뷰 CLI. 같은 모델의 Claude Code 보다 정확하고 싸지만, 원인과 결정성은 재지 않았고 평가한 버전은 지금 버전과 다르다">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Alibaba 의 AI 코드 리뷰 CLI OpenCodeReview 는 어떻게 동작하고 논문 실험은 무엇을 보여 주는가">
+<meta property="og:description" content="파일 선택과 규칙은 코드가, 판단은 LLM 이 맡는 리뷰 CLI. 같은 모델의 Claude Code 보다 정확하고 싸지만, 원인과 결정성은 재지 않았고 평가한 버전은 지금 버전과 다르다">
+<meta property="og:url" content="https://kywoo26.github.io/research-library/research/2026-12-08-opencodereview/">
+<meta name="twitter:card" content="summary">
+<style>
+/* ═══ board 셸 ═══════════════════════════════════════════════
+   장은 질문 하나에 답하는 설명과 필요한 시각 자료를 담는다. 작성자는 상자가 어느 줄(lane)
+   어느 칸(col)에 있는지만 쓰고, 좌표와 화살표와 차트는 아래 스크립트가 계산한다.
+   html 의 data-format="board" 가 이 셸이라는 표시다. 게이트와 도구가 이것으로 옛 셸과 가른다. */
+
+/* ── tokens. tone 의 뜻은 모든 문서에서 같다 ── */
+:root {
+  color-scheme: light;
+  --paper:#f6f6f3; --card:#ffffff; --ink:#1f2328; --ink-2:#424a53; --muted:#6e7781; --rule:#d8dee4; --wire:#6e7781;
+  --s1:#0969da; --s2:#cf4a22; --dim:#afb8c1;
+  --n-bg:#ffffff; --n-bd:#c9d1d9; --n-ink:#1f2328;   /* 기본: 대상 하나 */
+  --k-bg:#eef4ff; --k-bd:#0969da; --k-ink:#0550ae;   /* t-key: 판에서 장이 주장하는 상자 하나 (판마다 하나까지) */
+  --g-bg:#effbf2; --g-bd:#1a7f37; --g-ink:#116329;   /* t-good: 좋아진다, 권한다 */
+  --w-bg:#fff8c5; --w-bd:#9a6700; --w-ink:#7d4e00;   /* t-warn: 조건, 주의 */
+  --b-bg:#ffebe9; --b-bd:#cf222e; --b-ink:#a40e26;   /* t-bad: 실패, 나빠진다 */
+  --p-bg:#fff0f6; --p-bd:#bf3989; --p-ink:#99286e;   /* t-person: 사람이 하는 일 */
+  --q-bg:#f6f8fa; --q-bd:#afb8c1; --q-ink:#424a53;   /* t-quiet: 배경, 재지 않은 것 */
+  --r-bg:#f8f5ff; --r-bd:#8250df; --r-ink:#6639ba;   /* react: 원문 밖의 반응 */
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"D2Coding",monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper:#0d1117; --card:#161b22; --ink:#e6edf3; --ink-2:#b1bac4; --muted:#8b949e; --rule:#30363d; --wire:#8b949e;
+    --s1:#4493f8; --s2:#f0883e; --dim:#545d68;
+    --n-bg:#161b22; --n-bd:#3d444d; --n-ink:#e6edf3;
+    --k-bg:#0c2240; --k-bd:#4493f8; --k-ink:#79b8ff;
+    --g-bg:#0f2a19; --g-bd:#3fb950; --g-ink:#7ee787;
+    --w-bg:#2a2110; --w-bd:#d29922; --w-ink:#e3b341;
+    --b-bg:#3a1418; --b-bd:#f85149; --b-ink:#ff8e86;
+    --p-bg:#33152a; --p-bd:#db61a2; --p-ink:#f2a3cf;
+    --q-bg:#1b2029; --q-bd:#545d68; --q-ink:#b1bac4;
+    --r-bg:#1f1733; --r-bd:#a371f7; --r-ink:#d2a8ff;
+  }
+}
+
+/* ── page ── */
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 var(--sans); -webkit-font-smoothing:antialiased; }
+/* 한국어는 어절 안에서 끊으면 조사가 앞말과 떨어진다 */
+h1,h2,p,li,.card,.lane-label,.axis-h,figcaption,td,th { word-break:keep-all; overflow-wrap:break-word; }
+.topbar { --top:46px; position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:8px; height:var(--top); padding:0 20px; font-size:13px; color:var(--muted);
+  background:color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter:saturate(1.4) blur(8px); -webkit-backdrop-filter:saturate(1.4) blur(8px); border-bottom:1px solid var(--rule); }
+.topbar > a:first-child { color:var(--s1); text-decoration:none; font-weight:700; padding:5px 8px; margin-left:-8px; border-radius:7px; }
+.topbar > a:first-child:hover { background:color-mix(in srgb, var(--s1) 10%, transparent); }
+.topbar .now { flex:1 1 auto; min-width:0; display:flex; align-items:baseline; gap:8px; color:var(--ink-2); white-space:nowrap; overflow:hidden; }
+.topbar .now-n { font:600 11.5px var(--mono); color:var(--s1); }
+.topbar .now-l { font-weight:700; color:var(--ink); }
+.topbar .now-h { min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--muted); }
+.topbar .now-h::before { content:"· "; }
+.topbar .now-h:empty { display:none; }
+main { max-width:1200px; margin:0 auto; padding:0 28px 120px; }
+section.slide { padding:52px 0 36px; border-top:1px solid var(--rule); scroll-margin-top:45px; }
+section.slide > h1[tabindex], section.slide > h2[tabindex] { outline:none; }
+section.slide[data-role="cover"] { border-top:0; padding-top:36px; }
+.chno { font:600 12px var(--mono); color:var(--muted); margin:0 0 8px; letter-spacing:.02em; }
+h1 { font-size:clamp(28px,3.6vw,42px); line-height:1.18; letter-spacing:-.02em; margin:0 0 14px; max-width:22em; text-wrap:balance; }
+h2 { font-size:clamp(22px,2.5vw,29px); line-height:1.28; letter-spacing:-.015em; margin:0 0 10px; max-width:30em; text-wrap:balance; }
+h3 { font-size:15px; margin:0 0 6px; }
+.answer { font-size:clamp(16px,1.5vw,18px); line-height:1.65; max-width:46em; margin:0 0 10px; }
+p.src { font-size:13px; color:var(--muted); max-width:62em; margin:0 0 26px; }
+.lead { font-size:15.5px; color:var(--ink-2); max-width:60em; margin:0 0 20px; }
+.explanation { max-width:46em; margin:18px 0; font-size:16px; line-height:1.85; }
+.explanation p { margin:0 0 1em; }
+.explanation p:last-child { margin-bottom:0; }
+.so { font-size:15px; max-width:60em; margin:16px 0 0; padding-left:12px; border-left:3px solid var(--g-bd); }
+.block-title { font-size:14px; font-weight:700; margin:26px 0 8px; color:var(--ink); }
+ul.notes { list-style:none; margin:12px 0 0; padding:0; display:grid; gap:4px; font-size:13px; color:var(--muted); max-width:70em; }
+ul.notes li::before { content:"· "; }
+ul.points { list-style:none; margin:0; padding:0; display:grid; gap:10px; max-width:64em; }
+ul.points li { background:var(--card); border:1px solid var(--rule); border-radius:9px; padding:10px 14px; font-size:14.5px; }
+ul.points li > b:first-child { display:block; margin-bottom:2px; }
+ul.sources { list-style:none; margin:0; padding:0; display:grid; gap:8px; font-size:14px; }
+ul.sources a { color:var(--s1); overflow-wrap:anywhere; }
+ul.sources .t { color:var(--ink-2); }
+details.orig { margin:18px 0 0; font-size:13.5px; color:var(--ink-2); }
+details.orig summary { cursor:pointer; color:var(--muted); font-size:13px; font-weight:600; }
+details.orig p { margin:8px 0; max-width:70em; }
+span.q { color:var(--ink-2); }
+a.xref, .lead a, .so a, ul.notes a, ul.points a { color:var(--s1); text-underline-offset:2px; }
+code { font:12.5px var(--mono); background:var(--q-bg); padding:1px 4px; border-radius:4px; }
+pre { font:12px/1.62 var(--mono); background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:0 0 14px; color:var(--ink-2); }
+pre b { color:var(--ink); } pre code { background:none; padding:0; }
+pre .c { color:var(--muted); } pre .k { color:var(--s1); } pre .r { color:var(--b-ink); }
+.good { color:var(--g-ink); font-weight:700; } .bad { color:var(--b-ink); font-weight:700; }
+.plate { background:#fff; border:1px solid var(--rule); border-radius:10px; padding:10px; }
+.plate img { display:block; width:100%; height:auto; }
+.tablewrap { overflow-x:auto; background:var(--card); border:1px solid var(--rule); border-radius:10px; margin:0 0 14px; }
+table { border-collapse:collapse; font-size:13px; width:100%; }
+td,th { padding:7px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--rule); line-height:1.5; }
+th { color:var(--muted); font-weight:600; font-size:12px; }
+tr:last-child td { border-bottom:0; }
+:focus-visible { outline:2px solid var(--s1); outline-offset:2px; border-radius:3px; }
+
+/* ── board ── */
+.board { position:relative; display:grid; column-gap:40px; row-gap:20px; align-items:stretch;
+  background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:22px 24px; margin:0; }
+.board.dense { column-gap:18px; }
+.board > .edge { position:absolute; z-index:3; font-size:11.5px; line-height:1.3; color:var(--ink-2); background:var(--card);
+  padding:1px 5px; border-radius:4px; white-space:nowrap; }
+.board > .edge:empty { display:none; }
+svg.wires { position:absolute; left:0; top:0; pointer-events:none; z-index:0; overflow:visible; }
+svg.wires path { stroke:var(--wire); stroke-width:1.6; fill:none; }
+svg.wires path.head { fill:var(--wire); stroke:none; }
+svg.wires path.tether { stroke:var(--r-bd); stroke-dasharray:3 3; stroke-width:1.4; }
+.lane-label { font-size:13px; font-weight:700; color:var(--ink-2); align-self:center; }
+.lane-rule { align-self:start; height:0; border-top:1px dashed var(--rule); margin-top:-10px; }
+.axis-h { font:700 12.5px var(--mono); color:var(--ink-2); text-align:center; padding:0 0 6px; border-bottom:2px solid var(--rule); align-self:end; }
+.board[data-axis-arrow] .axis-h { border-bottom-color:transparent; }
+.axis-arrow { height:0; border-top:2px solid var(--muted); align-self:end; position:relative; margin-bottom:-1px; }
+.axis-arrow::after { content:""; position:absolute; right:-2px; top:-6px; border:5px solid transparent; border-left:8px solid var(--muted); }
+.axis-cap { font-size:11.5px; line-height:1.35; color:var(--muted); align-self:end; padding-bottom:4px; }
+
+/* ── card ── */
+.card { position:relative; z-index:1; display:block; background:var(--n-bg); border:1px solid var(--n-bd); border-radius:9px;
+  padding:11px 13px; font-size:13.5px; line-height:1.5; color:var(--ink); text-decoration:none; }
+.card > b { display:block; font-size:14.5px; line-height:1.4; color:var(--n-ink); margin:0 0 3px; }
+.card p { margin:0 0 2px; }
+.card .ev { color:var(--muted); font-size:12.5px; line-height:1.45; margin-top:6px; }
+.card .big { display:block; font-size:26px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--n-ink); margin-top:2px; }
+.card .big small { font-size:14px; font-weight:600; color:var(--ink-2); }
+.card ul { margin:2px 0 0; padding-left:16px; } .card li { margin:1px 0; }
+.card a { color:var(--s1); }
+.chip { display:inline-block; font:600 11.5px/1.5 var(--mono); padding:0 6px; border-radius:5px; border:1px solid var(--n-bd); color:var(--ink-2); margin:0 4px 4px 0; background:var(--card); }
+.card .colchip, .card .to { display:none; }
+.card.slim { padding:7px 12px; }
+.card.slim > b { font-size:15px; margin:0; }
+.card.slim .ev { margin-top:0; }
+.t-key { --n-bg:var(--k-bg); --n-bd:var(--k-bd); --n-ink:var(--k-ink); }
+.t-good { --n-bg:var(--g-bg); --n-bd:var(--g-bd); --n-ink:var(--g-ink); }
+.t-warn { --n-bg:var(--w-bg); --n-bd:var(--w-bd); --n-ink:var(--w-ink); }
+.t-bad { --n-bg:var(--b-bg); --n-bd:var(--b-bd); --n-ink:var(--b-ink); }
+.t-person { --n-bg:var(--p-bg); --n-bd:var(--p-bd); --n-ink:var(--p-ink); }
+.t-quiet { --n-bg:var(--q-bg); --n-bd:var(--q-bd); --n-ink:var(--q-ink); }
+a.card[href]:hover { outline:2px solid var(--n-bd); outline-offset:1px; }
+a.inert { cursor:default; }
+/* 원문 밖의 반응. 바꾸는 주장(data-on) 바로 아래에 붙고 혼자 서지 않는다 */
+.card.react { --n-bg:var(--r-bg); --n-bd:var(--r-bd); --n-ink:var(--r-ink); border-style:dashed; border-width:1.5px; font-size:13px; }
+.card.react .who { display:block; font:600 11.5px/1.5 var(--mono); color:var(--r-ink); margin:0 0 4px; }
+.card.react .who::before { content:"외부 반응 · "; }
+.card.react .check { margin-top:6px; color:var(--ink-2); }
+.card.react .check::before { content:"원문 대조: "; font-weight:700; color:var(--ink); }
+.verdict { display:inline-block; font:700 11px/1.5 var(--mono); padding:0 6px; border-radius:5px; margin-right:4px; }
+.verdict.holds { background:var(--g-bg); color:var(--g-ink); border:1px solid var(--g-bd); }
+.verdict.contra { background:var(--b-bg); color:var(--b-ink); border:1px solid var(--b-bd); }
+.verdict.open { background:var(--q-bg); color:var(--q-ink); border:1px solid var(--q-bd); }
+
+/* ── split, panel, ladder ── */
+.split { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:18px; align-items:start; }
+.split.even { grid-template-columns:1fr 1fr; }
+.panel { background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; }
+.panel > .block-title:first-child { margin-top:0; }
+.panel > .ev { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
+.ladder { display:grid; gap:16px; }
+.ladder > .card:not(:first-child)::before { content:""; position:absolute; left:22px; top:-16px; height:15px; border-left:1.6px solid var(--wire); }
+.meter { display:block; height:6px; border-radius:3px; background:var(--rule); margin:6px 0 2px; overflow:hidden; }
+.meter i { display:block; height:100%; background:var(--n-bd); }
+
+/* ── plot: 표가 데이터이고 그림은 셸이 그린다 ── */
+figure.plot { margin:0; }
+.fig-title { font-size:14.5px; font-weight:700; margin:0 0 2px; }
+.fig-sub { font-size:12.5px; color:var(--muted); margin:0 0 10px; }
+.plot-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--ink-2); margin:0 0 4px; }
+.plot-legend i { display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+.plot-canvas svg { display:block; }
+.plot-canvas .grid { stroke:var(--rule); stroke-width:1; }
+.plot-canvas .tick { fill:var(--muted); font:11px var(--mono); }
+.plot-canvas .ln { fill:none; stroke-width:2.2; stroke-linejoin:round; }
+.plot-canvas .dot { stroke:var(--card); stroke-width:2; }
+.plot-canvas .lbl { font:12px var(--sans); fill:var(--ink-2); paint-order:stroke; stroke:var(--card); stroke-width:3px; stroke-linejoin:round; }
+.plot-canvas .lbl.strong { font-weight:700; fill:var(--ink); }
+.plot-canvas .mk { font:700 11px var(--mono); fill:var(--ink); }
+.plot-canvas .ref { stroke:var(--muted); stroke-dasharray:4 3; stroke-width:1.4; }
+ol.plot-marks { margin:4px 0 0; padding-left:0; list-style:none; font-size:12px; color:var(--ink-2); display:flex; flex-wrap:wrap; gap:4px 14px; }
+ol.plot-marks b { font-family:var(--mono); }
+.bars { display:grid; gap:9px; }
+.bar-row { display:grid; grid-template-columns:minmax(80px,140px) 1fr; gap:10px; align-items:center; }
+.bar-name { font-size:12.5px; color:var(--ink-2); text-align:right; }
+.bar-row.is-em .bar-name, .bar-row.is-em .bar-val { color:var(--ink); font-weight:700; }
+.bar-set { display:grid; gap:2px; }
+.bar-line { display:grid; grid-template-columns:1fr minmax(3.6em, max-content); gap:8px; align-items:center; }
+.bar-track { height:11px; background:repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--rule) calc(25% - 1px) 25%); border-radius:2px; }
+.bar-fill { display:block; height:100%; border-radius:0 3px 3px 0; }
+.bar-val { font:12px var(--mono); color:var(--ink-2); text-align:right; }
+figure.plot figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
+/* figure.diagram: 직접 그린 구조도(SVG). 휴대폰 폭에서 밀지 않고 읽히게 viewBox 폭을 440 안팎으로 그리고, 큰 화면에서는 680px 까지만 키운다. 색은 판과 같은 변수를 쓰므로 밝고 어두운 테마를 따라간다.
+   상자 .d-box(+ t-key 등 톤), 묶음 .d-group, 글 .d-label/.d-sub, 선 .d-line(.d-dash), 화살촉은 marker 로 */
+figure.diagram { margin:18px 0; }
+figure.diagram svg { display:block; width:100%; height:auto; max-width:680px; font-family:var(--sans); }
+figure.diagram figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
+.d-box { fill:var(--n-bg); stroke:var(--n-bd); stroke-width:1.2; }
+.d-group { fill:var(--q-bg); stroke:var(--q-bd); stroke-width:1; stroke-dasharray:4 3; }
+.d-label { fill:var(--n-ink, var(--ink)); font-size:15px; font-weight:600; }
+.d-sub { fill:var(--muted); font-size:13px; }
+.d-line { stroke:var(--wire); stroke-width:1.4; fill:none; }
+.d-dash { stroke-dasharray:5 4; }
+.d-fill-wire { fill:var(--wire); }
+details.vals { margin-top:6px; font-size:12.5px; }
+details.vals summary { cursor:pointer; color:var(--muted); }
+details.vals table { width:auto; font-size:12.5px; }
+details.vals td, details.vals th { padding:3px 10px 3px 0; }
+
+/* ── cover: 논증 흐름과 나머지 장의 짧은 목록 ── */
+.board .card[data-center] { align-self:center; }
+.toc { margin:18px 0 0; }
+.toc-h { font-size:13px; font-weight:700; color:var(--ink-2); margin:0 0 6px; }
+.toc ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); grid-auto-flow:column; column-gap:32px; }
+.toc li { display:grid; grid-template-columns:64px auto 1fr; gap:10px; align-items:baseline; font-size:13.5px; padding:5px 0; border-bottom:1px solid var(--rule); }
+.toc .g { font-size:12px; color:var(--muted); }
+.toc a { color:var(--ink); text-decoration:none; font-weight:600; white-space:nowrap; }
+.toc a[href]:hover { color:var(--s1); text-decoration:underline; }
+.toc .f { color:var(--muted); font-size:12.5px; }
+
+/* ── 목차: 셸이 장에서 만든다. 넓은 화면(≥1400px)은 왼쪽 rail, 그보다 좁으면 위 막대의 목차 단추가 여는 sheet ──
+   점이 이어진 선이 문서의 순서다. 채운 점은 표지 흐름 판이 가리키는 장, 빈 점은 표지 목록의 장이고 그 무리 이름이 머리말이 된다.
+   선은 지금 읽는 장까지 s1 로 찬다. */
+.tb-btn { flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; height:30px; min-width:30px; padding:0 8px;
+  border:1px solid transparent; border-radius:7px; background:none; color:var(--ink-2); font:600 13px var(--sans); cursor:pointer; text-decoration:none; }
+.tb-btn:hover { background:color-mix(in srgb, var(--ink) 7%, transparent); color:var(--ink); }
+.tb-btn[aria-disabled="true"] { opacity:.35; pointer-events:none; }
+.tb-toc { border-color:var(--rule); background:var(--card); }
+.tb-toc::before { content:""; width:13px; height:10px; background:linear-gradient(currentColor 0 0) top/100% 2px no-repeat, linear-gradient(currentColor 0 0) center/70% 2px no-repeat, linear-gradient(currentColor 0 0) bottom/85% 2px no-repeat; background-position:left top, left center, left bottom; }
+.tb-steps { flex:none; display:flex; gap:2px; margin-left:auto; }
+.tb-step { padding:0; width:30px; }
+.tb-step::before { content:""; width:7px; height:7px; border:solid currentColor; border-width:2px 2px 0 0; transform:translateY(2px) rotate(-45deg); }
+.tb-step[rel="next"]::before { transform:translateY(-2px) rotate(135deg); }
+.tb-progress { position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--s1); transform-origin:left; transform:scaleX(0); pointer-events:none; }
+
+.toc-head { display:flex; align-items:baseline; gap:8px; padding:0 10px 10px; }
+.toc-title { font-size:12px; font-weight:800; letter-spacing:.06em; color:var(--ink); }
+.toc-count { font:600 11px var(--mono); color:var(--muted); }
+ol.toc-list, ol.toc-list ol { list-style:none; margin:0; padding:0; }
+ol.toc-list { position:relative; }
+ol.toc-list::before, .toc-fill { content:""; position:absolute; left:16px; top:16px; width:2px; margin-left:-1px; border-radius:1px; background:var(--rule); }
+ol.toc-list::before { bottom:16px; }
+.toc-fill { height:0; background:var(--s1); transition:height .25s ease; }
+.ti > a { position:relative; display:grid; grid-template-columns:22px minmax(0,1fr); column-gap:6px; padding:6px 10px 6px 32px; border-radius:8px;
+  color:var(--ink-2); text-decoration:none; font-size:13.5px; line-height:20px; }
+.ti > a::before { content:""; position:absolute; z-index:1; left:12px; top:12px; width:8px; height:8px; border-radius:50%; box-sizing:border-box;
+  background:var(--paper); border:1.5px solid var(--dim); transition:transform .2s ease, background-color .2s ease, border-color .2s ease; }
+.ti.is-flow > a::before { background:var(--ink-2); border-color:var(--ink-2); }
+.ti.is-past > a::before { border-color:var(--s1); }
+.ti.is-flow.is-past > a::before { background:var(--s1); }
+.ti > a:hover { background:color-mix(in srgb, var(--ink) 6%, transparent); color:var(--ink); }
+.ti-n { font:600 11px/20px var(--mono); color:var(--muted); font-variant-numeric:tabular-nums; }
+.ti-l { display:block; font-weight:600; word-break:keep-all; overflow-wrap:break-word; }
+.ti-h { font-size:12px; line-height:1.45; color:var(--muted); font-weight:400; margin:2px 0 1px; word-break:keep-all; overflow-wrap:break-word;
+  overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+.rail .ti:not([data-cur]) .ti-h { display:none; }
+.ti[data-cur] > a { background:color-mix(in srgb, var(--s1) 11%, transparent); color:var(--ink); }
+.ti[data-cur] .ti-l { color:var(--k-ink); font-weight:700; }
+.ti[data-cur] .ti-n { color:var(--s1); }
+.ti[data-cur] > a::before { background:var(--card); border:2.5px solid var(--s1); transform:scale(1.35); box-shadow:0 0 0 3px color-mix(in srgb, var(--s1) 22%, transparent); }
+.tg-h { display:block; padding:12px 10px 3px 60px; font-size:11.5px; font-weight:700; letter-spacing:.03em; color:var(--muted); }
+.toc-key { display:flex; flex-wrap:wrap; gap:4px 14px; margin:14px 10px 0; padding-top:10px; border-top:1px solid var(--rule); font-size:11.5px; color:var(--muted); }
+.toc-key span::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:0; box-sizing:border-box; border:1.5px solid var(--dim); background:var(--paper); }
+.toc-key .k-flow::before { background:var(--ink-2); border-color:var(--ink-2); }
+
+.rail { display:none; }
+@media (min-width: 1400px) {
+  body { display:grid; grid-template-columns:272px minmax(0,1fr); }
+  .topbar { grid-column:1 / -1; }
+  .rail { display:block; grid-column:1; align-self:start; position:sticky; top:46px; height:calc(100vh - 46px); overflow-y:auto; overscroll-behavior:contain;
+    padding:22px 12px 40px 14px; border-right:1px solid var(--rule); scrollbar-width:thin; scrollbar-color:var(--rule) transparent; }
+  main { grid-column:2; width:100%; }
+  .tb-toc { display:none; }
+}
+
+dialog.toc-sheet { padding:0; margin:0; border:0; color:var(--ink); background:var(--paper); overflow:hidden;
+  position:fixed; inset:0 auto 0 0; width:min(400px, 92vw); max-width:none; height:100%; max-height:none; border-right:1px solid var(--rule);
+  box-shadow:0 10px 40px rgba(0,0,0,.22); }
+dialog.toc-sheet::backdrop { background:rgba(13,17,23,.42); backdrop-filter:blur(2px); }
+dialog.toc-sheet[open] { animation:sheet-in .2s ease-out; }
+@keyframes sheet-in { from { transform:translateX(-24px); opacity:0; } }
+.sheet-in { display:flex; flex-direction:column; height:100%; }
+.sheet-head { flex:none; display:flex; align-items:center; gap:8px; height:46px; padding:0 10px 0 24px; border-bottom:1px solid var(--rule); }
+.sheet-head .toc-title { font-size:13px; }
+.sheet-x { margin-left:auto; }
+.sheet-body { flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; padding:14px 12px 28px; }
+.toc-sheet .ti-h { display:-webkit-box; -webkit-line-clamp:2; }
+html { scrollbar-gutter:stable; }   /* sheet 가 열려 스크롤을 잠가도 막대 자리가 남아 판이 다시 그려지지 않는다 */
+html:has(dialog.toc-sheet[open]) { overflow:hidden; }
+
+/* ── 좁은 화면: 판은 읽는 순서대로 한 줄이 되고 화살표는 글이 된다 ── */
+@media (max-width: 760px) {
+  .topbar { padding:0 10px 0 16px; gap:6px; }
+  .topbar .now-h { display:none; }
+  dialog.toc-sheet { inset:auto 0 0 0; width:100%; height:auto; max-height:86dvh; border-right:0; border-top:1px solid var(--rule); border-radius:16px 16px 0 0; }
+  dialog.toc-sheet[open] { animation-name:sheet-up; }
+  .sheet-in { height:auto; max-height:86dvh; }
+  .sheet-head { position:relative; height:52px; padding-top:6px; }
+  .sheet-head::before { content:""; position:absolute; left:50%; top:7px; width:36px; height:4px; margin-left:-18px; border-radius:2px; background:var(--rule); }
+  .ti > a { padding-top:9px; padding-bottom:9px; }
+  .ti > a::before { top:15px; }
+  main { padding:0 14px 80px; }
+  section.slide { padding:36px 0 26px; }
+  .board { display:flex; flex-direction:column; gap:8px; padding:14px; }
+  .board .lane-rule, .board .axis-h, .board .axis-arrow, .board .axis-cap, .board > .edge, .board > svg.wires { display:none; }
+  .board .lane-label { margin:10px 0 0; font-size:12.5px; color:var(--muted); }
+  .card .colchip { display:inline-block; }
+  .card .to { display:block; font-size:12.5px; color:var(--ink-2); margin-top:6px; }
+  .split, .split.even { grid-template-columns:1fr; }
+  .toc ul { grid-template-columns:1fr; grid-template-rows:none !important; grid-auto-flow:row; }
+  .toc li { grid-template-columns:1fr; gap:0; }
+  .toc .g:empty { display:none; }
+  .toc a { white-space:normal; }
+  .bar-row { grid-template-columns:1fr; gap:2px; } .bar-name { text-align:left; }
+}
+@keyframes sheet-up { from { transform:translateY(40px); opacity:0; } }
+@media (prefers-reduced-motion: reduce) { dialog.toc-sheet[open] { animation:none; } .toc-fill, .ti > a::before { transition:none; } }
+@media print { .topbar, .rail, dialog.toc-sheet { display:none !important; } body { display:block; } section.slide { break-inside:avoid-page; } }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="#p1">지도</a><span class="now"></span></div>
+<main>
+
+<section class="slide" data-role="cover" data-label="표지">
+<h1>Alibaba 의 AI 코드 리뷰 CLI OpenCodeReview 는 어떻게 동작하고 논문 실험은 무엇을 보여 주는가</h1>
+<p class="answer">OpenCodeReview 는 Alibaba 가 공개한 AI 코드 리뷰 CLI 다. 논문이 평가한 버전에서는 어느 파일을 어떤 규칙으로 볼지 코드가 정하고, 파일 안에서 무엇을 문제로 볼지만 LLM 이 정한다. 저자들의 실험에서 이 도구는 같은 모델의 Claude Code 리뷰보다 코멘트를 훨씬 적게 내면서 더 정확했고 토큰도 적게 썼다. Codex 와는 토큰이 비슷했고 더 많이 찾았다. 다만 그 정확도가 어느 장치에서 오는지, 결과가 실제로 덜 흔들리는지는 재지 않았다. 평가한 v1.3.1 은 지금 설치되는 버전과도 많이 다르다. 이 판단은 코드와 두 논문을 읽고 내렸다.</p>
+<p class="src">Alibaba 의 open-code-review 저장소다. README 는 이 도구가 Alibaba 사내 공식 리뷰 도구에서 나왔다고 밝힌다. 지금의 main(커밋 22cfc24, 2026-12-04)과 논문이 평가한 v1.3.1(7fcb9db, 2026-06-10)의 코드를 읽었다. 논문은 Alibaba 연구진이 주로 쓴 arXiv 2608.09290v2 이고, 평가에 쓴 벤치마크 논문 arXiv 2601.19494v3(AACR-Bench)도 함께 읽었다.</p>
+<figure class="diagram">
+  <svg viewBox="0 0 440 640" role="img" aria-label="v1.3.1 에서 리뷰 한 번이 흐르는 길. 위에서 diff 를 읽고, 코드가 파일을 거르고 규칙을 고른 뒤, 파일마다 SubAgent 하나를 띄운다. SubAgent 안에서는 LLM 이 plan 을 쓰고 도구 루프를 돌며 코멘트를 남기고, 코드가 줄 위치를 찾고, 같은 LLM 이 diff 만 보고 틀린 코멘트를 지운다. 오른쪽 점선은 지금 버전에서 파일이 4개 이상이면 LLM 이 묶음을 정하는 갈래다.">
+    <defs><marker id="ar-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs>
+    <rect class="d-box" x="20" y="10" width="300" height="52" rx="8"/>
+    <text class="d-label" x="170" y="34" text-anchor="middle">diff 읽기</text>
+    <text class="d-sub" x="170" y="52" text-anchor="middle">작업 중 변경 · 커밋 하나 · 브랜치 범위</text>
+    <line class="d-line" x1="170" y1="62" x2="170" y2="84" marker-end="url(#ar-c)"/>
+
+    <rect class="d-box" x="20" y="86" width="300" height="60" rx="8"/>
+    <text class="d-label" x="170" y="110" text-anchor="middle">파일 거르기와 규칙 고르기</text>
+    <text class="d-sub" x="170" y="130" text-anchor="middle">코드가 정한다 · 같은 입력이면 같은 결과</text>
+    <line class="d-line" x1="170" y1="146" x2="170" y2="182" marker-end="url(#ar-c)"/>
+
+    <rect class="d-line d-dash" x="330" y="150" width="104" height="66" rx="8" fill="none"/>
+    <text class="d-sub" x="382" y="172" text-anchor="middle">지금 버전:</text>
+    <text class="d-sub" x="382" y="190" text-anchor="middle">4개 이상이면</text>
+    <text class="d-sub" x="382" y="208" text-anchor="middle">LLM 이 묶는다</text>
+    <line class="d-line d-dash" x1="330" y1="166" x2="172" y2="166"/>
+
+    <rect class="d-group" x="20" y="186" width="300" height="370" rx="10"/>
+    <text class="d-sub" x="34" y="208">파일마다 SubAgent 하나 (동시 8개)</text>
+
+    <rect class="d-box t-key" x="40" y="220" width="260" height="58" rx="8"/>
+    <text class="d-label" x="170" y="244" text-anchor="middle">plan 한 번 (LLM)</text>
+    <text class="d-sub" x="170" y="264" text-anchor="middle">50줄 이상 바뀐 파일만</text>
+    <line class="d-line" x1="170" y1="278" x2="170" y2="300" marker-end="url(#ar-c)"/>
+
+    <rect class="d-box t-key" x="40" y="302" width="260" height="70" rx="8"/>
+    <text class="d-label" x="170" y="326" text-anchor="middle">도구 루프 (LLM)</text>
+    <text class="d-sub" x="170" y="346" text-anchor="middle">도구 6개 · 최대 30번</text>
+    <text class="d-sub" x="170" y="363" text-anchor="middle">출력 상한은 코드가 건다</text>
+    <path class="d-line" d="M300,320 C336,320 336,356 302,356" marker-end="url(#ar-c)"/>
+    <line class="d-line" x1="170" y1="372" x2="170" y2="394" marker-end="url(#ar-c)"/>
+
+    <rect class="d-box" x="40" y="396" width="260" height="58" rx="8"/>
+    <text class="d-label" x="170" y="420" text-anchor="middle">줄 위치 찾기</text>
+    <text class="d-sub" x="170" y="440" text-anchor="middle">코드가 맞춘다 (실패할 때만 LLM)</text>
+    <line class="d-line" x1="170" y1="454" x2="170" y2="476" marker-end="url(#ar-c)"/>
+
+    <rect class="d-box t-key" x="40" y="478" width="260" height="62" rx="8"/>
+    <text class="d-label" x="170" y="502" text-anchor="middle">필터 (같은 LLM)</text>
+    <text class="d-sub" x="170" y="522" text-anchor="middle">diff 만 보고 틀린 코멘트를 지운다</text>
+    <line class="d-line" x1="170" y1="556" x2="170" y2="580" marker-end="url(#ar-c)"/>
+
+    <rect class="d-box" x="20" y="582" width="300" height="48" rx="8"/>
+    <text class="d-label" x="170" y="611" text-anchor="middle">줄 번호가 붙은 코멘트</text>
+  </svg>
+  <figcaption>v1.3.1 코드에서 그린 흐름이다. 색 있는 칸은 LLM 이 결정하고, 흰 칸은 코드가 결정한다. 도구 루프 옆의 화살표는 task_done 을 부를 때까지 루프가 반복된다는 뜻이다. 오른쪽 점선은 2026-08-25 에 들어온 그룹화로, 논문 실험에는 없던 단계다.</figcaption>
+</figure>
+<div class="toc">
+  <p class="toc-h">장</p>
+  <ul>
+    <li><span class="g"></span><a href="#p2">2 · 무엇인가</a><span class="f">누가 만들었고, 두 가지 쓰는 방식이 어떻게 다른가</span></li>
+    <li><span class="g"></span><a href="#p3">3 · 파일과 규칙</a><span class="f">LLM 이 아니라 코드가 리뷰 범위와 기준을 정하는 곳</span></li>
+    <li><span class="g"></span><a href="#p4">4 · 루프와 도구</a><span class="f">SubAgent 가 쓰는 도구 6개와 그 상한, 상한 하나가 실제로는 달랐던 일</span></li>
+    <li><span class="g"></span><a href="#p5">5 · 위치와 필터</a><span class="f">코멘트에 줄 번호를 붙이는 방법과 diff 만 보는 필터</span></li>
+    <li><span class="g"></span><a href="#p6">6 · 지금 버전</a><span class="f">v1.3.1 이후 바뀐 구조: 그룹화, 반복 라운드, 새 필터</span></li>
+    <li><span class="g"></span><a href="#p7">7 · 실험 결과</a><span class="f">여섯 모델에서 무엇이 얼마나 달랐는가</span></li>
+    <li><span class="g"></span><a href="#p8">8 · 한계</a><span class="f">실험이 재지 않은 것과 수치를 읽을 때 걸리는 조건</span></li>
+    <li><span class="g"></span><a href="#p9">9 · 출처</a><span class="f">고정한 버전과 읽은 범위</span></li>
+  </ul>
+</div>
+</section>
+
+<section class="slide" data-role="body" data-label="무엇인가">
+<h2>Alibaba 사내 리뷰 도구를 공개한 Go CLI 다</h2>
+<div class="explanation">
+  <p>README 에 따르면 이 도구는 Alibaba 그룹의 사내 공식 AI 코드 리뷰 도구에서 나왔다. 라이선스는 Apache-2.0 이고, 첫 릴리스 v1.0.0 은 2026-05-21 에 나왔다. 명령은 <code>ocr</code> 하나다. Git diff 를 읽어 바뀐 파일을 모델에게 보내고, 모델이 저장소를 도구로 찾아 읽은 뒤 줄 번호가 붙은 리뷰 코멘트를 낸다. 브랜치 범위, 커밋 하나, 아직 커밋하지 않은 변경을 모두 리뷰할 수 있다. diff 없이 파일 전체를 보는 <code>ocr scan</code> 도 있다. 개발자가 커밋 전에 로컬에서 돌릴 수도 있고, 저장소의 예제처럼 GitHub Actions 나 GitLab CI 에 붙여 PR 마다 돌릴 수도 있다. VS Code 와 IntelliJ 확장, 세션 기록을 보는 웹 뷰어도 있지만, 아래 장들은 CLI 가 리뷰하는 경로만 따라간다.</p>
+  <p>쓰는 방식은 둘이다. native 방식에서는 OCR 이 직접 모델을 부른다. 그래서 OpenAI 나 Anthropic 호환 API 키와 모델을 OCR 에 따로 설정해야 한다. delegation 방식에서는 OCR 이 리뷰할 파일과 규칙만 골라 주고, 실제 리뷰는 Claude Code 나 Codex 같은 호스트 에이전트의 모델이 한다. 이 방식은 2026-07-16 에 추가됐고, 논문 실험은 v1.3.1 의 native 방식만 쟀다. delegation 에서 리뷰하는 쪽은 논문의 비교 대상이었던 바로 그 에이전트라서, 7장의 수치를 그대로 기대할 수 없다.</p>
+</div>
+<table>
+  <thead><tr><th></th><th>native</th><th>delegation</th></tr></thead>
+  <tbody>
+    <tr><td>리뷰하는 모델</td><td>OCR 에 설정한 모델</td><td>호스트 에이전트의 모델</td></tr>
+    <tr><td>OCR 이 하는 일</td><td>파일 선택부터 필터까지 전부</td><td>파일 선택과 규칙 해석</td></tr>
+    <tr><td>따로 필요한 것</td><td>모델 API 설정</td><td>ocr CLI 만</td></tr>
+    <tr><td>논문 실험</td><td>v1.3.1 로 쟀다</td><td>재지 않았다</td></tr>
+  </tbody>
+</table>
+<details class="orig"><summary>원문</summary>
+  <p>README.md:45 <span class="q">“Open Code Review is an AI-powered code review CLI tool. It originated as Alibaba Group's internal official AI code review assistant”</span></p>
+  <p>README.md:47 <span class="q">“It reads Git diffs, sends changed files to a configurable LLM via an agent with tool-use capabilities, and generates structured review comments with line-level precision.”</span></p>
+  <p>PR #383 (2026-07-16): <span class="q">“Delegation mode requires no LLM configuration on the OCR side — AI coding agents use their own intelligence while OCR provides deterministic file selection and rule resolution”</span></p>
+</details>
+</section>
+
+<section class="slide" data-role="mechanism" data-label="파일과 규칙">
+<h2>어떤 파일을 어떤 기준으로 볼지는 코드가 정한다</h2>
+<div class="explanation">
+  <p>v1.3.1 코드를 보면, 범용 에이전트에게 "이 PR 을 리뷰해" 라고 맡길 때 모델이 정하던 두 가지를 코드가 대신 정한다. 하나는 어떤 파일을 볼지, 다른 하나는 그 파일을 무엇을 기준으로 볼지다. 저자들은 이렇게 해서 같은 PR 이면 늘 같은 파일과 같은 기준이 나온다고 설명한다.</p>
+  <p>파일은 다음 순서로 걸러진다. 앞 단계에서 빠진 파일은 뒤 단계로 가지 않는다.</p>
+</div>
+<ol>
+  <li>바이너리 파일을 뺀다.</li>
+  <li>설정의 exclude 에 걸리는 파일을 뺀다.</li>
+  <li>지원 확장자 목록에 없는 파일을 뺀다.</li>
+  <li>설정의 include 에 걸리는 파일은 5단계의 기본 제외 패턴을 건너뛴다. 6단계의 크기 제한은 그대로 받는다. include 는 허용 목록이 아니라서, 걸리지 않은 파일도 다음 단계로 간다.</li>
+  <li>기본 제외 패턴에 걸리면 뺀다. <code>*_test.go</code>, <code>*.spec.ts</code>, <code>*Test.java</code> 같은 테스트 파일이다. 그래서 따로 설정하지 않으면 테스트 코드는 리뷰하지 않는다.</li>
+  <li>diff 하나가 입력 한도의 80% 를 넘으면 뺀다. v1.3.1 의 입력 한도는 58,888 토큰이다.</li>
+</ol>
+<div class="explanation">
+  <p>남은 파일마다 규칙 문서를 하나 고른다. 규칙은 "이 종류의 파일에서 무엇을 확인하라" 는 자연어 체크리스트다. 아래 네 층을 위에서부터 보고, 각 층 안에서는 처음 맞는 경로 패턴을 쓴다.</p>
+</div>
+<table>
+  <thead><tr><th>층</th><th>어디서 오나</th><th>비고</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>실행할 때 <code>--rule</code> 로 준 파일</td><td>가장 먼저 본다</td></tr>
+    <tr><td>2</td><td>저장소의 <code>.opencodereview/rule.json</code></td><td>프로젝트 규칙</td></tr>
+    <tr><td>3</td><td>홈의 <code>~/.opencodereview/rule.json</code></td><td>사용자 전역 규칙</td></tr>
+    <tr><td>4</td><td>내장 규칙</td><td>v1.3.1 에는 Java, Kotlin, TS/JS, Rust, C, C++, ArkTS, properties, 빌드 파일, mapper XML, JSON, YAML 규칙이 있다</td></tr>
+  </tbody>
+</table>
+<div class="explanation">
+  <p>v1.3.1 의 내장 규칙에는 Python, Go, PHP, C# 전용 문서가 없어서, 이 언어들은 기본 규칙으로 리뷰된다. 평가에 쓴 AACR-Bench 의 10개 언어에 이 넷이 들어 있다. 논문은 언어별 결과를 내지 않아서, 전용 규칙이 없는 언어에서 성능이 낮았는지는 알 수 없다. 지금 버전에는 python.md, go.md, php.md, csharp.md 가 모두 들어와 있다.</p>
+  <p>규칙까지 고르면 파일마다 SubAgent 를 하나씩 띄운다. 기본으로 8개까지 동시에 돈다. SubAgent 는 프롬프트로 네 가지를 받는다.</p>
+</div>
+<ul>
+  <li>그 파일의 diff</li>
+  <li>고른 규칙</li>
+  <li>함께 바뀐 다른 파일의 목록</li>
+  <li>사용자가 준 배경 설명</li>
+</ul>
+<div class="explanation">
+  <p>바뀐 줄이 50줄 이상이면, 본 루프 전에 모델을 한 번 더 불러 검토 계획을 받는다. 논문의 개요 그림에는 이 plan 단계가 그려져 있지만, 본문 설명에는 없다.</p>
+</div>
+<details class="orig"><summary>원문</summary>
+  <p>internal/config/rules/system_rules.go:244 (v1.3.1) <span class="q">“// NewResolver builds a Resolver with the following priority: //  1. Custom rule file specified via --rule flag (first match wins) //  2. Project-local .opencodereview/rule.json (first match wins)”</span></p>
+  <p>internal/agent/agent.go:521 (v1.3.1) <span class="q">“// Phase 1: Plan (skip when changes are below threshold)”</span></p>
+  <p>논문 §3.2.3: <span class="q">“Additionally, (6) files whose diff content exceeds $80\%$ of the model's context window are filtered to avoid context saturation.”</span></p>
+</details>
+</section>
+
+<section class="slide" data-role="mechanism" data-label="루프와 도구">
+<h2>SubAgent 는 출력에 상한이 걸린 도구 6개만 쓴다</h2>
+<div class="explanation">
+  <p>SubAgent 는 ReAct 루프를 돈다. 모델이 도구를 부르면 코드가 실행해서 결과를 대화에 붙이고, 모델은 다음 도구를 고른다. 모델이 task_done 을 부르거나 요청이 30번에 이르면 끝난다. 모델이 도구를 불렀지만 결과가 하나도 나오지 않은 라운드가 세 번 이어져도 끝난다. 도구를 아예 부르지 않은 응답에는 다시 해 보라는 안내만 붙이고 계속 돈다. 대화가 입력 한도의 60% 를 넘으면 백그라운드에서 요약을 시작하고, 80% 를 넘으면 그 자리에서 가운데 구간을 요약으로 바꾼다. 처음 두 메시지(시스템 프롬프트와 첫 요청)와 최근 라운드는 그대로 둔다.</p>
+  <p>저자들은 범용 bash 대신 리뷰에 필요한 도구만 주고, 도구마다 출력을 제한해서 컨텍스트가 불어나는 것을 막는다고 설명한다. 아래 표가 그 도구들이다.</p>
+</div>
+<table>
+  <thead><tr><th>도구</th><th>하는 일</th><th>논문이 적은 상한</th><th>v1.3.1 코드</th></tr></thead>
+  <tbody>
+    <tr><td>file_read</td><td>파일을 줄 범위로 읽는다</td><td>한 번에 500줄</td><td>같다</td></tr>
+    <tr><td>file_find</td><td>이름으로 파일을 찾는다</td><td>100개</td><td>같다</td></tr>
+    <tr><td>code_search</td><td>저장소에서 글자를 찾는다</td><td>100개, 10초</td><td>100개가 파일마다 걸린다</td></tr>
+    <tr><td>file_read_diff</td><td>다른 변경 파일의 diff 를 본다</td><td>미리 계산한 diff</td><td>같다</td></tr>
+    <tr><td>code_comment</td><td>코멘트를 남긴다</td><td>비동기로 모은다</td><td>같다</td></tr>
+    <tr><td>task_done</td><td>끝을 알린다</td><td>루프 종료</td><td>같다</td></tr>
+  </tbody>
+</table>
+<div class="explanation">
+  <p>code_search 는 git grep 에 <code>--max-count 100</code> 을 넘긴다. 그런데 git grep 의 이 옵션은 파일마다 100개로 제한한다. v1.3.1 은 받은 줄을 모두 모델에게 넘기므로, 일치하는 파일이 많으면 결과가 100개를 넘는다. v1.3.1 과 같은 인자로 git grep 을 직접 돌려 확인했다.</p>
+</div>
+<pre><span class="c"># v1.3.1 code_search 와 같은 인자. 80줄씩 일치하는 파일 3개 (git 2.56.0)</span>
+$ git grep --no-index -i -F -n --no-color --max-count 100 -e callFoo -- searchdemo | wc -l
+240</pre>
+<div class="explanation">
+  <p>v1.3.1 은 결과가 100줄 이상이면 "처음 100개만 보여 준다" 는 안내를 붙이는데, 실제로는 하나도 자르지 않는다. 그래서 위와 같은 경우 모델은 이 안내와 240줄을 함께 받았을 것이다. 이 대목은 코드를 읽고 추론했다. 전체 결과를 100개로 자르는 수정은 2026-09-17 커밋으로 들어왔다. 논문이 나온 8월보다 뒤라서, 논문이 내세운 "출력 상한이 있는 도구" 가운데 이 하나는 평가 당시 파일당 상한이었다.</p>
+</div>
+<details class="orig"><summary>원문</summary>
+  <p>논문 Table 2: <span class="q">“\texttt{code\_search} &amp; Search for text patterns across the repository &amp; Max 100 matches, 10s timeout \\”</span></p>
+  <p>internal/tool/code_search.go:65 (v1.3.1) <span class="q">“cmdArgs = append(cmdArgs, "--max-count", fmt.Sprintf("%d", gitGrepMaxCount))”</span></p>
+  <p>internal/tool/code_search.go:146 (v1.3.1) <span class="q">“sb.WriteString(fmt.Sprintf("Note: The results have been truncated. Only showing first %d results.\n", gitGrepMaxCount))”</span></p>
+  <p>internal/tool/code_search.go:104 (지금 버전) <span class="q">“// git grep limits matches per file. Fetch one extra to distinguish an exact limit from truncated results, then enforce the global limit below.”</span></p>
+  <p>커밋 f6f0f79 (2026-09-17): <span class="q">“fix(tool): enforce the global code search result limit (#1306)”</span></p>
+  <p>internal/<wbr>config/<wbr>template/<wbr>task_template.json:55 (v1.3.1) <span class="q">“"MAX_TOOL_REQUEST_TIMES": 30,”</span></p>
+</details>
+</section>
+
+<section class="slide" data-role="mechanism" data-label="위치와 필터">
+<h2>줄 번호는 코드가 맞추고, 틀린 코멘트는 diff 만 보는 같은 모델이 지운다</h2>
+<div class="explanation">
+  <p>모델은 code_comment 를 부를 때 줄 번호가 아니라 문제 되는 코드 조각을 함께 보낸다. 코드는 이 조각을 diff 와 파일에서 찾아 줄 번호를 붙인다. 모델이 적은 줄 번호는 자주 틀리기 때문이다. 찾는 순서는 아래와 같고, 앞 단계에서 찾으면 멈춘다.</p>
+</div>
+<div class="board" data-cols="1|2|3|4" aria-label="코멘트의 줄 번호를 찾는 순서. diff hunk 의 새 쪽에서 찾고, 없으면 옛 쪽, 그래도 없으면 새 파일 전체에서 찾는다. 셋 다 실패하면 LLM 에게 코드 조각을 다시 뽑게 한 뒤 다시 맞춘다">
+  <div class="card" id="l1" data-col="1"><b>① hunk 새 쪽</b><p>추가된 줄과 문맥 줄에서 조각을 연속으로 맞춘다</p></div>
+  <div class="card" id="l2" data-col="2"><b>② hunk 옛 쪽</b><p>지워진 줄과 문맥 줄에서 맞춘다</p></div>
+  <div class="card" id="l3" data-col="3"><b>③ 새 파일 전체</b><p>diff 밖의 바뀌지 않은 줄을 가리킨 경우</p></div>
+  <div class="card t-key" id="l4" data-col="4"><b>④ LLM 재배치</b><p>모델이 조각을 다시 뽑고 같은 방식으로 맞춘다</p></div>
+  <span class="edge" data-from="l1" data-to="l2"></span>
+  <span class="edge" data-from="l2" data-to="l3"></span>
+  <span class="edge" data-from="l3" data-to="l4"></span>
+</div>
+<div class="explanation">
+  <p>①~③ 은 앞뒤 공백과 diff 의 +, - 표시만 지우고 글자가 똑같은지 본다. 비슷한 정도로는 맞았다고 하지 않는다. 넷 다 실패해도 코멘트는 버려지지 않고 줄 번호 0 으로 남는다.</p>
+  <p>루프가 끝나면 필터가 한 번 돈다. 논문은 이것을 Independent Reflection 이라 부른다. 필터는 리뷰한 모델과 같은 모델을 부르지만, 그 파일의 diff 와 코멘트 목록만 넘긴다. SubAgent 가 도구로 읽은 다른 파일은 보지 못한다. 프롬프트는 "증명하지 말고 반증하라" 고 지시한다. diff 안에 코멘트를 정면으로 반박하는 줄이 있을 때만 지우고, diff 밖의 사정에 기대는 코멘트는 의심스러워도 남긴다. 필터는 코멘트를 지우기만 하고 새로 만들지는 않는다. 저자들은 같은 모델이라도 보는 정보를 줄이면 확증 편향을 피할 수 있다고 주장한다.</p>
+  <p>v1.3.1 의 필터는 지울 코멘트 id 를 JSON 배열로만 받는다. 응답이 JSON 으로 읽히지 않거나 호출이 실패하면 아무것도 지우지 않는다(논문은 recall 을 지키려는 선택이라고 설명한다). 2026-08-15 에 병합된 PR #295 는 GLM-5.2 가 이 단계에서 JSON 앞에 설명 글을 붙여 낼 수 있다고 적었다. 그런 응답이 나오면 v1.3.1 필터는 그 파일에서 하나도 지우지 않는다. README 의 벤치마크 그림에는 v1.3.1 로 GLM-5.2 를 돌린 행(F1 21.30%, precision 32.30%)이 있지만, 그 실행에서 필터가 몇 번 실패했는지는 알 수 없다. 논문에도 필터가 지운 개수는 없다.</p>
+</div>
+<details class="orig"><summary>원문</summary>
+  <p>internal/diff/resolver.go:66 (v1.3.1) <span class="q">“if resolveFromHunk(d, cm) { return true } return resolveFromFileContent(d, cm)”</span></p>
+  <p>internal/agent/agent.go:1059 (v1.3.1) <span class="q">“if !diff.ResolveComment(cm, d) &amp;&amp; a.args.Template.ReLocationTask != nil {”</span></p>
+  <p>internal/<wbr>config/<wbr>template/<wbr>task_template.json:49 REVIEW_FILTER_TASK (v1.3.1) <span class="q">“**Core principle: You need to falsify, not verify.**”</span></p>
+  <p>논문 §3.4.1: <span class="q">“unlike the SubAgent, which had access to the full repository via tools, the reflector sees only the diff.”</span></p>
+  <p>논문 §3.4.3: <span class="q">“If the LLM's response cannot be parsed, the module fails open: all comments are retained, prioritizing recall over precision in the failure case.”</span></p>
+  <p>internal/agent/agent.go:678 (v1.3.1) <span class="q">“if err := json.Unmarshal([]byte(raw), &amp;ids); err != nil {”</span></p>
+  <p>PR #295: <span class="q">“At review filter stage, LLM(test GLM5.2) may return natural language content such as:”</span></p>
+</details>
+</section>
+
+<section class="slide" data-role="body" data-label="지금 버전">
+<h2>지금 버전에서는 함께 볼 파일을 LLM 이 묶는다</h2>
+<div class="explanation">
+  <p>v1.3.1 은 2026-06-10 에 나왔고, 지금 main 은 12월 초의 v1.14.9 다음이다. 그 반년 사이 버전 번호가 v1.3 에서 v1.14 까지 올랐다. 두 버전의 코드를 나란히 읽으면 구조가 바뀐 곳은 아래 표와 같다. 논문에는 이 비교가 없다.</p>
+</div>
+<table>
+  <thead><tr><th></th><th>v1.3.1 (논문이 평가)</th><th>지금 main</th></tr></thead>
+  <tbody>
+    <tr><td>SubAgent 단위</td><td>파일 하나</td><td>파일이 4개 이상이면 LLM 이 정한 묶음(최대 10개). 4개 미만이면 200줄 미만일 때 한 묶음, 200줄 이상일 때 파일 하나씩</td></tr>
+    <tr><td>리뷰 라운드</td><td>한 번</td><td>기본 최대 두 번. 두 번째는 plan 없이 첫 결과를 넣고 다시 보고, 첫 라운드가 새 지적을 못 냈으면 건너뛴다</td></tr>
+    <tr><td>루프 상한</td><td>30번</td><td>100번</td></tr>
+    <tr><td>입력 한도</td><td>58,888 토큰</td><td>200,000 토큰</td></tr>
+    <tr><td>필터</td><td>JSON 배열로 답한다</td><td>도구 둘 중 하나를 부른다. 메모리 안전, 동시성, 동작 변화 같은 주제는 절대 지우지 않는다</td></tr>
+    <tr><td>code_search 상한</td><td>파일마다 100개</td><td>전체 100개</td></tr>
+    <tr><td>delegation 방식</td><td>없다</td><td>있다</td></tr>
+  </tbody>
+</table>
+<div class="explanation">
+  <p>가장 큰 변화는 그룹화다. 메인테이너는 2026-08-25 에 이것을 넣으면서 "파일별 리뷰는 파일 사이의 불일치를 놓친다" 고 이유를 적었다. 예를 들어 인터페이스를 바꾸고 호출하는 쪽을 고치지 않은 경우다. 논문은 파일 단위 분할을 응집과 효율 사이의 답으로 내세웠는데, 같은 팀이 그 직후에 이 단위를 바꾼 셈이다. 그 PR 의 "벤치마크로 recall 회복 확인" 항목은 체크되지 않은 채 병합됐다.</p>
+  <p>결정성의 범위도 달라졌다. 어떤 파일을 리뷰할지와 어떤 규칙을 쓸지는 지금도 코드가 정한다. 하지만 어떤 파일들을 한 대화에서 함께 볼지는 파일이 4개 이상이면 다시 LLM 이 정한다. 그룹화 호출이 실패하면 파일별 리뷰로 돌아간다.</p>
+</div>
+<details class="orig"><summary>원문</summary>
+  <p>internal/config/template/template.go:130 (지금 버전) <span class="q">“func (t Template) GroupingPlan(fileCount int, totalChanged int64) GroupingStrategy { if t.GroupingMinFiles &lt;= 0 || fileCount &gt;= t.GroupingMinFiles { return GroupingViaLLM }”</span></p>
+  <p>internal/<wbr>config/<wbr>template/<wbr>task_template.json:43 (지금 버전) <span class="q">“"GROUPING_MIN_FILES": 4, "GROUPING_BUNDLE_LINE_THRESHOLD": 200,”</span></p>
+  <p>internal/config/template/effort.go:35 (지금 버전) <span class="q">“EffortLow:    {MaxReviewRounds: 1}, EffortMedium: {MaxReviewRounds: 2}, EffortHigh:   {MaxReviewRounds: 3},”</span></p>
+  <p>internal/<wbr>config/<wbr>template/<wbr>task_template.json:40 (지금 버전) <span class="q">“"MAX_TOOL_REQUEST_TIMES": 100,”</span></p>
+  <p>internal/<wbr>config/<wbr>template/<wbr>prompts/<wbr>review_filter_task_user.md:33 (지금 버전) <span class="q">“These are vetoes, applied before you judge correctness at all. Whatever you conclude about the comment, approve it if its subject is:”</span></p>
+  <p>PR #808 Motivation: <span class="q">“Per-file review misses cross-file inconsistencies (e.g., interface change without updating callers).”</span> Test plan: <span class="q">“- [ ] Run evaluation benchmark to confirm recall recovery”</span></p>
+</details>
+</section>
+
+<section class="slide" data-role="result" data-label="실험 결과">
+<h2>Claude Code 보다 적게, 더 정확하게 지적했고 재현율은 낮았다</h2>
+<div class="explanation">
+  <p>저자들은 AACR-Bench 로 평가했다. 50개 오픈소스 저장소의 실제 PR 200개에, 10개 언어에 걸친 정답 코멘트 1,505개가 있다. 생성한 코멘트가 정답과 줄 범위가 겹치고 같은 문제를 말하는지는 LLM judge(Qwen3-235B)가 판정한다. 그 결과로 정밀도와 재현율, 둘의 조화평균인 SEM-F1 을 낸다. 비교 대상은 Claude Code 의 /code-review 와 Codex 의 /review 이고, 같은 모델을 각각 붙여 돌렸다.</p>
+  <p>아래 그림에서 선 하나는 같은 모델을 두 시스템에 붙인 한 쌍이다. Claude Code 와의 다섯 쌍은 모두 오른쪽 아래로 간다. OpenCodeReview 쪽이 정밀도는 높고 재현율은 낮다는 뜻이다. Codex 와의 한 쌍만 위로 간다.</p>
+</div>
+<figure class="plot" aria-label="같은 모델끼리 이은 정밀도와 재현율. Claude Code 다섯 쌍은 OpenCodeReview 쪽에서 정밀도가 오르고 재현율이 내려간다. Codex 와의 GPT-5.5 쌍은 정밀도가 조금 오르고 재현율이 크게 오른다">
+  <p class="fig-title">같은 모델에서 비교 대상 → OpenCodeReview 로 옮길 때의 정밀도와 재현율</p>
+  <p class="fig-sub">가로축은 정밀도, 세로축은 재현율. 선마다 왼쪽 끝이 비교 대상, 오른쪽 끝이 OpenCodeReview 다</p>
+  <table class="plot-data" data-series="0" data-x="2" data-y="3" data-emph="GPT-5.5">
+    <thead><tr><th>모델</th><th>시스템</th><th>정밀도</th><th>재현율</th></tr></thead>
+    <tbody>
+      <tr><td>Claude-4.6-Opus</td><td>Claude Code</td><td>7.23%</td><td>28.90%</td></tr>
+      <tr><td>Claude-4.6-Opus</td><td>OpenCodeReview</td><td>33.90%</td><td>20.00%</td></tr>
+      <tr><td>Qwen3.7-Max</td><td>Claude Code</td><td>8.23%</td><td>23.37%</td></tr>
+      <tr><td>Qwen3.7-Max</td><td>OpenCodeReview</td><td>25.20%</td><td>18.30%</td></tr>
+      <tr><td>GLM-5.1</td><td>Claude Code</td><td>8.37%</td><td>20.80%</td></tr>
+      <tr><td>GLM-5.1</td><td>OpenCodeReview</td><td>28.90%</td><td>15.70%</td></tr>
+      <tr><td>Deepseek-V4-Pro</td><td>Claude Code</td><td>8.27%</td><td>16.13%</td></tr>
+      <tr><td>Deepseek-V4-Pro</td><td>OpenCodeReview</td><td>30.60%</td><td>12.70%</td></tr>
+      <tr><td>Claude-4.8-Opus</td><td>Claude Code</td><td>15.93%</td><td>12.70%</td></tr>
+      <tr><td>Claude-4.8-Opus</td><td>OpenCodeReview</td><td>37.80%</td><td>11.70%</td></tr>
+      <tr><td>GPT-5.5</td><td>Codex</td><td>27.82%</td><td>4.92%</td></tr>
+      <tr><td>GPT-5.5</td><td>OpenCodeReview</td><td>32.10%</td><td>15.50%</td></tr>
+    </tbody>
+  </table>
+  <figcaption>논문 Table 3 의 값이다. 논문 Figure 3 도 같은 점을 찍지만, 같은 모델끼리 잇는 선은 원문에 없다. 강조한 선이 Codex 와의 GPT-5.5 쌍이고, 나머지 다섯은 Claude Code 와의 쌍이다.</figcaption>
+</figure>
+<div class="explanation">
+  <p>Claude Code 는 모델에 따라 PR 200개에 코멘트를 1,200~5,980개 냈고, OpenCodeReview 는 465~1,096개를 냈다. 정밀도는 OpenCodeReview 가 25.2~37.8%, Claude Code 가 7.2~15.9% 였다. 그래서 SEM-F1 은 여섯 쌍 모두 OpenCodeReview 가 높다. 재현율은 Claude Code 다섯 쌍 모두에서 OpenCodeReview 가 낮다. README 는 이것을 정밀도를 택한 의도적 절충이라고 인정하지만, 논문 본문은 "이슈의 폭을 희생하지 않았다" 고 쓴다.</p>
+  <p>Codex 와의 비교는 성격이 다르다. GPT-5.5 를 붙인 Codex 는 코멘트를 266개만 냈고 정밀도는 27.8% 로 OpenCodeReview 와 비슷했다. 차이는 재현율(4.9% 대 15.5%)에서 났고, 토큰도 비슷했다.</p>
+  <p>아래 배수는 Table 3 에서 계산한 것이다. 논문이 말하는 "SEM-F1 1.3~2.2배, 토큰 5~15배" 는 Claude Code 다섯 쌍의 범위이고, Codex 와는 따로 2.5배라고 적었다. 모델별로 보면 격차가 많이 달라진다. Claude-4.8-Opus 에서는 Claude Code 의 정밀도가 15.9% 로 올라서, F1 차이가 1.27배로 줄어든다.</p>
+</div>
+<table>
+  <thead><tr><th>모델</th><th>SEM-F1 % OCR / 비교</th><th>F1 배수</th><th>토큰 비교 / OCR</th><th>토큰 배수</th></tr></thead>
+  <tbody>
+    <tr><td>Claude-4.6-Opus</td><td>25.10 / 11.57</td><td>2.17배</td><td>5,664K / 385K</td><td>14.7배</td></tr>
+    <tr><td>Qwen3.7-Max</td><td>21.20 / 12.17</td><td>1.74배</td><td>5,153K / 625K</td><td>8.2배</td></tr>
+    <tr><td>GLM-5.1</td><td>20.40 / 11.93</td><td>1.71배</td><td>4,038K / 743K</td><td>5.4배</td></tr>
+    <tr><td>Deepseek-V4-Pro</td><td>17.90 / 10.93</td><td>1.64배</td><td>5,450K / 394K</td><td>13.8배</td></tr>
+    <tr><td>Claude-4.8-Opus</td><td>17.90 / 14.13</td><td>1.27배</td><td>2,062K / 352K</td><td>5.9배</td></tr>
+    <tr><td>GPT-5.5 (Codex)</td><td>21.00 / 8.36</td><td>2.51배</td><td>525K / 422K</td><td>1.2배</td></tr>
+  </tbody>
+</table>
+<details class="orig"><summary>원문</summary>
+  <p>논문 Table 3: <span class="q">“\multirow{2}{*}{Claude-4.6-Opus} &amp; OpenCodeReview &amp; \textbf{25.10\%} &amp; \textbf{33.90\%} &amp; 301/889 &amp; 20.00\% &amp; 301/1505 &amp; \textbf{385K} &amp; \textbf{1m23s} \\”</span> <span class="q">“&amp; Claude Code &amp; 11.57\% &amp; 7.23\% &amp; 435/5980 &amp; \textbf{28.90\%} &amp; 435/1505 &amp; 5{,}664K &amp; 13m06s \\”</span></p>
+  <p>논문 §4.4: <span class="q">“Codex occupies a third regime: very low recall (5\%) with moderate precision (28\%), suggesting that it generates few but relatively accurate comments”</span></p>
+  <p>README.md:55 <span class="q">“Note that its Recall is lower than general-purpose agents — a deliberate trade-off favoring precision over noise.”</span></p>
+  <p>논문 §4.2: <span class="q">“\OCR's independent reflection module suppresses this behavior: by filtering comments that are directly contradicted by diff evidence, it maintains high precision without sacrificing issue breadth.”</span></p>
+</details>
+</section>
+
+<section class="slide" data-role="critique" data-label="한계">
+<h2>정확도가 어디서 왔는지, 결과가 덜 흔들리는지는 재지 않았다</h2>
+<p class="lead">7장의 표는 같은 모델에서 Claude Code 보다 적고 정확한 코멘트를 적은 토큰으로 냈다는 것까지 보여 준다. 아래 처음 네 항목은 논문의 핵심 주장과 직접 걸린다. 논문이 스스로 인정한 한계는 비교 대상이 둘뿐이라는 점과 SEM-F1 이 코멘트의 실제 쓸모를 다 담지 못한다는 점이고, 나머지는 논문과 코드를 읽고 내린 판단이다.</p>
+<ul class="points">
+  <li><b>어느 장치가 정밀도를 올렸는지 모른다</b>논문은 높은 정밀도를 필터 덕이라고 쓰지만 필터를 끈 실험이 없다. v1.3.1 에는 규칙, plan, 도구 제한, 줄 위치 찾기가 모두 함께 들어 있다. 필터를 끄거나 바꿔 쓸 생각이라면 직접 켜고 끈 결과를 비교해 봐야 한다.</li>
+  <li><b>결정성은 측정하지 않았다</b>제목이 "Determinism over Non-Determinism" 인데, 같은 PR 을 여러 번 돌려 결과가 얼마나 달라지는지는 재지 않았다. 다섯 번 돌린 것은 judge 뿐이다.</li>
+  <li><b>파일을 넘나드는 문제를 더 찾는지 모른다</b>AACR-Bench 정답 1,505개는 diff 만 보면 되는 것 754개, 파일 전체가 필요한 것 518개, 저장소 맥락이 필요한 것 233개로 나뉜다. 논문은 이 구분별 결과를 내지 않았다. 그래서 "깊은 이슈" 를 찾는다는 주장은 확인되지 않는다.</li>
+  <li><b>토큰을 어떻게 셌는지 모른다</b>README 의 벤치마크 그림은 같은 행을 입력과 출력으로 나눠 보여 준다. Claude-4.6-Opus 에서 OCR 385K 중 입력이 375K, Claude Code 5,664K 중 입력이 5,603K 다. v1.3.1 코드는 Anthropic API 를 쓸 때 캐시 읽기와 쓰기 토큰을 입력 토큰에 더해 센다. 벤치마크가 이 값을 그대로 썼는지, Claude Code 쪽 토큰은 어떻게 셌는지는 논문과 README 어디에도 없다. 캐시 단가가 낮은 API 라면 실제 비용 차이는 토큰 배수보다 작을 수 있다.</li>
+  <li><b>벤치마크 저자와 OCR 저자가 많이 겹친다</b>AACR-Bench 저자 14명 가운데 5명이 OCR 논문에도 이름을 올렸다. AACR-Bench 의 1저자와 교신저자 두 명이 모두 그 5명에 들고, 그중 Zhengfeng Li 는 OCR 논문의 1저자다. 정답 1,505개 중 1,114개는 모델이 만든 후보를 사람이 검증한 것인데, 그 후보는 "사내 리뷰 시스템" 과 Claude Code 로 만들었다. 그 사내 시스템이 OCR 의 전신인지는 어디에도 적혀 있지 않다. 정답과 말투가 비슷한 시스템이 매칭에서 유리할 수 있는 구조다.</li>
+  <li><b>줄 범위가 겹쳐야 맞은 것으로 친다</b>OCR 은 줄 번호를 맞추는 단계를 따로 둔다. 반면 Claude Code 의 출력을 어떻게 줄 단위 코멘트로 바꿨는지는 논문에 없다.</li>
+  <li><b>본문과 표가 다르다</b>본문은 Claude Code 가 코멘트 4,580개를 냈다고 쓰지만, 같은 행의 표 값은 5,980개다.</li>
+  <li><b>지금 버전은 다시 재지 않았다</b>6장의 변경 뒤로 같은 조건에서 다시 잰 결과는 없다. README 그림에 v1.8.7 을 Qwen3.8-Max 로 돌린 한 행(F1 23.00%, 정밀도 33.90%)이 더 있지만, 모델이 달라서 v1.3.1 과 견줄 수 없고, 그 버전도 그룹화 이전이다. 도입을 판단하려면 자기 저장소의 PR 몇 개로 지금 버전을 직접 돌려 보는 편이 낫다.</li>
+  <li><b>비교 대상이 좁다</b>범용 에이전트의 내장 리뷰 명령 두 개만 비교했고, 모델을 한 번 부르는 단순한 리뷰어 같은 기준선이 없다. 참고로 AACR-Bench 논문에서는 도구 없이 diff hunk 마다 모델을 부른 GLM-4.7 이 F1 16.03% 를 냈다. 모델이 달라서 바로 비교할 수는 없다.</li>
+</ul>
+<details class="orig"><summary>원문</summary>
+  <p>논문 §4.4: <span class="q">“\OCR's favorable position in this trade-off is a direct consequence of the independent reflection module.”</span></p>
+  <p>논문 §6: <span class="q">“To mitigate evaluator non-determinism, we run the judge five times per configuration and report the mean metrics as the final results.”</span></p>
+  <p>AACR-Bench Table 1: <span class="q">“Repo  &amp; Review comments that require repository-wide context, including PR metadata and the contents of other files in the code base &amp; 233 \\”</span></p>
+  <p>AACR-Bench §3.2: <span class="q">“Review comments were generated in parallel through two heterogeneous frameworks: an internal review system and the open-source agent, Claude Code.”</span> <span class="q">“This step yielded a total of 1,505 review comments, including 391 augmented from original reviews and 1,114 augmented by LLMs and human experts”</span></p>
+  <p>AACR-Bench 부록 B.1: <span class="q">“A generated review comment is considered Line Correct if its line range overlaps with that of a review comment in the ground truth.”</span></p>
+  <p>논문 §4.2: <span class="q">“Claude Code achieves its highest recall (28.90\%) by generating a large volume of comments---4{,}580 across 200 PRs, compared to 465--1{,}096 for \OCR”</span></p>
+  <p>internal/llm/client.go:724 (v1.3.1) <span class="q">“PromptTokens:     u.InputTokens + u.CacheReadInputTokens + u.CacheCreationInputTokens,”</span></p>
+  <p>AACR-Bench Table 3: <span class="q">“&amp; GLM-4.7           &amp; \cc{34}{0.8573} &amp; \cc{58}{27.57} &amp; \cc{28}{11.30} &amp; \cc{99}{16.03} \\”</span></p>
+</details>
+</section>
+
+<section class="slide" data-role="sources" data-label="출처">
+<h2>출처</h2>
+<ol>
+  <li id="s-r1"><a href="https://github.com/alibaba/open-code-review/tree/22cfc246eec3436e19716c3f2af8a3d7a4bbbf38">alibaba/open-code-review, main 22cfc24</a>. Alibaba 의 OpenCodeReview 팀, 2026-12-04 커밋. README, 아키텍처 문서, 그룹화·필터·도구·템플릿 코드를 읽었다.</li>
+  <li id="s-r2"><a href="https://github.com/alibaba/open-code-review/tree/7fcb9db6a3bb6b3be62782f30f38e4735c6dadc2">alibaba/open-code-review, v1.3.1 (7fcb9db)</a>. 2026-06-10 배포, 논문이 평가한 버전. agent.go 전체와 도구, 줄 위치, 규칙, 템플릿을 읽었다.</li>
+  <li id="s-p1"><a href="https://arxiv.org/abs/2608.09290v2">OpenCodeReview: Determinism over Non-Determinism for Cost-Effective Agent-Based Code Review</a>. Zhengfeng Li 외, Alibaba Group 과 난징대·베이징대, arXiv 2608.09290v2. 전체를 읽었다.</li>
+  <li id="s-p2"><a href="https://arxiv.org/abs/2601.19494v3">AACR-Bench: Evaluating Automatic Code Review with Holistic Repository-Level Context</a>. 난징대, Southern Cross University, Alibaba 연구진, arXiv 2601.19494v3. 데이터셋 구성, 평가 설정, 매칭 방식만 읽었다.</li>
+  <li id="s-w1"><a href="https://github.com/alibaba/open-code-review/pull/808">PR #808 group semantically related files</a>. 메인테이너, 2026-08-25 병합. 그룹화를 넣은 이유.</li>
+  <li id="s-w3"><a href="https://github.com/alibaba/open-code-review/pull/1306">PR #1306 enforce the global code search result limit</a>. 2026-09-17. 검색 전체 상한.</li>
+  <li id="s-w4"><a href="https://github.com/alibaba/open-code-review/pull/295">PR #295 review filter 출력</a>. 필터 단계의 자연어 응답 문제.</li>
+  <li id="s-w5"><a href="https://github.com/alibaba/open-code-review/pull/383">PR #383 delegation mode</a>. 2026-07-16 병합.</li>
+  <li id="s-w2"><a href="https://github.com/alibaba/open-code-review/releases">GitHub 릴리스 목록</a>. 버전별 배포 날짜.</li>
+</ol>
+<div class="explanation">
+  <p>main 의 1,352개 파일 가운데 리뷰 경로에 있는 파일만 열었다. IDE 확장(extensions/), ACP 서버(acp/), 웹 뷰어, 텔레메트리, 웹사이트 문서는 열지 않았으므로, 이 글의 설명은 CLI 의 리뷰 경로에 한정된다. OCR 자체는 빌드하거나 실행하지 않았다. 실행한 것은 4장의 git grep 하나다. 사용자 평판과 다른 리뷰 도구와의 비교는 요청에 없어서 모으지 않았다.</p>
+</div>
+</section>
+
+
+</main>
+<script>
+/* board 셸 스크립트
+   board : data-cols/data-lanes 와 상자의 data-col/data-lane → CSS grid. .edge → 꺾은선 화살표
+   plot  : table.plot-data → 그 자리 너비로 그린 SVG(선) 또는 막대. 표는 데이터로 남는다
+   좁은 화면(≤760px): 판은 읽는 순서대로 한 줄, 화살표는 상자 안의 글줄
+   목차  : 장에서 만든 rail(≥1400px)과 sheet(그보다 좁을 때 위 막대의 목차 단추), 위 막대의 지금 장·이전/다음·읽은 만큼
+   스스로 검사: 상자를 지나는 화살표, 겹친 글, 넘친 글, 없는 칸 → window.__layout.warnings
+   render.mjs 는 window.__layout.done 이 true 가 된 뒤 warnings 를 읽는다 */
+(function () {
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var list = function (s) { return (s || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean); };
+  var narrow = function () { return window.matchMedia('(max-width: 760px)').matches; };
+  var NS = 'http://www.w3.org/2000/svg';
+  var warnings = [];
+  window.__layout = { warnings: warnings, done: false };
+  var warn = function (where, msg) { var w = where + ': ' + msg; if (warnings.indexOf(w) < 0) warnings.push(w); };
+  var titleOf = function (el) { return ((el.querySelector(':scope > b') || el).textContent || '').replace(/\s+/g, ' ').trim(); };
+  // 그림의 값: [약|~] [+|-] [$] 숫자(쉼표 가능) [k|M|B] [단위]. 단위 목록은 check-doc.mjs 의 plot-data 와 같다
+  var NUM = /^([+-]?)\$?(\d+(?:\.\d+)?)([kMB]?)(%p|%|pt|ms|s|초|분|시간|일|건|개|번|회|명|배|x|×|원|달러)?$/;
+  var num = function (t) {
+    var m = NUM.exec(String(t).replace(/약|~|,|\s/g, ''));
+    if (!m) return NaN;
+    return (m[1] === '-' ? -1 : 1) * parseFloat(m[2]) * ({ k: 1e3, M: 1e6, B: 1e9 }[m[3]] || 1);
+  };
+
+  /* ── 장 번호, 목차 링크, 위 막대 ── */
+  var secs = $$('section.slide');
+  secs.forEach(function (s, k) {
+    if (!s.id) s.id = 'p' + (k + 1);
+    if (s.getAttribute('data-role') === 'cover') return;
+    var c = document.createElement('p'); c.className = 'chno'; c.setAttribute('aria-hidden', 'true');
+    c.textContent = String(k + 1).padStart(2, '0') + ' · ' + (s.getAttribute('data-label') || '');
+    s.insertBefore(c, s.firstChild);
+  });
+  $$('a[href^="#p"]').forEach(function (a) {
+    var t = document.getElementById(a.getAttribute('href').slice(1));
+    if (!t) { a.removeAttribute('href'); a.classList.add('inert'); return; }
+    // 표지 흐름 판의 상자는 장 번호 칩을 셸이 링크에서 만든다. 장을 합치거나 옮겨도 칩이 낡지 않는다
+    if (a.classList.contains('card') && a.closest('section[data-role="cover"]')) {
+      var c = document.createElement('span'); c.className = 'chip'; c.textContent = (secs.indexOf(t) + 1) + '장';
+      a.insertBefore(c, a.firstChild);
+    }
+  });
+  var nav = buildNav();
+
+  /* ── 목차: rail 과 sheet 는 같은 목록이다. 장 번호, data-label, h2 를 장에서 읽는다 ──
+     무리: 표지 흐름 판의 상자가 가리키는 장은 흐름(채운 점), 표지 목록(.toc)의 장은 그 줄의 span.g 가 무리 이름이고
+     빈 span.g 는 앞 줄의 무리를 잇는다. 지금 장은 읽는 선(위 막대 아래 30%)을 지난 마지막 장이다.
+     장으로 옮겨 가는 길은 모두 #pN 링크라 주소와 뒤로 가기가 브라우저의 것 그대로다 */
+  function buildNav() {
+    var bar = document.querySelector('.topbar');
+    if (!bar || !secs.length) return null;
+    var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    var clean = function (t) { return (t || '').replace(/\s+/g, ' ').trim(); };
+    var info = secs.map(function (s, k) {
+      var h = s.querySelector('h1,h2');
+      return { s: s, h: h, n: String(k + 1).padStart(2, '0'), label: clean(s.getAttribute('data-label')) || clean(h && h.textContent) || ('장 ' + (k + 1)), claim: clean(h && h.textContent), flow: false, group: '' };
+    });
+    var byId = function (href) { var t = document.getElementById((href || '').slice(1)); return t ? secs.indexOf(t) : -1; };
+    var cover = secs[0].getAttribute('data-role') === 'cover' ? secs[0] : null;
+    if (cover) {
+      $$('.board a[href^="#p"]', cover).forEach(function (a) { var i = byId(a.getAttribute('href')); if (i > 0) info[i].flow = true; });
+      var last = '';
+      $$('.toc li', cover).forEach(function (li) {
+        var a = li.querySelector('a[href^="#p"]'), g = li.querySelector('.g'), i = a ? byId(a.getAttribute('href')) : -1;
+        if (g && clean(g.textContent)) last = clean(g.textContent);
+        if (i > 0 && !info[i].flow) info[i].group = last;
+      });
+    }
+    var hasFlow = info.some(function (x) { return x.flow; }), hasRest = info.some(function (x, k) { return k > 0 && !x.flow; });
+    function list(withKey) {
+      var ol = el('ol', 'toc-list'), fill = el('i', 'toc-fill'), items = [], sub = null, cur = null;
+      fill.setAttribute('aria-hidden', 'true'); ol.appendChild(fill);
+      info.forEach(function (x, k) {
+        var li = el('li', 'ti' + (x.flow || k === 0 ? ' is-flow' : '')), a = el('a');
+        a.href = '#' + x.s.id; if (x.claim && x.claim !== x.label) a.title = x.claim;
+        a.appendChild(el('span', 'ti-n', x.n));
+        var t = el('span', 'ti-t'); t.appendChild(el('span', 'ti-l', x.label));
+        if (x.claim && x.claim !== x.label) t.appendChild(el('span', 'ti-h', x.claim));
+        a.appendChild(t); li.appendChild(a); items.push(li);
+        if (x.group && !x.flow) {
+          if (cur !== x.group) { var g = el('li', 'tg'); g.appendChild(el('span', 'tg-h', x.group)); sub = el('ol'); g.appendChild(sub); ol.appendChild(g); cur = x.group; }
+          sub.appendChild(li);
+        } else { cur = null; ol.appendChild(li); }
+      });
+      var box = document.createDocumentFragment();
+      var head = el('div', 'toc-head'); head.appendChild(el('span', 'toc-title', '목차')); head.appendChild(el('span', 'toc-count', secs.length + '장'));
+      if (withKey) box.appendChild(head);
+      box.appendChild(ol);
+      if (hasFlow && hasRest) { var key = el('p', 'toc-key'); key.setAttribute('aria-hidden', 'true'); key.appendChild(el('span', 'k-flow', '표지 흐름의 장')); key.appendChild(el('span', '', '더 보는 장')); box.appendChild(key); }
+      return { box: box, ol: ol, fill: fill, items: items };
+    }
+
+    // 넓은 화면의 rail
+    var railNav = el('nav', 'rail'); railNav.setAttribute('aria-label', '목차');
+    var R = list(true); railNav.appendChild(R.box);
+    bar.parentNode.insertBefore(railNav, bar.nextSibling);
+
+    // 좁은 화면의 sheet. 모달 dialog 라 초점이 안에 갇히고 Esc 가 닫는다
+    var dlg = el('dialog', 'toc-sheet'); dlg.id = 'toc-sheet'; dlg.setAttribute('aria-label', '목차');
+    var inner = el('div', 'sheet-in'), sh = el('div', 'sheet-head'), x = el('button', 'tb-btn sheet-x', '닫기');
+    x.type = 'button';
+    sh.appendChild(el('span', 'toc-title', '목차')); sh.appendChild(el('span', 'toc-count', secs.length + '장')); sh.appendChild(x);
+    var body = el('div', 'sheet-body'), sheetNav = el('nav'); sheetNav.setAttribute('aria-label', '목차');
+    var S = list(false); sheetNav.appendChild(S.box); body.appendChild(sheetNav);
+    inner.appendChild(sh); inner.appendChild(body); dlg.appendChild(inner); document.body.appendChild(dlg);
+
+    // 위 막대: 지도 · 목차 단추 · 지금 장 · 이전/다음 · 읽은 만큼의 선
+    var now = bar.querySelector('.now') || bar.appendChild(el('span', 'now'));
+    now.textContent = '';
+    var nowN = now.appendChild(el('span', 'now-n')), nowL = now.appendChild(el('span', 'now-l')), nowH = now.appendChild(el('span', 'now-h'));
+    var btn = el('button', 'tb-btn tb-toc', '목차'); btn.type = 'button';
+    btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-controls', 'toc-sheet'); btn.setAttribute('aria-expanded', 'false');
+    bar.insertBefore(btn, now);
+    var steps = el('span', 'tb-steps'), prev = el('a', 'tb-btn tb-step'), next = el('a', 'tb-btn tb-step');
+    prev.rel = 'prev'; next.rel = 'next'; steps.appendChild(prev); steps.appendChild(next); bar.appendChild(steps);
+    var prog = el('i', 'tb-progress'); prog.setAttribute('aria-hidden', 'true'); bar.appendChild(prog);
+
+    var wide = window.matchMedia('(min-width: 1400px)');
+    var cur = -1, pin = -1;
+    var setStep = function (a, k, word) {
+      if (k < 0 || k >= info.length) { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.setAttribute('aria-label', word + ' 장 없음'); a.removeAttribute('title'); return; }
+      a.href = '#' + info[k].s.id; a.removeAttribute('aria-disabled');
+      var t = word + ' 장: ' + info[k].n + ' · ' + info[k].label; a.setAttribute('aria-label', t); a.title = t;
+    };
+    var fillTo = function (L) {
+      var li = L.items[cur]; if (!li || !li.offsetParent) return;
+      var a = li.firstChild, top = parseFloat(getComputedStyle(a, '::before').top) || 12;
+      L.fill.style.height = Math.max(0, a.getBoundingClientRect().top - L.ol.getBoundingClientRect().top + top + 4 - 16) + 'px';
+    };
+    var keepVisible = function () {
+      var li = R.items[cur]; if (!li || !wide.matches) return;
+      var r = li.getBoundingClientRect(), box = railNav.getBoundingClientRect();
+      if (r.top < box.top + 48) railNav.scrollTop += r.top - box.top - 48;
+      else if (r.bottom > box.bottom - 48) railNav.scrollTop += r.bottom - box.bottom + 48;
+    };
+    function setCurrent(k) {
+      if (k === cur) return;
+      cur = k;
+      [R, S].forEach(function (L) {
+        L.items.forEach(function (li, i) {
+          var a = li.firstChild;
+          if (i === k) { li.setAttribute('data-cur', ''); a.setAttribute('aria-current', 'location'); } else { li.removeAttribute('data-cur'); a.removeAttribute('aria-current'); }
+          li.classList.toggle('is-past', i < k);
+        });
+        fillTo(L);
+      });
+      var x2 = info[k];
+      nowN.textContent = x2.n; nowL.textContent = x2.label; nowH.textContent = x2.claim !== x2.label ? x2.claim : '';
+      setStep(prev, k - 1, '이전'); setStep(next, k + 1, '다음');
+      keepVisible();
+    }
+    var topOf = function () { return bar.getBoundingClientRect().bottom; };
+    function pick() {
+      var de = document.documentElement, vh = window.innerHeight;
+      var p = de.scrollHeight - vh > 0 ? Math.min(1, Math.max(0, window.scrollY / (de.scrollHeight - vh))) : 1;
+      prog.style.transform = 'scaleX(' + p + ')';
+      if (pin >= 0) {
+        var r = secs[pin].getBoundingClientRect();
+        if (r.top < vh && r.bottom > topOf() + 8) { setCurrent(pin); return; }
+        pin = -1;
+      }
+      // 읽는 선은 위 막대 아래 30% 다. 마지막 장이 그 선까지 올라오지 못하는 문서는 끝에 가까울수록 선을 내려,
+      // 맨 끝에서 마지막 장이 되고 그 앞의 짧은 장들도 차례로 지금 장이 된다
+      var r = Math.max(0, de.scrollHeight - vh - window.scrollY), base = topOf() + Math.min(vh * 0.3, 260);
+      var line = Math.max(base, secs[secs.length - 1].getBoundingClientRect().top - 2 * r + 1), k = 0;
+      for (var i = 0; i < secs.length; i++) { if (secs[i].getBoundingClientRect().top <= line) k = i; else break; }
+      setCurrent(k);
+    }
+    var raf = 0;
+    var schedule = function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; pick(); }); };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', function () { cur = -1; schedule(); if (wide.matches && dlg.open) dlg.close(); });
+    // 손으로 굴리면 링크로 고른 장의 고정을 푼다
+    var touched = false, unpin = function () { pin = -1; touched = true; };
+    window.addEventListener('wheel', unpin, { passive: true });
+    window.addEventListener('touchstart', unpin, { passive: true });
+    window.addEventListener('keydown', function (e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key) && !dlg.open) unpin(); });
+    var fromHash = function () { touched = true; var i = byId(location.hash); if (i >= 0) { pin = i; setCurrent(i); } schedule(); };
+    window.addEventListener('hashchange', fromHash);
+
+    // sheet 열고 닫기. 닫으면 초점은 단추로 돌아온다(장을 고른 경우에는 그 장의 제목으로 간다)
+    var open = function () {
+      if (dlg.open) return;
+      dlg.showModal(); btn.setAttribute('aria-expanded', 'true');
+      cur = -1; pick();
+      var li = S.items[cur];
+      if (li) { li.firstChild.focus(); var r = li.getBoundingClientRect(), b = body.getBoundingClientRect(); body.scrollTop += r.top - b.top - b.height / 3; }
+    };
+    btn.addEventListener('click', open);
+    x.addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('close', function () { btn.setAttribute('aria-expanded', 'false'); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    S.ol.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+      e.preventDefault();
+      var i = byId(a.getAttribute('href'));
+      dlg.close();
+      if (i < 0) return;
+      if (location.hash === a.getAttribute('href')) { pin = i; secs[i].scrollIntoView({ block: 'start' }); setCurrent(i); }
+      else location.hash = a.getAttribute('href');
+      if (info[i].h) { info[i].h.setAttribute('tabindex', '-1'); info[i].h.focus({ preventScroll: true }); }
+    });
+
+    var start = byId(location.hash);
+    if (start >= 0) setCurrent(start); else pick();
+    return {
+      // 판과 그림이 다 그려진 뒤: 주소의 장으로 다시 맞추고(그 사이 위 장들의 높이가 바뀐다) 채움 선을 다시 잰다
+      settle: function () {
+        var how = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+        if (start >= 0 && !touched && how !== 'reload' && how !== 'back_forward') { secs[start].scrollIntoView({ block: 'start', behavior: 'instant' }); pin = start; }
+        cur = -1; pick();
+      }
+    };
+  }
+
+  /* ── board: 칸 배치 ── */
+  function idx(spec, names) {
+    var one = function (v) { var n = names.indexOf(v); if (n >= 0) return n; var k = parseInt(v, 10); return isNaN(k) || String(k) !== v ? -1 : k - 1; };
+    if (!spec) return [0, 0];
+    if (spec === 'all') return [0, names.length - 1];
+    var ab = spec.split('..'), i = one(ab[0].trim()), j = ab[1] ? one(ab[1].trim()) : i;
+    if (i >= names.length || j >= names.length || j < i) return [-1, -1];
+    return [i, j];
+  }
+  function buildBoard(board, bi) {
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    var cols = list(board.dataset.cols), lanes = list(board.dataset.lanes);
+    var ncol = Math.max(cols.length, 1), nl = Math.max(lanes.length, 1);
+    var colNames = cols.length ? cols : ['1'], laneNames = lanes.length ? lanes : ['1'];
+    // 칸과 줄의 이름은 화면에 보인다. 숫자만 쓴 이름(1|2|3)은 이름 없는 칸·줄이라 보이지 않는다.
+    var named = function (ns) { return ns.length > 0 && !ns.every(function (c) { return /^\d+$/.test(c); }); };
+    var laneLabels = named(lanes);
+    var axis = named(cols);
+    // 좁은 화면의 읽는 순서: 이름 있는 줄이 있으면 줄마다, 없으면 칸마다. data-read 가 정하면 그것을 따른다
+    var byCols = board.dataset.read ? board.dataset.read === 'cols' : !laneLabels;
+    var widths = (board.dataset.widths || '').split(/\s+/).filter(Boolean);
+    var cards = $$(':scope > .card', board);
+    cards.filter(function (c) { return c.classList.contains('react'); }).forEach(function (r) {
+      var t = document.getElementById(r.dataset.on);
+      if (!t || t.parentElement !== board) { warn(name, 'reaction points at missing card "' + r.dataset.on + '"'); return; }
+      if (!r.dataset.col) r.dataset.col = t.dataset.col || '1';
+      if (!r.dataset.lane) r.dataset.lane = t.dataset.lane || '1';
+    });
+    var occ = {}, laneRows = []; for (var q = 0; q < nl; q++) laneRows.push(1);
+    var pl = cards.map(function (c) {
+      var cc = idx(c.dataset.col, colNames), ll = idx(c.dataset.lane, laneNames);
+      if (cc[0] < 0 || ll[0] < 0) { warn(name, 'unknown lane/col on "' + titleOf(c).slice(0, 24) + '"'); cc = [0, 0]; ll = [0, 0]; }
+      return { c: c, c0: cc[0], c1: cc[1], l0: ll[0], l1: ll[1], s: 0 };
+    });
+    pl.forEach(function (p) {
+      if (p.l0 !== p.l1) return;
+      var s = 0;
+      for (;; s++) { var free = true; for (var k = p.c0; k <= p.c1; k++) if (occ[p.l0 + ':' + k + ':' + s]) free = false; if (free) break; }
+      for (var k2 = p.c0; k2 <= p.c1; k2++) occ[p.l0 + ':' + k2 + ':' + s] = 1;
+      p.s = s; laneRows[p.l0] = Math.max(laneRows[p.l0], s + 1);
+    });
+    var head = axis ? 1 : 0, lc = laneLabels ? 1 : 0, start = [], r = 1 + head;
+    for (var i = 0; i < nl; i++) { start[i] = r; r += laneRows[i]; }
+    board.style.gridTemplateColumns = (laneLabels ? 'minmax(72px, 104px) ' : '') +
+      colNames.map(function (_, i2) { return 'minmax(0, ' + (widths[i2] || 1) + 'fr)'; }).join(' ');
+    pl.forEach(function (p) {
+      p.c.style.gridColumn = (p.c0 + 1 + lc) + ' / ' + (p.c1 + 2 + lc);
+      p.c.style.gridRow = p.l0 === p.l1 ? String(start[p.l0] + p.s) : start[p.l0] + ' / ' + (start[p.l1] + laneRows[p.l1]);
+      p.order = byCols ? p.c0 * 1000 + p.l0 * 100 + p.s : p.l0 * 1000 + p.s * 100 + p.c0;
+    });
+    pl.forEach(function (p) {
+      if (p.c.classList.contains('react')) { var tp = pl.filter(function (x) { return x.c.id === p.c.dataset.on; })[0]; if (tp) p.order = tp.order + 0.5; }
+      p.c.style.order = String(Math.round(p.order * 2));
+      if (axis && cols.length) {
+        var chip = document.createElement('span'); chip.className = 'chip colchip'; chip.setAttribute('aria-hidden', 'true');
+        chip.textContent = p.c0 === p.c1 ? cols[p.c0] : (p.c0 === 0 && p.c1 === ncol - 1) ? '모든 칸' : cols[p.c0] + '–' + cols[p.c1];
+        p.c.insertBefore(chip, p.c.firstChild);
+      }
+    });
+    var add = function (cls, col, row, text, order) {
+      var d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true');
+      if (text != null) d.textContent = text; d.style.gridColumn = col; d.style.gridRow = row;
+      if (order != null) d.style.order = String(order);
+      board.insertBefore(d, board.firstChild); return d;
+    };
+    if (axis) cols.forEach(function (t, i3) { add('axis-h', String(i3 + 1 + lc), '1', t); });
+    if (axis && board.dataset.axisArrow) {
+      add('axis-arrow', (1 + lc) + ' / ' + (ncol + 1 + lc), '1');
+      add('axis-cap', laneLabels ? '1' : String(ncol + lc), laneLabels ? '1' : '2', board.dataset.axisArrow);
+    }
+    lanes.forEach(function (t, i4) {
+      if (laneLabels) {
+        var l = add('lane-label', '1', start[i4] + ' / ' + (start[i4] + laneRows[i4]), t, byCols ? -1 : i4 * 2000 - 1);
+        l.removeAttribute('aria-hidden');
+        if (i4 > 0) add('lane-rule', '1 / -1', String(start[i4]));
+      }
+    });
+    var order = pl.slice().sort(function (a, b) { return a.order - b.order; }).map(function (p) { return p.c; });
+    board._edges = [];
+    $$(':scope > .edge', board).forEach(function (e) {
+      var s = document.getElementById(e.dataset.from), t = document.getElementById(e.dataset.to);
+      if (!s || !t || s.parentElement !== board || t.parentElement !== board) { warn(name, 'edge ' + e.dataset.from + '→' + e.dataset.to + ' has no card'); return; }
+      board._edges.push(e);
+      var label = e.textContent.trim(), back = order.indexOf(t) < order.indexOf(s);
+      if (label || back) { var d = document.createElement('p'); d.className = 'to'; d.textContent = (back ? '↺ ' : '→ ') + (label ? label + ': ' : '') + titleOf(t); s.appendChild(d); }
+    });
+  }
+
+  /* ── board: 화살표. 상자의 실제 위치에서 계산한다 ── */
+  function wire(board, bi) {
+    var old = board.querySelector(':scope > svg.wires'); if (old) old.remove();
+    board.style.paddingBottom = '';
+    var reacts = $$(':scope > .card.react[data-on]', board);
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    if (board.scrollWidth > board.clientWidth + 2) warn(name, 'board is wider than the page');
+    if (narrow() || (!(board._edges || []).length && !reacts.length)) return;
+    var B = board.getBoundingClientRect();
+    var rect = function (el) { var q = el.getBoundingClientRect(); return { l: q.left - B.left, t: q.top - B.top, r: q.right - B.left, b: q.bottom - B.top, el: el }; };
+    var cards = $$(':scope > .card', board).map(rect);
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'wires');
+    svg.setAttribute('width', B.width); svg.setAttribute('height', B.height + 60); svg.setAttribute('role', 'img');
+    var said = [], needBottom = 0, segs = [], labels = [];
+    var cx = function (q) { return (q.l + q.r) / 2; }, cy = function (q) { return (q.t + q.b) / 2; };
+    board._edges.forEach(function (e) {
+      var S = document.getElementById(e.dataset.from), T = document.getElementById(e.dataset.to);
+      var s = rect(S), t = rect(T), pts, lo, hi;
+      if (t.l >= s.r - 2) {
+        lo = Math.max(s.t, t.t); hi = Math.min(s.b, t.b);
+        if (hi - lo >= 24) { var sm = (s.b - s.t) < (t.b - t.t) ? s : t; var y = Math.min(Math.max(cy(sm), lo + 12), hi - 12); pts = [[s.r, y], [t.l, y]]; }
+        else { var mx = (s.r + t.l) / 2; pts = [[s.r, cy(s)], [mx, cy(s)], [mx, cy(t)], [t.l, cy(t)]]; }
+      } else if (t.r <= s.l + 2) {
+        var yb = Math.max(s.b, t.b) + 26; needBottom = Math.max(needBottom, yb + 26);
+        pts = [[cx(s), s.b], [cx(s), yb], [cx(t), yb], [cx(t), t.b]];
+      } else if (t.t >= s.b - 2) {
+        lo = Math.max(s.l, t.l); hi = Math.min(s.r, t.r);
+        if (hi - lo >= 24) pts = [[(lo + hi) / 2, s.b], [(lo + hi) / 2, t.t]];
+        else { var my = (s.b + t.t) / 2; pts = [[cx(s), s.b], [cx(s), my], [cx(t), my], [cx(t), t.t]]; }
+      } else {
+        var x = (Math.max(s.l, t.l) + Math.min(s.r, t.r)) / 2; pts = [[x, s.t], [x, t.b]];
+      }
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M' + pts.map(function (q) { return q.join(' '); }).join(' L')); svg.appendChild(p);
+      var a = pts[pts.length - 2], b = pts[pts.length - 1], dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
+      var h = document.createElementNS(NS, 'path'); h.setAttribute('class', 'head');
+      h.setAttribute('d', dx ? 'M' + b[0] + ' ' + b[1] + ' L' + (b[0] - 8 * dx) + ' ' + (b[1] - 4.5) + ' L' + (b[0] - 8 * dx) + ' ' + (b[1] + 4.5) + ' Z'
+                             : 'M' + b[0] + ' ' + b[1] + ' L' + (b[0] - 4.5) + ' ' + (b[1] - 8 * dy) + ' L' + (b[0] + 4.5) + ' ' + (b[1] - 8 * dy) + ' Z');
+      svg.appendChild(h);
+      for (var i = 0; i < pts.length - 1; i++) segs.push({ a: pts[i], b: pts[i + 1], s: S, t: T });
+      var label = e.textContent.trim();
+      said.push(titleOf(S) + ' → ' + titleOf(T) + (label ? ' (' + label + ')' : ''));
+      if (label) {
+        var best = 0, bl = -1;
+        for (var k = 0; k < pts.length - 1; k++) { var L = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); if (L > bl) { bl = L; best = k; } }
+        var p0 = pts[best], p1 = pts[best + 1], mxl = (p0[0] + p1[0]) / 2, myl = (p0[1] + p1[1]) / 2;
+        e.style.left = '0px'; e.style.top = '0px';
+        var w = e.offsetWidth, hh = e.offsetHeight;
+        e.style.left = (p0[1] === p1[1] ? mxl - w / 2 : mxl + 6) + 'px'; e.style.top = (myl - hh / 2) + 'px';
+        labels.push(e);
+      }
+    });
+    reacts.forEach(function (r) {
+      var T = document.getElementById(r.dataset.on); if (!T) return;
+      var a = rect(r), t = rect(T), x = Math.max(a.l, t.l) + 18;
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'tether');
+      p.setAttribute('d', a.t >= t.b ? 'M' + x + ' ' + t.b + ' L' + x + ' ' + a.t : 'M' + a.l + ' ' + cy(a) + ' L' + t.r + ' ' + cy(t));
+      svg.appendChild(p);
+      said.push(titleOf(T) + ' 에 붙은 외부 반응');
+    });
+    svg.setAttribute('aria-label', '연결: ' + said.join('; '));
+    board.insertBefore(svg, board.firstChild);
+    if (needBottom > B.height) board.style.paddingBottom = (24 + needBottom - B.height) + 'px';
+    var hit = function (sg, c) { var l = Math.min(sg.a[0], sg.b[0]), r2 = Math.max(sg.a[0], sg.b[0]), t2 = Math.min(sg.a[1], sg.b[1]), b2 = Math.max(sg.a[1], sg.b[1]); return r2 > c.l + 3 && l < c.r - 3 && b2 > c.t + 3 && t2 < c.b - 3; };
+    segs.forEach(function (sg) { cards.forEach(function (c) { if (c.el !== sg.s && c.el !== sg.t && hit(sg, c)) warn(name, 'wire ' + sg.s.id + '→' + sg.t.id + ' crosses "' + titleOf(c.el).slice(0, 20) + '"'); }); });
+    var lr = labels.map(rect);
+    lr.forEach(function (L, i) {
+      cards.forEach(function (c) { if (L.r > c.l && L.l < c.r && L.b > c.t && L.t < c.b) warn(name, 'label "' + L.el.textContent.trim() + '" overlaps a card'); });
+      for (var j = i + 1; j < lr.length; j++) { var M = lr[j]; if (L.r > M.l && L.l < M.r && L.b > M.t && L.t < M.b) warn(name, 'two labels overlap'); }
+    });
+  }
+  function overflowCheck(board, bi) {
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    $$(':scope > .card', board).forEach(function (c) { if (c.scrollWidth > c.clientWidth + 2) warn(name, 'text spills out of "' + titleOf(c).slice(0, 20) + '"'); });
+  }
+
+  /* ── plot ── */
+  function buildPlot(fig, fi) {
+    var table = fig.querySelector('table.plot-data'); if (!table) return;
+    var lg = document.createElement('div'); lg.className = 'plot-legend';
+    var cv = document.createElement('div'); cv.className = 'plot-canvas';
+    var mk = document.createElement('ol'); mk.className = 'plot-marks';
+    table.parentNode.insertBefore(lg, table); table.parentNode.insertBefore(cv, table); table.parentNode.insertBefore(mk, table);
+    var det = document.createElement('details'); det.className = 'vals'; det.innerHTML = '<summary>값 표 보기</summary>';
+    table.parentNode.insertBefore(det, table); det.appendChild(table);
+    fig._t = table; fig._cv = cv; fig._lg = lg; fig._mk = mk; fig._name = 'plot ' + (fi + 1) + ' "' + ((fig.querySelector('.fig-title') || {}).textContent || '').trim().slice(0, 24) + '"';
+  }
+  function colorFor(emph, s) { var i = emph.indexOf(s); return i === 0 ? 'var(--s1)' : i === 1 ? 'var(--s2)' : 'var(--dim)'; }
+  function drawBars(fig) {
+    var table = fig._t, cv = fig._cv, lg = fig._lg;
+    var ci = +table.dataset.cat || 0, ys = (table.dataset.y || '').split(/\s+/).filter(Boolean).map(Number);
+    var heads = Array.prototype.slice.call(table.tHead.rows[0].cells).map(function (c) { return c.textContent.trim(); });
+    var colors = ys.length === 1 ? ['var(--s1)'] : ys.map(function (_, i) { return i === ys.length - 1 ? 'var(--s1)' : i === ys.length - 2 ? 'var(--dim)' : 'var(--s2)'; });
+    lg.innerHTML = ys.length > 1 ? ys.map(function (y, i) { return '<span><i style="background:' + colors[i] + '"></i>' + heads[y] + '</span>'; }).join('') : '';
+    var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+    var emph = list(table.dataset.emph);
+    var bad = rows.filter(function (tr) { return ys.some(function (y) { return !isFinite(num(tr.cells[y].textContent)); }); });
+    if (bad.length) warn(fig._name, bad.length + ' rows are not numbers and were left out');
+    rows = rows.filter(function (tr) { return bad.indexOf(tr) < 0; });
+    var max = +table.dataset.max || Math.max.apply(null, rows.map(function (tr) { return Math.max.apply(null, ys.map(function (y) { return num(tr.cells[y].textContent); })); }));
+    var html = '<div class="bars">';
+    rows.forEach(function (tr) {
+      var em = emph.indexOf(tr.cells[ci].textContent.trim()) >= 0;
+      html += '<div class="bar-row' + (em ? ' is-em' : '') + '"><span class="bar-name">' + tr.cells[ci].innerHTML + '</span><span class="bar-set">';
+      ys.forEach(function (y, i) {
+        var v = num(tr.cells[y].textContent);
+        // 값 열이 하나일 때 강조한 행만 색을 쓰고 나머지는 회색이다. 지는 행도 지우지 않는다
+        var col = ys.length === 1 && emph.length && !em ? 'var(--dim)' : colors[i];
+        html += '<span class="bar-line"><span class="bar-track"><span class="bar-fill" style="width:' + Math.max(0, Math.min(100, v / max * 100)) + '%;background:' + col + '"></span></span><span class="bar-val">' + tr.cells[y].textContent.trim() + '</span></span>';
+      });
+      html += '</span></div>';
+    });
+    cv.innerHTML = html + '</div>';
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', ((fig.querySelector('.fig-title') || {}).textContent || '') + '. ' + rows.map(function (tr) { return tr.cells[ci].textContent.trim() + ': ' + ys.map(function (y) { return heads[y] + ' ' + tr.cells[y].textContent.trim(); }).join(', '); }).join('. '));
+  }
+  function drawLine(fig) {
+    var table = fig._t, cv = fig._cv, lg = fig._lg, mkl = fig._mk, name = fig._name;
+    var si = +table.dataset.series, xi = +table.dataset.x, yi = +table.dataset.y, xlog = table.hasAttribute('data-xlog');
+    var emph = list(table.dataset.emph);
+    var rows = Array.prototype.slice.call(table.tBodies[0].rows).map(function (tr) {
+      return { tr: tr, s: tr.cells[si].textContent.trim(), x: num(tr.cells[xi].textContent), y: num(tr.cells[yi].textContent), label: tr.dataset.label, id: tr.id };
+    });
+    var bad = rows.filter(function (r) { return !isFinite(r.x) || !isFinite(r.y); });
+    if (bad.length) warn(name, bad.length + ' rows are not numbers and were left out');
+    rows = rows.filter(function (r) { return isFinite(r.x) && isFinite(r.y) && (!xlog || r.x > 0); });
+    if (rows.length < 2) { cv.innerHTML = ''; lg.innerHTML = ''; mkl.innerHTML = ''; warn(name, 'fewer than two rows to draw'); return; }
+    var series = rows.map(function (r) { return r.s; }).filter(function (s, i, a) { return a.indexOf(s) === i; });
+    var others = series.filter(function (s) { return emph.indexOf(s) < 0; });
+    lg.innerHTML = emph.map(function (s) { return '<span><i style="background:' + colorFor(emph, s) + '"></i>' + s + '</span>'; }).join('') +
+      (others.length ? '<span><i style="background:var(--dim)"></i>' + others.join(', ') + '</span>' : '');
+    var W = Math.max(cv.clientWidth, 260), small = W < 520, H = small ? 340 : 360;
+    var m = { l: 40, r: 12, t: 14, b: 30 };
+    var f = xlog ? Math.log10 : function (v) { return v; };
+    var xv = rows.map(function (r) { return r.x; }), yv = rows.map(function (r) { return r.y; });
+    var x0 = f(Math.min.apply(null, xv) / (xlog ? 1.15 : 1)), x1 = f(Math.max.apply(null, xv) * (xlog ? 1.12 : 1));
+    if (!xlog) { var pad = (x1 - x0) * 0.06 || 1; x0 -= pad; x1 += pad; }
+    var step = +table.dataset.ystep || 10;
+    var y0 = table.dataset.ymin != null ? +table.dataset.ymin : Math.floor((Math.min.apply(null, yv) - step / 5) / step) * step;
+    var y1 = table.dataset.ymax != null ? +table.dataset.ymax : Math.ceil((Math.max.apply(null, yv) + step / 5) / step) * step;
+    var X = function (v) { return m.l + (f(v) - x0) / (x1 - x0) * (W - m.l - m.r); };
+    var Y = function (v) { return m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b); };
+    var yUnit = /%/.test(rows[0] ? rows[0].tr.cells[yi].textContent : '') ? '%' : '';
+    cv.innerHTML = ''; mkl.innerHTML = '';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img');
+    cv.appendChild(svg);
+    var el = function (tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+    var placed = [];
+    for (var v = y0; v <= y1 + 1e-9; v += step) {
+      el('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) });
+      var tk = el('text', { class: 'tick', x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v + yUnit);
+      var bb = tk.getBBox(); placed.push({ x: bb.x, y: bb.y, width: bb.width + 4, height: bb.height });
+    }
+    var cand = xlog ? [1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 3e5, 5e5, 1e6, 2e6, 5e6] : [];
+    if (!xlog) { var xs = (x1 - x0) / 5; var mag = Math.pow(10, Math.floor(Math.log10(xs))); var st = [1, 2, 5, 10].map(function (k) { return k * mag; }).filter(function (k) { return k >= xs; })[0] || xs; for (var c = Math.ceil(x0 / st) * st; c <= x1; c += st) cand.push(c); }
+    var xPre = /^\s*(약\s*|~\s*)?\$/.test(rows[0].tr.cells[xi].textContent) ? '$' : '';
+    var kfmt = function (n) { return xPre + (n >= 1e6 ? n / 1e6 + 'M' : n >= 1e3 ? n / 1e3 + 'k' : String(+n.toFixed(3))); };
+    cand.forEach(function (c) { if (f(c) >= x0 && f(c) <= x1) el('text', { class: 'tick', x: X(c), y: H - 8, 'text-anchor': 'middle' }, kfmt(c)); });
+    var segs = [], pts = [];
+    var drawOrder = others.concat(emph.slice().reverse()).filter(function (s) { return series.indexOf(s) >= 0; });
+    drawOrder.forEach(function (s) {
+      var rs = rows.filter(function (r) { return r.s === s; });
+      el('polyline', { class: 'ln', stroke: colorFor(emph, s), points: rs.map(function (r) { return X(r.x) + ',' + Y(r.y); }).join(' ') });
+      rs.forEach(function (r, i) { pts.push([X(r.x), Y(r.y)]); if (i) segs.push([[X(rs[i - 1].x), Y(rs[i - 1].y)], [X(r.x), Y(r.y)]]); });
+      rs.forEach(function (r) { el('circle', { class: 'dot', cx: X(r.x), cy: Y(r.y), r: emph.indexOf(s) >= 0 ? 5 : 4, fill: colorFor(emph, s) }); });
+    });
+    var refIds = (table.dataset.ref || '').split(/\s+/).filter(Boolean);
+    var ra = rows.filter(function (r) { return r.id === refIds[0]; })[0], rb = rows.filter(function (r) { return r.id === refIds[1]; })[0];
+    // 기준선은 점선이고 글에 테두리가 있어 글이 지나가도 읽힌다. 글 자리를 고를 때 장애물로 세지 않는다
+    if (ra && rb) el('line', { class: 'ref', x1: X(ra.x) + 6, y1: Y(ra.y), x2: X(rb.x) - 6, y2: Y(rb.y) });
+    var score = function (b, withMarks) {
+      var n = 0;
+      if (b.x < 0 || b.x + b.width > W || b.y < 0 || b.y + b.height > H - m.b + 4) n += 5;
+      placed.forEach(function (q) { if (b.x < q.x + q.width && b.x + b.width > q.x && b.y < q.y + q.height && b.y + b.height > q.y) n += 3; });
+      pts.forEach(function (p) { if (p[0] > b.x - 5 && p[0] < b.x + b.width + 5 && p[1] > b.y - 5 && p[1] < b.y + b.height + 5) n += 2; });
+      if (!withMarks) segs.forEach(function (sg) { for (var k = 0; k <= 10; k++) { var sx = sg[0][0] + (sg[1][0] - sg[0][0]) * k / 10, sy = sg[0][1] + (sg[1][1] - sg[0][1]) * k / 10; if (sx > b.x && sx < b.x + b.width && sy > b.y && sy < b.y + b.height) { n += 1; break; } } });
+      return n;
+    };
+    var fit = function (t, x, y, offs, loose) {
+      var best = null;
+      for (var i = 0; i < offs.length; i++) {
+        var o = offs[i]; t.setAttribute('x', x + o[0]); t.setAttribute('y', y + o[1]); t.setAttribute('text-anchor', o[2]);
+        var b = t.getBBox(), box = { x: b.x - 2, y: b.y - 1, width: b.width + 4, height: b.height + 2 }, sc = score(box, loose);
+        if (!best || sc < best.sc) best = { sc: sc, o: o, box: box };
+        if (sc === 0) break;
+      }
+      t.setAttribute('x', x + best.o[0]); t.setAttribute('y', y + best.o[1]); t.setAttribute('text-anchor', best.o[2]);
+      return best;
+    };
+    var OFF = [[9, 4, 'start'], [0, -11, 'middle'], [-9, 4, 'end'], [0, 19, 'middle'], [7, -9, 'start'], [-7, -9, 'end'], [7, 17, 'start'], [-7, 17, 'end'],
+      [14, -14, 'start'], [-14, -14, 'end'], [14, 24, 'start'], [-14, 24, 'end'], [0, -22, 'middle'], [0, 30, 'middle']];
+    var MK = [[6, -6, 'start'], [-6, -6, 'end'], [6, 14, 'start'], [-6, 14, 'end'], [9, 4, 'start'], [-9, 4, 'end'], [0, -10, 'middle'], [0, 18, 'middle']];
+    var marks = 0;
+    // 글을 둘 자리가 없으면 점 옆에 번호만 두고 글은 그림 아래 목록으로 보낸다. 선택 글은 범례가 대신한다.
+    var place = function (x, y, text, cls, fill, offs, optional) {
+      var t = el('text', { class: cls, fill: fill || '' }, text), best = fit(t, x, y, offs, false);
+      if (best.sc === 0) { placed.push(best.box); return; }
+      t.remove(); if (optional) return;
+      var n = String(++marks), k = el('text', { class: 'mk' }, n), bm = fit(k, x, y, MK, true);
+      placed.push(bm.box);
+      if (bm.sc >= 3) warn(name, 'marker for "' + text + '" overlaps');
+      var li = document.createElement('li'); li.innerHTML = '<b>' + n + '</b> '; li.appendChild(document.createTextNode(text)); mkl.appendChild(li);
+    };
+    rows.filter(function (r) { return r.label; }).forEach(function (r) { place(X(r.x), Y(r.y), r.label, emph.indexOf(r.s) === 0 ? 'lbl strong' : 'lbl', '', OFF, false); });
+    if (ra && rb && table.dataset.refLabel) place((X(ra.x) + X(rb.x)) / 2, (Y(ra.y) + Y(rb.y)) / 2, table.dataset.refLabel, 'lbl', 'var(--muted)', [[0, 16, 'middle'], [0, -8, 'middle'], [0, 30, 'middle']], true);
+    series.filter(function (s) { return !rows.some(function (r) { return r.s === s && r.label; }); }).forEach(function (s) {
+      var rs = rows.filter(function (r) { return r.s === s; }), r = rs[rs.length - 1]; place(X(r.x), Y(r.y), s, 'lbl', 'var(--muted)', OFF, true);
+    });
+    svg.setAttribute('aria-label', ((fig.querySelector('.fig-title') || {}).textContent || '') + '. ' + series.map(function (s) {
+      return s + ': ' + rows.filter(function (r) { return r.s === s; }).map(function (r) { return r.tr.cells[xi].textContent.trim() + ', ' + r.tr.cells[yi].textContent.trim(); }).join('; ');
+    }).join('. '));
+  }
+  function drawPlot(fig) {
+    if (!fig._t) return;
+    if (fig._t.dataset.kind === 'bars') drawBars(fig); else drawLine(fig);
+  }
+
+  /* ── ladder: 막대 길이는 상자에 적힌 숫자에서 잰다. 같은 수를 두 번 쓰지 않는다 ── */
+  $$('.ladder[data-meter]').forEach(function (lad) {
+    var bigs = $$(':scope > .card .big', lad), vals = bigs.map(function (b) { return Math.abs(num(b.textContent.replace(/[+p]/g, ''))); });
+    var mx = Math.max.apply(null, vals);
+    bigs.forEach(function (b, i) { var m = document.createElement('span'); m.className = 'meter'; m.setAttribute('aria-hidden', 'true'); m.innerHTML = '<i style="width:' + (mx ? vals[i] / mx * 100 : 0) + '%"></i>'; b.parentNode.insertBefore(m, b.nextSibling); });
+  });
+
+  // 표지 목록은 두 칸에 위에서 아래로 채운다
+  $$('.toc ul').forEach(function (u) { u.style.gridTemplateRows = 'repeat(' + Math.ceil(u.children.length / 2) + ', auto)'; });
+  var boards = $$('.board'); boards.forEach(buildBoard);
+  var buildWarn = warnings.slice();
+  var plots = $$('figure.plot'); plots.forEach(buildPlot);
+  var layout = function () {
+    warnings.length = 0; buildWarn.forEach(function (w) { warnings.push(w); });
+    plots.forEach(drawPlot); boards.forEach(wire); boards.forEach(overflowCheck);
+  };
+  var tm; window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(layout, 120); });
+  layout();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { layout(); if (nav) nav.settle(); window.__layout.done = true; });
+})();
+</script>
+</body>
+</html>

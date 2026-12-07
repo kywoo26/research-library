@@ -1,0 +1,162 @@
+{
+ "request": "OpenCodeReview(https://github.com/alibaba/open-code-review)를 리서치해서 문서로 만들어줘. 이게 무엇이고 어떻게 동작하는지 코드 수준에서 보고, 논문의 실험 결과가 무엇을 말하는지까지.",
+ "asks": [
+  {
+   "id": "a1",
+   "text": "OpenCodeReview 가 무엇이고 누가 무엇에 쓰라고 만든 도구인가",
+   "chapters": [
+    "표지",
+    "무엇인가"
+   ]
+  },
+  {
+   "id": "a2",
+   "text": "리뷰 한 번이 코드 안에서 어떻게 흘러가는가 (코드 수준): 파일 선택, 규칙, 에이전트 루프와 도구, 줄 위치 잡기, 반성(필터)",
+   "chapters": [
+    "파일과 규칙",
+    "루프와 도구",
+    "위치와 필터",
+    "지금 버전"
+   ]
+  },
+  {
+   "id": "a3",
+   "text": "논문(arXiv 2608.09290)의 실험 결과가 무엇을 보여 주고 무엇을 보여 주지 않는가",
+   "chapters": [
+    "실험 결과",
+    "한계",
+    "지금 버전"
+   ]
+  }
+ ],
+ "decided": [
+  "논문은 arXiv 2608.09290 v2 로 정했다. README 에는 논문 링크가 없고, 검색으로 찾은 유일한 OpenCodeReview 논문이다.",
+  "논문이 평가했다고 밝힌 v1.3.1 (7fcb9db) 과 지금의 main HEAD (22cfc24) 를 둘 다 고정했다. 실험 결과는 v1.3.1 에 대한 것이고, 독자가 설치하는 것은 HEAD 이기 때문이다.",
+  "벤치마크 AACR-Bench 논문 (arXiv 2601.19494 v3) 은 정답 구성과 매칭 방식만 읽었다. 실험 해석에 필요한 범위다.",
+  "변경 이력(그룹화 도입 시점, 검색 상한 수정 시점, 릴리스 날짜)은 얕은 복제로는 알 수 없어 GitHub API 로 읽고 web 출처로 고정했다.",
+  "평판·사용 후기는 요청에 없어 모으지 않았다.",
+  "장 이름 '지금 판' 을 '지금 버전' 으로 바꿨다. lens-reader 가 '판' 이 낯설다고 지적했다.",
+  "lens-numbers 의 틀림 7건(빈 응답 종료 조건, include 순서, 내장 규칙 목록, 라운드 수, 줄 번호, PR #295 모델, AACR no-context 호출 단위)을 모두 고쳤다.",
+  "lens-reader 의 고쳐야 항목(쓰임새, Codex 2.51배 설명, 산점도 라벨, 규칙 문단 순서, 줄 위치 실패 결과, 저자 겹침 근거)을 모두 고쳤다. 저자 겹침은 arXiv 초록 페이지로 다시 확인해 14명 중 5명으로 적었다.",
+  "토큰 열 순서(비교 / OCR)는 그대로 두었다. 배수가 비교÷OCR 이라 같은 순서가 읽기 쉽다.",
+  "README 와 논문을 맞세우는 문장은 이 문서의 요지라 남겼다.",
+  "recheck 1 의 지적에 따라 5장 GLM-5.2 문단을 PR #295 의 'may' 에 맞게 좁히고, README 그림의 v1.3.1 GLM-5.2 행을 함께 적었다.",
+  "recheck 1 의 지적에 따라 8장 토큰 항목에 v1.3.1 이 Anthropic 캐시 토큰을 입력에 더해 센다는 코드(internal/llm/client.go:724)를 넣고, 벤치마크의 집계 방식은 논문과 README 에 없다고 적었다.",
+  "recheck 1 의 지적에 따라 3장 include 단계는 기본 제외 패턴만 건너뛴다고 좁히고, 6장 표에 4개 미만·200줄 이상이면 파일 하나씩이라는 갈래를 더했다.",
+  "recheck 2 의 지적에 따라 토큰 항목을 8장의 넷째 자리로 옮기고 도입을 '처음 네 항목' 으로 고쳤다. 논문 초록이 토큰 절감을 핵심 주장으로 내세운다.",
+  "390px 에서 규칙 표가 넘쳐 4행 글을 줄였다.",
+  "ship.mjs 가 문서 브랜치를 origin/main 에서 만들었는데, main 에는 Chart.js 층(harness/visual-layer 브랜치)이 아직 없어 check-doc 의 plot-data 규칙에 걸렸다. 7장의 정밀도·재현율 그림을 main 셸이 그리는 table.plot-data 선 그림(모델마다 두 점을 잇는 선, Codex 쌍 강조)으로 바꾸고, Chart.js 스크립트를 빼고, main 셸로 다시 찍었다. 값과 그림이 말하는 것은 같다. 이 변경은 세 번의 recheck 뒤라서 recheck 가 읽지 않았다."
+ ],
+ "needs_owner": [],
+ "commands": [
+  {
+   "command": "git --no-pager grep --no-index -i -F -n --no-color --max-count 100 -e callFoo -- .research/2026-12-08-opencodereview/notes/run/searchdemo",
+   "scope": "v1.3.1 의 code_search 가 git grep 에 넘기는 인자(-i -F -n --no-color --max-count 100)를 그대로 써서, 80줄씩 일치하는 파일 3개에 실행했다. --no-index 는 커밋 없이 돌리려고 붙였다. git 2.56.0",
+   "result": "240줄. --max-count 100 은 파일마다 100개 상한이라 전체 출력은 100을 넘는다. v1.3.1 은 받은 줄을 모두 출력하므로(code_search.go:171) 이 경우 240개가 모델에게 간다. 이 부분은 실행으로 확인한 것이 아니라 코드를 읽고 추론한 것이다.",
+   "limits": "OCR 바이너리를 빌드하거나 실행하지 않았다(의존성 설치 금지, LLM 자격 증명 없음). git grep 의 동작만 실행으로 확인했다."
+  }
+ ],
+ "unverified": [
+  "README 벤치마크 그림의 값(토큰 입력/출력 분리, v1.8.7 Qwen3.8-Max 행, v1.3.1 GLM-5.2 행)은 그림을 눈으로 읽은 것이라 인용 대조를 하지 못했다 (c58, c64).",
+  "OCR 바이너리를 빌드하거나 실행하지 않았다. 루프, 필터, 줄 위치 동작은 코드를 읽고 판단했다. git grep 의 파일당 상한만 실행으로 확인했다.",
+  "논문 실험에서 필터가 모델마다 실제로 몇 번 실패했는지는 알 수 없다. 논문과 README 에 기록이 없다.",
+  "AACR-Bench 의 정답 후보를 만든 '사내 리뷰 시스템' 이 OCR 의 전신인지 확인하지 못했다.",
+  "main HEAD 커밋 날짜(2026-12-04)는 GitHub API 로 한 번 읽었고 다시 확인하지 않았다.",
+  "규칙 4층의 우선순위는 로더 코드로 읽었고, 설정 파일 병합(UnmarshalJSON)의 키 순서 처리까지는 읽지 않았다."
+ ],
+ "unfixed": [
+  {
+   "item": "8장 도입의 '처음 네 항목 / 논문이 인정한 한계 / 나머지는 판단' 구분이 겹쳐 읽힐 수 있고, SEM-F1 한계는 카드 없이 도입에만 있다",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "5장에서 PR #295 의 예시 응답은 JSON 을 ```json 블록에 담았는데, 펜스를 떼는 함수가 왜 도움이 안 되는지(응답이 ``` 로 시작할 때만 뗀다)는 설명하지 않았다",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "6장의 '200줄' 이 파일 하나가 아니라 바뀐 줄 전체의 합계라는 점을 표에 따로 적지 않았다",
+   "meaning": false,
+   "impact": "wording"
+  }
+ ],
+ "rendered": true,
+ "commitSubject": "OpenCodeReview 의 동작과 논문 실험을 조사했다",
+ "commitBody": "Alibaba 의 AI 코드 리뷰 CLI OpenCodeReview 가 무엇이고 코드 안에서 어떻게 동작하는지, 논문 실험이 무엇을 보여 주고 보여 주지 않는지를 정리했다.\n\n출처:\n- alibaba/open-code-review 22cfc24 (main, 2026-12-04) 와 7fcb9db (v1.3.1, 논문이 평가한 버전)\n- arXiv 2608.09290v2 (OpenCodeReview 논문)\n- arXiv 2601.19494v3 (AACR-Bench)\n- PR #808, #295, #383, 커밋 f6f0f79, 릴리스 목록, arXiv 초록 페이지 두 곳",
+ "shippedAt": "2026-12-07T20:29:05.608Z",
+ "usage": {
+  "tokens": 50417850,
+  "usd": 19.56,
+  "roles": {
+   "researcher": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 444,
+    "cache_write": 480491,
+    "cache_read": 37793771,
+    "output": 161290,
+    "usd": 13.19
+   },
+   "recheck": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 180,
+    "cache_write": 197485,
+    "cache_read": 5375252,
+    "output": 44140,
+    "usd": 2.95
+   },
+   "lens-numbers": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 116,
+    "cache_write": 157289,
+    "cache_read": 5636873,
+    "output": 28666,
+    "usd": 2.49
+   },
+   "lens-reader": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 22,
+    "cache_write": 55660,
+    "cache_read": 330661,
+    "output": 14439,
+    "usd": 0.63
+   },
+   "plan-review": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 12,
+    "cache_write": 31087,
+    "cache_read": 103454,
+    "output": 6518,
+    "usd": 0.31
+   }
+  }
+ },
+ "ship": {
+  "branch": "doc/2026-12-08-opencodereview",
+  "draft": true,
+  "draftReasons": [
+   "lens-numbers 가 읽은 뒤 문서가 바뀌었는데, 지금 문서를 recheck 가 끝까지 읽은 기록이 없다",
+   "lens-reader 가 읽은 뒤 문서가 바뀌었는데, 지금 문서를 recheck 가 끝까지 읽은 기록이 없다",
+   "마지막 검토가 끝난 뒤 문서가 바뀌었다"
+  ],
+  "gates": {
+   "check-doc": true,
+   "check-prose": true,
+   "check-claims": true
+  },
+  "docSha": "10fd8faa242a8d5c65881abb1e25c467fea323eaaafa5d8368b9d14eade100e4",
+  "unreviewed": true,
+  "harness": "claude",
+  "modelCheck": "관찰된 전환 없음, 행위자 7개 모두 확인(agent 기록에 남은 응답 모델)"
+ }
+}

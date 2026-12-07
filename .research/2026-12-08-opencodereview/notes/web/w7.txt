@@ -1,0 +1,3 @@
+Title:OpenCodeReview: Determinism over Non-Determinism for Cost-Effective Agent-Based Code Review
+Authors:Zhengfeng Li, Lei Zhang, Xianwei Wu, Zhengqi Zhuang, Yingjie Xu, Boge Wang, Shaofei Zhu, Chuan Wang, Peng Zhao, Xinyu Zheng, Guoping Rong
+https://arxiv.org/abs/2608.09290v2

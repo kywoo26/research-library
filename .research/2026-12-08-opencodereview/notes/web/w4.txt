@@ -1,0 +1,52 @@
+title: fix(review-filter): add `submit_filter_result` func for review filter stage
+mergedAt: 2026-08-15T09:18:52Z
+
+fix(review-filter): add `submit_filter_result` func for review filter stage
+
+At review filter stage, LLM(test GLM5.2) may return natural language content such as:
+"""
+Looking at each comment...
+- commit 1: ...
+- commit 2: ...
+
+Summary:
+```json [...]```
+"""
+
+add function calling for LLM will get more stable result for some model of providers.
+and this tool only appears at review filter stage, so it does no harm for review quality.
+
+## Description
+
+<!-- What does this PR do? Why is this change needed? -->
+
+## Type of Change
+
+- [x] Bug fix (non-breaking change that fixes an issue)
+- [ ] New feature (non-breaking change that adds functionality)
+- [ ] Breaking change (fix or feature that would cause existing functionality to change)
+- [ ] Refactoring (no functional changes)
+- [ ] Documentation update
+- [ ] CI / Build / Tooling
+
+## How Has This Been Tested?
+
+<!-- Describe the tests you ran to verify your changes. -->
+<!-- Include relevant details about your test configuration. -->
+
+- [x] `make test` passes locally
+- [x] Manual testing (describe below)
+
+## Checklist
+
+- [x] My code follows the project's coding style (`go fmt`, `go vet`)
+- [x] I have performed a self-review of my code
+- [x] I have added tests that prove my fix is effective or my feature works
+- [x] New and existing unit tests pass locally with my changes
+- [x] I have updated the documentation accordingly (if applicable)
+- [x] I have signed the CLA
+
+## Related Issues
+
+<!-- Link related issues below. Use "closes #123" to auto-close on merge. -->
+
