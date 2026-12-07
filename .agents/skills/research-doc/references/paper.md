@@ -17,9 +17,8 @@ ablation that also cut the budget cannot answer a budget objection, because two 
 
 ## Limits
 
-Separate what the paper admits from what you assert. Without a marker such as `논문이 이 점을
-명시한다`, the reader cannot tell who is accountable for a reservation. Papers rarely volunteer
-these, so look for them:
+In the limits chapter, keep what the paper admits apart from what you assert, so the reader can
+tell who is accountable for each. Papers rarely volunteer these, so look for them:
 - conditions not controlled across a comparison;
 - unreported cost;
 - a benchmark the authors built;

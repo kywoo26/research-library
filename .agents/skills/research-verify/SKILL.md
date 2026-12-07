@@ -88,15 +88,16 @@ reason. Only two things go under `needs_owner`: a request that reads two ways wi
 answers, and something only the owner can supply.
 
 **Fix by cutting or narrowing first.** A wrong or overstated sentence is fixed by removing what the
-source does not support, not by stacking qualifiers on it. Add text when an ask is unanswered, and
+source does not support, not by stacking qualifiers on it. Fix every `고쳐야`; take a `판단` item
+only when its fix leaves the document no longer and no more hedged. Add text when an ask is unanswered, and
 then give it the weight the owner gave it: rework the chapter or add one, rather than tucking it
 into a note or the fold.
 
 After fixing, rerun the machine checks, and have a new `recheck` read what the edits touched. Repeat
 until a recheck finds nothing blocking (`meaning: true` or `impact: "understanding"`). Each later
 pass touches only the sentences the recheck names, and its recheck reads only those and their
-neighbours. Wording items go under `unfixed` without another pass. A run allows five rechecks; what
-the fifth still finds goes under `unfixed`, so no change ships that only the author has read.
+neighbours. Wording items go under `unfixed` without another pass. A run allows three rechecks; what
+the third still finds goes under `unfixed`, so no change ships that only the author has read.
 
 Record each unfixed item as `{"item", "meaning", "impact"}`:
 - `meaning: true` when a reader would come away believing what the source does not support;

@@ -39,8 +39,8 @@ against sets part of the corpus: "세간에 알려진 방법론" means where pra
 source's own publisher.
 
 Choose how to read before opening the first file, because context spent on the wrong choice is
-hard to get back. Read directly when the paths the asks need fit in context. Hand a long path to a
-helper for extraction (`../research-doc/references/oss.md` §Large code paths).
+hard to get back. Read directly what fits, and hand a long path to a helper for extraction
+(`../research-doc/references/oss.md` §Large code paths).
 
 ## 2. Pin the identity before reading
 
@@ -131,8 +131,7 @@ sentence turns reading into collecting quotes.
 ```
 
 A quote is a sentence or a table row. `why` is one line on what the span
-is for. Extract spans yourself. A helper hands back what it concluded, and the conclusion was the
-part you were supposed to reach from the words.
+is for. A helper may extract spans; the conclusion is yours to reach from the words.
 
 Take the figures of every source the same way, into `notes/figures.md`, one line per figure: its
 identifier, what it shows, where to retrieve it, and for a chart the data points read from its
@@ -146,7 +145,7 @@ keep it in `notes/analysis.md`:
   the text, and compare it with the source's own diagram.
 - **When a behaviour matters and can run**, run it in a copy under `.research/<slug>/notes/run/`.
   Install nothing, give it no credentials, never run it inside the checkout, and record each command
-  and result in `run.json`. Say which behaviour a run showed and which the code only implies.
+  and result in `run.json`. Note which behaviour a run showed and which the code only implies.
 - **When the owner asks how it compares, or whether to use it**, set it against the alternatives a
   practitioner would reach for, by name.
 - **When the owner asks how it was received, or the subject is contested**, collect the reception

@@ -16,9 +16,7 @@ git -C <checkout> ls-tree -r -l <commit> -- <paths> | awk '{s+=$4} END {print s}
 
 When loading it would leave no room to write, hand the path to a helper agent. Ask it for
 extraction, not conclusions: each hop described, with a verbatim quote and a `file:line`
-locator, in `notes/mechanism.md`. A helper that reports "the README contradicts the
-code" hands you a finding you did not verify. Reopen a quote at its locator before it goes
-into `evidence.jsonl`.
+locator, in `notes/mechanism.md`. Reopen a quote at its locator before it goes into `evidence.jsonl`.
 
 ## Tracing a path
 
@@ -33,11 +31,12 @@ worse than a short true one, and both pass every gate.
 
 When a claim leans on what another function does, open that function. Code reading shows
 what the code is written to do. A run shows what it did in your setup. Neither shows what it
-does in someone else's environment. Say which of the three a sentence rests on:
+does in someone else's environment. The chapter says once which of these it rests on
+(`../SKILL.md` §3), and each sentence claims no more than that:
 
 ```
 ✗ 릴레이가 끊기면 자동 재접속한다
-✓ 끊기면 1초 간격으로 다시 접속하도록 짜여 있다. 이 경로를 확인하는 테스트는 없어서 실제 동작은 돌려 봐야 안다.
+✓ 끊기면 1초 간격으로 다시 접속하도록 짜여 있다.
 ```
 
 An absence claim has no line to cite. Its evidence is the search that came back empty, kept

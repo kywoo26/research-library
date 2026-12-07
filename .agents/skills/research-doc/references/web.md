@@ -25,4 +25,4 @@ explains the pattern across reactions.
 A page changes without a version, so a claim carries the retrieval date. A claim about what
 the page does not say is an absence claim: record the search over the fixed copy that came back
 empty. A guide says what the vendor intends. Whether the product does it is a claim about runtime
-behaviour, so say which of the two the document has.
+behaviour, which the document makes only for what you ran (`../SKILL.md` §3).
