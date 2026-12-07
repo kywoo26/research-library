@@ -19,16 +19,16 @@ script[data-charts] 바로 앞에 <script data-vendor="<id>@<version>" src="../.
 셸이 그림 자리에 한 줄을 남기고 값 표를 펼쳐 보인다.
 필요 없어진 태그는 지운다. 여러 번 돌려도 결과가 같다. 표나 builder 를 고친 뒤에 다시 돌린다.
 
-builder 글에 이것이 있으면 넣는다:
+builder 글에 이 낱말이 있으면 넣는다 (플러그인은 낱말이 어디든, 형식은 따옴표 안의 이름):
   chart        늘 (bar, line, scatter, bubble 과 모든 플러그인의 바탕)
-  datalabels   datalabels 키      막대나 점 위에 쓰는 값. 셸이 등록하고 꺼 두므로 그림마다 켠다
-  annotation   annotation 키      기준선, 띠, 메모
-  matrix       type: 'matrix'     두 범주 축 위의 값
-  sankey       type: 'sankey'     이름 사이로 흐르는 양
-  treemap      type: 'treemap'    전체에서 각 부분의 몫, 묶음 포함
-  zoom         zoom 키            독자가 확대해 봐야 하는 촘촘한 시계열에만
-  boxplot      type: 'boxplot' | 'violin'   분포 비교
-  date         type: 'time' | 'timeseries' 축   시간 축
+  datalabels   datalabels         막대나 점 위에 쓰는 값. 셸이 등록하고 꺼 두므로 그림마다 켠다
+  annotation   annotation         기준선, 띠, 메모
+  matrix       'matrix'           두 범주 축 위의 값
+  sankey       'sankey'           이름 사이로 흐르는 양
+  treemap      'treemap'          전체에서 각 부분의 몫, 묶음 포함
+  zoom         zoom               독자가 확대해 봐야 하는 촘촘한 시계열에만
+  boxplot      'boxplot' 'violin' 분포 비교
+  date         'time' 'timeseries' 시간 축
 누적 100%, 추세선, 평균과 떠 있는 막대처럼 Chart.js 가 스스로 하는 것은 플러그인 없이 그린다.
 
 옵션:
@@ -50,7 +50,7 @@ builder 글에 이것이 있으면 넣는다:
   };
   </script>
 
-builder(t, rows, num) 는 Chart.js 설정을 그대로 돌려준다. Chart.js 와 플러그인의 기능은 다 쓸 수 있다.
+builder(t, rows, num) 는 Chart.js 설정을 돌려준다.
   rows   표 tbody 의 칸 글. [['Opus 5.5', 'low', '$1.29', '38.5%'], …]
   num    셸의 수 읽기. num('$1.29') 1.29, num('38.5%') 38.5, num('1.2k') 1200, 못 읽으면 NaN
   t      셸 CSS 변수에서 읽은 색과 글꼴. ink muted rule card s1 s2 dim good warn bad sans
@@ -62,9 +62,12 @@ builder(t, rows, num) 는 Chart.js 설정을 그대로 돌려준다. Chart.js �
 datalabels 를 맨 위 막대나 점에 쓰면 layout.padding.top 을 주어 글이 잘리지 않게 한다.
 
 ── 한계 (render.mjs 가 막는다) ──
-  - 그림이 그리는 수는 모두 표의 어느 칸을 num() 으로 읽은 값이어야 한다. 계산한 값을 그리려면 그 값을 표에 쓴다.
+  - 그림이 그리는 수는 모두 표의 어느 칸을 num() 으로 읽은 값이어야 한다. 계산한 값이나 기준선 값도 표에 먼저 쓴다.
     재는 것: datasets[].data 의 수와 배열 안의 수, 점 객체의 x y v flow r 와 상자 객체의 min q1 median q3 max,
-    데이터셋에 key 가 있으면(treemap) 객체의 그 칸. 시간 축의 값은 재지 않는다
+    데이터셋에 key 가 있으면(treemap) 객체의 그 칸, annotation 의 xMin xMax xValue yMin yMax yValue value.
+    시간 축의 값은 재지 않는다. num() 이 못 읽어 NaN 이 된 값을 그려도 실패다
+  - 이 검사는 수가 표의 어느 칸에든 있는지만 본다. 계열이 서로 바뀌었거나 선이 다른 축에 놓인 것은 잡지 못하니
+    찍힌 그림을 표와 견주어 읽는다
   - pie, doughnut, polarArea, radar 는 쓰지 않는다 (check-doc 의 chart-form 도 막는다)
   - figure 와 builder 는 id 로 하나씩 짝이 맞아야 하고, builder 가 오류를 내면 실패다
 구조, 수 몇 개, 계열 하나는 차트로 그리지 않는다. SVG 구조도, 문장, 표, figure.plot 이 맞다.`;

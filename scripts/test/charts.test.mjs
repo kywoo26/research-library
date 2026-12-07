@@ -77,12 +77,23 @@ test('charts.mjs 의 판별표: builder 글의 키와 type 이 플러그인을 �
     zoom: `{ type: 'line', options: { plugins: { zoom: {} } } }`,
     boxplot: `{ type: 'violin' }`, date: `{ type: 'line', options: { scales: { x: { type: 'timeseries' } } } }`,
   };
+  // 줄여 쓴 키와 JSON 꼴도 놓치지 않는다. 놓치면 Chart.js 가 그 옵션을 말없이 무시한다
+  const loose = {
+    annotation: `(function () { var annotation = { annotations: {} }; return { type: 'bar', options: { plugins: { annotation } } }; })()`,
+    sankey: `{"type":"sankey"}`,
+  };
   try {
     for (const [id, cfg] of Object.entries(cases)) {
       const fig = `<section class="slide"><figure class="chart" id="c-x" aria-label="시험"><table class="plot-data"><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table><figcaption>시험</figcaption></figure></section>`;
       writeFileSync(file, chartDoc({ figs: false, extraSection: fig, extraBuilder: `  'c-x': function () { return ${cfg}; }` }));
       assert.equal(charts(file).status, 0, id);
       assert.deepEqual(tagsOf(readFileSync(file, 'utf8')), ['chart', id].map((x) => `${x}@${ver[x]}`), id);
+    }
+    for (const [id, cfg] of Object.entries(loose)) {
+      const fig = `<section class="slide"><figure class="chart" id="c-x" aria-label="시험"><table class="plot-data"><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table><figcaption>시험</figcaption></figure></section>`;
+      writeFileSync(file, chartDoc({ figs: false, extraSection: fig, extraBuilder: `  'c-x': function () { return ${cfg}; }` }));
+      assert.equal(charts(file).status, 0, id);
+      assert.deepEqual(tagsOf(readFileSync(file, 'utf8')), ['chart', id].map((x) => `${x}@${ver[x]}`), `줄여 쓴 ${id}`);
     }
     assert.equal(manifest.libraries.length, Object.keys(cases).length + 1, '판별표 시험이 manifest 의 모든 플러그인을 다루지 않는다');
   } finally { rmSync(dir, { recursive: true, force: true }); }

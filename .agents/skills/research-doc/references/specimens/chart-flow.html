@@ -1,6 +1,8 @@
-<!-- 흐름 견본(sankey): 가상의 요청 처리, 형식만 참고. 출발, 도착, 양 세 칸의 표에서 그리고, 도착 이름 옆에 양을 적어 마우스 없이도 읽힌다 -->
+<!-- 흐름 견본(sankey): 가상의 요청 처리, 형식만 참고. 출발, 도착, 양 세 칸의 표에서 그린다. 띠에는 수가 찍히지 않으니 읽을 수는 figcaption 에 쓴다.
+     builder 는 문서의 window.charts 하나에 키로 더한다 -->
 <section class="slide" data-role="mechanism" data-label="요청 흐름">
   <h2>요청 셋 중 둘은 캐시에서 끝난다</h2>
+  <p class="lead">요청 100건이 어디에서 끝나는지 따라간다.</p>
   <figure class="chart" id="c-flow" data-height="280" aria-label="가상의 요청 100건이 가는 길. 64건은 캐시에서 끝나고, 36건은 원본 서버로 가서 30건은 응답하고 6건은 시간이 초과된다.">
     <p class="fig-title">요청 100건이 가는 길</p>
     <table class="plot-data">
@@ -12,14 +14,13 @@
         <tr><td>원본 서버</td><td>시간 초과</td><td>6건</td></tr>
       </tbody>
     </table>
-    <figcaption>가상의 예다. 띠의 굵기가 요청 수다.</figcaption>
+    <figcaption>가상의 예다. 띠의 굵기가 요청 수다. 100건 중 64건이 캐시에서 끝나고, 원본 서버로 간 36건 중 6건이 시간을 넘긴다.</figcaption>
   </figure>
 </section>
 <script data-charts>
 window.charts = {
   'c-flow': function (t, rows, num) {
-    var labels = {}; rows.forEach(function (r) { labels[r[1]] = r[1] + ' ' + r[2]; });
-    return { type: 'sankey', data: { datasets: [{ label: '요청', labels: labels,
+    return { type: 'sankey', data: { datasets: [{ label: '요청',
       data: rows.map(function (r) { return { from: r[0], to: r[1], flow: num(r[2]) }; }),
       colorFrom: function () { return t.s1; }, colorTo: function () { return t.dim; }, colorMode: 'gradient',
       color: t.ink, borderWidth: 0, nodeWidth: 8, size: 'max' }] },

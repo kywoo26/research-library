@@ -1,10 +1,18 @@
 # Drawing the document
 
-A picture earns its place when it shows a structure that sentences would make the reader
-assemble in their head: what contains what, what sits on what, what differs on which
-attribute, which value moved. Before drawing, ask what structure the subject actually has. A
-system has parts and data. A method has a before and an after. An ecosystem has positions.
-Draw that. Then write one line in the plan saying what the picture shows, and pick the form.
+The owner takes in a structure faster from a picture than from sentences, so a chapter whose
+content has a shape is built around its picture. A shape is what sentences would make the
+reader assemble in their head: what contains what, what sits on what, what flows where, what
+differs on which attribute, which value moved. Look for it in each chapter before writing: a
+system has parts and data, a method has a before and an after, an ecosystem has positions. A
+reason, an interpretation or a condition has no shape, and a picture made for one is
+decoration the reader decodes for nothing; it stays sentences. Write one line in the plan
+saying what each picture shows, and pick the form.
+
+A picture and its text explain together, each carrying what the other cannot. Before the
+picture, a sentence or two says what it shows and what to look for. After it comes what a
+picture cannot hold: why it is so, under what condition, what follows for the reader. Labels
+and the caption name what is drawn, so prose that walks the boxes again is cut.
 
 ## Choose the form for the relationship
 
@@ -16,7 +24,7 @@ Draw that. Then write one line in the plan saying what the picture shows, and pi
 | options along a level, cost or time | a ruler with the items hung on it | `decision-ruler` |
 | steps in order, with a loop | numbered steps and the returning edge | `procedure-steps` |
 | a measured value across a condition | `figure.plot` from a data table | `result-plot` |
-| several series the reader picks apart, a labelled reference line, flows between named things, a value on two categorical axes | `figure.chart` drawn by Chart.js from a data table | `chart-series`, `chart-flow` |
+| a labelled threshold across series, a flow between named things, a value on two categorical axes, a distribution | `figure.chart`, drawn by Chart.js from a data table | `chart-series`, `chart-flow` |
 | the source's architecture, a screenshot, a sample output | the source's own figure, with a caption on what to look at | |
 | one instance walked through code | a `<pre>` trace or diff | `trace-pre` |
 | a reason, an interpretation, a condition | sentences | `explanation` |
@@ -24,8 +32,7 @@ Draw that. Then write one line in the plan saying what the picture shows, and pi
 An arrow means a transition, a dependency or a cause the source supports, never "read next".
 Draw a branch with its condition and a loop with its returning edge, and check the exception
 path against the source; a tidy row of boxes hides the difference. A row of boxes that repeats
-the chapter titles, or a chain of claim sentences joined by arrows, shows nothing. Cut prose
-that only repeats the labels, and keep the reason and the interpretation the picture cannot carry.
+the chapter titles, or a chain of claim sentences joined by arrows, shows nothing.
 
 ## The aria-label first
 
@@ -46,11 +53,9 @@ it for steps, rulers and layers; the specimens show the cells and tones.
 
 Write the values in a `table.plot-data`, then the builder, then run
 `node scripts/charts.mjs research/<slug>`; its `--help` holds the markup, the theme keys, the
-plugins and the limits. The gates and the quote check read the table, so a chart draws only
-numbers its table holds, and `render.mjs` fails one that does not. Shares are bars, not pie or
-radar: readers misjudge angles and areas. Plugins load when the builder uses them: value labels,
-reference lines and bands, a matrix, a sankey, a treemap, box plots, a time axis, zoom. A
-structure, a few numbers or one series stays a diagram, a sentence, a table or `figure.plot`.
+plugins and the limits. `render.mjs` fails a chart that draws a number its table lacks. It
+cannot see two series swapped or a line on the wrong axis, so read the rendered chart against
+its table. Shares are bars, not pie or radar: readers misjudge angles and areas.
 
 ## The source's own figures
 

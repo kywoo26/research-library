@@ -873,23 +873,30 @@ html:has(dialog.toc-sheet[open]) { overflow:hidden; }
       good: v('--g-bd'), warn: v('--w-bd'), bad: v('--b-bd'), sans: v('--sans') };
   };
   // 그림이 그리는 수. 수 그대로, 배열 안의 수(떠 있는 막대, 상자 그림의 원값), 점 객체의 x y v flow r, 상자 객체의 다섯 값,
-  // 데이터셋에 key 가 있으면(treemap) 객체의 그 칸. 시간 축의 값은 표의 글과 견줄 수 없어 재지 않는다
+  // 데이터셋에 key 가 있으면(treemap) 객체의 그 칸, annotation 의 자리 값. 시간 축의 값은 표의 글과 견줄 수 없어 재지 않는다.
+  // 수로 읽지 못한 값(NaN)은 Chart.js 가 말없이 빼고 그리므로 nan 으로 센다
   var drawnNumbers = function (cfg) {
-    var out = [], scales = (cfg.options && cfg.options.scales) || {}, skip = {};
+    var out = [], nan = 0, opt = cfg.options || {}, scales = opt.scales || {}, skip = {};
     Object.keys(scales).forEach(function (id) { var sc = scales[id] || {}; if (sc.type === 'time' || sc.type === 'timeseries') skip[sc.axis || id.charAt(0)] = true; });
     var FIELDS = ['x', 'y', 'v', 'flow', 'r', 'min', 'q1', 'median', 'q3', 'max'];
     var fields = FIELDS;
+    var push = function (n) { if (isFinite(n)) out.push(n); else if (n !== n) nan++; };
     var take = function (d) {
-      if (typeof d === 'number') { if (isFinite(d)) out.push(d); return; }
+      if (typeof d === 'number') { push(d); return; }
       if (Array.isArray(d)) { d.forEach(take); return; }
-      if (d && typeof d === 'object') fields.forEach(function (k) { if (!skip[k] && typeof d[k] === 'number' && isFinite(d[k])) out.push(d[k]); });
+      if (d && typeof d === 'object') fields.forEach(function (k) { if (!skip[k] && typeof d[k] === 'number') push(d[k]); });
     };
     ((cfg.data && cfg.data.datasets) || []).forEach(function (ds) {
       fields = typeof ds.key === 'string' ? FIELDS.concat([ds.key]) : FIELDS;
       // 맨 수는 값 축(y)의 값이다. 값 축이 시간이면 재지 않는다
       (Array.isArray(ds.data) ? ds.data : []).forEach(function (d) { if (!(skip.y && typeof d === 'number')) take(d); });
     });
-    return out;
+    var ann = opt.plugins && opt.plugins.annotation && opt.plugins.annotation.annotations;
+    if (ann && typeof ann === 'object') Object.keys(ann).forEach(function (k) {
+      var a = ann[k] || {};
+      ['xMin', 'xMax', 'xValue', 'yMin', 'yMax', 'yValue', 'value'].forEach(function (f) { if (!skip[f.charAt(0)] && typeof a[f] === 'number') push(a[f]); });
+    });
+    return { values: out, nan: nan };
   };
   function buildChart(fig) {
     var name = 'chart "' + (fig.id || '?') + '"';
@@ -938,7 +945,9 @@ html:has(dialog.toc-sheet[open]) { overflow:hidden; }
       if (bad.length) { cwarn(fig._name, bad[0] + ' 차트는 쓰지 않는다. 비율은 막대로 그린다'); return; }
       // 표에 없는 수를 그리면 표와 그림이 다른 말을 한다. 표의 칸을 num() 으로 읽은 값과 견준다
       var have = []; fig._rows.forEach(function (r) { r.forEach(function (c) { var n = num(c); if (isFinite(n)) have.push(n); }); });
-      var missing = drawnNumbers(cfg).filter(function (x) {
+      var dn = drawnNumbers(cfg);
+      if (dn.nan) cwarn(fig._name, '수로 읽지 못한 값 ' + dn.nan + '개를 그린다. Chart.js 는 그 점을 말없이 뺀다. 표의 칸과 num() 에 넘긴 열을 확인한다');
+      var missing = dn.values.filter(function (x) {
         return !have.some(function (y) { return Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y)); });
       });
       if (missing.length) cwarn(fig._name, '표에 없는 수를 그린다: ' + missing.slice(0, 5).join(', ') + (missing.length > 5 ? ' 외 ' + (missing.length - 5) + '개' : '') + '. 값은 표에 먼저 쓴다');

@@ -58,11 +58,15 @@ Open the screenshots of every chapter that carries a diagram or a source figure,
 
 - the picture shows that structure;
 - its form fits the relationship (`../../research-doc/references/visual.md` §Choose the form);
-- you can read it without the text around it.
+- its labels and caption let you read it;
+- the text beside it says what to look for and adds the reason, the condition or what follows,
+  instead of walking the picture again;
+- a chart's groups, units and reference line match its value table.
 
 Report a chain of claim sentences joined by arrows, a row of boxes that repeats chapter titles,
-and an arrow that means only "next". Report too a structure the subject plainly has that no
-picture shows, and a source figure that would explain it better than the redraw.
+an arrow that means only "next", and a picture made for content that has no shape. Report too
+a structure the subject plainly has that no picture shows, and a source figure that would
+explain it better than the redraw.
 If there are no screenshots, say that you could not judge the rendered form.
 
 ## Report format
