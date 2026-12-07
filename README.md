@@ -12,6 +12,7 @@ kywoo26 이 정리한 리서치 문서 모음입니다. 논문 분석, 주제 �
 
 | 날짜 | 문서 | 분류 |
 |---|---|---|
+| 2026-12-08 | [한국어 리서치의 문체와 HTML 리포트 설계](https://kywoo26.github.io/research-library/research/2026-12-08-korean-reports-ste-html/) | 메모 |
 | 2026-11-28 | [Claude Code와 Codex 연구 harness의 호환성과 개선 순서](https://kywoo26.github.io/research-library/research/2026-11-28-multi-harness-audit/) | 주제 리서치 |
 | 2026-11-28 | [rust-anything의 Rust 이식 검사와 보장 범위](https://kywoo26.github.io/research-library/research/2026-11-28-rust-anything/) | 오픈소스 분석 |
 | 2026-11-23 | [XYEval, 사용자의 틀린 조언 한 줄이 agent 점수를 얼마나 깎는지 재는 Google DeepMind 의 benchmark 변환](https://kywoo26.github.io/research-library/research/2026-11-23-xyeval-agents-bad-advice/) | 논문 분석 |
