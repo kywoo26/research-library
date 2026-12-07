@@ -16,6 +16,7 @@ Draw that. Then write one line in the plan saying what the picture shows, and pi
 | options along a level, cost or time | a ruler with the items hung on it | `decision-ruler` |
 | steps in order, with a loop | numbered steps and the returning edge | `procedure-steps` |
 | a measured value across a condition | `figure.plot` from a data table | `result-plot` |
+| several series the reader picks apart, a labelled reference line, flows between named things, a value on two categorical axes | `figure.chart` drawn by Chart.js from a data table | `chart-series`, `chart-flow` |
 | the source's architecture, a screenshot, a sample output | the source's own figure, with a caption on what to look at | |
 | one instance walked through code | a `<pre>` trace or diff | `trace-pre` |
 | a reason, an interpretation, a condition | sentences | `explanation` |
@@ -40,6 +41,16 @@ on a phone, so a picture has to read at 390px without sideways scrolling: keep i
 three columns, or stack the parts vertically, and keep labels short with the explanation in
 the caption. `render.mjs` fails a picture that scrolls or whose text shrinks below 10px. A board (`.board`) lays out cards in named cells and the shell draws the arrows. Use
 it for steps, rulers and layers; the specimens show the cells and tones.
+
+## Charts
+
+Write the values in a `table.plot-data`, then the builder, then run
+`node scripts/charts.mjs research/<slug>`; its `--help` holds the markup, the theme keys, the
+plugins and the limits. The gates and the quote check read the table, so a chart draws only
+numbers its table holds, and `render.mjs` fails one that does not. Shares are bars, not pie or
+radar: readers misjudge angles and areas. Plugins load when the builder uses them: value labels,
+reference lines and bands, a matrix, a sankey, a treemap, box plots, a time axis, zoom. A
+structure, a few numbers or one series stays a diagram, a sentence, a table or `figure.plot`.
 
 ## The source's own figures
 

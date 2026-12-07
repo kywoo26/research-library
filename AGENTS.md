@@ -64,6 +64,8 @@ node scripts/check-doc.mjs research/<slug>       # gate on the publication
 node scripts/check-prose.mjs research/<slug>     # gate on the Korean prose
 node scripts/build-index.mjs                     # regenerate the listing
 node scripts/render.mjs research/<slug>          # chapter screenshots in headless Chrome
+node scripts/charts.mjs research/<slug>          # load Chart.js and the plugins a figure.chart's builder uses
+node scripts/vendor.mjs --check                  # assets/vendor matches its manifest; no option refetches it
 node scripts/doc-text.mjs research/<slug>        # the document as reading-order text
 node scripts/restamp-shell.mjs --all            # put the current shell into board documents
 node scripts/check-harness.mjs                   # harness definitions agree

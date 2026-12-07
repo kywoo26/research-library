@@ -10,8 +10,11 @@
 // 정적 검사일 뿐이다. 통과했다고 화면이 제대로 나온다는 뜻은 아니다.
 
 import { readdir, readFile, stat } from 'node:fs/promises';
+import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { neededLibraries, VENDOR_SRC } from './lib/chart-needs.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RESEARCH_DIR = join(ROOT, 'research');
@@ -47,6 +50,8 @@ const CARD_TITLE = 50, CARD_LINE = 120, CARD_LINES = 4;
 const BOARD_CARDS = 14, BOARD_EDGES = 8;
 const VERDICTS = ['holds', 'contra', 'open'];
 // 그림 값의 단위. 셸 스크립트(assets/deck-shell.html)의 NUM 과 같은 목록이다
+// 비율을 각도와 넓이로 읽게 하는 차트. 막대로 그린다
+const BANNED_CHARTS = ['pie', 'doughnut', 'polarArea', 'radar'];
 const PLOT_UNITS = ['%p', '%', 'pt', 'ms', 's', '초', '분', '시간', '일', '건', '개', '번', '회', '명', '배', 'x', '×', '원', '달러'];
 
 const RULES = {
@@ -69,7 +74,8 @@ const RULES = {
   external: '외부 리소스를 불러오지 않는가 (오프라인에서 열려야 한다)',
   'img-alt': '모든 <img> 에 alt 텍스트가 있는가',
   'tag-balance': '태그가 균형 잡혀 있는가',
-  'dup-script': '<script> 블록이 하나뿐인가',
+  'dup-script': '셸 <script> 블록이 하나뿐인가 (script[data-vendor] 는 몇 개든, script[data-charts] 는 하나까지 따로 센다)',
+  'vendor-pin': 'script[data-vendor="<id>@<version>"] 가 assets/vendor/manifest.json 의 항목이고, 본문이 비었으며, src 가 ../../assets/vendor/<그 항목의 file> 이고, 그 파일의 sha256 이 manifest 와 같은가',
   'rail-count': '.rail-item 이 손으로 있으면 .slide 수와 같은가 (없으면 셸이 장에서 만든다)',
   'anchor-range': '#pN 앵커가 대상 문서의 슬라이드 수 안인가',
   'lineage-link': '../<slug>/ 링크가 실제로 존재하는 디렉터리인가',
@@ -95,7 +101,8 @@ const RULES = {
   'board-refs': 'board 문서: 상자의 data-col/data-lane 이 판의 data-cols/data-lanes 안에 있는가, .edge 의 data-from/data-to 가 같은 판의 상자 id 인가, 판에 aria-label 이 있는가, id 가 문서 안에서 겹치지 않는가',
   'card-length': `board 문서: 상자 제목(b)이 공백 뺀 ${CARD_TITLE}자, 줄(p, li) 하나가 ${CARD_LINE}자 이하이고, 줄이 ${CARD_LINES}개 이하인가. 문단은 상자에 넣지 않는다`,
   'board-size': `board 문서: 판 하나에 상자 ${BOARD_CARDS}개, 화살표 ${BOARD_EDGES}개, 주장 상자(t-key) 1개 이하인가`,
-  'plot-data': `board 문서: table.plot-data 의 열 번호(data-series, data-x, data-y, data-cat)가 표 안에 있고, 그 열의 값이 숫자로 읽히며(앞에 약 ~ + - $, 뒤에 k M B 와 단위 ${PLOT_UNITS.join(' ')}), data-ref 의 행 id 와 data-emph 의 이름이 표에 있는가`,
+  'chart-form': `board 문서: figure.chart 마다 id, aria-label, 본문 행 2개 이상인 table.plot-data, figcaption, script[data-charts] 의 같은 id builder 가 있는가. ${BANNED_CHARTS.join(', ')} 를 쓰지 않고, 라이브러리 태그가 builder 가 쓰는 것과 같으며(node scripts/charts.mjs), 셸이 figure.chart 를 그리는 판인가. builder 는 돌리지 않는다. 그리는 수가 표에 있는지는 render.mjs 가 본다`,
+  'plot-data': `board 문서: table.plot-data 의 열 번호(data-series, data-x, data-y, data-cat)가 표 안에 있고, 그 열의 값이 숫자로 읽히며(앞에 약 ~ + - $, 뒤에 k M B 와 단위 ${PLOT_UNITS.join(' ')}), data-ref 의 행 id 와 data-emph 의 이름이 표에 있는가. figure.chart 안의 표는 builder 가 열을 읽으므로 보지 않는다`,
   'cover-links': 'board 문서: 표지의 #pN 링크가 있는 장을 가리키고, 목록 링크 글 「N · 이름」 의 N 과 이름이 그 장의 번호와 data-label 과 같은가',
   'react-target': 'board 문서: 반응 상자(.card.react)가 data-on 으로 같은 판의 상자를 가리키고 그 상자 바로 뒤에 있으며, .who, .check 와 .verdict(holds|contra|open)를 갖는가',
 };
@@ -191,8 +198,8 @@ function childrenOf(html) {
   }
   return out;
 }
-function walk(html, fn) {
-  for (const el of childrenOf(html)) { fn(el); if (el.inner) walk(el.inner, fn); }
+function walk(html, fn, parents = []) {
+  for (const el of childrenOf(html)) { fn(el, parents); if (el.inner) walk(el.inner, fn, [...parents, el]); }
 }
 const attrOf = (attrs, name) => { const m = new RegExp(`(?:^|\\s)${name}=["']([^"']*)["']`).exec(attrs); return m ? decode(m[1]) : null; };
 const classesOf = (attrs) => (attrOf(attrs, 'class') || '').split(/\s+/).filter(Boolean);
@@ -272,8 +279,10 @@ function checkBoardDoc(html, meta, add) {
   walk(body, (el) => { const id = attrOf(el.attrs, 'id'); if (id) ids.set(id, (ids.get(id) || 0) + 1); });
   for (const [id, c] of ids) if (c > 1) add('board-refs', `id "${id}" 가 ${c}번 쓰였다`);
 
+  checkCharts(html, body, add);
+
   let bi = 0;
-  walk(body, (el) => {
+  walk(body, (el, parents) => {
     const cls = classesOf(el.attrs);
     if (cls.includes('board')) {
       bi++;
@@ -318,7 +327,9 @@ function checkBoardDoc(html, meta, add) {
         }
       }
     }
-    if (el.tag === 'table' && cls.includes('plot-data')) {
+    // figure.chart 의 표는 builder 가 읽는다. 흐름 표처럼 글 칸이 둘인 표도 있어 열 속성과 숫자 열을 요구하지 않는다
+    const inChart = parents.some((p) => p.tag === 'figure' && classesOf(p.attrs).includes('chart'));
+    if (el.tag === 'table' && cls.includes('plot-data') && !inChart) {
       const head = /<thead\b[\s\S]*?<\/thead>/.exec(el.inner);
       const ncol = head ? [...head[0].matchAll(/<th\b/g)].length : 0;
       const rows = [...el.inner.replace(/<thead\b[\s\S]*?<\/thead>/, '').matchAll(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/g)]
@@ -353,6 +364,82 @@ function checkBoardDoc(html, meta, add) {
       }
     }
   });
+}
+
+// 문서 속 builder 는 돌리지 않는다. 이 검사는 글만 읽고, builder 가 실제로 무엇을 그리는지는 render.mjs 가 브라우저에서 본다
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function checkCharts(html, body, add) {
+  const figs = [];
+  walk(body, (el) => { if (el.tag === 'figure' && classesOf(el.attrs).includes('chart')) figs.push(el); });
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const blocks = scripts.filter((m) => /\sdata-charts\b/.test(' ' + m[1]));
+  if (!figs.length && !blocks.length) return;
+  const src = blocks[0] ? blocks[0][2] : '';
+  if (figs.length && !blocks.length) add('chart-form', 'figure.chart 가 있는데 script[data-charts] 가 없다. <main> 의 마지막 요소로 builder 블록을 쓴다');
+  if (blocks.length && !figs.length) add('chart-form', 'script[data-charts] 가 있는데 figure.chart 가 없다. 그림을 뺐으면 builder 블록도 지운다');
+  if (blocks.length && !/window\.charts\s*=/.test(src)) add('chart-form', 'script[data-charts] 가 window.charts 를 정하지 않는다');
+  figs.forEach((f, i) => {
+    const id = attrOf(f.attrs, 'id');
+    const name = id ? `figure.chart #${id}` : `${i + 1}번째 figure.chart`;
+    if (!id) add('chart-form', `${name} 에 id 가 없다. builder 가 id 로 그림을 찾는다`);
+    else if (blocks.length && !new RegExp(`(^|[^\\w$-])['"]?${reEsc(id)}['"]?\\s*:`).test(src)) add('chart-form', `${name} 의 builder 가 window.charts 에 없다`);
+    if (!attrOf(f.attrs, 'aria-label')) add('chart-form', `${name} 에 aria-label 이 없다. 그림이 무엇을 보여 주는지 한 문장으로 쓴다`);
+    const table = /<table\b[^>]*class="[^"]*\bplot-data\b[^"]*"[^>]*>([\s\S]*?)<\/table>/.exec(f.inner);
+    const rows = table ? [...(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/.exec(table[1]) || ['', ''])[1].matchAll(/<tr\b/g)].length : 0;
+    if (!table) add('chart-form', `${name} 에 table.plot-data 가 없다. 그림의 값은 표에 먼저 쓴다`);
+    else if (rows < 2) add('chart-form', `${name} 의 표 본문 행이 ${rows}개다. 값이 하나뿐이면 그림 대신 문장으로 쓴다`);
+    if (!/<figcaption\b/.test(f.inner)) add('chart-form', `${name} 에 figcaption 이 없다`);
+  });
+  const banned = [...src.matchAll(/type\s*:\s*['"]([A-Za-z]+)['"]/g)].map((m) => m[1]).filter((t) => BANNED_CHARTS.includes(t));
+  for (const t of new Set(banned)) add('chart-form', `${t} 차트를 쓴다. 비율은 막대로 그린다`);
+  if (!figs.length) return;
+  // 플러그인 태그가 빠지면 Chart.js 는 그 옵션을 말없이 무시한다. 기준선이나 값 글이 없는 그림이 그대로 통과하지 않게 태그를 견준다
+  const pins = vendorPins();
+  if (!pins.error) {
+    let want = null;
+    try { want = neededLibraries([...pins.byKey.values()], src).map((l) => `${l.id}@${l.version}`); } catch (e) { add('chart-form', e.message); }
+    const have = scripts.map((m) => attrOf(m[1], 'data-vendor')).filter(Boolean);
+    if (want && want.join(' ') !== have.join(' ')) {
+      add('chart-form', `라이브러리 태그가 builder 가 쓰는 것과 다르다 (있는 것: ${have.join(', ') || '없음'}, 필요한 것: ${want.join(', ')}). node scripts/charts.mjs research/<slug> 를 돌린다`);
+    }
+  }
+  // 옛 셸은 figure.chart 를 모르고 경고도 내지 않아, 표만 보이는 문서가 render 를 통과한다
+  const shell = scripts.filter((m) => !/\sdata-(vendor|charts)\b/.test(' ' + m[1])).map((m) => m[2]).join('');
+  if (!/function drawCharts\b/.test(shell)) add('chart-form', '문서의 셸이 figure.chart 를 그리지 못하는 옛 판이다. node scripts/restamp-shell.mjs research/<slug> 로 셸을 바꾼다');
+}
+
+// assets/vendor 의 고정본. 파일 해시는 실행마다 한 번만 잰다
+let vendorCache = null;
+function vendorPins() {
+  if (vendorCache) return vendorCache;
+  const dir = join(ROOT, 'assets', 'vendor');
+  vendorCache = { error: null, byKey: new Map() };
+  try {
+    const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
+    for (const l of manifest.libraries) {
+      const path = join(dir, l.file);
+      const actual = existsSync(path) ? createHash('sha256').update(readFileSync(path)).digest('hex') : null;
+      vendorCache.byKey.set(`${l.id}@${l.version}`, { ...l, actual });
+    }
+  } catch (e) { vendorCache.error = `assets/vendor/manifest.json 을 읽을 수 없다: ${e.message}`; }
+  return vendorCache;
+}
+
+function checkVendor(html, add) {
+  const tags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => /\sdata-vendor=/.test(' ' + m[1]));
+  if (!tags.length) return;
+  const pins = vendorPins();
+  if (pins.error) { add('vendor-pin', pins.error); return; }
+  for (const m of tags) {
+    const key = attrOf(m[1], 'data-vendor'), src = attrOf(m[1], 'src');
+    const l = pins.byKey.get(key);
+    if (!l) { add('vendor-pin', `script[data-vendor="${key}"] 가 manifest.json 에 없다. node scripts/charts.mjs 로 다시 쓴다`); continue; }
+    if (m[2].trim()) add('vendor-pin', `${key} 태그에 본문이 있다. 라이브러리는 src 로 불러오고 문서에 넣지 않는다`);
+    if (src !== VENDOR_SRC + l.file) add('vendor-pin', `${key} 의 src 가 ${JSON.stringify(src)} 다. ${VENDOR_SRC}${l.file} 이어야 한다`);
+    if (!l.actual) add('vendor-pin', `assets/vendor/${l.file} 이 없다`);
+    else if (l.actual !== l.sha256) add('vendor-pin', `assets/vendor/${l.file} 의 sha256 이 manifest.json 과 다르다 (${l.actual.slice(0, 12)}…)`);
+  }
 }
 
 function checkTagBalance(html) {
@@ -499,10 +586,17 @@ function checkDoc(doc, byslug) {
   for (const msg of checkTagBalance(html)) add('tag-balance', msg);
 
   // --- 덱 구조 ---
-  const scripts = [...html.matchAll(/<script\b[^>]*>/gi)];
-  if (scripts.length > 1) {
-    add('dup-script', `<script> 블록이 ${scripts.length}개다 (${scripts.map((m) => lineOf(html, m.index) + '행').join(', ')}). 덱 스크립트는 하나여야 한다`);
+  // 차트 라이브러리 태그(data-vendor)와 builder 블록(data-charts)은 셸 스크립트가 아니다
+  const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
+  const shellScripts = scripts.filter((m) => !/\sdata-(vendor|charts)\b/.test(' ' + m[1]));
+  const chartBlocks = scripts.filter((m) => /\sdata-charts\b/.test(' ' + m[1]));
+  if (shellScripts.length > 1) {
+    add('dup-script', `<script> 블록이 ${shellScripts.length}개다 (${shellScripts.map((m) => lineOf(html, m.index) + '행').join(', ')}). 덱 스크립트는 하나여야 한다`);
   }
+  if (chartBlocks.length > 1) {
+    add('dup-script', `script[data-charts] 가 ${chartBlocks.length}개다. builder 는 window.charts 하나에 모은다`);
+  }
+  checkVendor(html, add);
   if (doc.railCount && doc.slideCount !== doc.railCount) {
     add('rail-count', `.slide ${doc.slideCount}개인데 .rail-item 은 ${doc.railCount}개다`);
   }

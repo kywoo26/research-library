@@ -1,0 +1,42 @@
+<!-- 차트 견본: 가상의 두 모델, 형식만 참고. 계열 둘을 log 축에 그리고 기준선 하나에 이름을 단다. 값은 표에 먼저 쓰고 builder 는 표에서만 읽는다.
+     script[data-charts] 는 문서에 하나다. 그림이 둘이면 window.charts 에 키를 더한다. 쓴 뒤 node scripts/charts.mjs research/<slug> -->
+<section class="slide" data-role="result" data-label="비용과 점수">
+  <h2>Alpha 는 Beta 의 가장 비싼 설정보다 싸게 더 높은 점수를 낸다</h2>
+  <figure class="chart" id="c-cost" aria-label="두 가상 모델의 실행 비용과 점수. Alpha 는 medium 부터 Beta max 의 점수 52% 를 넘고, 그때 비용은 Beta max 의 3분의 1 아래다.">
+    <p class="fig-title">실행 한 번의 비용과 점수</p>
+    <table class="plot-data">
+      <thead><tr><th>모델</th><th>설정</th><th>비용</th><th>점수</th></tr></thead>
+      <tbody>
+        <tr><td>Alpha</td><td>low</td><td>$1.3</td><td>38%</td></tr>
+        <tr><td>Alpha</td><td>medium</td><td>$2.9</td><td>57%</td></tr>
+        <tr><td>Alpha</td><td>max</td><td>$11</td><td>65%</td></tr>
+        <tr><td>Beta</td><td>low</td><td>$4.2</td><td>28%</td></tr>
+        <tr><td>Beta</td><td>medium</td><td>$7</td><td>41%</td></tr>
+        <tr><td>Beta</td><td>max</td><td>$16</td><td>52%</td></tr>
+      </tbody>
+    </table>
+    <figcaption>가상의 예다. 가로축은 log 다. Alpha 의 점에는 점수를 적었다. 점에 마우스를 올리면 설정 이름이 나오고, 범례를 누르면 그 계열을 끈다.</figcaption>
+  </figure>
+</section>
+<script data-charts>
+window.charts = {
+  'c-cost': function (t, rows, num) {
+    var series = function (name, color, labels) {
+      return { label: name, borderColor: color, backgroundColor: color, showLine: true, pointRadius: 4,
+        datalabels: { display: labels, align: 'top', color: color, formatter: function (p) { return p.y + '%'; } },
+        data: rows.filter(function (r) { return r[0] === name; }).map(function (r) { return { x: num(r[2]), y: num(r[3]), label: r[1] }; }) };
+    };
+    var ref = rows.filter(function (r) { return r[0] === 'Beta' && r[1] === 'max'; })[0];
+    return { type: 'scatter', data: { datasets: [series('Alpha', t.s1, true), series('Beta', t.dim, false)] },
+      options: { layout: { padding: { top: 18 } },
+        scales: {
+          x: { type: 'logarithmic', title: { display: true, text: '비용 ($, log)' },
+            ticks: { callback: function (v) { return [1, 2, 5, 10, 20].indexOf(v) >= 0 ? '$' + v : ''; } } },
+          y: { title: { display: true, text: '점수 (%)' } } },
+        plugins: {
+          tooltip: { callbacks: { label: function (c) { return c.dataset.label + ' ' + c.raw.label + ': ' + c.raw.y + '%, $' + c.raw.x; } } },
+          annotation: { annotations: { ref: { type: 'line', yMin: num(ref[3]), yMax: num(ref[3]), borderColor: t.warn, borderWidth: 1, borderDash: [4, 4],
+            label: { display: true, content: 'Beta max ' + ref[3], position: 'start', backgroundColor: t.card, color: t.warn, yAdjust: -10 } } } } } } };
+  }
+};
+</script>

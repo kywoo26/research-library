@@ -17,7 +17,8 @@ board 문서(<html data-format="board">)의 셸 <style> 블록과 <script> 블�
 
 규칙:
   board-only     <html data-format="board"> 가 없는 문서는 거절한다. 옛 셸 문서는 셸이 달라 손대지 않는다
-  one-block      문서에 <style> 과 <script> 가 하나씩만 있어야 한다. 더 있으면 어느 것이 셸인지 모르니 거절한다
+  one-block      문서에 <style> 과 셸 <script> 가 하나씩만 있어야 한다. 더 있으면 어느 것이 셸인지 모르니 거절한다.
+                 차트의 script[data-vendor] 와 script[data-charts] 는 셸이 아니라 세지 않고 그대로 둔다
   content-same   두 블록을 뺀 문서가 바꾸기 전과 바이트까지 같은지 확인한 뒤에만 쓴다
 
 옵션:
@@ -33,8 +34,10 @@ if (unknown.length) { console.error(`모르는 옵션: ${unknown.join(' ')}\n\n$
 const STYLE = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
 const SCRIPT = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
 const isBoard = (html) => /<html\b[^>]*\sdata-format=["']board["']/i.test(html);
-const blocks = (html) => ({ style: html.match(STYLE) || [], script: html.match(SCRIPT) || [] });
-const strip = (html) => html.replace(STYLE, '<style/>').replace(SCRIPT, '<script/>');
+// 차트 라이브러리 태그와 builder 블록은 작성자 쪽 내용이다
+const isShellScript = (tag) => !/^<script\b[^>]*\sdata-(vendor|charts)\b/i.test(tag);
+const blocks = (html) => ({ style: html.match(STYLE) || [], script: (html.match(SCRIPT) || []).filter(isShellScript) });
+const strip = (html) => html.replace(STYLE, '<style/>').replace(SCRIPT, (m) => (isShellScript(m) ? '<script/>' : m));
 
 const shell = readFileSync(join(ROOT, 'assets', 'deck-shell.html'), 'utf8');
 const sb = blocks(shell);
@@ -56,7 +59,7 @@ for (const f of targets) {
   const b = blocks(html);
   if (b.style.length !== 1 || b.script.length !== 1) { console.error(`거절 ${rel}: <style> ${b.style.length}개, <script> ${b.script.length}개다. 하나씩이어야 한다`); refused++; continue; }
   // 바꿀 글에 $ 가 있어도 그대로 들어가도록 함수로 넘긴다
-  const out = html.replace(STYLE, () => sb.style[0]).replace(SCRIPT, () => sb.script[0]);
+  const out = html.replace(STYLE, () => sb.style[0]).replace(SCRIPT, (m) => (isShellScript(m) ? sb.script[0] : m));
   if (strip(out) !== strip(html)) { console.error(`거절 ${rel}: 두 블록 밖의 내용이 달라진다`); refused++; continue; }
   if (out === html) { same++; console.log(`같음 ${rel}`); continue; }
   changed++;
