@@ -13,23 +13,24 @@ When the job reruns or fixes an existing document, give the researcher the slug,
 request (from that document's `run.json` or the conversation where the owner made it), and what
 the owner has changed since. Do not paraphrase the subject from a pull request summary: it carries
 the last author's narrowing. A new document on a subject researched before is a fresh run: do
-not mention the earlier pull requests or their slugs. `new-doc.mjs` refuses a taken slug by itself.
+not mention the earlier pull requests or their slugs. `new-doc.mjs` refuses a taken slug.
 
 When a `researcher` agent type is available, launch that type in its own worktree without
 an instance name, and do not wait for it.
-Otherwise, if a managed agent can run the supervised researcher entrypoint named in
-`AGENTS.md` with its own required permissions and return a completion notification, delegate
-that entrypoint to it. Have the supervisor report the verified pull request or explicit
-failure. If that route is unavailable, run the entrypoint yourself and keep this owner turn
-active until it returns. Do not hand the owner a command to run. Report a start only after
-the researcher has started.
+Otherwise use the supervised entrypoint as `AGENTS.md` says: through a managed agent
+that can run it and report back, or in this turn, kept active until it returns. Do not hand
+the owner a command to run. Report a start only after the researcher has started.
+
+The reviewers inherit the researcher's model. Set a model or an effort only when the owner
+names one for this run (`이번엔 Sonnet으로`, `effort 낮게`): `model` or `effort` on the agent
+call, or `-m` and `-c model_reasoning_effort=` on the entrypoint.
 
 Do not run the research skills in this session. The researcher's hooks apply only there.
 A session told to follow `references/researcher.md` is the researcher and keeps following it.
 
 When the researcher reports, pass on its pull request link, what it decided and what it left
-for the owner, in a few lines. Asked how it is going before then, use the supervised job
-status command in `AGENTS.md` if there is a job, and read `run.json` and `notes/hooks.json`
+for the owner, in a few lines. Asked how it is going before then, use the status command
+in `AGENTS.md` if there is a job, and read `run.json` and `notes/hooks.json`
 in its worktree. A run marked `running` records a passed preflight; use the current turn or
 process status for liveness.
 
