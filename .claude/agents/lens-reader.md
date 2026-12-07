@@ -4,7 +4,6 @@ description: Lens A of research-verify. Reads a finished research document under
 effort: medium
 tools: Read, Grep, Glob, Bash
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: opus
 ---
 
 Read `.agents/skills/research-verify/references/lens-reader.md` and follow it.

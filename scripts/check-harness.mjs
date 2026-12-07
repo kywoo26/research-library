@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, lstatSync, readlinkSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROLES, REVIEWERS, TIER, MODEL, EFFORT } from './lib/roles.mjs';
+import { ROLES, REVIEWERS, MODEL, EFFORT } from './lib/roles.mjs';
 
 const HELP = `사용법: node scripts/check-harness.mjs [--words[=<git ref>]] [--versions]
 
@@ -20,7 +20,7 @@ const HELP = `사용법: node scripts/check-harness.mjs [--words[=<git ref>]] [-
                    researcher 는 "(harness=<이름>)" 과, Codex profile 의 "This session is the researcher (harness=codex); agents it starts are not." 만 더한다.
                    역할의 행동은 본문 파일 한 곳에만 쓴다
   role-matcher     Codex profile 의 SubagentStart·SubagentStop matcher 가 scripts/lib/roles.mjs 의 REVIEWERS 와 같다
-  role-model       검토 역할의 정의가 쓰는 모델이 scripts/lib/roles.mjs 의 등급(TIER)과 harness 별 모델(MODEL)과 같다
+  role-model       researcher 의 모델(Claude 는 정의, Codex 는 profile)이 scripts/lib/roles.mjs 의 MODEL 과 같고, 검토 역할의 정의에는 모델 줄이 없다(저자의 모델을 물려받는다)
   role-effort      모든 역할의 정의(Codex researcher 는 profile)가 쓰는 effort 가 scripts/lib/roles.mjs 의 harness 별 EFFORT 와 같다
   profile-state    저장소의 Codex profile 에 hook trust 기록([hooks.state])이 없다. 그것은 사용자 CODEX_HOME 의 복사본에만 쌓인다
   description      같은 역할의 description 이 harness 사이에 같다(Codex profile 은 description 이 없다)
@@ -97,10 +97,14 @@ for (const ev of ['SubagentStart', 'SubagentStop']) {
   else if (m[1] !== `^(${REVIEWERS.join('|')})$`) err('role-matcher', `codex profile: ${ev} matcher ${m[1]} 가 REVIEWERS 와 다르다`);
 }
 
-for (const [r, tier] of Object.entries(TIER)) {
-  const want = { claude: MODEL.claude[tier], codex: MODEL.codex[tier] };
-  const got = { claude: field(defs.claude[r]?.head || '', 'model'), codex: (/^model\s*=\s*"([^"]+)"/m.exec(defs.codex[r]?.text || '') || [])[1] };
-  for (const h of ['claude', 'codex']) if (got[h] !== want[h]) err('role-model', `${h}/${r}: 모델 ${got[h] || '없음'} 가 등급 ${tier} 의 ${want[h]} 와 다르다`);
+const codexModel = (t) => (/^model\s*=\s*"([^"]+)"/m.exec(t || '') || [])[1];
+{
+  const got = { claude: field(defs.claude.researcher?.head || '', 'model'), codex: codexModel(profile) };
+  for (const h of ['claude', 'codex']) if (got[h] !== MODEL[h]) err('role-model', `${h}/researcher: 모델 ${got[h] || '없음'} 가 ${MODEL[h]} 와 다르다`);
+  for (const r of REVIEWERS) {
+    const set = { claude: field(defs.claude[r]?.head || '', 'model'), codex: codexModel(defs.codex[r]?.text) };
+    for (const h of ['claude', 'codex']) if (set[h]) err('role-model', `${h}/${r}: 모델 ${set[h]} 가 적혀 있다. 지운다(저자의 모델을 물려받는다)`);
+  }
 }
 const codexEffort = (t) => (/^model_reasoning_effort\s*=\s*"([^"]+)"/m.exec(t || '') || [])[1];
 for (const r of ROLES) {

@@ -4,7 +4,6 @@ description: Re-check after a research-verify fix round. Re-reads only the chapt
 effort: high
 tools: Read, Grep, Glob, Bash, WebFetch
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
 ---
 
 Read `.agents/skills/research-verify/references/recheck.md` and follow it.

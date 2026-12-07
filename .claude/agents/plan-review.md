@@ -4,7 +4,6 @@ description: Reviews the plan of a research document before it is written: the r
 effort: medium
 tools: Read, Grep, Glob, Bash
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: opus
 ---
 
 Read `.agents/skills/research-verify/references/plan-review.md` and follow it.

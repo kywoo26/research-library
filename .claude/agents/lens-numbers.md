@@ -4,7 +4,6 @@ description: Lens B of research-verify. Checks every number, quote and direction
 effort: high
 tools: Read, Grep, Glob, Bash, WebFetch
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
 ---
 
 Read `.agents/skills/research-verify/references/lens-numbers.md` and follow it.
