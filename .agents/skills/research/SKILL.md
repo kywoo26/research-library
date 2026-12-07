@@ -23,7 +23,8 @@ the owner a command to run. Report a start only after the researcher has started
 
 The reviewers inherit the researcher's model. Set a model or an effort only when the owner
 names one for this run (`이번엔 Sonnet으로`, `effort 낮게`): `model` or `effort` on the agent
-call, or `-m` and `-c model_reasoning_effort=` on the entrypoint.
+call, or `-m` and `-c model_reasoning_effort=` on the entrypoint. The effort is the author's;
+the reviewers keep theirs.
 
 Do not run the research skills in this session. The researcher's hooks apply only there.
 A session told to follow `references/researcher.md` is the researcher and keeps following it.
