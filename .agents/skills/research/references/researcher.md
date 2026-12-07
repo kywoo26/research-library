@@ -9,6 +9,8 @@ existing document at a later date, recover its question and angle from the old d
 comparison from current sources, and pin new versions for what the refreshed document says is true now.
 
 Keep working files (scripts, fetched pages, renders) under `.research/<slug>/notes/`, not `/tmp`.
+`plan-review` reads `notes/analysis.md` and `notes/plan.md`, so no rule against report files
+applies to them.
 
 A new document is built from the request and the sources, not from earlier work. Unless the job
 is a fix to that document, do not open earlier pull requests, branches or documents on the same
@@ -23,7 +25,8 @@ Where a skill would ask the owner, decide from the request and the source and re
 
 When the last round is done, write `commitSubject` and `commitBody` into `run.json` (the
 Commits section of `AGENTS.md`) and run `node scripts/ship.mjs research/<slug>`. It runs the
-gates and opens the pull request. Do not run git or gh yourself. If it refuses, fix what it names and run it again.
+gates and opens the pull request. Do not commit, push or open a pull request yourself; reading with
+git or gh is part of the research. If it refuses, fix what it names and run it again.
 
 End with one short report: short sentences, one statement each, the actor named in each (you, a lens, the script, the owner), and what the owner
 must do written as an instruction. Put the pull request first, then 한 일, 정한 것, 하실 일.

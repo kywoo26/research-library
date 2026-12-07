@@ -10,7 +10,7 @@ Korean phrase says the same thing, use it; a coined Korean rendering of an Engli
 
 ## What it should read like
 
-These passages are the target. They are illustrative: the topic and length come from your
+These passages are the target: the topic and length come from your
 document, the way the sentences move comes from here.
 
 A first screen. The title says what the whole document is about, one paragraph answers the
@@ -20,10 +20,10 @@ subject's structure (`specimens/structure-svg.html`).
 > **Sonnet 5 코드를 Sonnet 5.5로 옮길 때 바꿔야 하는 곳**
 >
 > Sonnet 5로 돌던 Messages API 코드는 모델 ID만 바꾸면 바로 400을 받는 곳이 있다. thinking을
-> 끄는 설정, 강제 tool_choice, 예전 computer use tool이 대표적인데, 첫 요청에서 바로 드러나니
-> 찾기는 어렵지 않다. 더 조심할 쪽은 요청이 성공한 채로 달라지는 변화다. tool call 사이에 오던
-> 메모가 빈 thinking 블록으로 바뀌고 effort는 이름이 같아도 쓰는 양이 달라져서, 테스트를 통과한
-> 뒤에야 화면이 조용해지거나 청구액이 늘어난 것을 알게 된다.
+> 끄는 설정, 강제 tool_choice, 예전 computer use tool이 그렇다. 첫 요청에서 바로 드러나니 찾기는
+> 쉽다. 더 조심할 쪽은 요청이 성공한 채로 달라지는 변화다. tool call 사이에 오던 메모는 빈
+> thinking 블록으로 바뀌고, effort는 이름이 같아도 쓰는 양이 다르다. 둘 다 테스트를 통과한 뒤에야
+> 조용해진 화면이나 늘어난 청구액으로 드러난다.
 >
 > Anthropic 공식 문서의 Sonnet 5.5 migration guide와 What's new 페이지다.
 
@@ -34,8 +34,7 @@ why it matters, and links each step to the next.
 > 화면에 흘려 보여 주며 agent가 무엇을 하는지 알리던 코드가 많았다. Sonnet 5.5는 한두 문장보다
 > 긴 메모를 thinking 블록에 담아 보내는데, 기본 display 설정에서는 이 블록이 비어서 온다. 요청은
 > 여전히 성공하니 화면만 조용해진다. 메모를 다시 보이게 하려면 beta 헤더와 함께
-> `display: "updates"`를 켜면 된다. 이때 청구액이 늘지 않을까 걱정할 수 있는데, Anthropic 문서는
-> display 설정과 상관없이 청구액이 같고 보이는 것만 달라진다고 설명한다.
+> `display: "updates"`를 켜면 된다. Anthropic 문서에 따르면 청구액은 display 설정과 상관없이 같다.
 
 A limit, stated once and tied to what the reader can do about it.
 
@@ -50,12 +49,13 @@ Chapter headings. One sentence each, saying what is true; the short name goes in
 
 ## Principles
 
-**Start from the reader's situation, then the point, then an example.** A reader handed bare
-facts has to build the chain of cause alone.
+**Say the point, from where the reader stands, then the reason or an example.** A reader handed
+bare facts has to build the chain of cause alone.
 
-**Link causes with connectives** (그래서, ~인데, ~므로, 예를 들어). A run of short declaratives
-leaves the reader assembling the logic; one sentence packing several facts between commas
-leaves them parsing.
+**One sentence, one step.** A sentence carries one fact or one link of the argument, in words
+you would say aloud. Cut a clause that hedges, restates or explains what the reader already
+has. Connectives (그래서, ~인데, ~므로, 예를 들어) make short sentences read as an argument;
+facts packed between commas leave the reader parsing.
 
 **Name who acts, and keep one term to one meaning.** The team behind the source, the model,
 the reader: an actor in the active voice tells the reader who is responsible. A term that drifts
@@ -79,8 +79,7 @@ Prose and visuals share the explanation; choose each by what it carries:
 - Three or more items of the same kind side by side (differences, conditions, settings,
   things to do): a list, one short sentence per item. Strung into a paragraph they read as an
   enumeration the reader has to count and hold.
-- Several things compared on the same attributes: a table.
-- A shape (parts, layers, steps, a loop, options along a level): a diagram (`visual.md`).
+- A comparison on shared attributes, or a shape: a table or a diagram (`visual.md`).
 
 Say a thing once in a chapter. When a table holds the cases, the paragraphs around it explain
 what the table cannot show; they do not walk through the same cases again.
@@ -94,7 +93,7 @@ what the table cannot show; they do not walk through the same cases again.
 
 ## Pairs
 
-The ✗ side is short on purpose; write toward the ✓ side.
+The ✓ side is what a person would say, longer than the ✗ only by a reason the reader needs.
 
 - ✓ 이 설계는 캐시 키에 commit SHA를 넣는다. 커밋이 바뀌면 키도 함께 바뀌므로, 예전 항목은 따로 지우지 않아도 버려진다.
   ✗ 이 설계가 기존 방식과 다른 점은 둘이다.
@@ -111,6 +110,9 @@ The ✗ side is short on purpose; write toward the ✓ side.
 - ✓ 저자가 A100 한 장에서 잰 값이라, 소비자용 GPU에서 돌릴 계획이라면 모델이 24GB 메모리에 들어가는지부터 확인해야 한다.
   ✗ 저자 환경의 값이다. 재현은 확인되지 않았다. 유의성도 없다.
   Keep the caveat that changes the next step; the rest go to the limits chapter.
+- ✓ 캐시를 켜면 응답이 빨라진다. 대신 값이 최대 5분 늦을 수 있다.
+  ✗ 캐시를 활성화하는 경우 응답 속도가 향상되는 효과를 기대할 수 있으나, 이는 데이터의 최신성이 최대 5분까지 지연될 수 있다는 점을 함께 고려해야 한다는 것을 의미한다.
+  Two facts buried in nouns (`~하는 경우`, `~다는 점`). Say each as a verb.
 - ✓ RAG에서 chunk 크기를 줄이면 recall이 오른다. 대신 chunk 하나에 담기는 문맥이 짧아져서 답을 만들 때 이웃 chunk를 함께 넘겨야 한다.
   ✗ 검색 증강 생성에서 덩어리 크기를 줄이면 재현율이 오른다.
   Developers search for and say the English term.
@@ -123,9 +125,8 @@ The ✗ side is short on purpose; write toward the ✓ side.
 Each of these shows the shape of the writing in place of its content. They are signs to look
 at a sentence again, not forms to swap for a neighbour: rewrite toward the target passages above.
 
-- counting openers (`~은 셋이다`, `다른 점은 둘이다`, `세 가지로 나뉜다`)
-- the contrast family (`A가 아니라 B`, `A라기보다 B`, `X도 Y도 아니다`, a trailing `~지 ~는 아니다`)
-- paired parallel clauses (`X는 …하고, Y는 …한다`), in headings above all
+- the first three pairs above: counting openers, the contrast family (`A라기보다 B`, `X도 Y도
+  아니다`, a trailing `~지 ~는 아니다`), paired parallel clauses, in headings above all
 - a label and a colon or period before a heading or sentence (`문제: …`, `결과 2. …`, `사례 1: …`)
 - comma-list headings (`네 층: 지식, 추론, 평가, 개선`)
 - a run of sentences ending in absence or negation

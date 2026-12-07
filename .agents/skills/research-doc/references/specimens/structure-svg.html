@@ -4,9 +4,9 @@
      셸의 클래스: .d-box(상자, t-key 같은 톤을 더할 수 있다), .d-group(포함하는 묶음), .d-label/.d-sub(글),
      .d-line(선, .d-dash 는 점선), 화살촉은 marker 와 .d-fill-wire. 색은 셸 변수라 밝고 어두운 테마를 따른다. -->
 <section class="slide" data-role="body" data-label="구조">
-<h2>Qux 는 큐와 worker 풀 사이에 용어 사전을 두고, worker 는 사전을 거쳐 작업을 해석한다</h2>
+<h2>Qux 에서는 용어 사전만 고쳐도 작업의 뜻이 바뀐다</h2>
 <div class="explanation">
-  <p>Qux 의 세 부분은 서로 다른 일을 한다. 큐는 작업을 쌓고, 사전은 작업의 이름을 실제 처리 규칙으로 바꾸고, worker 는 그 규칙대로 처리한다. 사전이 가운데 있어서 worker 를 바꾸지 않고도 작업의 뜻을 고칠 수 있다.</p>
+  <p>worker 는 큐에서 작업을 받으면 그 이름을 용어 사전에서 찾는다. 사전에는 이름마다 처리 규칙이 적혀 있고, worker 는 그 규칙대로 처리한다. 그래서 작업의 뜻을 바꿀 때 worker 는 건드리지 않는다.</p>
 </div>
 <figure class="diagram">
   <svg viewBox="0 0 440 450" role="img" aria-label="Qux 의 구조. 위의 큐가 작업을 쌓고, 가운데 용어 사전 묶음 안에 용어와 처리 규칙이 들어 있으며, 아래 worker 풀의 worker 는 점선으로 사전을 참조해 규칙을 받는다. 실선 화살표는 작업이 큐에서 worker 로 가는 길이다.">
