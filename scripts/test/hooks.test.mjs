@@ -3,7 +3,7 @@
 //   node scripts/test/hooks.test.mjs
 // harness 가 실측에서 남긴 payload 는 scripts/test/fixtures/<harness>/*.json 에 있고, 있으면 정규화도 시험한다.
 import { createHash } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -121,6 +121,32 @@ for (const cmd of [`jq . .research/${slug}/notes/hooks.json 2>/dev/null`, `node 
   ok(`hooks.json 을 읽기만 하는 명령은 허용한다: ${cmd.slice(0, 30)}`, r.out?.hookSpecificOutput?.permissionDecision === 'allow', JSON.stringify(r.out));
 }
 
+// 연구 역할은 셸로 발행하지 않는다(발행은 ship.mjs 가 node 의 자식으로 한다). 읽는 명령은 그대로 된다. 두 harness 의 입력 모양으로 본다.
+{
+  const PUBLISH = ['git push -u origin HEAD', 'git commit -m x', `git -C ${repo} commit -am x`, 'cd research && git push', "bash -lc 'git push origin main'",
+    'gh pr create --title x --body y', 'gh pr merge 3 --squash', 'gh pr comment 3 -b x', 'gh repo create a/b --public', 'gh release create v1',
+    'gh issue comment 1 -b x', 'gh api -X POST repos/a/b/issues', 'gh api --method=PATCH repos/a/b', 'gh api repos/a/b/issues -f title=x',
+    "gh api graphql -f query='mutation { addStar(input: {starrableId: \"x\"}) { clientMutationId } }'"];
+  const READ = ['git show HEAD:README.md', 'git log --oneline -3', 'git ls-tree -r HEAD', `git -C ${repo} log -1`, 'git tag -l', 'git clone --depth 1 https://github.com/a/b /tmp/b',
+    'git fetch origin main', 'gh pr view 3', 'gh issue list', 'gh api repos/a/b', 'gh api -X GET search/code -f q=x', "gh api graphql -f query='{ viewer { login } }'",
+    'gh search repos foo', 'node scripts/ship.mjs research/2026-01-01-test-doc', 'node scripts/begin.mjs --harness=codex', "grep -rn 'git push' docs"];
+  const shapes = {
+    claude: (cmd, agent = 'researcher') => run('pretool.mjs', ['--harness=claude'], { hook_event_name: 'PreToolUse', cwd: repo, tool_name: 'Bash', tool_input: { command: cmd }, agent_type: agent, agent_id: 'r1' }),
+    codex: (cmd) => run('pretool.mjs', ['--harness=codex', '--role=researcher'], { hook_event_name: 'PreToolUse', cwd: repo, tool_name: 'Bash', tool_input: { command: cmd }, session_id: 'P', turn_id: 't', tool_use_id: 'u' }),
+  };
+  const denied = (r) => r.out?.hookSpecificOutput?.permissionDecision === 'deny';
+  for (const [h, call] of Object.entries(shapes)) {
+    for (const cmd of PUBLISH) { r = call(cmd); ok(`${h}: 연구 역할의 발행 명령은 막는다: ${cmd}`, denied(r) && /ship\.mjs research\/<slug>/.test(r.out.hookSpecificOutput.permissionDecisionReason), JSON.stringify(r.out)); }
+    for (const cmd of READ) { r = call(cmd); ok(`${h}: 연구 역할의 읽기 명령은 막지 않는다: ${cmd}`, r.status === 0 && !denied(r), JSON.stringify(r.out)); }
+  }
+  r = run('pretool.mjs', ['--harness=codex', '--role=researcher'], { hook_event_name: 'PreToolUse', cwd: repo, tool_name: 'Bash', tool_input: { command: ['bash', '-lc', 'git push origin HEAD'] }, session_id: 'P' });
+  ok('codex: 명령이 배열로 와도 발행은 막는다', denied(r), JSON.stringify(r.out));
+  r = shapes.claude('gh pr create --fill', 'lens-reader');
+  ok('lens 의 발행 명령도 막는다', denied(r), JSON.stringify(r.out));
+  r = run('pretool.mjs', ['--harness=claude'], { hook_event_name: 'PreToolUse', cwd: repo, session_id: 'owner', tool_name: 'Bash', tool_input: { command: 'git push' } });
+  ok('소유자 세션의 git push 는 정하지 않고 넘긴다', r.status === 0 && !r.out?.hookSpecificOutput, JSON.stringify(r.out));
+}
+
 // lens 가 읽는 동안의 창: 편집 도구로 보호 파일을 고치면 막고, 셸로 바뀐 것은 그 뒤에 한 번 알린다. 창이 없으면 아무것도 하지 않는다
 {
   rmSync(join(repo, '.research', slug, 'notes', 'hooks.json'), { force: true });
@@ -136,6 +162,22 @@ for (const cmd of [`jq . .research/${slug}/notes/hooks.json 2>/dev/null`, `node 
   ok('창이 열린 동안 편집 도구로 문서를 고치면 막는다', r.out?.hookSpecificOutput?.permissionDecision === 'deny', JSON.stringify(r.out));
   r = run('pretool.mjs', ['--harness=claude'], { ...P, tool_name: 'Write', tool_input: { file_path: join(repo, '.research', slug, 'claims.jsonl'), content: '{}' } });
   ok('창이 열린 동안에도 claims.jsonl 은 쓸 수 있다', r.out?.hookSpecificOutput?.permissionDecision === 'allow', JSON.stringify(r.out));
+  // 보호 파일은 어떻게 적어도 같은 파일이다. 이벤트의 cwd 로 풀어 저장소 기준의 정규형으로 비교한다.
+  for (const [form, path, cwd] of [['상대', `research/${slug}/index.html`, repo], ['./', `./research/${slug}/index.html`, repo],
+    ['../ 를 지나는', `research/../research/${slug}/index.html`, repo], ['절대', join(repo, 'research', slug, 'meta.json'), repo],
+    ['하위 cwd 기준', `${slug}/index.html`, join(repo, 'research')], ['./ 붙은 원장', `./.research/${slug}/notes/figures.md`, repo],
+    ['../ 를 지나는 고정 사본', `.research/${slug}/notes/../notes/web/a.txt`, repo]]) {
+    r = run('pretool.mjs', ['--harness=claude'], { ...P, cwd, tool_name: 'Write', tool_input: { file_path: path, content: 'x' } });
+    ok(`창이 열린 동안 ${form} 경로로 보호 파일을 고치면 막는다`, r.out?.hookSpecificOutput?.permissionDecision === 'deny', JSON.stringify(r.out));
+  }
+  r = run('pretool.mjs', ['--harness=codex', '--role=researcher'], { hook_event_name: 'PreToolUse', cwd: repo, tool_name: 'apply_patch', tool_input: { command: `*** Begin Patch\n*** Update File: ./research/${slug}/../${slug}/index.html\n@@\n*** End Patch` }, session_id: 'P' });
+  ok('창이 열린 동안 apply_patch 의 ./·../ 경로로 문서를 고치면 막는다', r.out?.hookSpecificOutput?.permissionDecision === 'deny', JSON.stringify(r.out));
+  for (const path of [`./.research/${slug}/claims.jsonl`, `.research/${slug}/notes/plan.md`, `./.research/${slug}/notes/../notes/draft.md`]) {
+    r = run('pretool.mjs', ['--harness=claude'], { ...P, tool_name: 'Write', tool_input: { file_path: path, content: 'x' } });
+    ok(`창이 열린 동안에도 작업 파일은 쓸 수 있다: ${path}`, r.out?.hookSpecificOutput?.permissionDecision === 'allow', JSON.stringify(r.out));
+  }
+  r = run('pretool.mjs', ['--harness=claude'], { ...P, tool_name: 'Write', tool_input: { file_path: `.research/${slug}/notes/hooks.json/.`, content: '{}' } });
+  ok('정규형으로 보면 hooks.json 인 경로도 막는다', r.out?.hookSpecificOutput?.permissionDecision === 'deny' && /hooks\.json/.test(r.out.hookSpecificOutput.permissionDecisionReason), JSON.stringify(r.out));
   r = run('pretool.mjs', ['--harness=codex', '--role=researcher'], { hook_event_name: 'PreToolUse', cwd: repo, tool_name: 'apply_patch', tool_input: { command: `*** Begin Patch\n*** Update File: .research/${slug}/evidence.jsonl\n@@\n*** End Patch` }, session_id: 'P' });
   ok('창이 열린 동안 apply_patch 로 원장을 고치면 막는다', r.out?.hookSpecificOutput?.permissionDecision === 'deny', JSON.stringify(r.out));
   ok('셸로 아무것도 바꾸지 않았으면 알리지 않는다', JSON.stringify(post('ls').out) === '{}');
@@ -158,6 +200,35 @@ for (const cmd of [`jq . .research/${slug}/notes/hooks.json 2>/dev/null`, `node 
   ok('소유자 세션의 SendMessage 는 막지 않는다', !r.out?.hookSpecificOutput, JSON.stringify(r.out));
   writeFileSync(join(repo, 'research', slug, 'index.html'), '<html>v1</html>');
   rmSync(join(repo, '.research', 'active.json'));
+}
+
+// Codex 는 두 lens 의 SubagentStart 를 병렬로 돌린다. 창을 동시에 열어도 두 lens 가 모두 pending 에 남아야 한다
+{
+  const win = join(repo, '.research', 'lens-window.json');
+  const pendingNow = () => { try { return JSON.parse(readFileSync(win, 'utf8')).pending.slice().sort(); } catch { return null; } };
+  const both = (spawnOne) => Promise.all(['lens-numbers', 'lens-reader'].map((lens) => new Promise((done) => spawnOne(lens).on('close', done))));
+  // 두 프로세스가 같은 순간에 openWindow 를 부르게 시각을 맞춘다. 경합이 드물게 나므로 여러 번 돌린다.
+  let raced = 0;
+  for (let k = 0; k < 8; k++) {
+    rmSync(win, { force: true });
+    const at = Date.now() + 400;
+    await both((lens) => spawn('node', ['--input-type=module', '-e',
+      `import { openWindow } from ${JSON.stringify(join(repo, 'scripts', 'hooks', 'docs.mjs'))}; while (Date.now() < ${at}); openWindow(${JSON.stringify(repo)}, [${JSON.stringify(slug)}], '${lens}', 'RC');`], { stdio: 'ignore' }));
+    if (JSON.stringify(pendingNow()) === JSON.stringify(['lens-numbers', 'lens-reader'])) raced++;
+  }
+  ok('같은 순간에 창을 연 두 lens 가 모두 pending 에 남는다', raced === 8, `${raced}/8`);
+  rmSync(win, { force: true });
+  writeFileSync(join(repo, '.research', 'active.json'), JSON.stringify({ runId: 'RC', harness: 'codex', state: 'running', startedAt: new Date().toISOString() }));
+  const hook = (event, lens) => spawn('node', [join(repo, 'scripts', 'hooks', 'review.mjs'), '--harness=codex', '--role=researcher'], { cwd: repo, stdio: ['pipe', 'ignore', 'ignore'], env: { ...process.env, CODEX_HOME: join(tmp, 'codex-home') } })
+    .on('spawn', function () { this.stdin.end(JSON.stringify({ hook_event_name: event, cwd: repo, session_id: 'P', agent_id: lens, agent_type: lens, model: 'gpt-6-luna' })); });
+  await both((lens) => hook('SubagentStart', lens));
+  ok('codex 두 lens 의 SubagentStart 가 함께 돌아도 둘 다 pending 이다', JSON.stringify(pendingNow()) === JSON.stringify(['lens-numbers', 'lens-reader']), JSON.stringify(pendingNow()));
+  await new Promise((done) => hook('SubagentStop', 'lens-numbers').on('close', done));
+  ok('한 lens 가 끝나도 다른 lens 가 읽는 동안 창은 열려 있다', JSON.stringify(pendingNow()) === JSON.stringify(['lens-reader']), JSON.stringify(pendingNow()));
+  await new Promise((done) => hook('SubagentStop', 'lens-reader').on('close', done));
+  ok('두 lens 가 모두 끝나면 창이 사라진다', !existsSync(win));
+  rmSync(join(repo, '.research', 'active.json'));
+  rmSync(join(repo, '.research', slug, 'notes', 'hooks.json'), { force: true });
 }
 
 // Codex: 하나의 profile hook 이 세션 전체에 걸린다. start 는 SubagentStart, done 은 SubagentStop 이 남긴다
