@@ -1,0 +1,58 @@
+{"id": "c1", "kind": "web", "text": "토스 캐시 적용기는 제약과 선택을 연결하고 commit 전 캐시 무효화의 실패 경로를 설명한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["ko-e3", "ko-e4"]}
+{"id": "c2", "kind": "web", "text": "KDI는 생산성·쾌적도를 먼저 제시하고 임금·일자리로 풀며, 인구수용비용은 구체적 혼잡 설명 뒤 명명한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["ko-e6", "ko-e7", "ko-e8", "ko-e18"]}
+{"id": "c3", "kind": "web", "text": "토스 UX 원칙의 간결함은 글자 수 축소보다 의미 없는 단어와 문장의 제거를 뜻한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["ko-e1", "ko-e2"]}
+{"id": "c4", "kind": "web", "text": "NAVER D2 분산 시스템 글은 이미지 서버 사례를 유지하며 캐시의 문제와 대안을 설명한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["ko-e5"]}
+{"id": "c5", "kind": "doc", "text": "현행 지침에는 한 문장 한 단계, 명사 사슬 풀기와 표 내용 반복 금지가 이미 있다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["audit-e1", "audit-e15", "audit-e16"]}
+{"id": "c6", "kind": "doc", "text": "XYEval의 표 수치 재서술, 한 장의 다지표 설명, 여러 문서의 단서 반복이 표본에서 관찰됐다.", "verdict": "confirmed", "scope": "현행 세 표본에 한정한 편집 감사이며 전체 실패율 추정이 아님", "evidence": ["audit-e8", "audit-e9", "audit-e10", "audit-e11"]}
+{"id": "c7", "kind": "doc", "text": "rust-anything 평가 설계 문단은 agent A/B 결과 부재를 반복한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["audit-e11"]}
+{"id": "c8", "kind": "doc", "text": "현재 문단의 편집안은 A/B 결과 부재를 유지하고 조사 기록과 반복을 줄인다.", "verdict": "confirmed", "scope": "현행 문단과 저자가 제안한 편집안의 직접 대조", "evidence": ["audit-e11"]}
+{"id": "c9", "kind": "web", "text": "국립국어원 안내는 문맥으로 정확히 복원되는 생략을 허용하고 명사 나열을 경계한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["ko-e9", "ko-e10", "ko-e11"]}
+{"id": "c10", "kind": "web", "text": "남윤주 등의 시선추적 연구에서 도구 부가어와 목적어 중 긴 성분을 선행한 효과가 나타났다.", "verdict": "confirmed", "scope": "2021년 제한된 성분 길이 조작 연구; 보고서 전체 어순 규칙으로 일반화하지 않음", "evidence": ["ko-e14"]}
+{"id": "c11", "kind": "web", "text": "한국어 난이도 연구의 최종 모형은 문법과 어휘 난이도를 포함한다.", "verdict": "confirmed", "scope": "KCI 저자 초록만 열람; 한국어 학습 교재 대상", "evidence": ["ko-e12"]}
+{"id": "c12", "kind": "web", "text": "Karpathy의 글은 2026년 10월 2일 발행됐다.", "verdict": "confirmed", "scope": "X origin 직접 미확인, FxTwitter 중계 metadata created_at 기준", "evidence": ["e-karpathy-date"]}
+{"id": "c13", "kind": "web", "text": "Karpathy는 STE 설명이 자신에게 읽기 쉬웠으며 엄격한 사양을 80% 정도로 완화해 요청하기도 했다고 말한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ste-1", "e-ste-80"]}
+{"id": "c14", "kind": "web", "text": "Karpathy는 그림·HTML·맞춤 설명 영상으로 요청 형식을 넓힐 것을 제안한다.", "verdict": "confirmed", "scope": "중계 전문을 읽은 요약, 보편적 효과 실험 결과가 아님", "evidence": ["e-ste-2"]}
+{"id": "c15", "kind": "numeric", "text": "ASD-STE100 Issue 9는 절차문 한 문장에 영어 단어 최대 20개, 설명문 25개를 둔다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ste-5", "e-ste-6"]}
+{"id": "c16", "kind": "web", "text": "STE 설명문은 주제문에서 앞 정보와 새 정보의 논리적 연결을 요구한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ste-paragraph"]}
+{"id": "c17", "kind": "numeric", "text": "현업 정비사 175명의 workcard 이해도 시험에서 전체 오류율은 일반 영어 18%, SE 14%였다.", "verdict": "confirmed", "scope": "FAA Meeting10 Table15-9의 comprehension error rate; 사고율 아님", "evidence": ["e-ste-whole"]}
+{"id": "c18", "kind": "numeric", "text": "쉬운 workcard 오류율은 일반 영어 17%, SE 19%였다.", "verdict": "confirmed", "scope": "FAA Meeting10 Table15-10의 오류율", "evidence": ["e-ste-9"]}
+{"id": "c19", "kind": "numeric", "text": "어려운 workcard 오류율은 일반 영어 18%, SE 11%였다.", "verdict": "confirmed", "scope": "FAA Meeting10 Table15-10의 오류율", "evidence": ["e-ste-9"]}
+{"id": "c20", "kind": "web", "text": "관련 평가에서 이해 시간의 유의한 차이를 찾지 못했고 최고 수준의 전문 문체와 비교한 연구가 아니었다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ste-10", "e-ste-11"]}
+{"id": "c21", "kind": "web", "text": "STE 자체는 서체·번호·레이아웃을 정하지 않는다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ste-3"]}
+{"id": "c22", "kind": "web", "text": "KSTE는 한국어 기술문서 규칙과 Markdown linter를 제공한다.", "verdict": "confirmed", "scope": "고정 README·hook 코드 기준; editor hook의 실제 통합 실행은 안 함", "evidence": ["e-ste-15", "e-ste-19"]}
+{"id": "c23", "kind": "numeric", "text": "KSTE T0 자체평가의 탐지율은 26.1%, 수정 후 문장에 finding이 남은 비율은 14.1%다.", "verdict": "confirmed", "scope": "저자 자체평가의 문장/구 단위 finding>=1 비율, 독립 재현 아님", "evidence": ["e-ste-stats", "e-ste-stats-values"]}
+{"id": "c24", "kind": "web", "text": "KSTE 평가 자료 일부는 비공개이고 실제 글 품질의 end-to-end 향상은 검증 전이다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ste-15", "e-ste-16"]}
+{"id": "c25", "kind": "behavioral", "text": "KSTE T0 합성 입력 검사에서 이중피동을 찾았지만 수치의 방향 반전은 diff finding 0으로 통과했다.", "verdict": "confirmed", "scope": "고정 commit 복사본의 check/diff 직접 실행; run.json commands와 notes/ste-run 결과 기준", "evidence": ["e-ste-18"], "limits": "T0의 합성 입력 확인만이며 T1·editor hook·읽기 효과를 검증하지 않음"}
+{"id": "c26", "kind": "web", "text": "KSTE preserve 구현은 숫자 집합과 문장 수, 부정 표현 수를 비교한다.", "verdict": "confirmed", "scope": "고정 preserve.js 구현 기준; 전체 의미 등가성으로 해석하지 않음", "evidence": ["e-ste-18"]}
+{"id": "c27", "kind": "web", "text": "KSTE 기본 hook은 Markdown만 대상이므로 HTML 저장만으로 동작하지 않는다.", "verdict": "confirmed", "scope": "고정 kste-hook.mjs의 확장자 조기 반환 기준", "evidence": ["e-ste-19"]}
+{"id": "c28", "kind": "web", "text": "Boeing은 사람만 문장과 문단의 의미를 판단할 수 있고 checker가 완전한 준수를 보장하지 못한다고 설명한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ste-20"]}
+{"id": "c29", "kind": "web", "text": "DAF Trucks의 Acrolinx 고객사례는 STE 도입을 설명한다.", "verdict": "confirmed", "scope": "공급업체 고객사례이지 독립 효과 실험이 아님", "evidence": ["e-ste-21"]}
+{"id": "c30", "kind": "web", "text": "Controlled Korean 연구는 승인 어휘의 강제 대신 번역 품질에 영향을 주는 작성규칙에 초점을 맞췄다.", "verdict": "confirmed", "scope": "Hong·Kim PACLIC2008, 한국어 독자 이해도 실험이 아님", "evidence": ["e-ste-12"]}
+{"id": "c31", "kind": "web", "text": "asd-ste100-skill은 structural lint가 의미 보존을 증명하지 못한다고 명시한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ste-22"]}
+{"id": "c32", "kind": "web", "text": "plain-chinese의 문장 길이 수치는 독해 실험이 아닌 경험칙이다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ste-23"]}
+{"id": "c33", "kind": "web", "text": "Explorable Explanations는 조작하지 않아도 기본 설명이 읽히도록 한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["ex-e1", "ex-e2"]}
+{"id": "c34", "kind": "web", "text": "Hohman 등의 Distill 분석은 상호작용 글의 효과 실증이 제한적이라고 설명한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-31"]}
+{"id": "c35", "kind": "behavioral", "text": "Distill t-SNE 원본에서 Perplexity를 10에서 50으로 바꾸자 표시값과 산점도가 갱신됐다.", "verdict": "confirmed", "scope": "headless Chrome 실제 pointer 입력과 notes/ui-live/interaction.json 기준", "evidence": ["e-ui-tsne"], "limits": "전후 iteration과 난수 통제 없이 UI 동작만 확인; 수렴·정확도 효과 아님"}
+{"id": "c36", "kind": "web", "text": "Plot은 값 조회·zoom·filter와 pointer/tip 상호작용을 제공한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-7", "e-ui-8"]}
+{"id": "c37", "kind": "web", "text": "Chart.js는 canvas에 렌더하며 ARIA 또는 fallback content로 접근성을 보완해야 한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-1", "e-ui-2", "e-ui-3"]}
+{"id": "c38", "kind": "web", "text": "ECharts의 접근성은 기본으로 꺼져 있으며 modular import에는 AriaComponent가 필요하다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-9", "e-ui-10", "e-ui-11"]}
+{"id": "c39", "kind": "web", "text": "Quarto embed-resources는 단일 HTML 출력 경로를 제공한다.", "verdict": "confirmed", "scope": "공식 사용법의 선언; 완성 리포트 빌드 비교는 안 함", "evidence": ["e-ui-4"]}
+{"id": "c40", "kind": "web", "text": "Observable Framework는 정적 호스팅과 GitHub Pages 배포를 공식 안내한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-5", "e-ui-6"]}
+{"id": "c41", "kind": "web", "text": "SvelteKit adapter-static은 정적 사이트를 만들며 SSR을 끄면 빈 shell만 prerender될 수 있다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-27", "e-ui-28"]}
+{"id": "c42", "kind": "web", "text": "ECharts 작은 runtime의 데이터 변경과 범례 토글 예제는 서버 재렌더링을 요청한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-13", "e-ui-14"]}
+{"id": "c43", "kind": "web", "text": "ECharts는 SVG 문자열을 파일로 저장하는 경로를 제공한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-12"]}
+{"id": "c44", "kind": "web", "text": "Impeccable Read 모드는 문서·가이드·긴 글에서 이해와 읽기 경험을 목적으로 둔다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-18", "e-ui-19", "e-ui-20"]}
+{"id": "c45", "kind": "web", "text": "Anthropic frontend-design은 주제별 시각 방향과 화면 비평을 다룬다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-15", "e-ui-16", "e-ui-17"]}
+{"id": "c46", "kind": "web", "text": "UI UX Pro Max는 domain/stack 디자인 자료 검색을 제공한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-21", "e-ui-22", "e-ui-23"]}
+{"id": "c47", "kind": "web", "text": "shadcn/ui는 변경 가능한 컴포넌트 소스 코드를 제공한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["e-ui-24"]}
+{"id": "c48", "kind": "numeric", "text": "anthropics/skills 저장소 stars는 205,455다.", "verdict": "confirmed", "scope": "2026-12-07 18:15 UTC 무렵 GitHub API 고정 응답. 품질 효과 지표 아님", "evidence": ["e-ui-stars-anthropic"]}
+{"id": "c49", "kind": "numeric", "text": "pbakaus/impeccable 저장소 stars는 123,456다.", "verdict": "confirmed", "scope": "2026-12-07 18:15 UTC 무렵 GitHub API 고정 응답. 품질 효과 지표 아님", "evidence": ["e-ui-stars-impeccable"]}
+{"id": "c50", "kind": "numeric", "text": "nextlevelbuilder/ui-ux-pro-max-skill 저장소 stars는 160,393다.", "verdict": "confirmed", "scope": "2026-12-07 18:15 UTC 무렵 GitHub API 고정 응답. 품질 효과 지표 아님", "evidence": ["e-ui-stars-promax"]}
+{"id": "c51", "kind": "numeric", "text": "shadcn-ui/ui 저장소 stars는 130,165다.", "verdict": "confirmed", "scope": "2026-12-07 18:15 UTC 무렵 GitHub API 고정 응답. 품질 효과 지표 아님", "evidence": ["e-ui-stars-shadcn"]}
+{"id": "c52", "kind": "web", "text": "토스는 고정 체크리스트 리뷰가 중요한 문제를 놓치고 불필요한 지적을 만들어 자율 원칙 리뷰로 바꿨다고 보고했다.", "verdict": "confirmed", "scope": "김혜빈의 실제 운영 경험 보고, 정량 비교실험 아님", "evidence": ["ko-e15", "ko-e16", "ko-e17"]}
+{"id": "c53", "kind": "code", "text": "현행 report에는 표지 board, lead 필수와 h2 길이 제한이 적용되지 않는다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["audit-e6", "audit-e17", "audit-e18"]}
+{"id": "c54", "kind": "code", "text": "현행 shell은 연속 스크롤·모바일 목차·인쇄·표 기반 SVG를 제공한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["audit-e12", "audit-e13"]}
+{"id": "c55", "kind": "doc", "text": "현행 작성 지침은 shell CSS/script를 그대로 두게 한다.", "verdict": "confirmed", "scope": "본문에 밝힌 고정 원자료 기준", "evidence": ["audit-e3"]}
+{"id": "c56", "kind": "code", "text": "현행 문서 게이트는 board 형식, 원격 자원, 파일 1MB와 script 블록 하나를 검사한다.", "verdict": "confirmed", "scope": "고정 check-doc 구현; 단일 script 제한은 Chart.js 자체 사용 금지와 다름", "evidence": ["audit-e4", "audit-e5", "audit-e14"]}
+{"id": "c57", "kind": "doc", "text": "현행 지침은 한 장이 답의 한 부분을 설명하도록 한다.", "verdict": "confirmed", "scope": "고정 research-doc chapter 지침", "evidence": ["audit-e19"]}
+{"id": "c58", "kind": "code", "text": "heading-form은 제목의 라벨·콜론 형태를 검사한다.", "verdict": "confirmed", "scope": "고정 check-doc.mjs headingForms 구현", "evidence": ["audit-e20"]}
