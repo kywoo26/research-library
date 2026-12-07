@@ -18,7 +18,11 @@ if (!root) pass(ev);
 const slugs = docsInProgress(root);
 if (!slugs.length) pass(ev);
 
-const tail = (s, n = 8) => (s || '').trim().split('\n').slice(-n).join('\n');
+// 출력의 끝 8줄. 잘랐으면 잘랐다는 것과 전체를 보는 명령을 앞에 적는다.
+const tail = (s, cmd, n = 8) => {
+  const lines = (s || '').trim().split('\n');
+  return (lines.length > n ? `(출력 ${lines.length}줄 가운데 마지막 ${n}줄. 전체는 ${cmd} 로 본다)\n` : '') + lines.slice(-n).join('\n');
+};
 // 이 저장소 자체를 출처로 삼은 문서는 check-claims 가 체크아웃을 찾도록 지금 작업 트리를 넘긴다(ship.mjs 와 같다).
 const selfRepo = (slug) => {
   const name = spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: root, encoding: 'utf8' }).stdout.trim().replace(/\.git$/, '').split(/[/:]/).slice(-2).join('/');
@@ -37,7 +41,7 @@ for (const slug of slugs) {
   const results = {};
   for (const [name, args] of gates) {
     const r = spawnSync('node', args, { cwd: root, encoding: 'utf8' });
-    results[name] = { pass: r.status === 0, ...(r.status === 0 ? {} : { tail: tail(r.stdout + r.stderr) }) };
+    results[name] = { pass: r.status === 0, ...(r.status === 0 ? {} : { tail: tail(r.stdout + r.stderr, `node ${args.join(' ')}`) }) };
     if (r.status !== 0) failures.push(`${slug} ${name}:\n${results[name].tail}`);
   }
   updateHooks(root, slug, (run) => {

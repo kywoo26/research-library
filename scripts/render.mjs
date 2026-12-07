@@ -5,9 +5,10 @@
 // 실제로 찍은 화면이 있어야 한다. 의존성은 없다. Node 의 내장 WebSocket 과 fetch 로 DevTools
 // 프로토콜을 직접 부르고, Playwright 가 받아 둔 chrome-headless-shell 을 쓴다.
 
-import { spawn, execSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { resolve, join, basename } from 'node:path';
+import { findShell } from './lib/browser.mjs';
 
 const HELP = `사용법: node scripts/render.mjs research/<slug> [옵션]
 
@@ -28,8 +29,9 @@ manifest.json 에는 장마다 제목, 높이, 가로로 넘치는 요소 수(sc
 
 board 문서(<html data-format="board">)는 1280 과 390 두 너비로 찍는다(--width 를 주면 그 너비만).
 그림 이름은 w1280-chNN-K.png, w390-chNN-K.png 이고 다크는 w1280-dark-… 다. 셸이 스스로 잰 배치
-문제(window.__layout.warnings: 상자를 지나는 화살표, 겹친 글, 넘친 글, 없는 칸)와 가로 넘침을 너비마다
-manifest.json 의 runs 에 적고, 하나라도 있으면 1 로 끝난다. 게이트처럼 쓴다.
+문제(window.__layout.warnings: 상자를 지나는 화살표, 겹친 글, 넘친 글, 없는 칸)와 가로 넘침, 페이지 스크립트가
+던진 오류(잡히지 않은 예외와 처리되지 않은 rejection)를 너비마다 manifest.json 의 runs 에 적고, 하나라도 있으면
+1 로 끝난다. 게이트처럼 쓴다. console.error 는 실패로 치지 않는다.
 브라우저는 ~/.cache/ms-playwright 의 chrome-headless-shell 을 찾는다(npx playwright install chromium).`;
 
 const args = process.argv.slice(2);
@@ -43,33 +45,49 @@ const outdir = opt.out || join('.research', slug, 'notes', 'render');
 const WIDTH = Number(opt.width || 1280);
 const TILE = Number(opt.tile || 1200);
 
-let shell = '';
-try { shell = execSync('find ~/.cache/ms-playwright -name chrome-headless-shell -type f 2>/dev/null | sort | tail -1').toString().trim(); } catch {}
+const shell = findShell();
 if (!shell) { console.error('chrome-headless-shell 을 찾지 못했다. npx playwright install chromium 으로 받는다'); process.exit(1); }
 
 mkdirSync(outdir, { recursive: true });
 const PORT = 9300 + (process.pid % 500);
-const chrome = spawn(shell, ['--no-sandbox', '--hide-scrollbars', `--remote-debugging-port=${PORT}`, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(shell, ['--no-sandbox', '--hide-scrollbars', `--remote-debugging-port=${PORT}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+// 페이지가 열리지 않았을 때 이유를 보이려고 브라우저 stderr 의 끝만 쥐고 있는다.
+let stderrTail = '';
+chrome.stderr.on('data', (d) => { stderrTail = (stderrTail + d).slice(-4000); });
+chrome.on('error', (e) => { stderrTail += `\n${e.message}`; });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const done = (code) => { chrome.kill(); process.exit(code); };
 process.on('exit', () => chrome.kill()); // DevTools 호출이 throw 해도 브라우저를 남기지 않는다
 
 let page;
-for (let i = 0; i < 50 && !page; i++) {
+for (let i = 0; i < 50 && !page && chrome.exitCode === null && chrome.signalCode === null; i++) {
   await sleep(200);
   try { page = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find((t) => t.type === 'page'); } catch {}
 }
-if (!page) { console.error('브라우저가 페이지를 열지 않았다'); done(1); }
+if (!page) {
+  const last = stderrTail.trim().split('\n').slice(-10).join('\n');
+  console.error(`브라우저가 페이지를 열지 않았다${chrome.exitCode !== null ? ` (exit ${chrome.exitCode})` : ''}${last ? `. 브라우저 stderr 의 마지막 줄들:\n${last}` : ''}`);
+  done(1);
+}
 
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener('open', r, { once: true }));
 let seq = 0;
 const pending = new Map();
 const waiters = [];
+let thrown = null;
 ws.addEventListener('message', (ev) => {
   const m = JSON.parse(ev.data);
   if (m.id && pending.has(m.id)) { const { ok, ko } = pending.get(m.id); pending.delete(m.id); m.error ? ko(new Error(m.error.message)) : ok(m.result); }
-  else if (m.method) for (const w of waiters) if (w.method === m.method) w.ok(m.params);
+  else if (m.method) {
+    for (const w of waiters) if (w.method === m.method) w.ok(m.params);
+    // 페이지 스크립트가 던진 오류. 지금 찍는 run 의 경고가 된다.
+    if (m.method === 'Runtime.exceptionThrown' && thrown) {
+      const d = m.params.exceptionDetails || {};
+      const msg = (d.exception?.description || d.text || '알 수 없는 오류').split('\n')[0];
+      thrown.push(`페이지 스크립트 오류: ${msg}${Number.isInteger(d.lineNumber) ? ` (${d.lineNumber + 1}행)` : ''}`);
+    }
+  }
 });
 const send = (method, params = {}) => new Promise((ok, ko) => { const id = ++seq; pending.set(id, { ok, ko }); ws.send(JSON.stringify({ id, method, params })); });
 const evalJSON = async (body) => JSON.parse((await send('Runtime.evaluate', { expression: `JSON.stringify((()=>{${body}})())`, returnByValue: true })).result.value);
@@ -91,6 +109,7 @@ const tiles = async (x, y, w, h, prefix) => {
 // ---- board 문서: 두 너비로 찍고 셸의 배치 검사를 읽는다 ----
 if (/<html\b[^>]*\sdata-format=["']board["']/i.test(readFileSync(file, 'utf8'))) {
   await send('Page.enable');
+  await send('Runtime.enable');
   const widths = opt.width ? [WIDTH] : [1280, 390];
   const themes = opt.dark ? ['light', 'dark'] : ['light'];
   const manifest = { file, shell: 'board', tile: TILE, scan: Boolean(opt.scan), runs: [] };
@@ -99,6 +118,7 @@ if (/<html\b[^>]*\sdata-format=["']board["']/i.test(readFileSync(file, 'utf8')))
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 600 });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
     const loaded = new Promise((ok) => waiters.push({ method: 'Page.loadEventFired', ok }));
+    const errors = thrown = [];
     await send('Page.navigate', { url: 'file://' + resolve(file) });
     await loaded;
     let state = null;
@@ -137,6 +157,7 @@ if (/<html\b[^>]*\sdata-format=["']board["']/i.test(readFileSync(file, 'utf8')))
         else if (f.px !== null && f.px < 10) warnings.push(`${f.n}장 그림의 글씨가 ${w}px 폭에서 ${f.px.toFixed(1)}px 로 작다. 칸을 줄이거나 세로로 쌓아 viewBox 폭을 줄인다`);
       }
     }
+    warnings.push(...errors);
     const prefix = `w${w}${theme === 'dark' ? '-dark' : ''}`;
     const run = { width: w, theme, warnings, overflowX, chapters: [] };
     for (const c of chapters) {
@@ -150,7 +171,7 @@ if (/<html\b[^>]*\sdata-format=["']board["']/i.test(readFileSync(file, 'utf8')))
   const bad = manifest.runs.filter((r) => r.warnings.length);
   console.log(`${outdir}: board 셸, ${manifest.runs.map((r) => `${r.width}${r.theme === 'dark' ? ' dark' : ''}`).join(' · ')}, 장 ${manifest.runs[0].chapters.length}개, 그림 ${pictures}장`);
   for (const r of bad) for (const x of r.warnings) console.log(`  [${r.width}${r.theme === 'dark' ? ' dark' : ''}] ${x}`);
-  if (bad.length) console.log('배치 문제가 있다. 판의 칸과 화살표, 상자 글의 길이를 고친 뒤 다시 찍는다.');
+  if (bad.length) console.log('배치 문제나 스크립트 오류가 있다. 판의 칸과 화살표, 상자 글의 길이, 오류가 난 스크립트를 고친 뒤 다시 찍는다.');
   ws.close();
   done(bad.length ? 1 : 0);
 }

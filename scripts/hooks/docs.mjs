@@ -35,8 +35,8 @@ export const docsInProgress = (root) => {
 export const hooksPath = (root, slug) => join(root, '.research', slug, 'notes', 'hooks.json');
 
 // Codex 는 같은 이벤트의 hook 들을 병렬로 돌린다. 기록이 서로를 덮어쓰지 않게 잠그고, 다 쓴 뒤 이름을 바꾼다.
-export const updateHooks = (root, slug, fn) => {
-  const p = hooksPath(root, slug);
+// 잠그지 못하면 fn 을 부르지 않고 false 를 돌려준다.
+const withLock = (p, fn) => {
   mkdirSync(dirname(p), { recursive: true });
   const lock = `${p}.lock`;
   const until = Date.now() + 10000;
@@ -45,18 +45,23 @@ export const updateHooks = (root, slug, fn) => {
     try { mkdirSync(lock); held = true; } catch {
       // 30초 넘게 남은 lock 은 죽은 hook 의 것이다.
       try { if (Date.now() - statSync(lock).mtimeMs > 30000) rmdirSync(lock); } catch {}
-      if (Date.now() > until) { process.stderr.write(`hooks.json 을 잠그지 못해 기록하지 않았다: ${p}\n`); return false; }
+      if (Date.now() > until) { process.stderr.write(`${p} 를 잠그지 못해 기록하지 않았다\n`); return false; }
       spawnSync('sleep', ['0.05']);
     }
   }
-  try {
+  try { return fn(); } finally { try { rmdirSync(lock); } catch {} }
+};
+const writeAtomic = (p, text) => { writeFileSync(`${p}.tmp${process.pid}`, text); renameSync(`${p}.tmp${process.pid}`, p); };
+
+export const updateHooks = (root, slug, fn) => {
+  const p = hooksPath(root, slug);
+  return withLock(p, () => {
     let run = {};
     try { run = JSON.parse(readFileSync(p, 'utf8')); } catch {}
     fn(run);
-    writeFileSync(`${p}.tmp${process.pid}`, JSON.stringify(run, null, 1) + '\n');
-    renameSync(`${p}.tmp${process.pid}`, p);
+    writeAtomic(p, JSON.stringify(run, null, 1) + '\n');
     return true;
-  } finally { try { rmdirSync(lock); } catch {} }
+  });
 };
 
 export const readHooks = (root, slug) => { try { return JSON.parse(readFileSync(hooksPath(root, slug), 'utf8')); } catch { return {}; } };
@@ -102,31 +107,36 @@ export const readWindow = (root) => {
     return w;
   } catch { return null; }
 };
-export const openWindow = (root, slugs, lens, runId) => {
+// 창을 고치는 일은 모두 잠근 채 읽고 고치고 이름을 바꿔 쓴다. Codex 는 두 lens 의 SubagentStart 를 병렬로 돌리므로,
+// 잠그지 않으면 둘 다 빈 pending 을 읽고 나중에 쓴 쪽만 남아, 남은 lens 가 끝날 때 다른 lens 가 읽는 중에 창이 닫혔다.
+export const openWindow = (root, slugs, lens, runId) => withLock(windowPath(root), () => {
   const w = readWindow(root) || { runId, opened: new Date().toISOString(), pending: [], files: {} };
   if (!w.pending.includes(lens)) w.pending.push(lens);
   for (const slug of slugs) w.files[slug] ||= fileHashes(root, slug);
-  writeFileSync(windowPath(root), JSON.stringify(w) + '\n');
-};
-export const closeWindow = (root, lens) => {
+  writeAtomic(windowPath(root), JSON.stringify(w) + '\n');
+});
+export const closeWindow = (root, lens) => withLock(windowPath(root), () => {
   const w = readWindow(root);
   if (!w) return;
   w.pending = w.pending.filter((l) => l !== lens);
-  if (w.pending.length) writeFileSync(windowPath(root), JSON.stringify(w) + '\n');
+  if (w.pending.length) writeAtomic(windowPath(root), JSON.stringify(w) + '\n');
   else rmSync(windowPath(root), { force: true });
-};
-// 창이 열린 뒤 바뀐 보호 파일들. 이미 알린 상태는 다시 알리지 않는다.
+});
+// 창이 열린 뒤 바뀐 보호 파일들. 이미 알린 상태는 다시 알리지 않는다. 창이 없으면 잠그지 않고 바로 끝난다.
 export const windowChanges = (root) => {
-  const w = readWindow(root);
-  if (!w) return null;
-  const changed = [];
-  for (const [slug, before] of Object.entries(w.files)) {
-    const now = fileHashes(root, slug);
-    for (const f of new Set([...Object.keys(before), ...Object.keys(now)])) if (before[f] !== now[f]) changed.push(f);
-  }
-  const key = changed.sort().join('|');
-  if (!changed.length || key === w.warned) return null;
-  w.warned = key;
-  writeFileSync(windowPath(root), JSON.stringify(w) + '\n');
-  return changed;
+  if (!readWindow(root)) return null;
+  return withLock(windowPath(root), () => {
+    const w = readWindow(root);
+    if (!w) return null;
+    const changed = [];
+    for (const [slug, before] of Object.entries(w.files)) {
+      const now = fileHashes(root, slug);
+      for (const f of new Set([...Object.keys(before), ...Object.keys(now)])) if (before[f] !== now[f]) changed.push(f);
+    }
+    const key = changed.sort().join('|');
+    if (!changed.length || key === w.warned) return null;
+    w.warned = key;
+    writeAtomic(windowPath(root), JSON.stringify(w) + '\n');
+    return changed;
+  }) || null;
 };

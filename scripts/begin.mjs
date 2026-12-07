@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, realpathSync, mkdte
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { cacheRoot } from './lib/source-cache.mjs';
+import { probeShell } from './lib/browser.mjs';
 
 const HELP = `사용법: node scripts/begin.mjs --harness=claude|codex [--allow=<점검>,...]
 
@@ -16,7 +17,7 @@ researcher 가 무엇보다 먼저 부른다. 하는 일:
   3. origin/main 을 받아, 트리가 깨끗하고 origin/main 에 없는 커밋이 없을 때만 그 위로 옮긴다.
      잃을 것이 있으면 옮기지 않고 멈춘다. reset --hard 나 clean 은 하지 않는다.
      이미 열린 run(같은 worktree, 같은 base)이면 그대로 이어 간다.
-  4. 선행 조건을 실제 권한으로 확인한다: gh 인증, 브라우저(render.mjs), 원문 fetch, 원본 cache 쓰기,
+  4. 선행 조건을 실제 권한으로 확인한다: gh 인증, 브라우저(render.mjs 가 고르는 것을 한 번 띄운다), 원문 fetch, 원본 cache 쓰기,
      git 쓰기(object 와 이 worktree 의 gitdir, 곧 index.lock 자리), Claude 면 lens 를 띄울 수 있는 subagent 깊이.
      하나라도 안 되면 멈춘다. 소유자가 알고 넘기는 점검은 --allow=<이름> 으로 건너뛴다.
 harness 는 인자로 받는다. 없으면 env 로 짐작하지만, 다른 harness 안에서 띄운 세션에는 바깥 env 가 새어 든다.`;
@@ -73,10 +74,11 @@ if (resuming) {
 } else run.baseOid = base;
 
 // 4. 선행 조건
-let gitFailure = null;
+let gitFailure = null, browserFailure = null;
 const checks = {
   gh: () => spawnSync('gh', ['auth', 'status'], { encoding: 'utf8' }).status === 0,
-  browser: () => spawnSync('sh', ['-c', 'find ~/.cache/ms-playwright -name chrome-headless-shell -type f 2>/dev/null | grep -q .']).status === 0,
+  // 파일만 있고 뜨지 않는 브라우저로는 렌더링을 보지 못한 채 문서가 나간다. 실제로 띄워 본다.
+  browser: () => !(browserFailure = probeShell()),
   fetch: () => spawnSync('curl', ['-sfI', '--max-time', '15', 'https://arxiv.org/']).status === 0,
   cache: () => { try { mkdirSync(cacheRoot(), { recursive: true }); const d = mkdtempSync(join(cacheRoot(), '.begin-')); rmSync(d, { recursive: true }); return true; } catch { return false; } },
   // commit 은 object 와 gitdir 의 index.lock 을 쓴다. Codex sandbox 는 linked worktree 의 gitdir 을 따로 막는다.
@@ -98,7 +100,8 @@ for (const [name, fn] of Object.entries(checks)) run.preflight[name] = allowed.h
 const failed = Object.entries(run.preflight).filter(([, v]) => v === 'failed').map(([k]) => k);
 run.state = failed.length ? 'refused' : 'running';
 if (failed.length) run.reason = `preflight: ${failed.join(', ')}`;
-if (gitFailure) run.preflightErrors = { git: gitFailure };
+const errors = { ...(gitFailure && { git: gitFailure }), ...(browserFailure && { browser: browserFailure }) };
+if (Object.keys(errors).length) run.preflightErrors = errors;
 save();
-if (failed.length) fail(`선행 조건이 안 된다: ${failed.join(', ')}. 연구를 시작하기 전에 보고한다.${gitFailure ? `\ngit: ${gitFailure}` : ''}`);
+if (failed.length) fail(`선행 조건이 안 된다: ${failed.join(', ')}. 연구를 시작하기 전에 보고한다.${Object.entries(errors).map(([k, v]) => `\n${k}: ${v}`).join('')}`);
 console.log(JSON.stringify({ runId: run.runId, harness, base: run.baseOid.slice(0, 7), resumed: !!resuming, preflight: run.preflight }));

@@ -86,9 +86,14 @@ const hasClaims = existsSync(claims) && readFileSync(claims, 'utf8').split('\n')
 const gates = {};
 for (const [name, a] of [['check-doc', ['scripts/check-doc.mjs', `research/${slug}`]], ['check-prose', ['scripts/check-prose.mjs', `research/${slug}`]],
   ...(hasClaims ? [['check-claims', ['.agents/skills/research-verify/scripts/check-claims.mjs', `research/${slug}`]]] : [])]) {
-  const r = sh('node', name === 'check-claims' ? [...a, ...selfRepo()] : a);
+  const full = name === 'check-claims' ? [...a, ...selfRepo()] : a;
+  const r = sh('node', full);
   gates[name] = r.status === 0;
-  if (r.status !== 0) die(`${name} 가 막았다\n${tail(r.stdout + r.stderr)}`);
+  if (r.status !== 0) {
+    const lines = (r.stdout + r.stderr).trim().split('\n');
+    const cut = lines.length > 6 ? ` (출력 ${lines.length}줄 가운데 마지막 6줄. 전체는 node ${full.join(' ')} 로 본다)` : '';
+    die(`${name} 가 막았다${cut}\n${tail(r.stdout + r.stderr)}`);
+  }
 }
 if (!hasClaims) die('claims.jsonl 이 비었다. 검증을 거치지 않은 문서다');
 
