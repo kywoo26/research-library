@@ -63,7 +63,8 @@ or a table, not a radar: readers misjudge angles and areas.
 | The figure is | Do |
 |---|---|
 | a table, or a chart whose values are printed | retype it as `table.plot-data` |
-| the source's architecture or mechanism diagram | embed it when it explains; a redraw asserts a shape you did not verify |
+| the source's architecture or mechanism diagram | embed it when it explains; a redraw asserts a shape you did not verify. When yours shows what the source's does not, its caption names the source's figure and says what differs, because a reader who knows the source looks for it |
+| an image whose printed values you cite and no text carries | embed it where the values are cited, so the reader can check them |
 | a sample, a screenshot, a rendered output | embed it |
 | a plot whose point is one crossing or one gap | redraw that part, and say the original holds more |
 

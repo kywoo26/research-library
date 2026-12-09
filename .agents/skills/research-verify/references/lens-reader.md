@@ -66,8 +66,10 @@ Open the screenshots of every chapter that carries a diagram or a source figure,
 Report a chain of claim sentences joined by arrows, a row of boxes that repeats chapter titles,
 an arrow that means only "next", and a picture drawn for a reason, an interpretation or a
 condition, which has no structure to show. Report too
-a structure the subject plainly has that no picture shows, and a source figure that would
-explain it better than the redraw.
+a structure the subject plainly has that no picture shows.
+When `.research/<slug>/notes/figures.md` exists, it lists the source's figures: report a
+picture redrawn from one whose caption does not name it and say what differs, and a value cited
+from an image the document does not show.
 If there are no screenshots, say that you could not judge the rendered form.
 
 ## Report format
