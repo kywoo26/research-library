@@ -18,7 +18,8 @@ researcher 가 무엇보다 먼저 부른다. 하는 일:
      잃을 것이 있으면 옮기지 않고 멈춘다. reset --hard 나 clean 은 하지 않는다.
      이미 열린 run(같은 worktree, 같은 base)이면 그대로 이어 간다.
   4. 선행 조건을 실제 권한으로 확인한다: gh 인증, 브라우저(render.mjs 가 고르는 것을 한 번 띄운다), 원문 fetch, 원본 cache 쓰기,
-     git 쓰기(object 와 이 worktree 의 gitdir, 곧 index.lock 자리), Claude 면 lens 를 띄울 수 있는 subagent 깊이.
+     git 쓰기(object 와 이 worktree 의 gitdir, 곧 index.lock 자리), Claude 면 lens 를 띄울 수 있는 subagent 깊이와
+     subagent 가 researcher 의 모델을 물려받는지(CLAUDE_CODE_SUBAGENT_MODEL 이 없다, 점검 이름 model).
      하나라도 안 되면 멈춘다. 소유자가 알고 넘기는 점검은 --allow=<이름> 으로 건너뛴다.
 harness 는 인자로 받는다. 없으면 env 로 짐작하지만, 다른 harness 안에서 띄운 세션에는 바깥 env 가 새어 든다.`;
 
@@ -94,6 +95,9 @@ const checks = {
   },
   // researcher 가 subagent 이므로 lens 는 둘째 단계다. 깊이가 1 이면 lens 를 띄우지 못한다.
   depth: () => harness !== 'claude' || !process.env.CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH || Number(process.env.CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH) >= 2,
+  // 이 값이 있으면 모델 줄이 없는 검토 역할과 보조가 researcher 의 모델 대신 이 모델로 돈다. run 의 모델은 저자 하나다.
+  // Codex 의 같은 설정(agents.default_subagent_model)은 codex-research.mjs 가 세션을 열기 전에 막는다.
+  model: () => harness !== 'claude' || !process.env.CLAUDE_CODE_SUBAGENT_MODEL,
 };
 run.preflight = {};
 for (const [name, fn] of Object.entries(checks)) run.preflight[name] = allowed.has(name) ? 'allowed' : fn() ? 'ok' : 'failed';

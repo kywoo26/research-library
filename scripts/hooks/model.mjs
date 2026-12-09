@@ -15,6 +15,7 @@ const record = (root, slugs, o, switches) => { for (const slug of slugs) updateH
   if (o.unavailable) { e.unavailable = o.unavailable; if (o.db) e.db = o.db; return; }
   delete e.unavailable;
   if (o.db) e.db = o.db;
+  if (o.efforts?.length) e.efforts = [...new Set([...(e.efforts || []), ...o.efforts])];
   if (o.models) { e.models = [...new Set([...(e.models || []), ...o.models])]; e.matched = e.models.length ? 1 : 0; e.mismatch = e.models.length > 1 ? 1 : 0; }
   if (o.matched !== undefined) { e.matched = Math.max(e.matched, o.matched); e.mismatch = Math.max(e.mismatch, o.mismatches.length); }
   // 로그는 잘려 나갈 수 있으므로, 본 불일치는 원문째 남기고 지우지 않는다.

@@ -1,5 +1,7 @@
 // Claude 의 모델 관찰. 보조 관찰이고 공식 계약이 아니다: 아래 두 출처만 쓴다.
-//   researcher: 자기 transcript 의 assistant 줄에 남은 "model". transcript 형식은 문서화된 인터페이스가 아니다.
+//   researcher: 자기 transcript 의 type "assistant" 줄의 message.model 과 effort. transcript 형식은 문서화된 인터페이스가 아니다.
+//   2026-12-09: 2.1.340 의 api-request-blob 줄에도 "assistant" 와 Agent 호출 입력의 "model":"sonnet" 이 들어 있어, 줄 문자열을
+//   훑으면 띄운 agent 의 모델을 저자의 전환으로 읽었다. 그래서 줄을 JSON 으로 읽고 type 으로 고른다.
 //   lens·recheck: researcher 의 PostToolUse(Agent) 응답의 resolvedModel·modelsUsed. foreground 실행에서만 온다.
 // 제거 조건: Claude Code 가 subagent 의 모델 전환을 hook 으로 알리게 되면 transcript 읽기를 지운다.
 import { readFileSync } from 'node:fs';
@@ -18,12 +20,16 @@ export function observe(ev, lenses) {
   if (raw.agent_type !== 'researcher') return null;
   const path = transcript(raw);
   if (!path) return null;
-  const models = [];
-  try {
-    for (const line of readFileSync(path, 'utf8').split('\n')) {
-      const m = line.includes('"assistant"') && /"model":\s*"([^"<][^"]*)"/.exec(line);
-      if (m && !models.includes(m[1])) models.push(m[1]);
-    }
-  } catch { return { actor: ev.actor, role: 'researcher', models: [], unavailable: 'transcript 를 읽지 못했다' }; }
-  return { actor: ev.actor, role: 'researcher', models };
+  const models = [], efforts = [];
+  const add = (list, x) => { if (typeof x === 'string' && x && !x.startsWith('<') && !list.includes(x)) list.push(x); };
+  let text;
+  try { text = readFileSync(path, 'utf8'); } catch { return { actor: ev.actor, role: 'researcher', models: [], unavailable: 'transcript 를 읽지 못했다' }; }
+  for (const line of text.split('\n')) {
+    if (!line.includes('"assistant"')) continue;
+    let o; try { o = JSON.parse(line); } catch { continue; }
+    if (o.type !== 'assistant') continue;
+    add(models, o.message?.model);
+    add(efforts, o.effort);
+  }
+  return { actor: ev.actor, role: 'researcher', models, efforts };
 }

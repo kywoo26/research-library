@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { repoRoot, docsInProgress, updateHooks, activeRun, docSha } from './docs.mjs';
+import { repoRoot, docsInProgress, updateHooks, activeRun, docSha, readHooks } from './docs.mjs';
 import { readEvent, block, pass } from './io.mjs';
 import { checkModel } from './model.mjs';
 
@@ -48,7 +48,11 @@ for (const slug of slugs) {
     run.gates = { at: new Date().toISOString(), session: ev.session || null, harness: ev.harness, results };
   });
 }
-await checkModel(ev, root, slugs);
+// 모델이 저절로 바뀌어 pretool 이 모든 도구를 막는 중이면 게이트를 고칠 수 없고, ship.mjs 도 내보내지 않는다. 결과만 남기고
+// 놓아 준다. 지금 다시 보지 못해도(transcript 를 못 읽음, Codex 로그 행이 사라짐) 앞서 남은 기록으로 판단한다. ship 과 같은 기준이다.
+const switched = await checkModel(ev, root, slugs)
+  || slugs.flatMap((s) => readHooks(root, s).modelSwitches || []).find((m) => m.source === 'auto');
+if (switched) pass(ev, `모델이 ${switched.from} 에서 ${switched.to} 로 바뀌어 멈췄다. 게이트 결과는 notes/hooks.json 에 남겼다.${failures.length ? `\n\n${failures.join('\n\n')}` : ''}`);
 // 게이트가 통과해도 ship.mjs 를 부르지 않고 끝나면 PR 이 없다. 연구 run 이 열려 있으면 한 번 막는다.
 const active = activeRun(root);
 // ship 한 뒤 이어 받은 수정: 문서가 마지막 ship 때와 다르면 PR 에 아직 안 올라간 것이다.

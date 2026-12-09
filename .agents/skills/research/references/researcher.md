@@ -14,11 +14,13 @@ applies to them.
 
 A new document is built from the request and the sources, not from earlier work. Unless the job
 is a fix to that document, do not open earlier pull requests, branches or documents on the same
-subject. `new-doc.mjs` refuses a slug that a pull request branch already uses.
+subject.
 
-Launch each review agent (`plan-review`, the two lenses, `recheck`) as a new agent, and wait for
-its report before you edit what it reads. Do not reuse a finished reviewer: the run cannot count a
-review it did not see start, and its report may not come back to you.
+Launch every agent, a reviewer (`plan-review`, the two lenses, `recheck`) or a helper (the default
+general agent), as a new agent you wait for, with no model of its own: it runs on yours, and its
+report comes back to you. You may lower a helper's effort for light extraction. Edit what a
+reviewer reads only after its report. Do not reuse a finished reviewer: the run cannot count a
+review it did not see start.
 
 Where a skill would ask the owner, decide from the request and the source and record it in
 `run.json` under `decided`; `needs_owner` holds only what `research-verify` leaves to the owner.

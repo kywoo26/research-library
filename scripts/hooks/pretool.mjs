@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // researcher 와 그가 띄우는 lens·recheck 의 PreToolUse hook. 소유자가 PR 까지 전권을 맡겼으므로 도구 호출을 허용한다
-// (저장소의 deny 규칙과 위험한 삭제 차단은 그대로 남는다). 막는 것은 아홉이다:
+// (저장소의 deny 규칙과 위험한 삭제 차단은 그대로 남는다). 막는 것은 열이다:
 //   lens·recheck 가 쓰기 도구를 부를 때. 셸로 쓰는 길은 남으므로 review.mjs 가 끝날 때의 sha 로 탐지한다.
 //   누구든 notes/hooks.json 을 고치려 할 때. 검증 기록은 hook 만 쓴다(읽기는 된다).
 //   연구 역할이 셸로 발행할 때(git commit·push, gh 의 PR·repo·release·issue 쓰기, 쓰는 gh api). 발행은 ship.mjs 가 한다.
 //   게이트(check-doc, check-prose)를 통과하지 못한 초고에 lens 를 띄울 때.
 //   lens 가 읽는 동안 편집 도구로 문서나 원장을 고칠 때(셸로 쓴 것은 window.mjs 가 그 뒤에 알린다).
 //   이번 run 에서 네 번째 recheck 를 띄울 때. 막는 지적이 없어질 때까지 고치되 세 번에서 멈춘다.
-//   Claude 에서 검토 역할을 background 로 띄우거나, researcher 가 SendMessage 로 어떤 agent 든 이어 부를 때.
+//   Claude 에서 researcher 가 agent 를 background 로 띄우거나, SendMessage 로 어떤 agent 든 이어 부를 때.
+//   researcher 가 agent 를 띄우며 model 을 정하거나, 자기 모델이 있을 수 있는 agent 종류를 고르거나, 검토 역할에 effort 를
+//   정할 때. run 의 모델은 저자 하나다.
 //   Codex 에서 lens·recheck 를 저자의 대화를 물려주며(fork_turns 가 "none" 이 아니게) 띄울 때.
 //   모델이 저절로 바뀐 것이 보일 때.
 // Claude 에서 lens·recheck 를 띄우는 순간에는 그때의 문서 sha 를 reviews 에 "start" 로 남긴다(Codex 는 SubagentStart 가
@@ -125,11 +127,33 @@ if (root && WRITES.test(ev.tool || '') && readWindow(root)) {
   const hit = targets.find((t) => slugs.some((s) => isProtected(t, s)));
   if (hit) deny(ev, `lens 가 읽는 중이다. ${hit} 는 두 보고가 온 뒤에 고친다. 그동안 claims.jsonl 과 notes/ 의 작업 파일은 써도 된다.`);
 }
-// Claude 의 검토 역할은 새 foreground Agent 호출로만 띄운다. background 로 띄우면 researcher 가 결과를 기다리며 턴을
-// 끝내고, 결과는 researcher 가 아니라 소유자 세션으로 간다. 끝난 agent 를 SendMessage 로 다시 깨우면 시작 기록 없이 돌아
-// recheck 횟수에도 잡히지 않고, ship.mjs 가 그 완료를 짝으로 세지 못한다(2026-11-07, PR #54).
-if (ev.harness === 'claude' && role === 'researcher' && REVIEWERS.includes(ev.spawned) && ev.toolInput?.run_in_background !== false) {
-  deny(ev, `${ev.spawned} 는 foreground 로 띄운다. run_in_background: false 를 주고 다시 부른다. 두 lens 는 한 메시지에 두 호출로 함께 띄운다.`);
+// researcher 가 띄우는 agent 는 검토 역할이든 보조든 그 run 의 모델로 돈다. 호출에 model 을 주면 띄우기 전에 돌려보낸다.
+// 2026-12-09: 보조 둘을 sonnet 으로 띄운 run 이 모델 관찰에 전환으로 잡혀 통째로 멈췄다. 사후에 멈추는 것보다 호출 시점에
+// 다시 띄우게 하는 편이 싸다. effort 는 보조에게는 열어 둔다(가벼운 발췌를 낮게 돌린다). 검토 역할의 effort 는 정의 파일이
+// 정하고 check-harness role-effort 가 지키므로 호출에서 바꾸지 못하게 한다. 원문 대조는 medium 에서 함정을 놓쳤다(roles.mjs).
+// 호출에 model 이 없어도 정의에 자기 모델이 있는 agent(Claude 의 claude-code-guide·web-fetch 는 Haiku, Explore 는 opus 별칭,
+// 사용자 정의 agent)는 다른 모델로 돈다. 그래서 보조는 모델을 물려받는 기본 agent 만 쓴다. 띄울 수 있는 것은 저장소의 검토
+// 역할과 아래 기본 agent 다. 정의 밖의 기본값(CLAUDE_CODE_SUBAGENT_MODEL, Codex 의 agents.default_subagent_model)은
+// begin.mjs 와 codex-research.mjs 가 run 시작 때 막는다.
+const SPAWNS = /^(Agent|Task)$|spawn_agent$/;
+const HELPER = { claude: 'general-purpose', codex: 'default' };
+// effort 를 담는 인자: Claude AgentInput 의 effort, Codex MultiAgentV2 spawn 의 reasoning_effort.
+const EFFORT_ARG = { claude: 'effort', codex: 'reasoning_effort' };
+if (role === 'researcher' && SPAWNS.test(ev.tool || '')) {
+  const type = ev.harness === 'claude' ? ev.toolInput?.subagent_type : ev.toolInput?.agent_type;
+  if (type && !REVIEWERS.includes(type) && type !== HELPER[ev.harness]) {
+    deny(ev, `${type} 는 자기 모델로 돌 수 있다. 보조는 ${HELPER[ev.harness]} 로(또는 종류를 주지 않고) 띄운다. 그래야 이 run 의 모델(저자의 것)로 돈다.`);
+  }
+  if (ev.toolInput?.model != null) deny(ev, 'agent 를 띄울 때 model 을 주지 않는다. 띄운 agent 는 이 run 의 모델(저자의 것)로 돈다. model 을 빼고 다시 띄운다.');
+  const effort = EFFORT_ARG[ev.harness];
+  if (REVIEWERS.includes(type) && ev.toolInput?.[effort] != null) deny(ev, `${type} 의 effort 는 정의 파일이 정한다. ${effort} 를 빼고 다시 띄운다. 보조 agent 에는 ${effort} 를 줄 수 있다.`);
+}
+// Claude 의 researcher 는 agent 를 새 foreground Agent 호출로만 띄운다. background 로 띄우면 researcher 가 결과를 기다리며
+// 턴을 끝내거나 먼저 멈추고, 결과는 researcher 가 아니라 소유자 세션으로 간다(2026-11-07 PR #54 의 recheck, 2026-12-09 의
+// 보조 agent). 끝난 agent 를 SendMessage 로 다시 깨우면 시작 기록 없이 돌아 recheck 횟수에도 잡히지 않고, ship.mjs 가 그
+// 완료를 짝으로 세지 못한다.
+if (ev.harness === 'claude' && role === 'researcher' && SPAWNS.test(ev.tool || '') && ev.toolInput?.run_in_background !== false) {
+  deny(ev, `${ev.spawned || 'agent'} 는 foreground 로 띄운다. run_in_background: false 를 주고 다시 부른다. 함께 돌릴 agent(두 lens, 보조 여럿)는 한 메시지에 여러 호출로 띄운다.`);
 }
 if (ev.harness === 'claude' && role === 'researcher' && ev.tool === 'SendMessage') {
   deny(ev, 'researcher 는 SendMessage 로 어떤 agent 도 이어 부르지 않는다. 일을 더 맡길 것이 있으면 Agent 로 새 agent 를 foreground 로 띄운다(다시 읽힐 것이면 새 recheck).');
