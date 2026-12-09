@@ -202,6 +202,53 @@ for (const cmd of [`jq . .research/${slug}/notes/hooks.json 2>/dev/null`, `node 
   rmSync(join(repo, '.research', 'active.json'));
 }
 
+// 모델 관찰(2026-12-09): researcher 가 띄우는 agent 의 model 입력을 저자의 전환으로 읽지 않는다. 막는 것은 저자 자신의
+// 모델이 바뀐 경우뿐이고, 그렇게 멈출 때 게이트는 고치라고 하지 않는다
+{
+  rmSync(join(repo, '.research', slug, 'notes', 'hooks.json'), { force: true });
+  writeFileSync(join(repo, '.research', 'active.json'), JSON.stringify({ runId: 'RM', harness: 'claude', state: 'running', startedAt: new Date().toISOString() }));
+  const tr = join(tmp, 'researcher.jsonl');
+  const A = (model, content = []) => JSON.stringify({ type: 'assistant', effort: 'high', message: { model, role: 'assistant', content } });
+  const spawnSonnet = [{ type: 'tool_use', name: 'Agent', input: { subagent_type: 'general-purpose', model: 'sonnet', run_in_background: true } }];
+  // Claude Code 2.1.340 이 남기는 요청 사본 줄: "assistant" 와 Agent 입력의 "model":"sonnet" 이 함께 있다
+  const blob = JSON.stringify({ type: 'api-request-blob', message: { role: 'assistant', content: spawnSonnet } });
+  writeFileSync(tr, [A('claude-opus-5-5'), A('claude-opus-5-5', spawnSonnet), blob, A('<synthetic>')].join('\n') + '\n');
+  const P = { hook_event_name: 'PreToolUse', cwd: repo, agent_type: 'researcher', agent_id: 'rm', session_id: 's1', agent_transcript_path: tr };
+  const denied = (x, re) => x.out?.hookSpecificOutput?.permissionDecision === 'deny' && re.test(x.out.hookSpecificOutput.permissionDecisionReason);
+  r = run('pretool.mjs', ['--harness=claude'], { ...P, tool_name: 'Bash', tool_input: { command: 'ls' } });
+  const log = hooksJson().modelLog?.rm || {};
+  ok('띄운 agent 의 model 입력을 researcher 의 전환으로 읽지 않는다', r.out?.hookSpecificOutput?.permissionDecision === 'allow' && !(hooksJson().modelSwitches || []).length && JSON.stringify(log.models) === '["claude-opus-5-5"]', JSON.stringify(hooksJson()));
+  ok('researcher 의 effort 를 modelLog 에 남긴다', JSON.stringify(log.efforts) === '["high"]', JSON.stringify(log));
+  // researcher 가 어떤 agent 를 어떤 model·effort·방식으로 띄우든 막지 않는다. 보조의 모델은 기록에 보이게만 하고 ship 을 막지 않는다
+  for (const [name, input] of [['model 을 준 보조', { subagent_type: 'general-purpose', model: 'sonnet' }], ['다른 종류의 agent ', { subagent_type: 'Explore', run_in_background: true }],
+    ['effort 를 준 보조', { subagent_type: 'general-purpose', effort: 'low', run_in_background: true }]]) {
+    r = run('pretool.mjs', ['--harness=claude'], { ...P, tool_name: 'Agent', tool_input: { prompt: 'x', ...input } });
+    ok(`researcher 가 ${name}를 띄우는 것은 막지 않는다`, r.out?.hookSpecificOutput?.permissionDecision === 'allow', JSON.stringify(r.out));
+  }
+  r = run('pretool.mjs', ['--harness=codex', '--role=researcher'], { hook_event_name: 'PreToolUse', cwd: repo, tool_name: 'collaborationspawn_agent', tool_input: { message: 'x', task_name: 'extract', model: 'gpt-6-luna', reasoning_effort: 'low' }, session_id: 'P' });
+  ok('codex researcher 가 model·effort 를 준 보조를 띄우는 것은 막지 않는다', r.status === 0 && JSON.stringify(r.out) === '{}', JSON.stringify(r));
+  const post = (input, resp) => run('review.mjs', ['--harness=claude', '--event=PostToolUse'], { hook_event_name: 'PostToolUse', cwd: repo, tool_name: 'Agent', tool_input: input, tool_response: resp, agent_type: 'researcher', agent_id: 'rm', agent_transcript_path: tr });
+  post({ subagent_type: 'general-purpose', model: 'sonnet' }, { resolvedModel: 'claude-sonnet-5-5', agentId: 'h1' });
+  post({ description: 'x' }, { resolvedModel: 'claude-haiku-5-5', modelsUsed: ['claude-haiku-5-5', 'claude-sonnet-5-5'], agentId: 'h2' });
+  post({ subagent_type: 'general-purpose', run_in_background: true }, { status: 'async_launched', agentId: 'h3' });
+  { const h = hooksJson();
+    ok('보조의 모델은 modelLog 에 남기고 전환으로 세지 않는다', h.modelLog?.h1?.role === 'general-purpose' && JSON.stringify(h.modelLog.h1.models) === '["claude-sonnet-5-5"]'
+      && h.modelLog?.h2?.models?.length === 2 && !h.modelLog?.h3 && !(h.modelSwitches || []).length, JSON.stringify(h));
+    ok('보조가 다른 모델로 돌아도 ship 은 거부하지 않는다', !verdict({ ...base, reviews: both, modelSwitches: h.modelSwitches || [], modelLog: h.modelLog }).refuse); }
+  writeFileSync(tr, [A('claude-opus-5-5'), A('claude-sonnet-5-5')].join('\n') + '\n');
+  r = run('pretool.mjs', ['--harness=claude'], { ...P, tool_name: 'Bash', tool_input: { command: 'ls' } });
+  ok('researcher 의 응답 모델이 실제로 바뀌면 막는다', denied(r, /바뀌었다/), JSON.stringify(r.out));
+  writeFileSync(join(repo, '.gate-fail'), '');
+  r = run('gates.mjs', ['--harness=claude'], { hook_event_name: 'SubagentStop', cwd: repo, agent_type: 'researcher', agent_id: 'rm', agent_transcript_path: tr, stop_hook_active: false });
+  ok('모델 전환으로 멈춘 run 에는 게이트를 고치라고 하지 않고 결과만 남긴다', r.status === 0 && !r.out?.decision && /바뀌어 멈췄다/.test(r.out?.systemMessage || '') && hooksJson().gates?.results?.['check-doc']?.pass === false, JSON.stringify(r.out));
+  // 멈출 때 전환을 다시 보지 못해도(transcript 를 못 읽음) 앞서 남은 기록으로 놓아 준다
+  r = run('gates.mjs', ['--harness=claude'], { hook_event_name: 'SubagentStop', cwd: repo, agent_type: 'researcher', agent_id: 'rm', agent_transcript_path: join(tmp, 'gone.jsonl'), stop_hook_active: false });
+  ok('멈출 때 전환을 다시 보지 못해도 기록된 전환이면 막지 않는다', r.status === 0 && !r.out?.decision && /바뀌어 멈췄다/.test(r.out?.systemMessage || ''), JSON.stringify(r.out));
+  rmSync(join(repo, '.gate-fail'));
+  rmSync(join(repo, '.research', 'active.json'));
+  rmSync(join(repo, '.research', slug, 'notes', 'hooks.json'), { force: true });
+}
+
 // Codex 는 두 lens 의 SubagentStart 를 병렬로 돌린다. 창을 동시에 열어도 두 lens 가 모두 pending 에 남아야 한다
 {
   const win = join(repo, '.research', 'lens-window.json');
@@ -287,7 +334,8 @@ rmSync(join(repo, '.research', 'active.json'));
   const gates0 = JSON.stringify(hooksJson().gates || null);
   r = run('gates.mjs', ['--harness=claude'], { hook_event_name: 'SubagentStop', cwd: repo, agent_type: 'lens-reader', agent_id: 'x1' });
   ok('researcher 가 아닌 행위자의 Stop 에는 게이트를 돌리지 않는다', r.status === 0 && !r.out?.decision && JSON.stringify(hooksJson().gates || null) === gates0, JSON.stringify(r.out));
-  // ship 뒤 이어 받은 수정: 문서가 ship 때와 다르면 끝나지 못한다
+  // ship 뒤 이어 받은 수정: 문서가 ship 때와 다르면 끝나지 못한다. 앞 시험의 전환 기록이 남으면 gates 가 놓아 주므로 지운다
+  rmSync(join(repo, '.research', slug, 'notes', 'hooks.json'), { force: true });
   writeFileSync(join(repo, '.research', 'active.json'), JSON.stringify({ runId: 'R9', harness: 'claude', state: 'shipped' }));
   writeFileSync(join(repo, '.research', slug, 'run.json'), JSON.stringify({ ship: { docSha: 'old' } }));
   r = run('gates.mjs', ['--harness=claude'], { hook_event_name: 'SubagentStop', cwd: repo, agent_type: 'researcher', agent_id: 'R', stop_hook_active: false });

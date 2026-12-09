@@ -15,6 +15,7 @@ const record = (root, slugs, o, switches) => { for (const slug of slugs) updateH
   if (o.unavailable) { e.unavailable = o.unavailable; if (o.db) e.db = o.db; return; }
   delete e.unavailable;
   if (o.db) e.db = o.db;
+  if (o.efforts?.length) e.efforts = [...new Set([...(e.efforts || []), ...o.efforts])];
   if (o.models) { e.models = [...new Set([...(e.models || []), ...o.models])]; e.matched = e.models.length ? 1 : 0; e.mismatch = e.models.length > 1 ? 1 : 0; }
   if (o.matched !== undefined) { e.matched = Math.max(e.matched, o.matched); e.mismatch = Math.max(e.mismatch, o.mismatches.length); }
   // 로그는 잘려 나갈 수 있으므로, 본 불일치는 원문째 남기고 지우지 않는다.
@@ -29,7 +30,8 @@ export async function checkModel(ev, root, slugs) {
   let o = null, switches = [];
   if (ev.harness === 'claude') {
     o = claude(ev, REVIEWERS);
-    if (o?.models?.length > 1) switches = o.models.slice(1).map((to) => ({ from: o.models[0], to, detectedBy: o.role === 'researcher' ? 'transcript' : 'modelsUsed' }));
+    // 막는 것은 저자와 검토 역할 자신의 모델이 저절로 바뀐 경우뿐이다. 보조의 모델은 남기기만 한다.
+    if (o?.models?.length > 1 && (o.role === 'researcher' || REVIEWERS.includes(o.role))) switches = o.models.slice(1).map((to) => ({ from: o.models[0], to, detectedBy: o.role === 'researcher' ? 'transcript' : 'modelsUsed' }));
   } else if (ev.harness === 'codex') {
     // 같은 세션에서 두 번째 연구를 하면 thread 가 같다. 이번 run 이 시작한 뒤의 행만 본다.
     o = await codex(ev, Math.floor(Date.parse(activeRun(root)?.startedAt || 0) / 1000) || 0);
