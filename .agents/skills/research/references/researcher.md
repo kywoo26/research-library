@@ -16,9 +16,9 @@ A new document is built from the request and the sources, not from earlier work.
 is a fix to that document, do not open earlier pull requests, branches or documents on the same
 subject. `new-doc.mjs` refuses a slug that a pull request branch already uses.
 
-Launch each review agent (`plan-review`, the two lenses, `recheck`) as a new agent, and wait for
-its report before you edit what it reads. Do not reuse a finished reviewer: the run cannot count a
-review it did not see start, and its report may not come back to you.
+Launch each review agent (`plan-review`, the two lenses, `recheck`) as a new agent with none of
+your conversation, and wait for its report before you edit what it reads. Do not reuse a finished
+reviewer: the run cannot count a review it did not see start, and its report may not come back to you.
 
 Where a skill would ask the owner, decide from the request and the source and record it in
 `run.json` under `decided`; `needs_owner` holds only what `research-verify` leaves to the owner.

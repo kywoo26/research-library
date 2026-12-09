@@ -128,7 +128,25 @@ const interactivePromptAt = codexArgs.findIndex((a, i) => !a.startsWith('-') && 
 const held = !runMode && !trusted && interactivePromptAt >= 0 ? codexArgs.splice(interactivePromptAt, 1)[0] : null;
 console.log(`연구 worktree: ${wt}\n허용한 gitdir: ${gitdir}\n허용한 공용 git 저장소: ${commonDir}`);
 if (held) console.log(`연구 hook 을 아직 trust 하지 않았다. 세션에서 /hooks 를 열어 hook 다섯 개를 보고 trust(t) 한 뒤, 이 요청을 입력한다:\n  ${held}`);
+// 검토 역할은 모델 줄이 없어 부모의 모델을 물려받는데, Codex 는 그보다 먼저 [agents] 의 기본 모델을 본다.
+// 사용자 설정에 agents.default_subagent_model 이 있어도 검토가 이 run 의 모델로 돌도록 여기서 정한다
+const runModel = (() => {
+  let m = (source.match(/^model\s*=\s*"([^"]+)"/m) || [])[1] || null;
+  for (let i = 0; i < codexArgs.length; i++) {
+    const a = codexArgs[i];
+    if (a === '-m' || a === '--model') m = codexArgs[i + 1] || m;
+    else if (a.startsWith('--model=')) m = a.slice('--model='.length);
+    else if (/^-m[^-]/.test(a)) m = a.slice(2);
+    else {
+      const c = a === '-c' || a === '--config' ? codexArgs[i + 1] : a.startsWith('--config=') ? a.slice('--config='.length) : null;
+      const v = c && /^model=(.+)$/.exec(c);
+      if (v) m = v[1].replace(/^["']|["']$/g, '');
+    }
+  }
+  return m;
+})();
 const sessionArgs = ['--profile', 'research', '-C', wt,
+  ...(runModel ? ['-c', `agents.default_subagent_model=${JSON.stringify(runModel)}`] : []),
   '-c', 'default_permissions="research-run"',
   '-c', 'permissions.research-run.extends="research"',
   '-c', `permissions.research-run.filesystem={${JSON.stringify(gitdir)}="write",${JSON.stringify(commonDir)}="write"}`,

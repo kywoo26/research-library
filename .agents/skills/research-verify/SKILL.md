@@ -37,8 +37,8 @@ matters, and every fix risks a new error.
 Open the draft `research/<slug>/index.html`, `.research/<slug>/run.json` (`request` and `asks`)
 and `.research/<slug>/sources.jsonl`. An older document has no `asks`; its `run.json` may hold
 a `question` instead. If `sources.jsonl` is missing, the numbers cannot be checked:
-run the reader lens and the structural checks, reconstruct from `meta.json` `source.url` if it has
-one, and say at the top of the report what was skipped.
+run the reader lens and the structural checks, reconstruct from `meta.json` `source.url` only when
+it names the version the document was written from, and say at the top of the report what was skipped.
 
 ## 2. Launch the lenses
 
