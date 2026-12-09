@@ -1,0 +1,13 @@
+google/anneal repository metadata from api.github.com/repos/google/anneal
+created_at: 2026-11-24T18:24:40Z
+pushed_at: 2026-12-09T01:15:25Z
+stargazers_count: 823
+forks_count: 24
+open_issues_count: 530
+description: Formal verification for Rust programs in Lean 4
+homepage: https://anneal.rs
+releases from api.github.com/repos/google/anneal/releases
+release: anneal-v0.2.0-alpha.16 published_at: 2026-12-04T05:31:29Z prerelease: true
+release: anneal-toolchain-8e11dc48c59a-a9789be44093a2e1 published_at: 2026-12-04T05:24:24Z prerelease: true
+release: anneal-v0.2.0-alpha.15 published_at: 2026-12-01T16:49:10Z prerelease: true
+release: anneal-toolchain-73de4b1f8979-4f6a2996db53b8dd published_at: 2026-12-01T15:50:29Z prerelease: true

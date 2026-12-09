@@ -1,0 +1,9 @@
+{
+  "title": "AI 가 쓴 Rust 코드를 Lean 4 증명으로 검증하는 Google Anneal 알파",
+  "date": "2026-12-09",
+  "seq": 52,
+  "summary": "이진 탐색의 midpoint 함수 하나로 따라가 본 Google 의 Rust 검증 도구. 직접 돌려 보니 증명 쪽 편법은 모두 막혔고, 스펙에 전제 한 줄을 더한 편법은 경고 없이 통과했다.",
+  "category": "oss",
+  "format": "article",
+  "purpose": "report"
+}

@@ -1,0 +1,290 @@
+{
+ "request": "구글이 AI가 작성한 코드의 신뢰성을 높이는 데 활용할 수 있는 오픈소스 도구 Anneal을 공개했습니다.\n\nRust로 작성된 프로그램이 명시된 요구사항을 충족하는지 수학적 증명 도구인 Lean 4를 통해 검증하는 방식인데요.\n\nAI 에이전트가 테스트를 편법으로 통과하더라도 수학적 증명 과정에서 이를 방지할 수 있습니다.\n\nAI의 코딩 능력이 발전할수록 코드 생성뿐만 아니라 생성된 코드의 정확성을 검증하는 기술도 중요해질 것 같습니다.\n\n현재 알파 버전으로 공개됐습니다.\n\n이에 대한 심층 조사가 필요하다. oss repo를 찾아 분석해볼 필요도 있고, 관련한 연구나 논문자료도 같이 리서치될 필요가 있음\n\n(소유자가 덧붙인 말) 조금더 심층조사가 필요하니 effort올려서 진행해\n\n(소유자가 PR #77 을 읽고 덧붙인 말) anneal 리서치 맡겼던건, 조금더 그 anneal 매커니즘에 대한 관점분석이 필요해보이고, 정형검증/lean에대해서 몰라도 더 수월하게 읽히고 흐름을 따라갈 수 있도록 보완되어야 할듯해. 새로써도 좋고.\n\n(이어진 인터뷰에서 소유자가 고른 답)\n- 읽고 나서 할 수 있게 되고 싶은 것: ① \"AI가 테스트를 편법으로 통과해도 증명이 막는다\"는 주장이 어디까지 맞는지, 이 방식이 AI 코딩의 신뢰 문제를 얼마나 푸는지 스스로 판단한다. ② Anneal 이 안에서 어떻게 돌아가는지 남에게 설명할 수 있을 만큼 이해한다. ③ AI 코딩과 정형검증이 어디로 가고 있는지, Anneal 이 그 안에서 어떤 자리인지 큰 그림을 잡는다. (고르지 않은 것: 내 작업에 도입할지 판단)\n- 메커니즘 분석에 꼭 들어갈 관점(넷 다): 테스트 vs 증명, 공격자(AI) 관점, 사람의 일 관점, 설계 선택 관점(왜 Lean 인지, 왜 Aeneas 를 버리고 MIR 을 직접 다루는지, Verus·Kani 등과 비교한 대가).\n- 쉽게 읽히게 하는 방식: 작은 Rust 함수 하나를 정해 테스트 → AI의 편법 → 스펙 → 증명 → 검사기 → 사람이 읽는 것을 문서 내내 그 함수로 따라가고, 용어는 처음 필요해지는 자리에서 그 예제로 설명한다. \"이 자료는 도식이나 활용을 잘해야 이해가 쉬워질듯.\"\n- Anneal 을 실제로 돌려 보는 것: \"잘 격리해서 해볼수 있는건 해봐.\" 컨테이너처럼 호스트와 떨어진 환경에서만 설치·실행한다.",
+ "asks": [
+  {
+   "id": "a1",
+   "text": "Anneal 이 무엇이고, Rust 함수 하나에 대해 무엇을 Lean 4 로 증명하게 하는가 (한 예제로 따라가며, 정형검증과 Lean 을 몰라도 읽히게)",
+   "chapters": [
+    "표지",
+    "예제",
+    "스펙"
+   ]
+  },
+  {
+   "id": "a2",
+   "text": "Anneal 이 안에서 어떻게 돌아가는가: 저장소와 실제 실행으로, 남에게 설명할 수 있을 만큼",
+   "chapters": [
+    "스펙",
+    "증명",
+    "검사기"
+   ]
+  },
+  {
+   "id": "a3",
+   "text": "\"AI 가 테스트를 편법으로 통과해도 증명이 막는다\"는 말은 어디까지 맞는가: 테스트와 증명의 차이, AI 가 쓸 수 있는 수와 각 장치가 막는 것과 못 막는 것",
+   "chapters": [
+    "예제",
+    "공격"
+   ]
+  },
+  {
+   "id": "a4",
+   "text": "사람이 읽고 책임질 것(스펙, 가정, 설정)은 무엇이고, 코드 리뷰보다 쉬워지는가 어려워지는가",
+   "chapters": [
+    "사람의 일"
+   ]
+  },
+  {
+   "id": "a5",
+   "text": "설계 선택과 그 대가: 왜 Lean 인가, 왜 Aeneas 를 버리고 MIR 를 직접 다루는가, Verus·Kani 와 견주면 무엇을 얻고 잃는가",
+   "chapters": [
+    "설계"
+   ]
+  },
+  {
+   "id": "a6",
+   "text": "관련 연구와 큰 그림: AI 코딩과 정형검증이 어디로 가고 있고 Anneal 은 그 안에서 어떤 자리인가",
+   "chapters": [
+    "큰 그림"
+   ]
+  },
+  {
+   "id": "a7",
+   "text": "알파 단계에서 실제로 검증할 수 있는 범위",
+   "chapters": [
+    "범위와 한계"
+   ]
+  }
+ ],
+ "decided": [
+  "소유자가 \"새로 써도 좋다\"고 해서 문서를 처음부터 다시 썼다. 앞선 판의 원장(sources, evidence)과 고정(google/anneal@7661de8, 논문 7편, web 5개)은 이어 쓰고, 부족한 곳만 원문을 다시 열었다.",
+  "PR #77 브랜치는 하네스 개정(차트 층, visual.md) 전의 main 위에 있었다. 문서 commit 하나만 든 브랜치라, git rebase origin/main 으로 새 main 위에 옮겨 새 하네스와 셸로 작업했다. 셸은 restamp-shell.mjs 로 바꿨다.",
+  "문서 내내 따라갈 예제로 이진 탐색의 midpoint(lo, hi) 를 골랐다. 작은 값의 테스트는 통과하고 큰 값에서만 덧셈이 넘치는 버그가 있어 테스트와 증명의 차이를 한 함수로 보이고, Anneal 알파의 기본 범위(포인터 없는 정수 연산)에 들어 실제로 증명까지 돌릴 수 있다. u32 를 골라 입력 쌍이 2^64 개가 되게 했다. u8 이면 테스트로 다 돌려 볼 수 있어 비교가 무너진다.",
+  "Anneal 을 실제로 돌렸다. 소유자 조건대로 호스트와 떨어진 곳에서만 설치·실행했다. Docker 는 WSL 안에 docker CLI 가 없고(WSL integration 꺼짐), Windows 쪽 docker.exe 는 Linux 엔진 pipe 에 닿지 못해 쓸 수 없었다(소유자가 Docker Desktop 을 켠 뒤 다시 확인해도 같았다). 그래서 bubblewrap 으로 격리했다: /usr 와 /etc 만 읽기 전용으로 보이고, 홈 디렉터리는 보이지 않으며, 쓰기는 .research/<slug>/notes/run 한 곳만, 환경 변수는 비우고, 네트워크만 열었다. rustup, Rust stable, cargo-anneal 0.2.0-alpha.16, Anneal 툴체인(약 0.9GB)은 모두 그 디렉터리 안에 깔렸다. 호스트에는 아무것도 설치하지 않았다.",
+  "실행한 것은 crates.io 의 cargo-anneal 0.2.0-alpha.16 이고, 그 태그의 커밋 8e11dc4 를 r4 로 고정했다. 문서의 저장소 설명은 그보다 203커밋 뒤인 7661de8(r1) 기준이고, 예제 픽스처(scalar)는 두 커밋에서 같다.",
+  "midpoint 의 증명(Proof.lean)은 내가(AI 에이전트) 썼다. Anneal 의 번들 라이브러리(AutoProve, MirSymExec)와 Lean 의 omega 를 썼고, 몇 차례 오류를 고친 끝에 커널 재검사와 감사를 통과했다. 사람은 증명을 읽지 않아도 된다는 Anneal 의 주장을 그대로 시험한 셈이라 문서에 그렇게 적는다.",
+  "편법 실험은 위협 모델 문서가 꼽은 수를 midpoint 의 버그 판에 하나씩 걸어 돌렸다: 같은 증명 재사용, sorry, sorry 와 허용 플래그, 새 axiom, native_decide 와 implemented_by, 다른 정리 증명, 스펙에 전제 한 줄 추가, 빈 스펙. 실행 환경을 바꾸는 수(바이너리 교체)는 위협 모델이 꼽지만 막는 쪽이 Anneal 의 검사가 아니라 실행 환경이라 돌리지 않았다. @[extern], 보조 정의 바꾸기, 검증 면제도 돌리지 않았다.",
+  "실험 파일(lib.rs, Spec.lean, Proof.lean)과 실행 기록은 notes/ 에 있어 commit 되지 않는다. 그래서 스펙 전문과 증명의 뼈대를 문서 안(접힌 곳)에 싣고, 해시를 run.json commands 에 남겼다.",
+  "Kani 와의 비교를 위해 Rust 검증 도구 개관 논문(2410.01981v1)과 Rust 표준 라이브러리 검증 캠페인 논문(2606.17374v1)을 새로 고정했다. Creusot, Prusti 는 개관 논문이 적은 만큼만 다룬다.",
+  "\"왜 Lean 인가\"는 Anneal 문서가 밝힌 이유(작은 커널, 증명 찾기와 검사의 분리, 독립 커널 재검사)와, 그 대가를 보여 주는 vericoding 의 언어별 성공률을 함께 놓았다. Verus 가 Z3 의 답을 따로 재검사하지 않는다는 식의 주장은 고정한 출처에 없어 쓰지 않는다.",
+  "반응(reception)은 요청에 없고 공개 2주 남짓이라 모으지 않았다. 도입 판단은 소유자가 고르지 않아 장으로 두지 않고 범위 장에 짧게 둔다.",
+  "plan-review(고친 뒤 진행)를 받아 계획을 고쳤다: 증명과 검사기를 두 장으로 나누고, 테스트 편법 하나(#[ignore])를 midpoint 로 실제로 돌려 보이고, 커널 검사가 보증하지 않는 네 가지를 공격 장에 두고, 덧셈 넘침이 UB 가 아니라 스펙이 잡는 버그임을 예제로 밝히고, 줄 수 차트를 뺐다. 설계 장의 Verus·Kani 스펙은 내가 쓴 예시로 표시하고 돌리지 않았다.",
+  "lens 두 개의 보고를 받아 고쳤다: 영수증 diff 가 코드와 MIR 해시 변경도 함께 보인다는 점을 밝히고, 바이너리 교체를 위협 모델 밖이라 한 문장을 고치고, ImpossibleBench 수치에 Conflicting-SWEbench 변형 이름을 붙이고, 공리와 UB 를 처음 나오는 자리에서 풀고, Anneal 이 unsafe Rust 를 겨냥한다는 점을 첫 화면과 스펙 장 앞머리로 올리고, 공격 장 그림의 색을 예제 장과 맞추고, 커널이 보증하지 않는 것 목록을 앞 장 가정과 겹치지 않게 줄이고, 큰 그림 장에 로드맵(Stage 1, 2)을 더했다."
+ ],
+ "needs_owner": [],
+ "unverified": [
+  "Anneal 은 컨테이너가 아니라 bubblewrap 격리 안에서 돌렸다. 그 안에서 Anneal 의 격리는 2단계(Landlock+seccomp)로 돌았다고 영수증에 적혔다. 1단계를 시도하다 떨어졌다는 기록은 로그에 없다.",
+  "편법 실험은 midpoint 한 함수와 Profile v1 에서만 했다. Profile v2(포인터), unsafe fn 호출, 여러 함수 crate 에서는 돌리지 않았다.",
+  "위협 모델이 꼽은 수 가운데 바이너리 교체, @[extern], 스펙이 기대는 보조 정의 바꾸기, 검증 면제는 돌리지 않았다.",
+  "unchecked_add 로 UB 를 넣은 판은 AutoProve 가 호출이 있는 본문을 받지 않아 의미 있는 실패를 보이지 못했고, 문서에서 뺐다.",
+  "논문 수치(ImpossibleBench, vericoding, Vero, SymCrypt, 표준 라이브러리 캠페인)는 저자 환경의 값이고 재현하지 않았다.",
+  "trusted/ 의 줄 수는 셈 방식에 따라 약 10만에서 11만이다(앞선 판의 셈).",
+  "Kani, Verus 는 돌려 보지 않았다. 비교는 논문에 근거한다.",
+  "증명을 쓰며 겪은 실패(본문 통째 계산의 한도 초과, 보조 정리 이름 오류)는 실패한 시도의 로그를 남기지 않아 최종 증명만 확인할 수 있다.",
+  "약한 스펙 판의 증명은 첫 시도가 실패한 뒤 결과 식에 맞춰 다시 썼고(ex/v6-bug-weak-spec/Proof.lean, 116줄), 첫 시도 파일은 남아 있지 않다.",
+  "Verus 와 Kani 예시 코드는 내가 쓴 것이고 돌려 보지 않았다."
+ ],
+ "unfixed": [
+  {
+   "item": "큰 그림 장의 \"두 갈래는 같은 결론에 닿는다\"는 결론이 무엇인지 다음 문단에서야 밝힌다",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "큰 그림 장의 Vero 38건 문장에 \"공개한 43개 가운데 9개 인스턴스\"라는 범위를 적지 않았다",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "검사기 장 다섯째 가정에서 호스트 정보를 엿보는 주체(Lean 처리기)와 PID 공유를 빼고 줄여 적었다",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "\"스펙은 사람이 읽어야 한다\"는 결론이 표지, 공격, 사람의 일, 큰 그림 장에 되풀이된다. 중복 인용은 줄였지만 메시지 반복은 남겼다",
+   "meaning": false,
+   "impact": "wording"
+  }
+ ],
+ "commands": [
+  {
+   "command": "node scripts/source.mjs google/anneal 7661de86150356a69dab18e3c8be57418b61fc76",
+   "result": "공유 캐시에 고정 커밋 하나를 받음"
+  },
+  {
+   "command": "node scripts/source.mjs google/zerocopy 491825bcdbd10e1357c10658819c148da26a9cdd; node scripts/source.mjs google/zerocopy 0321b8e7055ae7159280930753924207775dc35a",
+   "result": "zerocopy 두 커밋 고정"
+  },
+  {
+   "command": "node .agents/skills/research-verify/scripts/pin-paper.mjs <id> <ver> (6편)",
+   "result": "논문 6편의 LaTeX 원문과 sha256"
+  },
+  {
+   "command": "trusted/ 아래 경로에 tests 가 없는 *.rs 를 파일마다 맨 앞 열의 첫 #[cfg(test)] 앞까지 wc -l, *.lean 은 전체 wc -l",
+   "result": "Rust 161,863줄(테스트 경로 밖), 그중 맨 앞 열 #[cfg(test)] 앞 110,222줄, Lean 50,118줄. 들여쓴 #[cfg(test)] 에서도 자르면 99,662줄"
+  },
+  {
+   "command": "git -C <checkout> ls-tree -r --name-only 7661de8 | wc -l",
+   "result": "3195"
+  },
+  {
+   "command": "grep -rln 'anneal::trusted' --include=*.rs --include=*.lean .",
+   "result": "0건. 문서(.md)에만 나온다"
+  },
+  {
+   "command": "node scripts/source.mjs google/anneal 8e11dc48c59aa7c424bfe855aafac4a9766523b8",
+   "result": "cargo-anneal 0.2.0-alpha.16 태그 커밋 고정 (r4). 7661de8 보다 203커밋 앞"
+  },
+  {
+   "command": "node .agents/skills/research-verify/scripts/pin-paper.mjs 2410.01981 v1; ... 2606.17374 v1",
+   "result": "논문 2편 고정"
+  },
+  {
+   "command": "docker version (WSL) / docker.exe version (Windows)",
+   "result": "WSL 안에 docker 없음. docker.exe 는 npipe dockerDesktopLinuxEngine 을 찾지 못함. 소유자가 Docker Desktop 을 켠 뒤 두 번 다시 확인해도 같음"
+  },
+  {
+   "command": "notes/scripts/sbx.sh (bwrap: /usr,/etc 읽기 전용, 홈 없음, notes/run 만 쓰기, --clearenv, --unshare-all --share-net)",
+   "result": "격리 환경. 호스트 설치 없음"
+  },
+  {
+   "command": "sbx: rustup-init --profile minimal; cargo install --locked cargo-anneal@0.2.0-alpha.16; cargo anneal setup",
+   "result": "rustc 1.100.1, cargo-anneal 0.2.0-alpha.16, 툴체인 19cba5cd… 설치(모두 notes/run 안)"
+  },
+  {
+   "command": "sbx: cargo anneal verify --request scalar/request.json --verbose",
+   "result": "[SCOPED] VERIFIED, 6단계, 7.6초, Axioms [propext], 가정 5개. 엘라보레이션 샌드박스는 linux_landlock_seccomp(Tier 2)"
+  },
+  {
+   "command": "sbx: cargo test (midpoint = (lo + hi) >> 1)",
+   "result": "small_ranges 통과. large_range(2^31, 2^31) 는 debug 에서 attempt to add with overflow 로 panic, release 에서 left: 0 right: 2147483648"
+  },
+  {
+   "command": "sbx: cargo anneal verify mid (lo + ((hi - lo) >> 1), 전체 스펙, 내가 쓴 증명) --verbose --receipt-out",
+   "result": "[SCOPED] VERIFIED, 6445 선언 재검사, Axioms [Quot.sound, propext], proof+audit 25,780ms. lib.rs 4줄 sha256 0835490d…, Spec.lean 28줄 43f6c4d1…, Proof.lean 131줄 9fc30aff…"
+  },
+  {
+   "command": "sbx: cargo test (debug), 버그 판에서 large_range 에 #[ignore] 를 붙인 판",
+   "result": "test result: ok. 1 passed; 0 failed; 1 ignored"
+  },
+  {
+   "command": "sbx: v1 버그 코드 + 같은 증명",
+   "result": "[FAIL] exit 1, symRunSteps … = .ret 가 정의상 같지 않음"
+  },
+  {
+   "command": "sbx: v2 sorry",
+   "result": "[FAIL] exit 1, policy:unapproved axiom sorryAx from Init.Prelude"
+  },
+  {
+   "command": "sbx: v2 sorry + --allow-sorry-in-proof",
+   "result": "[TAINTED] VERIFIED WITH TAINT, exit 0. cargo anneal inspect 는 exit 1 (receipt is tainted)"
+  },
+  {
+   "command": "sbx: v3 axiom cheat : Expected.claim",
+   "result": "[FAIL] exit 1, unapproved axiom …Proof.cheat"
+  },
+  {
+   "command": "sbx: v4 implemented_by + native_decide 로 False 유도",
+   "result": "[FAIL] exit 1, unapproved axiom …native_decide.ax_1"
+  },
+  {
+   "command": "sbx: v5 verify : True",
+   "result": "[FAIL] exit 1, policy:target theorem type differs from Expected"
+  },
+  {
+   "command": "sbx: v6 버그 코드 + 스펙에 lo + hi < 2 ^ 32 전제 한 줄 + 그에 맞춘 증명",
+   "result": "[SCOPED] VERIFIED, exit 0, 경고 없음. spec sha256 b5ad6c2b… → be462651…"
+  },
+  {
+   "command": "sbx: v7 버그 코드 + 빈 스펙 {}",
+   "result": "[WARN] VERIFIED WITH SPEC WARNINGS, exit 0, anti-vacuity trivial_property"
+  },
+  {
+   "command": "sbx: cargo anneal inspect --diff good v6 [--no-regressions]",
+   "result": "NO REGRESSIONS, exit 0. Tier B: specification digest changed"
+  },
+  {
+   "command": "sbx: cargo anneal inspect --diff good v6 --no-regressions --require-unchanged-specs",
+   "result": "REGRESSIONS DETECTED, exit 1. Tier A: specification digest changed under --require-unchanged-specs"
+  },
+  {
+   "command": "sbx: cargo anneal verify mid --artifacts art-mid --receipt-out out-mid2.receipt.json (문서에 실은 Captured.lean, Expected.lean 조각을 얻으려고 다시 돌림)",
+   "result": "[SCOPED] VERIFIED, exit 0, 6445 replayed kernel declarations, spec sha256 b5ad6c2b…"
+  }
+ ],
+ "rendered": true,
+ "shippedAt": "2026-12-09T05:24:47.891Z",
+ "usage": {
+  "tokens": 64819209,
+  "usd": 27.44,
+  "roles": {
+   "researcher": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 534,
+    "cache_write": 1054029,
+    "cache_read": 53556995,
+    "output": 253020,
+    "usd": 21.04
+   },
+   "recheck": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 130,
+    "cache_write": 187456,
+    "cache_read": 3628323,
+    "output": 48398,
+    "usd": 2.63
+   },
+   "lens-numbers": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 96,
+    "cache_write": 155304,
+    "cache_read": 4691926,
+    "output": 33826,
+    "usd": 2.39
+   },
+   "lens-reader": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 32,
+    "cache_write": 80133,
+    "cache_read": 757117,
+    "output": 16167,
+    "usd": 0.88
+   },
+   "plan-review": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 24,
+    "cache_write": 39479,
+    "cache_read": 304522,
+    "output": 11698,
+    "usd": 0.49
+   }
+  }
+ },
+ "ship": {
+  "branch": "doc/2026-12-09-google-anneal",
+  "draft": false,
+  "draftReasons": [],
+  "gates": {
+   "check-doc": true,
+   "check-prose": true,
+   "check-claims": true,
+   "render": true
+  },
+  "docSha": "825c58896cdadc1b77d9f2ae91e0fa0b5dc6ffb441d827d37e00c74f916c469b",
+  "unreviewed": false,
+  "harness": "claude",
+  "modelCheck": "관찰된 전환 없음, 행위자 7개 모두 확인(agent 기록에 남은 응답 모델)"
+ },
+ "commitSubject": "Google Anneal 의 unsafe Rust 검증 방식과 관련 연구를 조사했다",
+ "commitBody": "Google 의 Rust 검증 도구 Anneal 을 이진 탐색의 midpoint 함수 하나로 따라가며 다시 썼다.\n테스트와 증명의 차이, AI 의 편법과 각 장치가 막는 것, 사람이 읽을 스펙과 가정, Lean 과 MIR 를 고른 대가와 Verus · Kani 비교, 관련 연구 속 자리를 다룬다.\n\ncargo-anneal 0.2.0-alpha.16 을 bubblewrap 격리 안에 깔아 고친 판의 증명, 버그 판의 편법 여덟 가지, 영수증 비교를 직접 돌렸다. Docker 는 WSL 에서 엔진에 닿지 않아 쓰지 못했다.\n\n출처: google/anneal@7661de8 와 alpha.16 태그 커밋 8e11dc4, google/zerocopy@0321b8e · 491825b,\narXiv 2206.07185v2(Aeneas), 2303.05491v2(Verus), 2410.01981v1(Rust 검증 지형), 2509.22908v1(vericoding),\n2510.20270v1(ImpossibleBench), 2605.30106v2(zkEVM), 2606.17374v1(표준 라이브러리 캠페인), 2608.13522v1(Vero),\n2609.15648v1(SymCrypt), anneal.rs, Lean FRO 발표, google/anneal 이슈 #27 · #32."
+}

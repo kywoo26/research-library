@@ -1,0 +1,51 @@
+> Migrated from https://github.com/google/zerocopy/issues/4012 (opened by `joshlf` on 2026-11-21).
+> *Migrated by an AI agent acting on joshlf's behalf.*
+
+## Goal
+
+Audit Anneal's trust boundary (`trusted/audit/`, `trusted/rustc-capture/`, and `trusted/lean/` admission) so that receipts and TCB audit logs **credibly and completely account for every remaining assumption, waiver, and incomplete piece**—even while the TCB itself remains large.
+
+> [!NOTE]
+> **Distinguishing Stage 1 from Stage 0 and Stage 2:**
+> - **Stage 0 (google/zerocopy#4095):** Holistic alpha caveats; the auditor and TCB-log reporting are still incomplete/unaudited.
+> - **Stage 1 (this milestone):** The auditor, containment boundary, and capture boundary are audited so users can trust that the reported TCB audit log accurately lists every remaining assumption (nothing silently omitted or bypassed).
+> - **Stage 2 (google/zerocopy#4096):** Broad systems-Rust coverage, ergonomics, and progressive TCB reduction (discharging and shrinking entries from that audited TCB log).
+
+## Original Stable-Release Blockers Checklist (Preserved)
+
+> Migrated from https://github.com/joshlf/anneal/issues/87 (see also google/zerocopy#3208).
+
+- [ ] Audit implementation of trust auditing machinery
+- [x] Consider having trust audit machinery have an allowlist (rather than a denylist) of Lean features (implemented in `anneal/trusted/audit/TrustedBoundary.lean`)
+
+## Stage 1 Audit & Soundness Blockers
+
+- **Containment, receipts & standalone auditor hardening** (google/zerocopy#4099):
+  - [x] Land `ExecSeal`, `ClaimAudit`, and Receipt v3 (google/zerocopy#4036)
+  - [x] Harden untrusted `.olean` v2 headers, cached metadata checks, isolated `"target-export"`, typed `TargetAuditReport`, and whole-crate `DefKind`/`native_libraries` census (google/zerocopy#4128)
+  - [x] Harden closed-world DSO residency, sysroot pinning, `RuntimeClosure` `DT_RUNPATH`, `PT_INTERP` Landlock, and `LD_*`/`DYLD_*` rejection (google/zerocopy#4115, google/zerocopy#4129)
+  - [x] Harden module-root reservation, `spec-preflight`, pinned `ExecSeal` probes, and Tier 1 `bwrap --seccomp --disable-userns` (google/zerocopy#4130)
+  - [x] Add mandatory Lean TCB guard-mutation CI check (google/zerocopy#4119)
+  - [x] Decouple `bundled_theory.json` manifest from `trusted/` bundle sources (google/zerocopy#4111)
+  - [x] Verify `exocrate` archive hashes before unpack with isolated `0o700` staging (google/zerocopy#4118, closes google/zerocopy#3612)
+  - [x] Check MIR public `abbrev` aliases, canary guard coverage, explicit `Program.scope`, and native-eval rejection (google/zerocopy#4054 / google/zerocopy#4040, google/zerocopy#4071 / google/zerocopy#3951, google/zerocopy#4088 / google/zerocopy#3949)
+  - [ ] Validate Cargo member and target paths in the standalone audit (google/zerocopy#3943; PR google/zerocopy#4062 closed)
+  - [x] Align root-manifest validation across the updater and standalone auditor (google/zerocopy#3944; closed by google/zerocopy#4523)
+  - [x] Verify the standalone Lean inspector dependency closure (google/zerocopy#3945; sysroot `.olean*` admission merged in google/zerocopy#4094)
+  - [x] Reconcile Lean module-tier and source-role policies with the auditor (google/zerocopy#3948; `vetted -> candidate` import ban merged in google/zerocopy#4070)
+  - [ ] Validate `lean-miri` supporting-file provenance records (google/zerocopy#3950; schema validation merged in google/zerocopy#4116)
+  - [ ] Validate installed archives and Darwin package portability (google/zerocopy#3947; partial progress in google/zerocopy#4066, google/zerocopy#4075)
+  - [x] Separate test infrastructure from `trusted/` (google/zerocopy#4015)
+- **Capture & semantic soundness accounting** (google/zerocopy#4098, google/zerocopy#4097):
+  - [x] Preserve `PlaceMention` / place-evaluation UB checks in captured MIR (google/zerocopy#4042, closed by google/zerocopy#4114)
+  - [x] Prevent post-capture `optimize_use_clone` divergence under `#![feature(ergonomic_clones)]` (google/zerocopy#4083; fail-closed gate merged in google/zerocopy#4114, google/zerocopy#4083 closed)
+  - [ ] Resolve soundness blockers tracked in google/zerocopy#3208 (google/zerocopy#3026, google/zerocopy#3030, google/zerocopy#3054, google/zerocopy#3091)
+  - [ ] Upstream and remove local `lean-miri` patch (google/zerocopy#4009; draft PR google/zerocopy#4105 open)
+
+## Related Tracking Issues
+
+- **Stage Progression:** Milestone 1 (Stage 0 — google/zerocopy#4095) → **Milestone 2 (Stage 1 — this issue)** → Milestone 3 (Stage 2 — google/zerocopy#4096)
+- **Primary Subsystem Umbrellas:** google/zerocopy#4099, google/zerocopy#4098, google/zerocopy#4097, google/zerocopy#4102
+
+*Updated by an AI agent acting on joshlf's behalf.*
+

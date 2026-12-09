@@ -1,0 +1,73 @@
+Anneal
+anneal
+The New Framework
+for the Formal Verification
+and Optimization
+of Rust Programs
+{
+fast, correct,
+compile error
+}
+pick two
+Table of Contents
+Preface
+v
+Field Reports
+1
+Promise
+23
+Guidebook
+61
+Preface
+Formal methods have long been relegated to resolving hypotheticals like
+the Riemann Hypothesis. Anneal reconstitutes the tools of formal methods
+(namely, Lean 4) to solve the thorny problems of software optimization
+and verification.
+As the Rust aphorism goes, if it compiles, it works. Anneal is built to
+extend this aphorism beyond safe Rust (to unsafe Rust) and beyond memory
+safety (to other safety or correctness properties).
+Anneal requires three ingredients: your program , your
+specification of intended program behavior, and your
+proof that your program conforms to your specification.
+Anneal validates these artifacts against each other and produces a
+human-readable receipt of what has been proven
+to be correct, what is being assumed to be correct, and what
+isn't correct.
+Field Reports
+Coming Soon
+Promise
+Anneal verifies programs alongside standard compilation, surfacing
+unsatisfied proof obligations in clear, Rust-oriented diagnostics that
+explain why a program fails to uphold a stated property.
+Anneal outputs an audit log of the system's trusted computing base;
+i.e., an enumeration of code and assumptions Anneal implicitly trusts
+(including itself) to compile your code and prove it correct. Anneal's
+promise is this: If the code cited by the audit log is correct, its
+assumptions are valid, and Anneal emits no errors, then your code is
+sound and satisfies any stated specifications.
+This audit log enumerates the aspects of your program that you need to
+closely review. All other aspects of your program are
+proven to be correct.
+Guidebook
+Anneal is alpha quality software in rapid development. While it is not
+yet a trustworthy oracle for program correctness, it is a
+useful oracle for program bugginess. Proceed with cautious excitement.
+Installation
+Install a published prerelease from
+crates.io and fetch
+its pinned toolchain:
+cargo install --locked cargo-anneal@<version>
+cargo anneal setup
+Alternatively, build from
+source
+with Nix (see the
+alpha guide ).
+Anneal builds on decades of work in formal verification and
+programming languages.
+Acknowledgments
+·
+GitHub
+·
+License
+·
+Third-Party Notices

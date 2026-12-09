@@ -1,0 +1,39 @@
+> Migrated from https://github.com/google/zerocopy/issues/4095 (opened by `joshlf` on 2026-11-22).
+> *Migrated by an AI agent acting on joshlf's behalf.*
+
+## Goal
+
+Make Anneal usable in alpha on real `unsafe` Rust crates (such as `zerocopy` and open-source systems/OS-interface library slices) so developers can construct and re-check machine-checked Lean 4 proofs of UB freedom and functional properties on meaningful code.
+
+> [!WARNING]
+> **Stage 0 Assurance Caveat (Holistic Alpha Disclaimer):** At Stage 0, even the trust-boundary auditor and TCB-audit-log reporting machinery are still incomplete and unaudited. Consequently, a passing verification run at Stage 0 cannot yet promise that its receipt or TCB log completely enumerates every remaining gap or assumption. **Treat Stage 0 Anneal as an alpha tool to increase engineering confidence, not as a complete soundness guarantee.** Audited TCB-log accounting is tracked separately in Milestone 2 (google/zerocopy#4012).
+
+## Scope & Exit Criteria
+
+- **Core MIR, memory, and call coverage** (google/zerocopy#4097, google/zerocopy#4098):
+  - [x] Initial scalar/memory/enum MIR profile and scoped `enum_id` + `--env` capture (google/zerocopy#3977, google/zerocopy#3941, google/zerocopy#4005, google/zerocopy#4074, google/zerocopy#4088, google/zerocopy#4131)
+  - [ ] General aggregates/structs, direct/indirect calls, pointer provenance, and remaining MIR statements/terminators needed for realistic `unsafe` Rust slices
+  - [x] Preserve `PlaceMention` / `-Zmir-preserve-ub` UB checks in captured MIR (google/zerocopy#4042, closed by google/zerocopy#4114)
+  - [x] Post-capture `optimize_use_clone` / `CallSource::Use` handling under `#![feature(ergonomic_clones)]` (google/zerocopy#4083; fail-closed gate merged in google/zerocopy#4114, google/zerocopy#4083 closed)
+- **Zero-TCB verification scaling** (google/zerocopy#4100):
+  - [x] Core reusable `0`-TCB-LOC `theory/` libraries (`MirWp` google/zerocopy#4034, `BitVec`/`LeBytes`/`ListChunks` google/zerocopy#4035, `LoopInv` google/zerocopy#4059, `MirTotal` google/zerocopy#4061, `BlockTree`/`SepPCM`/`StageCut` google/zerocopy#4069, `LinearArith` google/zerocopy#4076, `SpineForce` google/zerocopy#4081, `PTree` google/zerocopy#4082, `BitTrieLrat` google/zerocopy#4085, `InitLemmas` google/zerocopy#4091, `ClassicalEm` google/zerocopy#4092, `SpecRealizability` google/zerocopy#4112, `ByteSubLens` google/zerocopy#4120, `CnfOrd` google/zerocopy#4124, `PureLift` core google/zerocopy#4132)
+  - [x] `SpatialPin` ↔ MIR `MemoryState` bridge (PR google/zerocopy#4051 merged; handle/region-lock guards merged in google/zerocopy#4073, closing google/zerocopy#3946)
+- **Real unsafe-crate slices**:
+  - [x] Representative open-source systems library E2E slice in CI (`Starnix` `SymExec`, google/zerocopy#4034)
+  - [x] End-to-end verified slices on `zerocopy`, checked in CI (capture unblocked in google/zerocopy#4131)
+- **Usable CLI, setup & public documentation** (google/zerocopy#4103):
+  - [x] Reproducible `cargo anneal` workflow (`verify rustc` google/zerocopy#4034, `setup --clear-old` google/zerocopy#4090 / google/zerocopy#3267, pretty-printed Lean MIR google/zerocopy#4110 / google/zerocopy#3090, balanced list emission google/zerocopy#4078) and target architecture / Stage 0 Profile v1 / scaffolding docs (google/zerocopy#4086 / google/zerocopy#4018, google/zerocopy#4122)
+  - [ ] Clear diagnostics and bitrot-checked public documentation book (open PR google/zerocopy#3998; PR google/zerocopy#4125 closed)
+
+## Related Tracking Issues
+
+- **Stage Progression:** **Milestone 1 (Stage 0 — this issue)** → Milestone 2 (Stage 1 — google/zerocopy#4012) → Milestone 3 (Stage 2 — google/zerocopy#4096)
+- **Subsystem Umbrellas:**
+  - google/zerocopy#4097 — MIR semantics, memory model, concurrency, and reference correspondence
+  - google/zerocopy#4098 — `rustc` MIR capture, multi-crate extraction, and multi-version compiler support
+  - google/zerocopy#4100 — Zero-TCB lowering, proof automation, and verification scaling libraries
+  - google/zerocopy#4102 — Specification ergonomics, library invariants, anti-vacuity checks, and high-level model specs
+  - google/zerocopy#4103 — CLI, project service, diagnostics, packaging (`exocrate`), and documentation
+
+*Updated by an AI agent acting on joshlf's behalf.*
+
