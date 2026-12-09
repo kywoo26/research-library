@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { cacheRoot } from './lib/source-cache.mjs';
 import { probeShell } from './lib/browser.mjs';
+import { clearWindow } from './hooks/docs.mjs';
 
 const HELP = `사용법: node scripts/begin.mjs --harness=claude|codex [--allow=<점검>,...]
 
@@ -49,6 +50,8 @@ const run = {
 const save = () => { mkdirSync('.research', { recursive: true }); writeFileSync(activePath, JSON.stringify(run, null, 1) + '\n'); };
 // 1. 기록부터. preflight 가 실패해도 prune 이 이 worktree 를 찾을 수 있게.
 save();
+// 멈춘 맥락이 띄운 검토의 창이 남아 있으면 치운다. 창은 시간으로 만료되지 않는다.
+clearWindow(top);
 // 끝난 run 이 남긴 worktree 와 오래된 원본 cache 를 정리한다. 여기서 부르는 이유: 연구를 받는 세션에는 agent hook 이 없어
 // 명령마다 권한을 물을 수 있다. researcher 안에서는 hook 이 허용한다. 정리가 실패해도 연구는 계속한다.
 spawnSync('node', [join(top, 'scripts', 'prune.mjs')], { stdio: 'ignore' });
@@ -57,7 +60,7 @@ spawnSync('node', [join(top, 'scripts', 'prune.mjs')], { stdio: 'ignore' });
 if (gitDir === commonDir) { run.state = 'refused'; run.reason = 'primary checkout'; save(); fail('primary checkout 이다. 자기 worktree 에서 연다(Codex: node scripts/codex-research.mjs).'); }
 
 // 3. 기준
-if (git(['fetch', '-q', 'origin', 'main']).status !== 0) fail('origin main 을 받지 못했다');
+if (git(['fetch', '-q', 'origin', 'main']).status !== 0) fail('origin main 을 받지 못했다. 네트워크가 잠깐 끊긴 것이면 다시 부른다');
 const base = git(['rev-parse', 'origin/main']).stdout.trim();
 const head = git(['rev-parse', 'HEAD']).stdout.trim();
 const resuming = prev && prev.state !== 'shipped' && prev.worktree === top && prev.baseOid;
@@ -103,5 +106,5 @@ if (failed.length) run.reason = `preflight: ${failed.join(', ')}`;
 const errors = { ...(gitFailure && { git: gitFailure }), ...(browserFailure && { browser: browserFailure }) };
 if (Object.keys(errors).length) run.preflightErrors = errors;
 save();
-if (failed.length) fail(`선행 조건이 안 된다: ${failed.join(', ')}. 연구를 시작하기 전에 보고한다.${Object.entries(errors).map(([k, v]) => `\n${k}: ${v}`).join('')}`);
+if (failed.length) fail(`선행 조건이 안 된다: ${failed.join(', ')}. ${failed.some((k) => ['fetch', 'gh'].includes(k)) ? '네트워크가 잠깐 끊긴 것이면 다시 부른다. ' : ''}권한이나 설치가 없어서라면 연구를 시작하기 전에 보고한다.${Object.entries(errors).map(([k, v]) => `\n${k}: ${v}`).join('')}`);
 console.log(JSON.stringify({ runId: run.runId, harness, base: run.baseOid.slice(0, 7), resumed: !!resuming, preflight: run.preflight }));

@@ -9,8 +9,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { createHash } from 'node:crypto';
-import { verdict, publicationBlockers, requestCoverage } from './lib/ship-verdict.mjs';
+import { verdict, publicationBlockers, requestCoverage, needsPlanReview, planRun } from './lib/ship-verdict.mjs';
 import { classifyDocPrs, isDocBranch } from './lib/ship-prs.mjs';
+import { protectedSha } from './hooks/docs.mjs';
+import { gateHits } from './lib/gate-log.mjs';
 
 const HELP = `사용법: node scripts/ship.mjs research/<slug>
 
@@ -22,12 +24,16 @@ const HELP = `사용법: node scripts/ship.mjs research/<slug>
                               meaning 이 false 여도 impact=understanding 이면 draft. wording 만 비차단
   rendered                    렌더링한 화면을 봤는지 한 줄
   request, asks               2026-11-08 이후 문서(purpose report): 소유자 요청 원문과 항목. 항목마다 chapters(장의
-                              data-label)가 문서에 있어야 한다. 없으면 draft. 처음 내보내는 새 문서는 plan-review 기록도 요구한다
+                              data-label)가 문서에 있어야 한다. 없으면 draft. 새 문서를 쓴 run 은 plan-review 기록도
+                              요구한다(planRun 에 남긴다). 계획 검토 없이 나갔으면 뒤의 run 에서도 요구한다
 
 .research/<slug>/notes/hooks.json (hook 이 쓴다, git 이 무시한다):
-  reviews, modelSwitches      이번 run 에서 lens 마다 시작과 완료가 짝지어지지 않았거나, 두 lens 가 함께 돌지 않았거나,
-                              lens 가 읽은 뒤 문서가 바뀌었는데 recheck 가 지금 문서를 읽지 않았거나, lens 가 도는 동안
-                              문서·원장이 바뀌었으면 draft. 모델이 저절로 바뀌었으면 내보내지 않는다
+  reviews, modelSwitches      이번 run 에서 lens 마다 시작과 완료가 짝지어지지 않았거나, lens 가 읽은 판본(문서 sha,
+                              원장 psha)이 지금과 다른데 그 뒤 recheck 가 지금 판본을 끝까지 읽지 않았거나, 기록에 psha
+                              가 없으면 draft. 검토 증거는 새로 띄운 검토와 그 actor 의 완료뿐이다(SendMessage 로 다시
+                              부른 완료는 세지 않는다). 모델이 저절로 바뀌었으면 내보내지 않는다
+  protectedChanges            검토가 읽는 동안 바뀐 보호 파일과 그때 열린 검토 호출(window.mjs). 그 역할이 다시 돌았거나 그
+                              호출이 끝난 뒤 recheck 가 지금 판본을 읽지 않았으면 draft. 되돌려 해시가 같아도 마찬가지다
   modelLog                    행위자별 모델·effort 관찰. PR 본문의 '모델 확인'과 '저자의 모델·effort' 줄에만 쓴다
 
 .research/active.json (begin.mjs 가 쓴다): harness 로 커밋 trailer 와 PR 꼬리말을 정하고, 끝나면 run 을 닫는다.
@@ -122,9 +128,11 @@ const unfixed = unfixedRaw.map((x) => (x?.impact === 'understanding' ? '(독자 
 const meta = (() => { try { return JSON.parse(readFileSync(join('research', slug, 'meta.json'), 'utf8')); } catch { return {}; } })();
 const v2 = meta.purpose === 'report';
 const coverage = v2 ? requestCoverage(run, readFileSync(docPath, 'utf8')) : [];
-// 처음 내보내는 새 문서만 계획 검토를 요구한다(run.ship 이 없고 main 에도 없다).
-const needPlan = v2 && !existing && !run.ship;
-const v = verdict({ reviews, modelSwitches, docSha: sha, harness, runId: active?.runId || null, modelLog: hooks.modelLog || {}, needs, blocking, needPlan, coverage });
+const runId = active?.runId || null;
+const plan = planRun(run);
+const needPlan = needsPlanReview({ report: v2, onMain: existing, plan, runId });
+const v = verdict({ reviews, modelSwitches, docSha: sha, pSha: protectedSha(process.cwd(), slug), changes: hooks.protectedChanges || [],
+  harness, runId, modelLog: hooks.modelLog || {}, needs, blocking, needPlan, coverage });
 if (v.refuse) die(v.refuse);
 const isDraft = v.reasons.length > 0;
 const unreviewed = v.reasons.some((r) => r.includes('바뀌었다'));
@@ -162,7 +170,14 @@ if (current !== branch) {
 run.shippedAt = new Date().toISOString();
 // 이 job 이 ship 할 때까지 쓴 토큰과 API 환산 금액(ccusage). 통계로 쌓는다.
 run.usage = await jobUsage(harness, process.cwd());
-run.ship = { branch, draft: isDraft, draftReasons: v.reasons, gates, docSha: sha, unreviewed: !!unreviewed, harness, modelCheck: v.modelCheck };
+run.ship = { branch, draft: isDraft, draftReasons: v.reasons, gates, docSha: sha, unreviewed: !!unreviewed, harness, modelCheck: v.modelCheck,
+  runId };
+// 작성 run 과 그 계획 검토 여부. 마지막 ship 의 run 이 바뀌어도 이 값은 그대로 남아, 다음 ship 의 요구를 정한다.
+if (needPlan) run.planRun = { runId: plan?.runId ?? runId, reviewed: v.planReviewed };
+else if (plan) run.planRun = plan;
+// 이번 run 에서 check-doc·check-prose 가 걸린 규칙(notes/gate-log.jsonl 은 커밋되지 않는다). 문체 규칙을 남길지 정할
+// 근거로 run 마다 쌓아 커밋에 남긴다. 같은 run 을 다시 ship 하면 그 run 의 몫만 새로 쓴다.
+run.gateHits = [...(run.gateHits || []).filter((x) => x.runId !== runId), { runId, hits: gateHits('.', slug, runId) }];
 writeFileSync(runPath, JSON.stringify(run, null, 1) + '\n');
 step('git', ['checkout', '--ignore-skip-worktree-bits', 'HEAD', '--', 'README.md', 'index.html']);
 step('node', ['scripts/check-doc.mjs', `research/${slug}`]);

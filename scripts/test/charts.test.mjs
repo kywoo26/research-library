@@ -122,6 +122,7 @@ function gateRoot() {
   copyFileSync(join(REPO, 'scripts/check-doc.mjs'), join(root, 'scripts/check-doc.mjs'));
   mkdirSync(join(root, 'scripts/lib'));
   copyFileSync(join(REPO, 'scripts/lib/chart-needs.mjs'), join(root, 'scripts/lib/chart-needs.mjs'));
+  copyFileSync(join(REPO, 'scripts/lib/gate-log.mjs'), join(root, 'scripts/lib/gate-log.mjs'));
   cpSync(join(REPO, 'assets/vendor'), join(root, 'assets/vendor'), { recursive: true });
   writeFileSync(join(root, 'research', SLUG, 'meta.json'), JSON.stringify({ title: TITLE, date: '2026-12-08', seq: 1, summary: '시험', purpose: 'report' }));
   const write = (html) => writeFileSync(join(root, 'research', SLUG, 'index.html'), html);

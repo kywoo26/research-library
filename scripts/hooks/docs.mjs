@@ -66,16 +66,26 @@ export const updateHooks = (root, slug, fn) => {
 
 export const readHooks = (root, slug) => { try { return JSON.parse(readFileSync(hooksPath(root, slug), 'utf8')); } catch { return {}; } };
 
-// lens 가 고쳐서는 안 되는 파일들의 sha. claims.jsonl 은 빠진다: 작성자가 lens 가 도는 동안 claims 를 뽑아 쓴다.
-export const protectedSha = (root, slug) => {
-  const files = [join('research', slug, 'index.html'), join('research', slug, 'meta.json'),
-    ...['sources.jsonl', 'evidence.jsonl', join('notes', 'figures.md')].map((f) => join('.research', slug, f))];
+// 검토가 읽는 판본(문서와 원장). claims.jsonl 은 빠진다: 작성자가 lens 가 도는 동안 claims 를 뽑아 쓴다.
+export const PROTECTED = (slug) => [join('research', slug, 'index.html'), join('research', slug, 'meta.json'),
+  ...['sources.jsonl', 'evidence.jsonl', join('notes', 'figures.md')].map((f) => join('.research', slug, f))];
+export const isProtected = (rel, slug) => PROTECTED(slug).includes(rel) || rel.startsWith(join('.research', slug, 'notes', 'web') + '/');
+const protectedFiles = (root, slug) => {
+  const files = [...PROTECTED(slug)];
   const web = join(root, '.research', slug, 'notes', 'web');
   if (existsSync(web)) for (const f of readdirSync(web).sort()) files.push(join('.research', slug, 'notes', 'web', f));
+  return files;
+};
+// 파일 하나의 비교용 내용. meta.json 의 seq 는 ship.mjs 가 목록 순서로 고쳐 쓰므로 세지 않는다. 창 감지와 ship 판정이 함께 쓴다.
+const protectedBytes = (root, f) => {
+  const b = readFileSync(join(root, f));
+  return f.endsWith('meta.json') ? b.toString('utf8').replace(/"seq":\s*\d+/, '"seq":0') : b;
+};
+export const protectedSha = (root, slug) => {
   const h = createHash('sha256');
-  for (const f of files) {
+  for (const f of protectedFiles(root, slug)) {
     h.update(f + '\0');
-    try { h.update(readFileSync(join(root, f))); } catch { h.update('-'); }
+    try { h.update(protectedBytes(root, f)); } catch { h.update('-'); }
   }
   return h.digest('hex');
 };
@@ -85,58 +95,65 @@ export const docSha = (root, slug) => createHash('sha256').update(readFileSync(j
 // begin.mjs 가 쓰는 연구 run 의 표지. 없으면 이 작업 트리는 연구 run 이 아니다.
 export const activeRun = (root) => { try { return JSON.parse(readFileSync(join(root, '.research', 'active.json'), 'utf8')); } catch { return null; } };
 
-// lens 가 읽는 동안의 창. lens 가 시작할 때 열고, 두 lens 가 모두 끝나면 닫는다(.research/ 바로 아래라 git 이 무시한다).
-// 창이 열린 동안 보호 파일이 바뀌면 lens 는 그 판을 보지 못한다. 그 사실을 바뀐 순간에 작성자에게 알리려고 둔다.
-export const PROTECTED = (slug) => [join('research', slug, 'index.html'), join('research', slug, 'meta.json'),
-  ...['sources.jsonl', 'evidence.jsonl', join('notes', 'figures.md')].map((f) => join('.research', slug, f))];
-export const isProtected = (rel, slug) => PROTECTED(slug).includes(rel) || rel.startsWith(join('.research', slug, 'notes', 'web') + '/');
+// 검토가 읽는 동안의 창: 지금 열려 있는 검토 호출의 집합이다(.research/ 바로 아래라 git 이 무시한다). 호출마다 역할과
+// 그 호출을 가리키는 id(Codex 는 actor, Claude 는 Agent 호출의 tool_use_id 와 돌려받은 agentId), 그 호출이 마지막으로 본
+// 보호 파일 해시를 둔다. 호출은 자기 완료에서만 닫힌다. 그래서 앞선 호출의 늦은 완료가 새 호출의 창을 닫지 않는다.
+// 시간으로 만료시키지 않는다. 오래 읽는 검토도 완료까지 지켜본다. 멈춘 run 이 남긴 호출은 begin.mjs 가 다음에 열릴 때 치운다.
 const fileHashes = (root, slug) => {
   const out = {};
-  const files = [...PROTECTED(slug)];
-  const web = join(root, '.research', slug, 'notes', 'web');
-  if (existsSync(web)) for (const f of readdirSync(web).sort()) files.push(join('.research', slug, 'notes', 'web', f));
-  for (const f of files) { try { out[f] = createHash('sha256').update(readFileSync(join(root, f))).digest('hex'); } catch { out[f] = null; } }
+  for (const f of protectedFiles(root, slug)) { try { out[f] = createHash('sha256').update(protectedBytes(root, f)).digest('hex'); } catch { out[f] = null; } }
   return out;
 };
 export const windowPath = (root) => join(root, '.research', 'lens-window.json');
-const WINDOW_MAX = 45 * 60e3;
 export const readWindow = (root) => {
   try {
-    const w = JSON.parse(readFileSync(windowPath(root), 'utf8'));
-    if (Date.now() - Date.parse(w.opened) > WINDOW_MAX) { rmSync(windowPath(root), { force: true }); return null; }
-    return w;
+    const calls = JSON.parse(readFileSync(windowPath(root), 'utf8')).calls || [];
+    return calls.length ? { calls } : null;
   } catch { return null; }
 };
-// 창을 고치는 일은 모두 잠근 채 읽고 고치고 이름을 바꿔 쓴다. Codex 는 두 lens 의 SubagentStart 를 병렬로 돌리므로,
-// 잠그지 않으면 둘 다 빈 pending 을 읽고 나중에 쓴 쪽만 남아, 남은 lens 가 끝날 때 다른 lens 가 읽는 중에 창이 닫혔다.
-export const openWindow = (root, slugs, lens, runId) => withLock(windowPath(root), () => {
-  const w = readWindow(root) || { runId, opened: new Date().toISOString(), pending: [], files: {} };
-  if (!w.pending.includes(lens)) w.pending.push(lens);
-  for (const slug of slugs) w.files[slug] ||= fileHashes(root, slug);
-  writeAtomic(windowPath(root), JSON.stringify(w) + '\n');
+const saveWindow = (root, w) => w?.calls.length ? writeAtomic(windowPath(root), JSON.stringify(w) + '\n') : rmSync(windowPath(root), { force: true });
+// 창을 고치는 일은 모두 잠근 채 읽고 고치고 이름을 바꿔 쓴다. Codex 는 두 lens 의 SubagentStart 를 병렬로 돌린다.
+export const openCall = (root, slugs, call) => withLock(windowPath(root), () => {
+  const w = readWindow(root) || { calls: [] };
+  w.calls.push({ ...call, opened: new Date().toISOString(), files: Object.fromEntries(slugs.map((s) => [s, fileHashes(root, s)])) });
+  saveWindow(root, w);
 });
-export const closeWindow = (root, lens) => withLock(windowPath(root), () => {
+// Claude: Agent 호출이 끝나면 돌려받은 agentId 를 그 호출에 먼저 붙이고, 그다음 완료가 이미 왔는지(finished) 보고 닫는다.
+// 순서를 거꾸로 하면 본 직후 도착한 완료(SubagentStop)가 이름 없는 호출을 찾지 못해 창이 남는다. foreground 는 완료가 먼저 온다.
+export const settleCall = (root, toolUseId, actor, finished) => {
+  withLock(windowPath(root), () => {
+    const w = readWindow(root);
+    const c = w?.calls.find((x) => x.toolUseId === toolUseId);
+    if (c) { c.actor = actor; saveWindow(root, w); }
+  });
+  if (finished()) closeCall(root, actor);
+};
+// begin.mjs 가 연구자 맥락을 새로 열 때 부른다. 그 전 맥락이 띄운 검토는 그 맥락과 함께 끝났으므로 남은 호출을 모두 치운다.
+export const clearWindow = (root) => withLock(windowPath(root), () => rmSync(windowPath(root), { force: true }));
+export const closeCall = (root, actor) => withLock(windowPath(root), () => {
   const w = readWindow(root);
-  if (!w) return;
-  w.pending = w.pending.filter((l) => l !== lens);
-  if (w.pending.length) writeAtomic(windowPath(root), JSON.stringify(w) + '\n');
-  else rmSync(windowPath(root), { force: true });
+  if (!w || !actor) return;
+  w.calls = w.calls.filter((x) => x.actor !== actor);
+  saveWindow(root, w);
 });
-// 창이 열린 뒤 바뀐 보호 파일들. 이미 알린 상태는 다시 알리지 않는다. 창이 없으면 잠그지 않고 바로 끝난다.
+// 열린 호출마다, 그 호출이 마지막으로 본 해시와 지금을 견준다. 바뀐 호출과 파일을 돌려주고 그 호출의 기준을 지금으로 옮긴다.
+// 기준을 호출마다 따로 두므로 같은 파일이 다시 바뀌어도, 다른 호출이 읽는 동안 바뀌어도 빠지지 않고, 같은 상태는 다시 알리지 않는다.
 export const windowChanges = (root) => {
-  if (!readWindow(root)) return null;
+  if (!readWindow(root)) return [];
   return withLock(windowPath(root), () => {
     const w = readWindow(root);
-    if (!w) return null;
-    const changed = [];
-    for (const [slug, before] of Object.entries(w.files)) {
-      const now = fileHashes(root, slug);
-      for (const f of new Set([...Object.keys(before), ...Object.keys(now)])) if (before[f] !== now[f]) changed.push(f);
+    if (!w) return [];
+    const now = {}, out = [];
+    for (const c of w.calls) {
+      const files = [];
+      for (const [slug, before] of Object.entries(c.files)) {
+        const cur = (now[slug] ||= fileHashes(root, slug));
+        for (const f of new Set([...Object.keys(before), ...Object.keys(cur)])) if (before[f] !== cur[f]) files.push(f);
+        c.files[slug] = cur;
+      }
+      if (files.length) out.push({ role: c.role, runId: c.runId, actor: c.actor ?? null, toolUseId: c.toolUseId ?? null, files: files.sort() });
     }
-    const key = changed.sort().join('|');
-    if (!changed.length || key === w.warned) return null;
-    w.warned = key;
-    writeAtomic(windowPath(root), JSON.stringify(w) + '\n');
-    return changed;
-  }) || null;
+    if (out.length) saveWindow(root, w);
+    return out;
+  }) || [];
 };

@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { neededLibraries, VENDOR_SRC } from './lib/chart-needs.mjs';
+import { logGateHits } from './lib/gate-log.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RESEARCH_DIR = join(ROOT, 'research');
@@ -788,6 +789,7 @@ if (!selected.length) {
 let failed = 0;
 for (const doc of selected) {
   const problems = checkDoc(doc, byslug);
+  if (target) logGateHits(ROOT, 'check-doc', doc.slug, problems, allowed);
   const blocked = problems.filter((x) => !allowed.has(x.rule));
   const waived = problems.filter((x) => allowed.has(x.rule));
   const mark = blocked.length ? 'FAIL' : 'OK  ';

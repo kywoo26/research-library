@@ -1,24 +1,24 @@
 #!/usr/bin/env node
 // researcher 와 그가 띄우는 lens·recheck 의 PreToolUse hook. 소유자가 PR 까지 전권을 맡겼으므로 도구 호출을 허용한다
-// (저장소의 deny 규칙과 위험한 삭제 차단은 그대로 남는다). 막는 것은 아홉이다:
+// (저장소의 deny 규칙과 위험한 삭제 차단은 그대로 남는다). 막는 것은 일곱이다:
 //   lens·recheck 가 쓰기 도구를 부를 때. 셸로 쓰는 길은 남으므로 review.mjs 가 끝날 때의 sha 로 탐지한다.
-//   누구든 notes/hooks.json 을 고치려 할 때. 검증 기록은 hook 만 쓴다(읽기는 된다).
+//   누구든 notes/hooks.json 을 쓰려 할 때. 검증 기록은 hook 만 쓴다(읽기와 복사해 가기는 된다).
 //   연구 역할이 셸로 발행할 때(git commit·push, gh 의 PR·repo·release·issue 쓰기, 쓰는 gh api). 발행은 ship.mjs 가 한다.
 //   게이트(check-doc, check-prose)를 통과하지 못한 초고에 lens 를 띄울 때.
-//   lens 가 읽는 동안 편집 도구로 문서나 원장을 고칠 때(셸로 쓴 것은 window.mjs 가 그 뒤에 알린다).
 //   이번 run 에서 네 번째 recheck 를 띄울 때. 막는 지적이 없어질 때까지 고치되 세 번에서 멈춘다.
-//   Claude 에서 검토 역할을 background 로 띄우거나, researcher 가 SendMessage 로 어떤 agent 든 이어 부를 때.
 //   Codex 에서 lens·recheck 를 저자의 대화를 물려주며(fork_turns 가 "none" 이 아니게) 띄울 때.
 //   모델이 저절로 바뀐 것이 보일 때.
+// 검토를 어떻게 띄우고 기다리는지, lens 가 읽는 동안 무엇을 고치는지는 막지 않는다. 검토가 읽은 판본과 마지막 판본이
+// 다르면 ship-verdict 가 recheck 를 요구하고, 이어 부른 검토는 시작 기록이 없어 세지 않는다.
 // Claude 에서 lens·recheck 를 띄우는 순간에는 그때의 문서 sha 를 reviews 에 "start" 로 남긴다(Codex 는 SubagentStart 가
 // 남긴다, review.mjs). 띄울 때 넘긴 프롬프트도 함께 남겨, 저자의 맥락이 lens 에 새지 않았는지 나중에 볼 수 있게 한다.
 // Codex 의 hook 입력에서는 그 메시지가 암호화돼 있어 남기지 않는다.
-import { repoRoot, docsInProgress, updateHooks, docSha, protectedSha, activeRun, readHooks, readWindow, openWindow, isProtected } from './docs.mjs';
-import { relative, resolve, basename } from 'node:path';
+import { repoRoot, docsInProgress, updateHooks, docSha, protectedSha, activeRun, readHooks, openCall } from './docs.mjs';
+import { resolve, basename } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { readEvent, allow, deny, pass } from './io.mjs';
 import { checkModel } from './model.mjs';
-import { ROLES, REVIEWERS, LENSES } from '../lib/roles.mjs';
+import { ROLES, REVIEWERS, LENSES, WATCHED } from '../lib/roles.mjs';
 import { spawnSync } from 'node:child_process';
 
 // harness 마다 파일을 고치는 도구.
@@ -34,10 +34,8 @@ const editTargets = (ev) => [ev.toolInput?.file_path, ev.toolInput?.notebook_pat
 const RECORD = /(^|\/)notes\/hooks\.json$/;
 function writesRecord(ev) {
   if (WRITES.test(ev.tool || '')) return editTargets(ev).some((p) => RECORD.test(p));
-  return SHELL_WRITE.test(String(ev.toolInput?.command ?? ''));
+  return shellWritesRecord(shellCommand(ev));
 }
-// 셸이 hooks.json 을 쓰는 꼴만 본다. `2>/dev/null` 이나 `=>` 처럼 그 파일을 읽기만 하는 명령은 막지 않는다.
-const SHELL_WRITE = /(>{1,2}\s*['"]?[^\s'"|;&]*hooks\.json|\b(tee|truncate|rm|mv|cp)\b[^|;&]*hooks\.json|\bsed\s+-i[^|;&]*hooks\.json|writeFile[^)]*hooks\.json|open\([^)]*hooks\.json[^)]*['"][wa])/;
 
 // 셸 호출의 명령. Claude 와 Codex 모두 tool_input.command 에 문자열로 온다(Codex 는 exec_command 도 Bash 로 넘긴다).
 // 옛 Codex shell 도구처럼 배열(["bash", "-lc", "…"])로 오면 낱말마다 따옴표를 씌워 이어 붙인다.
@@ -63,20 +61,26 @@ const lex = (s) => {
 };
 const GH_WRITES = { pr: ['create', 'edit', 'merge', 'ready', 'close', 'comment', 'review'], repo: ['create', 'delete', 'edit', 'fork'],
   release: ['create', 'edit', 'delete'], issue: ['create', 'edit', 'comment', 'close'] };
-// 명령이 발행하는 꼴이면 그 이름(예: 'git push'), 아니면 null.
-function publishes(cmd, depth = 0) {
+// 명령을 단순 명령(낱말 배열)마다 낸다. 앞에 붙는 환경 변수와 감싸는 명령을 벗기고, sh -c 와 eval 안도 펼친다.
+function* simpleCommands(cmd, depth = 0) {
   const words = lex(cmd);
   for (let i = 0; i < words.length; i++) {
     if (words[i] === null || (i > 0 && words[i - 1] !== null)) continue;
     let w = words.slice(i, (words.indexOf(null, i) + 1 || words.length + 1) - 1);
-    // 앞에 붙는 환경 변수와 감싸는 명령을 벗긴다.
     while (w.length && (/^\w+=/.test(w[0]) || ['sudo', 'env', 'command', 'exec', 'time', 'nohup', '{', '!'].includes(w[0]))) w = w.slice(1);
     const name = basename(w[0] || '');
     if (/^(ba|z|da)?sh$/.test(name) && depth < 3) {
       const k = w.findIndex((x) => /^-\w*c$/.test(x));
-      if (k > 0 && w[k + 1]) { const inner = publishes(w[k + 1], depth + 1); if (inner) return inner; }
+      if (k > 0 && w[k + 1]) yield* simpleCommands(w[k + 1], depth + 1);
     }
-    if (name === 'eval' && depth < 3) { const inner = publishes(w.slice(1).join(' '), depth + 1); if (inner) return inner; }
+    if (name === 'eval' && depth < 3) yield* simpleCommands(w.slice(1).join(' '), depth + 1);
+    yield w;
+  }
+}
+// 명령이 발행하는 꼴이면 그 이름(예: 'git push'), 아니면 null.
+function publishes(cmd) {
+  for (const w of simpleCommands(cmd)) {
+    const name = basename(w[0] || '');
     if (name === 'git') {
       let k = 1;
       while (k < w.length && w[k].startsWith('-')) k += ['-C', '-c', '--git-dir', '--work-tree', '--namespace'].includes(w[k]) ? 2 : 1;
@@ -95,6 +99,61 @@ function publishes(cmd, depth = 0) {
   }
   return null;
 }
+// 셸이 hooks.json 을 쓰는가. 그 파일이 쓰이는 자리에 올 때만 본다: 따옴표 밖 리다이렉트의 대상, rm·mv·tee·truncate 의 인자,
+// cp·install·ln·rsync·mv 의 목적지(그 파일이거나, hooks.json 을 notes/ 디렉터리로 복사할 때), sed -i 의 인자, dd 의 of=.
+// grep 의 패턴, 따옴표 안의 >, cp 의 원본처럼 읽히는 자리는 막지 않는다. 협조적인 모델의 실수를 잡는 울타리이고 보안 경계는 아니다.
+const isRecord = (x) => /(^|\/)hooks\.json$/.test(String(x || '').replace(/\/\.?$/, ''));
+// 명령 문자열과, 그 안에서 sh -c·eval 로 다시 해석되는 문자열들.
+function* shellTexts(cmd, depth = 0) {
+  yield cmd;
+  if (depth >= 3) return;
+  for (const w of simpleCommands(cmd, 3)) {
+    const name = basename(w[0] || '');
+    const k = w.findIndex((x) => /^-\w*c$/.test(x));
+    if (/^(ba|z|da)?sh$/.test(name) && k > 0 && w[k + 1]) yield* shellTexts(w[k + 1], depth + 1);
+    if (name === 'eval') yield* shellTexts(w.slice(1).join(' '), depth + 1);
+  }
+}
+// 따옴표 밖에 있는 > 와 >> 의 대상. `=>` 와 `>&2` 는 리다이렉트로 치지 않는다.
+function redirectTargets(s) {
+  const out = [];
+  let q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === q) q = null; else if (c === '\\' && q === '"') i++; continue; }
+    if (c === "'" || c === '"') { q = c; continue; }
+    if (c === '\\') { i++; continue; }
+    if (c !== '>' || s[i - 1] === '=') continue;
+    let j = i + 1;
+    if (s[j] === '>' || s[j] === '|') j++;
+    if (s[j] === '&') continue;
+    while (s[j] === ' ' || s[j] === '\t') j++;
+    const m = /^[^\s;&|()<>]+/.exec(s.slice(j));
+    if (m) out.push(lex(m[0]).filter(Boolean).join(''));
+    i = j - 1;
+  }
+  return out;
+}
+function shellWritesRecord(cmd) {
+  if (/writeFile[^)]*hooks\.json|open\([^)]*hooks\.json[^)]*['"][wa]/.test(cmd)) return true;
+  for (const text of shellTexts(cmd)) if (redirectTargets(text).some(isRecord)) return true;
+  for (const w of simpleCommands(cmd)) {
+    const name = basename(w[0] || '');
+    const args = w.slice(1).filter((x) => !x.startsWith('-'));
+    if (['rm', 'mv', 'tee', 'truncate', 'shred', 'sponge', 'unlink'].includes(name) && args.some(isRecord)) return true;
+    if (['cp', 'install', 'ln', 'rsync', 'mv'].includes(name)) {
+      const t = w.findIndex((x) => x === '-t' || x === '--target-directory');
+      const te = w.find((x) => x.startsWith('--target-directory='));
+      const dest = te ? te.split('=')[1] : t >= 0 ? w[t + 1] : args.at(-1);
+      const srcs = te || t >= 0 ? args.filter((x) => x !== dest) : args.slice(0, -1);
+      if (isRecord(dest) || (srcs.some(isRecord) && /(^|\/)notes\/?\.?$/.test(dest || ''))) return true;
+    }
+    if (name === 'sed' && w.some((x) => /^(-[a-hj-zA-Z]*i|--in-place)/.test(x)) && args.some(isRecord)) return true;
+    if (name === 'dd' && w.some((x) => x.startsWith('of=') && isRecord(x.slice(3)))) return true;
+  }
+  return false;
+}
+
 
 const ev = readEvent();
 // 실제 행위자의 agent_type 을 등록 인자보다 먼저 본다. Codex 는 profile 의 hook 하나가 세션 전체에 걸리고,
@@ -119,25 +178,10 @@ if (REVIEWERS.includes(role) && WRITES.test(ev.tool || '')) {
 const root = repoRoot(ev.cwd);
 const slugs = root ? docsInProgress(root) : [];
 
-// lens 가 읽는 동안: 편집 도구가 겨눈 경로만 본다.
-if (root && WRITES.test(ev.tool || '') && readWindow(root)) {
-  const targets = editTargets(ev).map((p) => relative(root, p));
-  const hit = targets.find((t) => slugs.some((s) => isProtected(t, s)));
-  if (hit) deny(ev, `lens 가 읽는 중이다. ${hit} 는 두 보고가 온 뒤에 고친다. 그동안 claims.jsonl 과 notes/ 의 작업 파일은 써도 된다.`);
-}
-// Claude 의 검토 역할은 새 foreground Agent 호출로만 띄운다. background 로 띄우면 researcher 가 결과를 기다리며 턴을
-// 끝내고, 결과는 researcher 가 아니라 소유자 세션으로 간다. 끝난 agent 를 SendMessage 로 다시 깨우면 시작 기록 없이 돌아
-// recheck 횟수에도 잡히지 않고, ship.mjs 가 그 완료를 짝으로 세지 못한다(2026-11-07, PR #54).
-if (ev.harness === 'claude' && role === 'researcher' && REVIEWERS.includes(ev.spawned) && ev.toolInput?.run_in_background !== false) {
-  deny(ev, `${ev.spawned} 는 foreground 로 띄운다. run_in_background: false 를 주고 다시 부른다. 두 lens 는 한 메시지에 두 호출로 함께 띄운다.`);
-}
-if (ev.harness === 'claude' && role === 'researcher' && ev.tool === 'SendMessage') {
-  deny(ev, 'researcher 는 SendMessage 로 어떤 agent 도 이어 부르지 않는다. 일을 더 맡길 것이 있으면 Agent 로 새 agent 를 foreground 로 띄운다(다시 읽힐 것이면 새 recheck).');
-}
 if (ev.spawned === 'recheck' && root) {
   const runId = activeRun(root)?.runId;
   const n = Math.max(0, ...slugs.map((s) => (readHooks(root, s).reviews || []).filter((r) => r.agent === 'recheck' && r.event === 'start' && r.runId === runId).length));
-  if (n >= 3) deny(ev, 'recheck 는 이번 run 에서 이미 세 번 돌았다. 남은 지적은 run.json 의 unfixed 에 적고 ship 한다.');
+  if (n >= 3) deny(ev, 'recheck 는 이번 run 에서 이미 세 번 돌았다. 남은 지적은 run.json 의 unfixed 에 적고 ship 한다. 사실이나 이해를 막는 것이 남으면 PR 은 draft 로 열린다.');
 }
 
 // lens 는 게이트를 통과한 초고를 읽는다. 통과하지 못한 초고에 lens 를 쓰면 그 보고는 고친 뒤에 다시 받아야 한다.
@@ -157,11 +201,14 @@ if (ev.harness === 'codex' && REVIEWERS.includes(ev.spawned) && ev.toolInput?.fo
 if (ev.harness === 'claude' && role === 'researcher' && REVIEWERS.includes(ev.spawned)) {
   const runId = activeRun(root)?.runId || null;
   for (const slug of slugs) {
-    const entry = { at: new Date().toISOString(), agent: ev.spawned, event: 'start', runId, sha: docSha(root, slug), psha: protectedSha(root, slug), prompt: ev.toolInput?.prompt ?? null, harness: ev.harness };
+    // actor 는 아직 모른다. Agent 호출이 돌려준 agentId 를 review.mjs 가 이 toolUseId 의 시작에 붙인다.
+    const entry = { at: new Date().toISOString(), agent: ev.spawned, event: 'start', runId, sha: docSha(root, slug), psha: protectedSha(root, slug), prompt: ev.toolInput?.prompt ?? null, harness: ev.harness, toolUseId: ev.raw.tool_use_id ?? null };
     updateHooks(root, slug, (run) => { (run.reviews ||= []).push(entry); });
   }
-  if (LENSES.includes(ev.spawned)) openWindow(root, slugs, ev.spawned, runId);
+  if (WATCHED.includes(ev.spawned)) openCall(root, slugs, { role: ev.spawned, runId, toolUseId: ev.raw.tool_use_id ?? null });
 }
+// 끝난 검토 역할을 SendMessage 로 다시 부르는 것은 막지도 기록하지도 않는다. 그 완료는 열린 시작과 맞지 않아 ship 이 증거로
+// 세지 않는다. 검토 증거와 recheck 상한은 새로 띄운 호출에만 걸린다.
 
 const switched = await checkModel(ev, root, slugs);
 if (switched) {

@@ -34,11 +34,11 @@ Draw a branch with its condition and a loop with its returning edge, and check t
 path against the source; a tidy row of boxes hides the difference. A row of boxes that repeats
 the chapter titles, or a chain of claim sentences joined by arrows, shows nothing.
 
-## The aria-label first
+## The aria-label
 
-Every picture carries an `aria-label` written before it is drawn: one sentence on what it shows
-and which way things move. If the sentence will not come, the picture shows nothing yet. Once
-it is drawn, check that everything the sentence says is in the picture.
+Every picture carries an `aria-label`: one sentence on what it shows and which way things move.
+If the sentence will not come, the picture shows nothing yet. Check that everything the
+sentence says is in the finished picture.
 
 ## SVG and boards
 

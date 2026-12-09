@@ -8,7 +8,7 @@ self-reported. Take from each what the asks need.
 
 ## Large code paths
 
-One request path can cross files of hundreds of KB. Measure before opening:
+One request path can cross files of hundreds of KB. This measures it before you open it:
 
 ```bash
 git -C <checkout> ls-tree -r -l <commit> -- <paths> | awk '{s+=$4} END {print s}'
@@ -16,7 +16,7 @@ git -C <checkout> ls-tree -r -l <commit> -- <paths> | awk '{s+=$4} END {print s}
 
 When loading it would leave no room to write, hand the path to a helper agent. Ask it for
 extraction, not conclusions: each hop described, with a verbatim quote and a `file:line`
-locator, in `notes/mechanism.md`. Reopen a quote at its locator before it goes into `evidence.jsonl`.
+locator. Reopen a quote at its locator before it goes into `evidence.jsonl`.
 
 ## Tracing a path
 

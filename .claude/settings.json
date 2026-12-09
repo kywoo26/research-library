@@ -8,7 +8,7 @@
     ],
     "PostToolUse": [
       { "matcher": "Agent", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/review.mjs\" --harness=claude --event=PostToolUse" }] },
-      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/window.mjs\" --harness=claude" }] }
+      { "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/window.mjs\" --harness=claude" }] }
     ],
     "SubagentStop": [
       { "matcher": "^(lens-numbers|lens-reader|recheck|plan-review)$", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/review.mjs\" --harness=claude" }] },

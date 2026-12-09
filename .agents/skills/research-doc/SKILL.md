@@ -14,7 +14,6 @@ Read before writing:
 - `references/prose-ko.md`;
 - `references/visual.md`;
 - the reading guide for your corpus (`references/paper.md`, `oss.md` or `web.md`);
-- the specimens your chapters will look like;
 - your own `notes/analysis.md` and `notes/figures.md`.
 
 ## The reader
@@ -101,9 +100,9 @@ alone. Retrieval times, hashes and rendering checks stay out of the document; th
 in `sources.jsonl`, `run.json` and the PR body. The sources chapter lists the sources and says
 briefly what was read and what was left unopened.
 
-Write chapter by chapter from the plan. Render as you go (`node scripts/render.mjs research/<slug>`).
-The script fails on layout warnings. Then open the screenshots and read each picture against its
-aria-label and its line in the plan.
+Write from the plan and render when it helps (`node scripts/render.mjs research/<slug>`); the
+script fails on layout warnings. Before the read pass, open the final screenshots and read each
+picture against its aria-label and its line in the plan.
 
 ## 6. The read pass
 
