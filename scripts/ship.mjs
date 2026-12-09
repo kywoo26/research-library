@@ -96,6 +96,16 @@ for (const [name, a] of [['check-doc', ['scripts/check-doc.mjs', `research/${slu
   }
 }
 if (!hasClaims) die('claims.jsonl 이 비었다. 검증을 거치지 않은 문서다');
+// 차트가 그리는 수와 builder 의 오류는 브라우저에서만 드러난다. 검토 뒤에 고친 builder 가 찍히지 않은 채 나가지 않게 마지막 문서를 찍는다
+if (/<figure\b[^>]*\bclass=["'][^"']*\bchart\b/.test(readFileSync(docPath, 'utf8'))) {
+  const r = sh('node', ['scripts/render.mjs', `research/${slug}`]);
+  gates.render = r.status === 0;
+  if (r.status !== 0) {
+    const lines = (r.stdout + r.stderr).trim().split('\n');
+    const cut = lines.length > 6 ? ` (출력 ${lines.length}줄 가운데 마지막 6줄. 전체는 node scripts/render.mjs research/${slug} 로 본다)` : '';
+    die(`render 가 막았다. 문서에 figure.chart 가 있어 마지막 문서를 찍어 본다${cut}\n${tail(r.stdout + r.stderr)}`);
+  }
+}
 
 // 2. draft 판정
 const sha = createHash('sha256').update(readFileSync(docPath)).digest('hex');

@@ -1,0 +1,113 @@
+{
+  "source": "Each file is one build file from the package's npm tarball, unchanged. node scripts/vendor.mjs fetches them again from this list.",
+  "libraries": [
+    {
+      "id": "chart",
+      "package": "chart.js",
+      "version": "4.6.3",
+      "path": "dist/chart.umd.min.js",
+      "file": "chart-4.6.3.min.js",
+      "tier": "base",
+      "license": "MIT",
+      "bytes": 222343,
+      "sha256": "aa7281a46b2bee72d57d87f710ff7d4e085b6c44681b0eb79556dd2513c96ea8",
+      "use": "bar, line, scatter and the base every plugin needs"
+    },
+    {
+      "id": "datalabels",
+      "package": "chartjs-plugin-datalabels",
+      "version": "2.2.0",
+      "path": "dist/chartjs-plugin-datalabels.min.js",
+      "file": "datalabels-2.2.0.min.js",
+      "tier": "default",
+      "license": "MIT",
+      "bytes": 12937,
+      "sha256": "20c08f3d9c6d2ef76df6d6a6f1127c0013339fe32add24222276c398c6308c38",
+      "use": "the value written on a bar or a point. Does not register itself: the shell registers it with display off, and a chart turns it on"
+    },
+    {
+      "id": "annotation",
+      "package": "chartjs-plugin-annotation",
+      "version": "3.1.0",
+      "path": "dist/chartjs-plugin-annotation.min.js",
+      "file": "annotation-3.1.0.min.js",
+      "tier": "default",
+      "license": "MIT",
+      "bytes": 38359,
+      "sha256": "ff03786a60f6c93ccacfe0fbb6c2e3c671d7930856a3689f2f393113d8d655ec",
+      "use": "a reference line, a band or a note on the chart"
+    },
+    {
+      "id": "matrix",
+      "package": "chartjs-chart-matrix",
+      "version": "3.1.0",
+      "path": "dist/chartjs-chart-matrix.min.js",
+      "file": "matrix-3.1.0.min.js",
+      "tier": "form",
+      "license": "MIT",
+      "bytes": 3671,
+      "sha256": "7e0cafdcfed5636319fb779f209230d38b6a3703b4b5f462ecb501fc6008f661",
+      "use": "a value on two categorical axes"
+    },
+    {
+      "id": "sankey",
+      "package": "chartjs-chart-sankey",
+      "version": "0.25.0",
+      "path": "dist/chartjs-chart-sankey.min.js",
+      "file": "sankey-0.25.0.min.js",
+      "tier": "form",
+      "license": "MIT",
+      "bytes": 34335,
+      "sha256": "d72e557282bd40d2a4a2d7bc9b3668e4ddbff4c638c058afe1a4071eeb933388",
+      "use": "how much flows between named things"
+    },
+    {
+      "id": "treemap",
+      "package": "chartjs-chart-treemap",
+      "version": "5.0.2",
+      "path": "dist/chartjs-chart-treemap.min.js",
+      "file": "treemap-5.0.2.min.js",
+      "tier": "form",
+      "license": "MIT",
+      "bytes": 21292,
+      "sha256": "52644d2bf744b4f01bf95e3f9b0327341465988f6928e81d66076ff13e874632",
+      "use": "each part's share of a whole, with nesting"
+    },
+    {
+      "id": "zoom",
+      "package": "chartjs-plugin-zoom",
+      "version": "3.0.2",
+      "path": "dist/chartjs-plugin-zoom.min.js",
+      "file": "zoom-3.0.2.min.js",
+      "tier": "conditional",
+      "license": "MIT",
+      "bytes": 21610,
+      "sha256": "3fc15111348c15f8db722147f0204da59c9e4c61424eaeb182e975a5486866d0",
+      "use": "a dense time series the reader has to zoom into"
+    },
+    {
+      "id": "boxplot",
+      "package": "@sgratzl/chartjs-chart-boxplot",
+      "version": "4.4.5",
+      "path": "build/index.umd.min.js",
+      "file": "boxplot-4.4.5.min.js",
+      "tier": "conditional",
+      "license": "MIT",
+      "bytes": 18637,
+      "sha256": "467600cc59a7f7c53afed1acdc683c1ef9b7b76ba9f5d3a4c81b560852cb6b23",
+      "use": "comparing distributions"
+    },
+    {
+      "id": "date",
+      "package": "chartjs-adapter-date-fns",
+      "version": "3.0.0",
+      "path": "dist/chartjs-adapter-date-fns.bundle.min.js",
+      "file": "date-3.0.0.min.js",
+      "tier": "conditional",
+      "license": "MIT",
+      "bytes": 50650,
+      "sha256": "ea7ab30d26c38dcf1f2d26bb43e73a94537b58f1906f55e1a546dd09321b5615",
+      "use": "a time axis (type: \"time\")"
+    }
+  ]
+}
