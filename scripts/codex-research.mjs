@@ -105,9 +105,6 @@ for (const f of [join(home, 'config.toml'), installed, join(repo, '.codex', 'con
   let text = '';
   try { text = readFileSync(f, 'utf8'); } catch { continue; }
   if (/^\s*sandbox_mode\s*=/m.test(text)) die(`${f} 에 sandbox_mode 가 있어 연구 permission 보다 먼저 적용된다. 그 줄을 지우거나 이 세션에서만 다른 CODEX_HOME 을 쓴다`);
-  // 역할 toml 에 모델이 없으면 [agents] 의 기본값이 부모 모델보다 먼저 적용된다(codex-rs core/src/agent/child_config.rs).
-  // run 의 모델은 저자 하나이므로, 이 값이 있으면 검토 역할과 보조가 다른 모델로 돈다.
-  if (/^\s*(agents\.)?default_subagent_model\s*=/m.test(text)) die(`${f} 에 default_subagent_model 이 있어 검토 역할과 보조가 연구자의 모델을 물려받지 못한다. 그 줄을 지우거나 이 세션에서만 다른 CODEX_HOME 을 쓴다`);
 }
 
 let wt;

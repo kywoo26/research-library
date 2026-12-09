@@ -189,6 +189,7 @@ ${list(unfixed)}
 - 렌즈·재검증 완료 ${reviews.filter((r) => r.runId === active?.runId && r.event === 'done').length}회(시작 기록 ${reviews.filter((r) => r.runId === active?.runId && r.event === 'start').length}회, 이번 run)
 - 모델 확인: ${v.modelCheck}
 - 저자의 모델·effort(agent 기록): ${authorModel(hooks.modelLog)}
+- 띄운 agent 의 모델(본 것만): ${agentModels(hooks.modelLog)}
 - 렌더링: ${run.rendered || '기록 없음'}
 - 도식이 든 본문 장: ${figureShare(docPath)}
 
@@ -223,6 +224,13 @@ function authorModel(log = {}) {
   const r = Object.values(log).filter((x) => x.role === 'researcher');
   const seen = (k) => [...new Set(r.flatMap((x) => x[k] || []))].join(', ') || '기록 없음';
   return r.length ? `${seen('models')} / effort ${seen('efforts')}` : '기록 없음';
+}
+
+// researcher 가 띄운 agent(검토 역할과 보조)마다 본 모델. 보조가 다른 모델로 돌아도 막지 않고 여기에 보이게만 한다.
+function agentModels(log = {}) {
+  const by = new Map();
+  for (const x of Object.values(log)) if (x.role !== 'researcher' && x.models?.length) by.set(x.role, new Set([...(by.get(x.role) || []), ...x.models]));
+  return by.size ? [...by].map(([role, ms]) => `${role} ${[...ms].join('·')}`).join(', ') : '기록 없음';
 }
 
 // 표지·요약·출처 같은 고정 장을 뺀 본문 장 가운데 그림(svg, img)이 든 장의 비율. 막지 않고 보이기만 한다.

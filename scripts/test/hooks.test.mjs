@@ -202,8 +202,8 @@ for (const cmd of [`jq . .research/${slug}/notes/hooks.json 2>/dev/null`, `node 
   rmSync(join(repo, '.research', 'active.json'));
 }
 
-// 모델 관찰과 agent 띄우기(2026-12-09): researcher 가 띄우는 agent 의 model 입력을 저자의 전환으로 읽지 않고,
-// model 을 준 호출, effort 를 준 검토 역할, background 보조는 띄우기 전에 돌려보낸다. 진짜 전환으로 멈출 때 게이트는 고치라고 하지 않는다
+// 모델 관찰(2026-12-09): researcher 가 띄우는 agent 의 model 입력을 저자의 전환으로 읽지 않는다. 막는 것은 저자 자신의
+// 모델이 바뀐 경우뿐이고, 그렇게 멈출 때 게이트는 고치라고 하지 않는다
 {
   rmSync(join(repo, '.research', slug, 'notes', 'hooks.json'), { force: true });
   writeFileSync(join(repo, '.research', 'active.json'), JSON.stringify({ runId: 'RM', harness: 'claude', state: 'running', startedAt: new Date().toISOString() }));
@@ -219,32 +219,22 @@ for (const cmd of [`jq . .research/${slug}/notes/hooks.json 2>/dev/null`, `node 
   const log = hooksJson().modelLog?.rm || {};
   ok('띄운 agent 의 model 입력을 researcher 의 전환으로 읽지 않는다', r.out?.hookSpecificOutput?.permissionDecision === 'allow' && !(hooksJson().modelSwitches || []).length && JSON.stringify(log.models) === '["claude-opus-5-5"]', JSON.stringify(hooksJson()));
   ok('researcher 의 effort 를 modelLog 에 남긴다', JSON.stringify(log.efforts) === '["high"]', JSON.stringify(log));
-  const spawnAs = (input, harness = 'claude') => (harness === 'claude'
-    ? run('pretool.mjs', ['--harness=claude'], { ...P, tool_name: 'Agent', tool_input: { prompt: 'x', ...input } })
-    : run('pretool.mjs', ['--harness=codex', '--role=researcher'], { hook_event_name: 'PreToolUse', cwd: repo, tool_name: 'collaborationspawn_agent', tool_input: { message: 'x', ...input }, session_id: 'P' }));
-  r = spawnAs({ subagent_type: 'general-purpose', model: 'sonnet', run_in_background: false });
-  ok('researcher 가 agent 에 model 을 주면 띄우기 전에 막는다', denied(r, /model/), JSON.stringify(r.out));
-  r = spawnAs({ subagent_type: 'lens-numbers', effort: 'low', run_in_background: false });
-  ok('researcher 가 검토 역할에 effort 를 주면 막는다', denied(r, /effort/), JSON.stringify(r.out));
-  r = spawnAs({ subagent_type: 'general-purpose', effort: 'low', run_in_background: false });
-  ok('보조 agent 에는 effort 를 줄 수 있다', r.out?.hookSpecificOutput?.permissionDecision === 'allow', JSON.stringify(r.out));
-  r = spawnAs({ agent_type: 'default', model: 'gpt-6-luna' }, 'codex');
-  ok('codex researcher 도 agent 에 model 을 주면 막는다', denied(r, /model/), JSON.stringify(r.out));
-  r = spawnAs({ agent_type: 'recheck', task_name: 'recheck', fork_turns: 'none', reasoning_effort: 'low' }, 'codex');
-  ok('codex researcher 가 검토 역할에 effort 를 주면 막는다', denied(r, /effort/), JSON.stringify(r.out));
-  r = spawnAs({ agent_type: 'default', task_name: 'extract', fork_turns: 'none', reasoning_effort: 'low' }, 'codex');
-  ok('codex 보조 agent 에는 effort 를 줄 수 있다', r.status === 0 && JSON.stringify(r.out) === '{}', JSON.stringify(r));
-  r = spawnAs({ task_name: 'extract', reasoning_effort: 'low' }, 'codex');
-  ok('codex 에서 종류를 주지 않은 보조도 허용한다', r.status === 0 && JSON.stringify(r.out) === '{}', JSON.stringify(r));
-  for (const [harness, input] of [['claude', { subagent_type: 'claude-code-guide', run_in_background: false }], ['claude', { subagent_type: 'Explore', run_in_background: false }],
-    ['codex', { agent_type: 'explorer', task_name: 'x', fork_turns: 'none' }]]) {
-    r = spawnAs(input, harness);
-    ok(`${harness}: 자기 모델이 있을 수 있는 agent 종류(${input.subagent_type || input.agent_type})는 막는다`, denied(r, /자기 모델/), JSON.stringify(r.out));
+  // researcher 가 어떤 agent 를 어떤 model·effort·방식으로 띄우든 막지 않는다. 보조의 모델은 기록에 보이게만 하고 ship 을 막지 않는다
+  for (const [name, input] of [['model 을 준 보조', { subagent_type: 'general-purpose', model: 'sonnet' }], ['다른 종류의 agent ', { subagent_type: 'Explore', run_in_background: true }],
+    ['effort 를 준 보조', { subagent_type: 'general-purpose', effort: 'low', run_in_background: true }]]) {
+    r = run('pretool.mjs', ['--harness=claude'], { ...P, tool_name: 'Agent', tool_input: { prompt: 'x', ...input } });
+    ok(`researcher 가 ${name}를 띄우는 것은 막지 않는다`, r.out?.hookSpecificOutput?.permissionDecision === 'allow', JSON.stringify(r.out));
   }
-  r = spawnAs({ subagent_type: 'general-purpose' });
-  ok('보조 agent 도 background 로 띄우면 막는다(기본값도)', denied(r, /foreground/), JSON.stringify(r.out));
-  r = spawnAs({ description: 'extract', run_in_background: false });
-  ok('model 없이 foreground 로 띄운 보조 agent 는 허용한다', r.out?.hookSpecificOutput?.permissionDecision === 'allow', JSON.stringify(r.out));
+  r = run('pretool.mjs', ['--harness=codex', '--role=researcher'], { hook_event_name: 'PreToolUse', cwd: repo, tool_name: 'collaborationspawn_agent', tool_input: { message: 'x', task_name: 'extract', model: 'gpt-6-luna', reasoning_effort: 'low' }, session_id: 'P' });
+  ok('codex researcher 가 model·effort 를 준 보조를 띄우는 것은 막지 않는다', r.status === 0 && JSON.stringify(r.out) === '{}', JSON.stringify(r));
+  const post = (input, resp) => run('review.mjs', ['--harness=claude', '--event=PostToolUse'], { hook_event_name: 'PostToolUse', cwd: repo, tool_name: 'Agent', tool_input: input, tool_response: resp, agent_type: 'researcher', agent_id: 'rm', agent_transcript_path: tr });
+  post({ subagent_type: 'general-purpose', model: 'sonnet' }, { resolvedModel: 'claude-sonnet-5-5', agentId: 'h1' });
+  post({ description: 'x' }, { resolvedModel: 'claude-haiku-5-5', modelsUsed: ['claude-haiku-5-5', 'claude-sonnet-5-5'], agentId: 'h2' });
+  post({ subagent_type: 'general-purpose', run_in_background: true }, { status: 'async_launched', agentId: 'h3' });
+  { const h = hooksJson();
+    ok('보조의 모델은 modelLog 에 남기고 전환으로 세지 않는다', h.modelLog?.h1?.role === 'general-purpose' && JSON.stringify(h.modelLog.h1.models) === '["claude-sonnet-5-5"]'
+      && h.modelLog?.h2?.models?.length === 2 && !h.modelLog?.h3 && !(h.modelSwitches || []).length, JSON.stringify(h));
+    ok('보조가 다른 모델로 돌아도 ship 은 거부하지 않는다', !verdict({ ...base, reviews: both, modelSwitches: h.modelSwitches || [], modelLog: h.modelLog }).refuse); }
   writeFileSync(tr, [A('claude-opus-5-5'), A('claude-sonnet-5-5')].join('\n') + '\n');
   r = run('pretool.mjs', ['--harness=claude'], { ...P, tool_name: 'Bash', tool_input: { command: 'ls' } });
   ok('researcher 의 응답 모델이 실제로 바뀌면 막는다', denied(r, /바뀌었다/), JSON.stringify(r.out));
