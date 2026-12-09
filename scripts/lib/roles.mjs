@@ -1,8 +1,10 @@
 // 연구 체인의 역할 이름과 모델·effort. hook·판정·check-harness 가 모두 여기서 읽는다.
 // 각 harness 의 정의 파일 이름, 모델 줄과 Codex profile 의 matcher 는 check-harness 가 이 표와 맞춰 본다.
 export const LENSES = ['lens-numbers', 'lens-reader'];
-// plan-review 는 쓰기 전에 계획을 읽는다. lens 가 아니라서 lens 창을 열지 않고, 게이트를 통과한 초고를 요구하지 않는다.
+// plan-review 는 쓰기 전에 계획을 읽는다. lens 가 아니라서 게이트를 통과한 초고를 요구하지 않고, 창을 열지 않는다.
 export const REVIEWERS = [...LENSES, 'recheck', 'plan-review'];
+// 읽는 동안 보호 파일이 바뀌는지 창이 지켜보는 역할(초고를 읽는 검토).
+export const WATCHED = [...LENSES, 'recheck'];
 export const ROLES = ['researcher', ...REVIEWERS];
 
 // 저자(researcher)의 모델이 그 run 의 모델이다. 검토 역할과 보조 agent 의 정의에는 모델 줄이 없어서 저자의 것을 물려받는다.

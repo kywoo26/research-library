@@ -20,7 +20,7 @@ audited. See `.agents/skills/AUTHORING.md` for why they are separated.
 | The document title names the subject and says what it is; the finding goes in `summary` | `research-doc` | the listing gives a title no context, and a verdict placed ahead of its evidence cannot be qualified. See §Why the title asks what the subject is, not what the shape is |
 | Twenty chapters or fewer; four required eyebrows (`index`, `tl-dr`, `critique`, `sources`) | `research-doc`, `check-doc.mjs` | the owner's interview, after documents grew to 25–34 chapters. See § What the 2026-10-13 reader interview changed |
 | The lineage bar only where succession is documented | `research-doc` | the arrow reads as a slot to fill, and filling it chained unrelated projects and ended at work nobody built |
-| Slide density, figure anatomy, aria-label first | `references/visual.md` | See §What the visualization rules were measured against |
+| Slide density, figure anatomy, the aria-label | `references/visual.md` | See §What the visualization rules were measured against |
 | A document-wide refresh uses the current board grammar even when the original predates it; lens A reads rendered forms | `research-doc/SKILL.md`, `lens-reader.md` | OpenCodeReview PR #44 and #45 passed static checks but the owner rejected both documents' visual explanations. See §What the OpenCodeReview refresh exposed |
 | A time-specific refresh takes the old document's question and angle, then pins current sources before reusing any claim | `research-source/SKILL.md` | The owner asked for a new OpenCodeReview comparison without anchoring it to PR #44 or #45. See §What the OpenCodeReview refresh exposed |
 | Every rule carries the reason its ✗ fails; rule count is a cost | `AUTHORING.md` | instruction-shape ablations. See §Why a rule has to carry its reason |
@@ -1461,3 +1461,34 @@ check-prose, check-claims가 통과했다. runtime 변경은 문서 PR에 들어
 소유자는 이 평가 뒤 “기존 리서치 삭제후 새로운 리서치건으로 반영”하고 “변경사항부터
 머지”하라고 요청했다. 체인 변경을 먼저 반영하고, 이전 문서·원장을 새 문서·원장으로
 교체한다. 과거 PR과 git 이력은 검증 경위로 남긴다.
+
+## 파이프라인 안의 방식을 hook 으로 막지 않게 한 수정 (2026-12-09)
+
+소유자 방향: "우린 필요한 만큼의 파이프라인 구성해두고 그 안에서 하는것 까지는 통제하려들면 안되지않아?" 두 감사
+(Claude, Codex, main `f9893a2` 기준)가 같은 경계를 냈다. 하네스는 권한, 독립 검토가 필요한 대상, 내보낼 때 증명할
+결과, 실행 기록을 정하고 그 안의 일하는 방식은 researcher 가 고른다. 근거는 Claude Code best practices 의 "if you have
+hooks for things that are only preferences, delete them and let Claude decide" 와 "a hook is for a rule with zero
+exceptions", OpenAI GPT-6.2 가이드의 완료 정의(범위 변경·실제 막힘·사용자 결정 앞에서만 멈춘다)다.
+
+- **지운 hook**: lens 가 읽는 동안의 편집 거부, 검토 역할 foreground 강제, researcher 의 SendMessage 전면 거부. 지키려던
+  사실(검토가 읽은 판본과 나간 판본이 같은지, 검토가 실제로 시작했는지)은 ship-verdict 의 sha·짝 검사가 결과에서 잰다.
+  foreground 강제는 보고가 researcher 에게 오지 않을까 하는 걱정에서 나왔다(2026-11-07 PR #54). 2026-12-09 Haiku probe
+  에서 중첩 background 자식의 보고는 부모가 도구 호출을 이어 가는 동안 부모에게 왔고, 부모가 먼저 끝나면 주 세션으로
+  갔다(`docs/harness-parity.md` 실측 기록). 그래서 거부 대신 그 사실을 researcher.md 에 한 줄로 둔다.
+- **바꾼 판정**: 두 lens 의 시간 겹침 대신 두 lens 가 같은 원장 판본을 읽었는지를 본다. 겹침 판정은 실행 모양을 보았고,
+  실제로 지키던 것은 lens 사이에 원장만 바뀐 경우였다.
+- **완료 쪽**: gates.mjs 의 Stop 문구는 "고친 뒤 멈춘다"에서 "고치고 ship 까지 이어 간다"로, Codex runner 는 PR 조회만
+  실패하면 다시 조회하고 검증된 PR 없이 정상 종료하면 같은 thread 를 한 번 이어 간다(자동 모델 전환으로 멈춘 run 은 제외).
+- **글 지침**: 읽는 순서, LaTeX 원문, 견본 목록, 장별 렌더, aria-label 을 먼저 쓰는 순서, 모든 원문 그림 기록, 비지 않는
+  `unverified`, 앞선 PR 열람 금지, 마지막 보고의 문체 규칙을 예시·이유·대안으로 바꿨다. 지침 단어 수는 늘지 않았다.
+- **남긴 것**: 발행 차단, hooks.json 쓰기 차단(셸은 쓰는 자리에 올 때만 본다), 검토 역할 쓰기 차단, 게이트 미통과 초고에
+  lens 금지, Codex `fork_turns:"none"`, recheck 3회 상한, plan-review, 모델 전환 멈춤, 숫자·인용·출처 게이트.
+- **독립 검토 뒤 보탠 증거(Codex GPT-6.2 Astra high)**: 막는 것을 늘리지 않고 판정과 기록만 고쳤다. ship 은 문서 sha 와
+  함께 원장 psha 도 다시 계산해 두 lens 나 그 뒤 recheck 가 마지막 판본을 읽었는지 보고, psha 가 없는 기록은 확인할 수
+  없다고 본다. lens 가 읽는 동안 고쳤다가 되돌린 변경(양 끝 해시가 같다)은 창이 `protectedChanges` 로 남겨 잡는다.
+  창은 열린 검토 호출의 집합으로 다시 짰다. 호출마다 직전 해시를 두고 변경을 남기며, 호출은 자기 agentId 의 완료에서만 닫힌다.
+  같은 역할이 다시 돌았거나 그 호출 뒤 recheck 가 읽었을 때만 해소로 본다. 검토 증거는 새로 띄운 검토와 그 agentId 의 완료뿐이고, 끝난 검토를 SendMessage 로 다시 부른 것은 막지도 세지도
+  않는다(기록을 늘려 세는 안은 짝짓기가 늦은 완료에 흔들려 버렸다). plan-review 요구는 마지막 ship run 과 따로 남긴 작성
+  run(`planRun`)에 묶었다. AGENTS.md 의 "인용 가능한 소유자 메시지"는 권한 규칙에만
+  걸리게 좁혔다(소유자: "그래"). 문체 규칙을 남길지 정하려고 check-doc·check-prose 가 걸린 규칙과 문장을
+  `notes/gate-log.jsonl` 에 쌓는다(소유자: "더하기").

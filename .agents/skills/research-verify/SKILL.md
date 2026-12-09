@@ -45,8 +45,8 @@ it names the version the document was written from, and say at the top of the re
 Once the draft passes `check-doc.mjs` and `check-prose.mjs`, renders, and you have read it
 through, launch `lens-numbers` (B) and `lens-reader` (A) as new agents, together, each with the
 values its reference file asks for. `lens-reader` gets the run record and the render directory.
-Leave the document and its ledgers as they are until both reports are back; extract claims in the
-meantime.
+Extract claims while they read. An edit to the document or its ledgers before both reports are
+back is one the lenses did not see, so the chapters it touched go to `recheck`.
 
 ## 3. Extract claims from the shipped sentences
 
@@ -77,8 +77,8 @@ Run `check-claims.mjs` (with `--repo <owner/name>=<path>` for a repository) and 
 ## 5. Merge the findings
 
 Merge the lens reports and the script output into one list, the fixes first. What nobody could
-check goes into `run.json` `unverified`, which is never empty: a record that lists only findings
-reads as "everything else checked out".
+check goes into `run.json` `unverified` with the reason; leave it empty only when everything was
+checked.
 
 ## 6. Fix, then reread what changed
 

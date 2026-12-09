@@ -38,10 +38,6 @@ a question fixed before reading bends the reading to fit it. What the request na
 against sets part of the corpus: "세간에 알려진 방법론" means where practitioners learn it, not the
 source's own publisher.
 
-Choose how to read before opening the first file, because context spent on the wrong choice is
-hard to get back. Read directly what fits, and hand a long path to a helper for extraction
-(`../research-doc/references/oss.md` §Large code paths).
-
 ## 2. Pin the identity before reading
 
 Write `.research/<slug>/sources.jsonl`, one source per line, before opening files.
@@ -91,8 +87,8 @@ makes the coverage look better than it is.
 AGENTS.md / CLAUDE.md  →  docs/  →  package boundaries  →  entrypoints  →  tests
 ```
 
-Maintainer-written agent instructions are usually the densest map of a repository. Read them
-first, then compare the map against `git ls-tree`: maintainers list the packages they think about,
+That order usually works. Maintainer-written agent instructions are the densest map; compare it
+against `git ls-tree`: maintainers list the packages they think about,
 and the omitted ones are often where a path crosses a boundary. A part's own description says what
 its author meant it to do. What it may do and what it is wired to is settled where that is declared
 or enforced: a registry, a manifest, a permission table, the check in the code. Before writing that
@@ -111,9 +107,10 @@ Keep the checkout outside your working directory, so a harness cannot load its s
 
 ## 6. Entering a paper
 
-Get the full text: `arxiv.org/html/<id>`, then `ar5iv.labs.arxiv.org/html/<id>`, then the PDF.
-Take any number you will publish from the LaTeX source (`arxiv.org/e-print/<id>`), because
-conversion drops cells and merges columns. Read the related-work section knowing it has the
+HTML conversion (`arxiv.org/html/<id>`, `ar5iv`) drops cells and merges columns, so take a number
+you will publish from the LaTeX source (`arxiv.org/e-print/<id>`), or, when there is none, from the
+official PDF's table or figure, recorded with its location in `notes/figures.md`. Read the
+related-work section knowing it has the
 strongest incentive to be unfair, and check who cites the paper. When a study, a blog or a
 community post disagrees with the paper, weigh both on their evidence, conditions and reproduction, and keep an
 unresolved disagreement visible.
@@ -133,7 +130,7 @@ sentence turns reading into collecting quotes.
 A quote is a sentence or a table row. `why` is one line on what the span
 is for. A helper may extract spans; the conclusion is yours to reach from the words.
 
-Take the figures of every source the same way, into `notes/figures.md`, one line per figure: its
+Take the figures the document may use or cite the same way, into `notes/figures.md`, one line per figure: its
 identifier, what it shows, where to retrieve it, and for a chart the data points read from its
 `aria-label`, `alt` or SVG text. A maintainer's own diagram shows what they think the system is.
 

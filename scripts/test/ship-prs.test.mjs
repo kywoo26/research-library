@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { classifyDocPrs, isDocBranch } from '../lib/ship-prs.mjs';
+import { protectedSha } from '../hooks/docs.mjs';
 
 const slug = '2026-09-15-open-code-review';
 const first = { headRefName: `doc/${slug}-fix-202610290936`, url: 'https://example.test/pr/44' };
@@ -101,11 +102,14 @@ if (tool === 'gh' && args[1] === 'create') console.log('https://example.test/pr/
       { label: 'wording', item: { item: '표현 선택', meaning: false, impact: 'wording' }, draft: false },
       { label: 'understanding', item: { item: '조건 경로를 따라갈 수 없다', meaning: false, impact: 'understanding' }, draft: true },
       { label: 'fact', item: { item: '원문과 다른 사실', meaning: true, impact: 'wording' }, draft: true },
+      // 두 lens 가 읽은 원장이 지금 원장과 다르다. ship 이 지금 원장 psha 를 다시 계산해 판정에 넘기는지 본다
+      { label: 'stale ledger', item: { item: '표현 선택', meaning: false, impact: 'wording' }, draft: true, psha: 'older-ledger' },
     ];
     for (const harness of ['claude', 'codex']) for (const c of cases) {
       writeFileSync(calls, '');
       writeFileSync(join(dir, '.research', 'active.json'), JSON.stringify({ runId: 'R', harness, state: 'running' }));
-      const review = (agent, event) => ({ agent, event, actor: agent, runId: 'R', harness, sha, psha: 'protected' });
+      const psha = protectedSha(dir, slug);
+      const review = (agent, event) => ({ agent, event, actor: agent, runId: 'R', harness, sha, psha: c.psha || psha });
       writeFileSync(join(evidence, 'notes', 'hooks.json'), JSON.stringify({ reviews: [
         review('lens-numbers', 'start'), review('lens-reader', 'start'),
         review('lens-numbers', 'done'), review('lens-reader', 'done'),
@@ -118,6 +122,7 @@ if (tool === 'gh' && args[1] === 'create') console.log('https://example.test/pr/
       assert.equal(result.status, 0, `${harness}/${c.label}: ${result.stderr}`);
       const run = JSON.parse(readFileSync(join(evidence, 'run.json'), 'utf8'));
       assert.equal(run.ship.draft, c.draft, `${harness}/${c.label}`);
+      if (c.psha) assert.ok(run.ship.draftReasons.some((r) => /원장/.test(r)), JSON.stringify(run.ship.draftReasons));
       const commands = readFileSync(calls, 'utf8').trim().split('\n').map((s) => JSON.parse(s));
       const pr = commands.find((x) => x.tool === 'gh' && x.args[1] === 'create');
       assert.ok(pr);

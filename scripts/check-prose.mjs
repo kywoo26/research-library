@@ -26,6 +26,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { logGateHits } from './lib/gate-log.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RESEARCH_DIR = join(ROOT, 'research');
@@ -301,6 +302,7 @@ let failed = 0;
 for (const slug of selected) {
   const html = await readFile(join(RESEARCH_DIR, slug, 'index.html'), 'utf8');
   const problems = checkDoc(slug, html);
+  if (target) logGateHits(ROOT, 'check-prose', slug, problems, allowed);
   const blocked = problems.filter((x) => !allowed.has(x.rule));
   const waived = problems.filter((x) => allowed.has(x.rule));
   console.log(`${blocked.length ? 'FAIL' : 'OK  '}  research/${slug}`);

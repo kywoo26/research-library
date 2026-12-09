@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // researcher 가 끝날 때의 hook. 손대고 있는 문서가 있으면 게이트를 돌려 notes/hooks.json 에 남기고, 막히면 끝나지 못하게 한다.
 // 게이트 결과가 에이전트의 "통과했다"가 아니라 스크립트가 본 사실이 되게 하려는 것이다.
-// 같은 실패로 한 번 더 멈추려 하면 놓아 주고 사용자에게 알린다. 고칠 수 없는 실패에 세션이 맴돌지 않게.
+// 같은 실패로 한 번 더 멈추려 하면 놓아 주고 실패를 그대로 알린다. 고칠 수 없는 실패에 세션이 맴돌지 않게.
 //   claude: .claude/settings.json 의 SubagentStop(matcher = researcher)   codex: 연구 profile 의 Stop(root = researcher)
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -61,7 +61,7 @@ if (active?.state === 'shipped') for (const slug of slugs) {
   try { shipped = JSON.parse(readFileSync(join(root, '.research', slug, 'run.json'), 'utf8')).ship?.docSha || null; } catch {}
   if (shipped && docSha(root, slug) !== shipped) failures.push(`${slug} 가 마지막 ship 뒤에 바뀌었다: 바뀐 장을 recheck 에 넘긴 뒤 node scripts/ship.mjs research/${slug} 를 다시 부른다.`);
 }
-if (active?.state === 'running') failures.push('ship 하지 않았다: run.json 에 commitSubject 와 commitBody 를 쓰고 node scripts/ship.mjs research/<slug> 를 부른다. 멈춰야 하는 이유가 있으면 보고에 적고 멈춘다.');
+if (active?.state === 'running') failures.push('ship 하지 않았다: run.json 에 commitSubject 와 commitBody 를 쓰고 node scripts/ship.mjs research/<slug> 를 부른다.');
 if (!failures.length) pass(ev);
 
 const text = failures.join('\n\n');
@@ -70,4 +70,4 @@ const same = existsSync(last) && readFileSync(last, 'utf8') === text;
 mkdirSync(join(root, '.research', slugs[0], 'notes'), { recursive: true });
 writeFileSync(last, text);
 if (ev.stopActive && same) pass(ev, `게이트가 막힌 채로 멈췄다. 같은 실패가 되풀이돼 놓아 주었다.\n${text}`);
-block(ev, `게이트가 막혔다. 고친 뒤에 멈춘다. 사람이 정해야 하는 일이면 그 내용을 보고에 올리고 멈춘다.\n\n${text}`);
+block(ev, `아직 끝나지 않았다. 아래를 고치고 ship 까지 이어 간다. 소유자가 정할 것은 needs_owner 에 적고 ship 한다(draft 로 열린다). 권한처럼 소유자만 풀 수 있는 일에 막혔으면 그 내용을 보고에 올리고 멈춘다.\n\n${text}`);
