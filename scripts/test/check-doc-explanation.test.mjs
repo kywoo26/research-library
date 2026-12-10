@@ -17,6 +17,7 @@ test('설명 문단은 본문이지만 빈 그릇이나 접힌 원문은 본문�
     mkdirSync(join(root, 'scripts/lib'));
     copyFileSync(resolve('scripts/lib/chart-needs.mjs'), join(root, 'scripts/lib/chart-needs.mjs'));
     copyFileSync(resolve('scripts/lib/gate-log.mjs'), join(root, 'scripts/lib/gate-log.mjs'));
+    copyFileSync(resolve('scripts/lib/doc-format.mjs'), join(root, 'scripts/lib/doc-format.mjs'));
     const title = 'Queue의 작업 재시도';
     writeFileSync(join(doc, 'meta.json'), JSON.stringify({ title, date: '2026-11-04', seq: 1, summary: '응답 유실과 중복 처리', purpose: 'explainer' }));
     const shell = readFileSync('assets/deck-shell.html', 'utf8')

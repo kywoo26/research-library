@@ -4,6 +4,7 @@
 //   modelCheck  PR 본문에 적는 모델 확인 상태. draft 를 정하지는 않는다
 // 검증 기록이 없으면 정상 PR 로 내보내지 않는다(fail-closed). hook 이 돌지 않았거나 일부만 돈 run 도 여기서 걸린다.
 import { LENSES } from './roles.mjs';
+import { docFormat, articleChapters, stripCode, decodeEntities } from './doc-format.mjs';
 
 // 이번 run 의 시작·완료 기록을 짝짓는다. 검토 증거는 새로 띄운 검토의 시작과, 같은 actor(Codex 는 SubagentStart 가, Claude 는
 // Agent 호출 결과의 agentId 가 준다)의 첫 완료뿐이다. actor 가 열린 시작과 맞지 않는 완료는 버린다. 끝난 검토를 SendMessage 로
@@ -34,7 +35,11 @@ export function requestCoverage(run = {}, html = '') {
   if (!String(run.request || '').trim()) reasons.push('run.json 에 소유자 요청 원문(request)이 없다');
   const asks = Array.isArray(run.asks) ? run.asks : [];
   if (!asks.length) { reasons.push('run.json 에 요청 항목(asks)이 없다'); return reasons; }
-  const labels = new Set([...html.matchAll(/<section\b[^>]*class="slide\b[^"]*"[^>]*data-label="([^"]*)"/g)].map((m) => m[1].trim()));
+  // 형식을 먼저 가른다. article 문서(한 단 해설 틀)는 장 라벨이 없고, main 의 직계 장이 가진 h2 의 화면 글자가 곧 라벨이다.
+  // board 와 그 전 문서는 장(section.slide)의 data-label 이다. 주석 안의 장은 문서에 없는 장이다
+  const labels = docFormat(html) === 'article'
+    ? new Set(articleChapters(html).map((c) => c.title).filter(Boolean))
+    : new Set([...stripCode(html).matchAll(/<section\b[^>]*class="slide\b[^"]*"[^>]*data-label="([^"]*)"/g)].map((m) => decodeEntities(m[1]).trim()));
   for (const a of asks) {
     const chs = (Array.isArray(a?.chapters) ? a.chapters : []).map((c) => String(c).trim()).filter(Boolean);
     if (!chs.length) reasons.push(`요청 항목 ${a?.id || '?'} 을 덮는 장이 적혀 있지 않다`);

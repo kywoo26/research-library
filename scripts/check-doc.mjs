@@ -16,6 +16,7 @@ import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { neededLibraries, VENDOR_SRC } from './lib/chart-needs.mjs';
 import { logGateHits } from './lib/gate-log.mjs';
+import { docFormat, articleChapters, decodeEntities } from './lib/doc-format.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RESEARCH_DIR = join(ROOT, 'research');
@@ -43,6 +44,8 @@ const PROCESS_NARRATION = [
 // board 셸은 날짜가 아니라 <html data-format="board"> 표시로 가른다. 2026-10-25 문서 둘은 같은 slug 로
 // 다시 쓰이므로 날짜로 가를 수 없다. 표시 없이 쓸 수 있는 마지막 날은 2026-10-25 다.
 const BOARD_FROM = '2026-10-26';
+// article 셸(한 단 해설 틀)도 표시로 가른다. 이날부터 새 문서는 article 이고, 그 전 board 문서는 board 판정 그대로다.
+const ARTICLE_FROM = '2026-12-10';
 const MAX_LEAD_SENTENCES = 2;
 // 장 제목은 주장 한 문장이다. 길어지면 주장 둘이 한 줄에 들어가 있거나 lead 의 말이 올라온 것이다.
 const MAX_H2_CHARS = 45;
@@ -78,34 +81,38 @@ const RULES = {
   'dup-script': '셸 <script> 블록이 하나뿐인가 (script[data-vendor] 는 몇 개든, script[data-charts] 는 하나까지 따로 센다)',
   'vendor-pin': 'script[data-vendor="<id>@<version>"] 가 assets/vendor/manifest.json 의 항목이고, 본문이 비었으며, src 가 ../../assets/vendor/<그 항목의 file> 이고, 그 파일의 sha256 이 manifest 와 같은가',
   'rail-count': '.rail-item 이 손으로 있으면 .slide 수와 같은가 (없으면 셸이 장에서 만든다)',
-  'anchor-range': '#pN 앵커가 대상 문서의 슬라이드 수 안인가',
+  'anchor-range': '#pN 앵커가 대상 문서의 슬라이드 수 안인가. 대상이 article 문서면 #뒤 이름이 그 문서에 실제로 있는 id(셸이 장에 붙이는 cN 포함)인가',
   'lineage-link': '../<slug>/ 링크가 실제로 존재하는 디렉터리인가',
   'series-backlink': '같은 series 문서끼리 서로 링크하는가',
   'eyebrow-set': `필수 eyebrow 가 다 있는가 (${REQUIRED_EYEBROWS.join(', ')}). board 문서는 chapter-roles 가 대신한다`,
-  'svg-label': '모든 <svg> 에 role="img" 와 aria-label 이 있는가',
+  'svg-label': '모든 <svg> 에 role="img" 와 이름이 있는가. 이름은 aria-label, 또는 첫 자식 <title> 을 가리키는 aria-labelledby',
   'stat-sub': '모든 .stat 에 .sub 가 있는가 (단독 숫자 금지)',
   'em-dash': '본문에 em dash 가 없는가',
   'process-narration': '문서를 어떻게 만들었는지 쓰지 않았는가',
   'meta-purpose': `meta.json 의 purpose 가 2026-11-08 이후 문서는 report, 2026-09-30 ~ 2026-11-07 문서는 comparison / explainer / walkthrough 중 하나인가`,
   'section-grammar': '표지 뒤 모든 장에 h2 와 .key 가 있는가 (sources 장은 .key 없이 된다. 2026-09-30 이후 문서. .dek 는 그 전 문서의 이름). board 문서는 chapter-grammar 가 대신한다',
-  'heading-form': '제목, h2, .key(board 문서는 .lead) 가 라벨과 콜론·마침표, 쉼표 목록, 개수 세기, 문서의 자기 언급으로 시작하거나 이뤄지지 않았는가 (2026-10-14 이후 문서와 board 문서)',
+  'heading-form': '제목, h2, .key(board 문서는 .lead, article 문서는 p.opening) 가 라벨과 콜론·마침표, 쉼표 목록, 개수 세기, 문서의 자기 언급으로 시작하거나 이뤄지지 않았는가 (2026-10-14 이후 문서와 board·article 문서)',
   'title-copies': 'meta.json title, <title>, og:title, 표지 h1 이 같은 문자열인가 (2026-10-14 이후 문서)',
-  'chapter-count': '장이 20개 이하인가 (2026-10-14 이후 문서)',
-  'cover-length': '표지의 답이 공백을 뺀 280자 이하인가. board 문서는 p.answer 만 센다. 메커니즘의 단계는 표지 흐름 판으로 간다 (2026-10-14 이후 문서와 board 문서)',
-  'cover-source': '표지에 출처 줄(p.src)이 있고 비어 있지 않은가. 누가 낸 어떤 자료인지가 첫 화면에 있어야 한다 (2026-10-25 이후 문서와 board 문서)',
+  'chapter-count': '장이 20개 이하인가 (2026-10-14 이후 문서. article 문서는 section.chapter 를 센다)',
+  'cover-length': '표지의 답이 공백을 뺀 280자 이하인가. board 문서는 p.answer, article 문서는 p.standfirst 만 센다. 메커니즘의 단계는 본문으로 간다 (2026-10-14 이후 문서와 board·article 문서)',
+  'cover-source': '표지에 출처 줄(p.src)이 있고 비어 있지 않은가. 누가 낸 어떤 자료인지가 첫 화면에 있어야 한다 (2026-10-25 이후 문서와 board 문서. article 문서는 정보 줄 p.byline 에 TODO 가 남지 않았는가)',
   // ── board 문서. <html data-format="board"> 가 있는 문서에만 적용한다. 이 표시가 있으면 eyebrow-set 과
   //    section-grammar 대신 아래 규칙이 장 문법을 본다.
-  'board-format': `${BOARD_FROM} 이후 문서는 board 셸(<html data-format="board">)로 쓰였는가`,
+  'board-format': `${BOARD_FROM} ~ ${ARTICLE_FROM} 전 문서는 board 셸(<html data-format="board">)로 쓰였는가`,
   'chapter-roles': 'board 문서: 첫 장이 data-role="cover" 이고 data-role="sources" 장이 있는가. report 전 문서는 data-role="critique" 장도 (eyebrow-set 대신)',
   'chapter-grammar': `board 문서: 표지 뒤 모든 장에 h2, p.lead(${MAX_LEAD_SENTENCES}문장 이하), 본문(.explanation의 설명 문단, .board, figure.plot, table, pre, .plate, ul.points 중 하나)이 있는가. sources 장은 h2 만. 표지에는 p.answer 와 .board 가 있는가 (section-grammar 대신). report 문서는 p.lead 를 요구하지 않고 문장 수를 세지 않으며, 표지에는 p.answer 만 본다`,
   'h2-length': `board 문서(report 전): 장 제목(h2)이 공백 뺀 ${MAX_H2_CHARS}자 이하인가 (sources 장은 빼고 센다)`,
-  'board-refs': 'board 문서: 상자의 data-col/data-lane 이 판의 data-cols/data-lanes 안에 있는가, .edge 의 data-from/data-to 가 같은 판의 상자 id 인가, 판에 aria-label 이 있는가, id 가 문서 안에서 겹치지 않는가',
-  'card-length': `board 문서: 상자 제목(b)이 공백 뺀 ${CARD_TITLE}자, 줄(p, li) 하나가 ${CARD_LINE}자 이하이고, 줄이 ${CARD_LINES}개 이하인가. 문단은 상자에 넣지 않는다`,
-  'board-size': `board 문서: 판 하나에 상자 ${BOARD_CARDS}개, 화살표 ${BOARD_EDGES}개, 주장 상자(t-key) 1개 이하인가`,
-  'chart-form': `board 문서: figure.chart 마다 id, aria-label, 본문 행 2개 이상인 table.plot-data, figcaption, script[data-charts] 의 같은 id builder 가 있는가. ${BANNED_CHARTS.join(', ')} 를 쓰지 않고, 라이브러리 태그가 builder 가 쓰는 것과 같으며(node scripts/charts.mjs), 셸이 figure.chart 를 그리는 판인가. builder 는 돌리지 않는다. 그리는 수가 표에 있는지는 render.mjs 가 본다`,
-  'plot-data': `board 문서: table.plot-data 의 열 번호(data-series, data-x, data-y, data-cat)가 표 안에 있고, 그 열의 값이 숫자로 읽히며(앞에 약 ~ + - $, 뒤에 k M B 와 단위 ${PLOT_UNITS.join(' ')}), data-ref 의 행 id 와 data-emph 의 이름이 표에 있는가. figure.chart 안의 표는 builder 가 열을 읽으므로 보지 않는다`,
+  'board-refs': 'board·article 문서: 상자의 data-col/data-lane 이 판의 data-cols/data-lanes 안에 있는가, .edge 의 data-from/data-to 가 같은 판의 상자 id 인가, 판에 aria-label 이 있는가, id 가 문서 안에서 겹치지 않는가',
+  'card-length': `board·article 문서: 상자 제목(b)이 공백 뺀 ${CARD_TITLE}자, 줄(p, li) 하나가 ${CARD_LINE}자 이하이고, 줄이 ${CARD_LINES}개 이하인가. 문단은 상자에 넣지 않는다`,
+  'board-size': `board·article 문서: 판 하나에 상자 ${BOARD_CARDS}개, 화살표 ${BOARD_EDGES}개, 주장 상자(t-key) 1개 이하인가`,
+  'chart-form': `board·article 문서: figure.chart 마다 id, aria-label, 본문 행 2개 이상인 table.plot-data, figcaption, script[data-charts] 의 같은 id builder 가 있는가. ${BANNED_CHARTS.join(', ')} 를 쓰지 않고, 라이브러리 태그가 builder 가 쓰는 것과 같으며(node scripts/charts.mjs), 셸이 figure.chart 를 그리는 판인가. builder 는 돌리지 않는다. 그리는 수가 표에 있는지는 render.mjs 가 본다`,
+  'plot-data': `board·article 문서: table.plot-data 의 열 번호(data-series, data-x, data-y, data-cat)가 표 안에 있고, 그 열의 값이 숫자로 읽히며(앞에 약 ~ + - $, 뒤에 k M B 와 단위 ${PLOT_UNITS.join(' ')}), data-ref 의 행 id 와 data-emph 의 이름이 표에 있는가. figure.chart 안의 표는 builder 가 열을 읽으므로 보지 않는다`,
   'cover-links': 'board 문서: 표지의 #pN 링크가 있는 장을 가리키고, 목록 링크 글 「N · 이름」 의 N 과 이름이 그 장의 번호와 data-label 과 같은가',
-  'react-target': 'board 문서: 반응 상자(.card.react)가 data-on 으로 같은 판의 상자를 가리키고 그 상자 바로 뒤에 있으며, .who, .check 와 .verdict(holds|contra|open)를 갖는가',
+  'article-format': `${ARTICLE_FROM} 이후 문서는 article 셸(<html data-format="article">)로 쓰였는가`,
+  'article-lede': 'article 문서: header.lede 안에서 h1 바로 다음이 비지 않은 p.standfirst(답 문단)인가',
+  'article-chapters': 'article 문서: 장(main 의 section.chapter)마다 h2 가 있고, 출처 장(section.chapter.sources)이 있는가',
+  'figure-frame': 'article 문서: figure 마다 figure.graphic 이고 비지 않은 한 줄 제목(.g-title)과 자료 줄(.g-src)이 있는가. 본문의 표, 판(.board), 그림(img, svg[role=img])은 figure.graphic 안에 있는가(부록 장의 접힌 칸(details) 안과 table.plot-data 는 빼고)',
+  'react-target': 'board·article 문서: 반응 상자(.card.react)가 data-on 으로 같은 판의 상자를 가리키고 그 상자 바로 뒤에 있으며, .who, .check 와 .verdict(holds|contra|open)를 갖는가',
 };
 
 // 장 문법과 purpose 는 2026-09-30 부터 쓴 문서에만 요구한다. 그 전 28편은 .dek 와 무목적으로
@@ -275,6 +282,11 @@ function checkBoardDoc(html, meta, add) {
     if (lacks.length) add('chapter-grammar', `${n}장에 ${lacks.join(', ')} 가 없다`);
   });
 
+  checkFigures(html, body, add);
+}
+
+// 판, 차트, plot 표. board 와 article 이 같은 그림 엔진을 쓴다
+function checkFigures(html, body, add) {
   // id 는 화살표와 반응이 상자를 찾는 이름이라 문서 안에서 하나여야 한다
   const ids = new Map();
   walk(body, (el) => { const id = attrOf(el.attrs, 'id'); if (id) ids.set(id, (ids.get(id) || 0) + 1); });
@@ -365,6 +377,58 @@ function checkBoardDoc(html, meta, add) {
       }
     }
   });
+}
+
+// ---- article 문서 ----
+// 첫 화면(header.lede: h1 → p.standfirst), 장(section.chapter: h2), 출처 장, 그리고 그림과 표의 양식.
+function checkArticleDoc(html, meta, add) {
+  const body = stripCode(html);
+  const lede = /<header\b[^>]*class="[^"]*\blede\b[^"]*"[^>]*>([\s\S]*?)<\/header>/.exec(body);
+  if (!lede) add('article-lede', 'header.lede 가 없다. 제목과 답 문단이 첫 화면에 있어야 한다');
+  else {
+    const kids = childrenOf(lede[1]);
+    const h1 = kids.findIndex((k) => k.tag === 'h1'), next = kids[h1 + 1];
+    if (h1 < 0) add('article-lede', 'header.lede 에 h1 이 없다');
+    else if (!next || next.tag !== 'p' || !classesOf(next.attrs).includes('standfirst') || !textOf(next.inner)) add('article-lede', 'h1 바로 다음이 비지 않은 p.standfirst 가 아니다. 질문에 대한 답 문단을 제목 바로 아래에 둔다');
+  }
+  // 위치를 원문 행으로 알리려고 script·style·주석을 같은 길이의 공백으로 지운 판에서 main 을 찾는다
+  const blank = (x) => x.replace(/[^\n]/g, ' ');
+  const bodyL = html.replace(/<script[\s\S]*?<\/script>/gi, blank).replace(/<style[\s\S]*?<\/style>/gi, blank).replace(/<!--[\s\S]*?-->/g, blank);
+  const mainM = /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(bodyL);
+  const main = mainM ? mainM[1] : '', mainAt = mainM ? mainM.index + mainM[0].indexOf('>') + 1 : 0;
+  const chapters = childrenOf(main).filter((c) => c.tag === 'section' && classesOf(c.attrs).includes('chapter'));
+  chapters.forEach((c, i) => {
+    const h2 = childrenOf(c.inner).find((k) => k.tag === 'h2');
+    if (!h2 || !textOf(h2.inner)) add('article-chapters', `${i + 1}번째 장(section.chapter)에 h2 가 없다. 장은 짧은 이름으로 시작한다`);
+  });
+  if (!chapters.some((c) => classesOf(c.attrs).includes('sources'))) add('article-chapters', '출처 장(section.chapter.sources)이 없다');
+
+  // 원자료 예외: 부록 장(section.chapter.appendix)의 접힌 칸(details) 안의 표와 그림은 실행 출력 같은 원자료라 그래픽 양식을 받지 않는다.
+  // 그 밖의 표와 그림은 접힌 칸 안에 있어도 figure.graphic 에 든다
+  const walkAt = (h, base, fn, parents = []) => { for (const el of childrenOf(h)) { fn(el, parents, base + el.index); if (el.inner) walkAt(el.inner, base + el.from, fn, [...parents, el]); } };
+  walkAt(main, mainAt, (el, parents, at) => {
+    const cls = classesOf(el.attrs);
+    const inAppendixFold = parents.some((p) => p.tag === 'details') && parents.some((p) => p.tag === 'section' && classesOf(p.attrs).includes('appendix'));
+    const frame = [...parents].reverse().find((p) => p.tag === 'figure');
+    const where = `${lineOf(html, at)}행 근처`;
+    // 부록 접힘 안의 원자료는 figure 로 싸여 있어도 양식을 받지 않는다. 그래서 figure 검사보다 먼저 본다
+    if (inAppendixFold) return;
+    if (el.tag === 'figure') {
+      if (parents.some((p) => p.tag === 'figure')) return;
+      if (!cls.includes('graphic')) { add('figure-frame', `${where} figure 가 figure.graphic 이 아니다. 그림과 표는 그래픽 양식(제목 줄, 자료 줄) 안에 둔다`); return; }
+      const kids = childrenOf(el.inner);
+      const title = kids.find((k) => classesOf(k.attrs).includes('g-title'));
+      const src = kids.find((k) => classesOf(k.attrs).includes('g-src'));
+      const name = title ? textOf(title.inner).slice(0, 30) : (attrOf(el.attrs, 'id') || 'figure.graphic');
+      if (!title || !textOf(title.inner)) add('figure-frame', `${where} figure.graphic 「${name}」 에 한 줄 제목(.g-title)이 없다`);
+      if (!src || !textOf(src.inner).replace(/^자료\s*/, '')) add('figure-frame', `그림 「${name}」 에 자료 줄(.g-src)이 없거나 비었다. 어디서 온 그림·표인지 한 줄로 쓴다`);
+      return;
+    }
+    if (frame && classesOf(frame.attrs).includes('graphic')) return;
+    const isPicture = el.tag === 'img' || (el.tag === 'svg' && /\brole=["']img["']/.test(el.attrs)) || cls.includes('board') || (el.tag === 'table' && !cls.includes('plot-data'));
+    if (isPicture) add('figure-frame', `${where} ${el.tag === 'table' ? '표' : cls.includes('board') ? '판' : '그림'}이 figure.graphic 밖에 있다. 제목 줄과 자료 줄을 붙여 그래픽 양식 안에 둔다. 원자료라면 부록의 접힌 칸(details) 안에 둔다`);
+  });
+  checkFigures(html, body, add);
 }
 
 // 문서 속 builder 는 돌리지 않는다. 이 검사는 글만 읽고, builder 가 실제로 무엇을 그리는지는 render.mjs 가 브라우저에서 본다
@@ -489,7 +553,15 @@ async function loadDoc(dir) {
     return doc;
   }
   doc.size = Buffer.byteLength(doc.html);
-  doc.slideCount = (doc.html.match(/<section\s+class="slide\b/g) || []).length;
+  // 형식은 실제 루트 요소(<html>)의 표시로만 가른다. 주석 안의 표시는 표시가 아니다
+  doc.format = docFormat(doc.html);
+  doc.article = doc.format === 'article';
+  doc.slideCount = doc.article ? articleChapters(doc.html).length : (doc.html.match(/<section\s+class="slide\b/g) || []).length;
+  // article 문서가 다른 문서의 링크에 주는 자리: 문서에 적힌 id 와, 셸이 id 없는 장에 붙이는 cN(장 순서, 1부터)
+  if (doc.article) {
+    doc.anchors = new Set([...stripCode(doc.html).matchAll(/\sid=["']([^"']+)["']/g)].map((m) => decodeEntities(m[1])));
+    articleChapters(doc.html).forEach((c, k) => { if (!c.id) doc.anchors.add(`c${k + 1}`); });
+  }
   doc.railCount = (doc.html.match(/class="rail-item"/g) || []).length;
   return doc;
 }
@@ -552,8 +624,11 @@ function checkDoc(doc, byslug) {
   }
 
   // board 셸 표시. 있으면 장 문법은 board 규칙이 본다. 없으면 아래 옛 규칙이 그대로 돈다.
-  const board = /<html\b[^>]*\sdata-format=["']board["']/i.test(html);
-  if (!board && meta?.date >= BOARD_FROM) {
+  const board = doc.format === 'board';
+  const article = doc.article;
+  if (!article && meta?.date >= ARTICLE_FROM) {
+    add('article-format', `${meta.date} 문서인데 article 셸 표시(<html data-format="article">)가 없다. node scripts/new-doc.mjs 가 만든 셸로 쓴다`);
+  } else if (!board && !article && meta?.date >= BOARD_FROM) {
     add('board-format', `${meta.date} 문서인데 board 셸 표시(<html data-format="board">)가 없다. node scripts/new-doc.mjs 가 만든 셸로 쓴다`);
   }
 
@@ -605,15 +680,30 @@ function checkDoc(doc, byslug) {
 
   // --- 문서 간 링크 ---
   const crossLinks = new Map(); // slug -> Set(anchor number | null)
+  const hashes = new Map(); // slug -> Set(#뒤 글자). article 대상은 실제 id 와 견준다
   for (const m of html.matchAll(/href="\.\.\/([^"/]+)\/(#p(\d+))?/g)) {
     const [, target, , n] = m;
+    if (target === '..') continue;   // article 셸 머리띠의 목록 링크(../../)
     if (!crossLinks.has(target)) crossLinks.set(target, new Set());
     if (n) crossLinks.get(target).add(Number(n));
+  }
+  // 실제 링크 요소(주석·script 밖의 <a href>)에서 fragment 를 읽고, 문자 참조와 URL 인코딩을 푼 뒤 대상의 id 와 견준다
+  for (const m of stripCode(html).matchAll(/<a\b[^>]*\shref=["']\.\.\/([^"'/]+)\/#([^"']+)["']/gi)) {
+    if (m[1] === '..') continue;
+    let frag = decodeEntities(m[2]);
+    try { frag = decodeURIComponent(frag); } catch { /* 잘못된 % 는 그대로 견준다 */ }
+    if (!hashes.has(m[1])) hashes.set(m[1], new Set());
+    hashes.get(m[1]).add(frag);
   }
   for (const [target, anchors] of crossLinks) {
     const other = byslug.get(target);
     if (!other) {
       add('lineage-link', `../${target}/ 는 존재하지 않는 디렉터리다`);
+      continue;
+    }
+    if (other.anchors) {
+      // article 문서에는 #pN 이 없다. 셸이 장에 붙이는 id 는 cN 이다
+      for (const h of hashes.get(target) || []) if (!other.anchors.has(h)) add('anchor-range', `../${target}/#${h} 은 그 문서에 없는 자리다. article 문서의 장은 #c1 처럼 셸이 붙인 id 나 문서에 적힌 id 로 가리킨다`);
       continue;
     }
     for (const n of anchors) {
@@ -634,7 +724,9 @@ function checkDoc(doc, byslug) {
   }
 
   // --- 슬라이드 문법 ---
-  if (!board) {
+  if (article) {
+    checkArticleDoc(html, meta, add);
+  } else if (!board) {
   const eyebrows = new Set(
     [...html.matchAll(/<p class="eyebrow">([^<]*)</g)].map((m) => m[1].trim())
   );
@@ -657,7 +749,7 @@ function checkDoc(doc, byslug) {
     checkBoardDoc(html, meta, add);
   }
 
-  if (meta && (meta.date >= NEW_FORM_FROM || board)) {
+  if (meta && (meta.date >= NEW_FORM_FROM || board || article)) {
     const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html);
     const title = /<title>([\s\S]*?)<\/title>/.exec(html);
     const og = /<meta\s+property="og:title"\s+content="([^"]*)"/.exec(html);
@@ -670,25 +762,38 @@ function checkDoc(doc, byslug) {
     for (const m of html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)) spots.push([`${lineOf(html, m.index)}행 h2`, formTextOf(m[1]), true]);
     for (const m of html.matchAll(/<p class="key"[^>]*>([\s\S]*?)<\/p>/g)) spots.push([`${lineOf(html, m.index)}행 .key`, formTextOf(m[1]), false]);
     if (board) for (const m of html.matchAll(/<p class="lead"[^>]*>([\s\S]*?)<\/p>/g)) spots.push([`${lineOf(html, m.index)}행 .lead`, formTextOf(m[1]), false]);
+    if (article) for (const m of html.matchAll(/<p class="opening"[^>]*>([\s\S]*?)<\/p>/g)) spots.push([`${lineOf(html, m.index)}행 .opening`, formTextOf(m[1]), false]);
     for (const [where, text, heading] of spots) {
       const forms = headingForms(text, { heading });
-      if (forms.length) add('heading-form', board
+      if (forms.length) add('heading-form', board || article
         ? `${where} 「${text.slice(0, 60)}」 이 ${forms.join(', ')} 꼴이다. 제목, h2, .lead 는 라벨이나 목록, 개수 세기 꼴 없이 문장으로 쓴다 (prose-ko.md)`
         : `${where} 「${text.slice(0, 60)}」 이 ${forms.join(', ')} 꼴이다. 제목은 장이 담은 것을 가리키는 짧은 말로, 주장은 .key 에 쓴다 (prose-ko.md)`);
     }
-    const coverRaw = html.split(/<section\s+class="slide\b/)[1] || '';
+    const coverRaw = article ? '' : html.split(/<section\s+class="slide\b/)[1] || '';
     const cover = coverRaw.slice(coverRaw.indexOf('>') + 1);   // 여는 태그의 나머지 속성은 본문이 아니다
     const coverProse = textOf(cover.replace(/<details\b[\s\S]*?<\/details>/g, '').replace(/<h1\b[\s\S]*?<\/h1>/g, '')
       .replace(/<p class="eyebrow">[\s\S]*?<\/p>/g, '').replace(/<[^>]*class="[^"]*\b(sub|src|meta)\b[^"]*"[^>]*>[\s\S]*?<\/[a-z]+>/g, ''));
     // board 문서의 표지는 답 문단과 흐름 판이다. 판의 상자는 장마다 사실 하나라 답의 길이에 넣지 않는다.
     const answer = board ? /<p\b[^>]*class="[^"]*\banswer\b[^"]*"[^>]*>([\s\S]*?)<\/p>/.exec(cover.split(/<\/section>/)[0]) : null;
-    const coverChars = (board ? (answer ? textOf(answer[1]) : '') : coverProse).replace(/\s/g, '').length;
+    // article 의 답 문단과 정보 줄은 첫 화면(header.lede) 안에서만 읽는다. 첫 화면 밖으로 옮긴 것은 첫 화면에 없는 것이다
+    const lede = article ? (/<header\b[^>]*class="[^"]*\blede\b[^"]*"[^>]*>([\s\S]*?)<\/header>/.exec(stripCode(html)) || [])[1] || '' : '';
+    const standfirst = article ? /<p\b[^>]*class="[^"]*\bstandfirst\b[^"]*"[^>]*>([\s\S]*?)<\/p>/.exec(lede) : null;
+    const coverChars = (article ? (standfirst ? textOf(standfirst[1]) : '') : board ? (answer ? textOf(answer[1]) : '') : coverProse).replace(/\s/g, '').length;
     if (coverChars > MAX_COVER_CHARS) {
-      add('cover-length', board
+      add('cover-length', article
+        ? `답 문단(p.standfirst)이 공백을 뺀 ${coverChars}자다 (상한 ${MAX_COVER_CHARS}). 무엇인지, 찾은 것 하나, 소유자에게 갖는 뜻만 두고 나머지는 장으로 보낸다`
+        : board
         ? `표지의 답(p.answer)이 공백을 뺀 ${coverChars}자다 (상한 ${MAX_COVER_CHARS}). 무엇인지, 핵심 하나, 가장 중요한 차이 하나만 두고 단계는 흐름 판의 상자로 보낸다`
         : `표지의 답이 공백을 뺀 ${coverChars}자다 (상한 ${MAX_COVER_CHARS}). 무엇인지, 핵심 하나, 가장 중요한 차이 하나만 두고 단계는 tl-dr 로 보낸다`);
     }
-    if (meta.date >= COVER_SOURCE_FROM || board) {
+    if (article) {
+      // article 은 출처 줄이 정보 줄(p.byline)에 든다. 골격의 TODO 가 남은 채 나가지 않게 한다
+      const by = /<p\b[^>]*class="[^"]*\bbyline\b[^"]*"[^>]*>([\s\S]*?)<\/p>/.exec(lede);
+      const byText = by ? textOf(by[1]).trim() : '';
+      if (!byText || /\bTODO\b/.test(byText)) {
+        add('cover-source', '첫 화면의 정보 줄(p.byline)이 없거나 TODO 가 남았다. 누가 낸 어떤 자료인지(조직과 팀, 또는 저자와 역할)와 고정한 판을 쓴다');
+      }
+    } else if (meta.date >= COVER_SOURCE_FROM || board) {
       const src = /<p class="src"[^>]*>([\s\S]*?)<\/p>/.exec(cover.split(/<\/section>/)[0]);
       const srcText = src ? textOf(src[1]).trim() : '';
       if (!srcText || /^TODO\b/.test(srcText)) {
@@ -704,7 +809,13 @@ function checkDoc(doc, byslug) {
     const tag = m[0];
     const lacks = [];
     if (!/\brole=["']img["']/i.test(tag)) lacks.push('role="img"');
-    if (!/\baria-label=["'][^"']+["']/i.test(tag)) lacks.push('aria-label');
+    // 이름은 aria-label 로 주거나, 첫 자식 <title> 을 aria-labelledby 로 가리킨다(접근성 SVG 계약)
+    // id 는 글자 그대로 견준다. 정규식에 넣으면 괄호 같은 글자가 검사기를 죽인다
+    const refs = (/\baria-labelledby=["']([^"']*)["']/i.exec(tag) || [])[1]?.split(/\s+/).filter(Boolean) || [];
+    const first = /^\s*<title\b([^>]*)>([^<]*)/i.exec(html.slice(m.index + tag.length));
+    const titleId = first ? (/(?:^|\s)id=["']([^"']*)["']/i.exec(first[1]) || [])[1] : null;
+    const named = /\baria-label=["'][^"']+["']/i.test(tag) || (titleId != null && refs[0] === titleId && /\S/.test(first[2]));
+    if (!named) lacks.push('aria-label (또는 <title> 을 가리키는 aria-labelledby)');
     if (lacks.length) {
       add('svg-label', `${lineOf(html, m.index)}행 <svg> 에 ${lacks.join(', ')} 없음. 그림이 무엇을 보여주는지 문장으로 쓸 것`);
     }

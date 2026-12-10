@@ -28,6 +28,6 @@ tell who is accountable for each. Papers rarely volunteer these, so look for the
 
 When a second paper extends the first, write a separate document only if the two are different
 in kind, such as a methods paper and a systems paper. Connect them with the same `series` in
-`meta.json`, a line in each `p.src`, and `../<slug>/#p<N>` links. When the later paper settles
+`meta.json`, a line in each byline, and links to the other document's chapters. When the later paper settles
 something the earlier document left open, link from that spot, or readers keep the stale
 conclusion.

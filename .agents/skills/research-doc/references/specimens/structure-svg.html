@@ -1,40 +1,53 @@
 <!-- 구조도 견본(가상의 작업 큐, 형식만 참고). 무엇이 무엇을 담고, 무엇이 무엇을 참조하는지를 보여 준다.
      화살표는 데이터가 실제로 지나가는 길 하나에만 쓰고, 나머지 관계는 묶음(포함)과 점선(참조)으로 그린다.
-     aria-label 을 먼저 쓰고, 그 문장이 그림에 다 있는지 보고 그린다.
+     <desc> 문장을 먼저 쓰고, 그 문장이 그림에 다 있는지 보고 그린다. 접근성 계약: 첫 자식 <title>, <desc>, aria-labelledby.
+     폰(390px)에서 글자가 12px 아래로 줄지 않게 viewBox 폭을 340 안팎으로 두고 부분을 세로로 쌓는다. 상자 폭은 글자마다 잰다(한글 1em, 그 밖 0.6em).
+     본문이 그림 속 한 곳을 가리킬 때만 번호(.pin-dot/.pin-num)를 달고 ol.callouts 에서 번호마다 푼다.
      셸의 클래스: .d-box(상자, t-key 같은 톤을 더할 수 있다), .d-group(포함하는 묶음), .d-label/.d-sub(글),
      .d-line(선, .d-dash 는 점선), 화살촉은 marker 와 .d-fill-wire. 색은 셸 변수라 밝고 어두운 테마를 따른다. -->
-<section class="slide" data-role="body" data-label="구조">
-<h2>Qux 에서는 용어 사전만 고쳐도 작업의 뜻이 바뀐다</h2>
-<div class="explanation">
-  <p>worker 는 큐에서 작업을 받으면 그 이름을 용어 사전에서 찾는다. 사전에는 이름마다 처리 규칙이 적혀 있고, worker 는 그 규칙대로 처리한다. 그래서 작업의 뜻을 바꿀 때 worker 는 건드리지 않는다.</p>
-</div>
-<figure class="diagram">
-  <svg viewBox="0 0 440 450" role="img" aria-label="Qux 의 구조. 위의 큐가 작업을 쌓고, 가운데 용어 사전 묶음 안에 용어와 처리 규칙이 들어 있으며, 아래 worker 풀의 worker 는 점선으로 사전을 참조해 규칙을 받는다. 실선 화살표는 작업이 큐에서 worker 로 가는 길이다.">
+<section class="chapter">
+<h2>구조</h2>
+<p class="opening">Qux 에서는 용어 사전만 고쳐도 작업의 뜻이 바뀐다.</p>
+<p>worker 는 큐에서 작업을 받으면 그 이름을 용어 사전에서 찾는다. 사전에는 이름마다 처리 규칙이 적혀 있고, worker 는 그 규칙대로 처리한다. 그래서 작업의 뜻을 바꿀 때 worker 는 건드리지 않는다(①).</p>
+<figure class="graphic">
+  <p class="g-title">Qux 의 큐, 용어 사전, worker 풀</p>
+  <div class="g-body">
+  <svg viewBox="0 0 340 450" role="img" aria-labelledby="s1-t s1-d">
+    <title id="s1-t">Qux 의 큐, 용어 사전, worker 풀</title>
+    <desc id="s1-d">위의 큐가 작업을 쌓고, 가운데 용어 사전 묶음 안에 용어와 처리 규칙이 들어 있으며, 아래 worker 풀의 worker 는 점선으로 사전을 참조해 규칙을 받는다. 실선 화살표는 작업이 큐에서 worker 로 가는 길이다.</desc>
     <defs><marker id="ar-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs>
-    <rect class="d-box" x="130" y="10" width="180" height="60" rx="8"/>
-    <text class="d-label" x="220" y="38" text-anchor="middle">큐</text>
-    <text class="d-sub" x="220" y="58" text-anchor="middle">작업을 쌓는다</text>
+    <rect class="d-box" x="80" y="10" width="180" height="60"/>
+    <text class="d-label" x="170" y="38" text-anchor="middle">큐</text>
+    <text class="d-sub" x="170" y="58" text-anchor="middle">작업을 쌓는다</text>
 
-    <rect class="d-group" x="40" y="110" width="290" height="190" rx="10"/>
-    <text class="d-sub" x="56" y="132">용어 사전</text>
-    <rect class="d-box t-key" x="60" y="144" width="250" height="58" rx="8"/>
-    <text class="d-label" x="185" y="170" text-anchor="middle">용어</text>
-    <text class="d-sub" x="185" y="190" text-anchor="middle">작업 이름 → 뜻</text>
-    <rect class="d-box" x="60" y="226" width="250" height="58" rx="8"/>
-    <text class="d-label" x="185" y="252" text-anchor="middle">처리 규칙</text>
-    <text class="d-sub" x="185" y="272" text-anchor="middle">뜻 → 실제 처리</text>
-    <line class="d-line" x1="185" y1="202" x2="185" y2="226"/>
+    <rect class="d-group" x="10" y="110" width="280" height="190"/>
+    <text class="d-sub" x="26" y="132">용어 사전</text>
+    <rect class="d-box t-key" x="30" y="144" width="240" height="58"/>
+    <text class="d-label" x="150" y="170" text-anchor="middle">용어</text>
+    <text class="d-sub" x="150" y="190" text-anchor="middle">작업 이름 → 뜻</text>
+    <rect class="d-box" x="30" y="226" width="240" height="58"/>
+    <text class="d-label" x="150" y="252" text-anchor="middle">처리 규칙</text>
+    <text class="d-sub" x="150" y="272" text-anchor="middle">뜻 → 실제 처리</text>
+    <line class="d-line" x1="150" y1="202" x2="150" y2="226"/>
 
-    <rect class="d-group" x="40" y="340" width="290" height="96" rx="10"/>
-    <text class="d-sub" x="56" y="362">worker 풀</text>
-    <rect class="d-box" x="60" y="374" width="115" height="44" rx="8"/><text class="d-label" x="117" y="401" text-anchor="middle">worker</text>
-    <rect class="d-box" x="195" y="374" width="115" height="44" rx="8"/><text class="d-label" x="252" y="401" text-anchor="middle">worker</text>
-    <line class="d-line d-dash" x1="117" y1="374" x2="140" y2="284"/>
-    <line class="d-line d-dash" x1="252" y1="374" x2="230" y2="284"/>
+    <rect class="d-group" x="10" y="340" width="280" height="96"/>
+    <text class="d-sub" x="26" y="362">worker 풀</text>
+    <rect class="d-box" x="30" y="374" width="110" height="44"/><text class="d-label" x="85" y="401" text-anchor="middle">worker</text>
+    <rect class="d-box" x="160" y="374" width="110" height="44"/><text class="d-label" x="215" y="401" text-anchor="middle">worker</text>
+    <line class="d-line d-dash" x1="85" y1="374" x2="110" y2="284"/>
+    <line class="d-line d-dash" x1="215" y1="374" x2="190" y2="284"/>
 
-    <path class="d-line" d="M310,40 C420,60 420,380 312,396" marker-end="url(#ar-s1)"/>
-    <text class="d-sub" x="430" y="220" text-anchor="end" transform="rotate(90 430 220)">작업이 가는 길</text>
+    <path class="d-line" d="M260,40 C325,60 325,380 272,396" marker-end="url(#ar-s1)"/>
+    <text class="d-sub" x="318" y="220" text-anchor="end" transform="rotate(90 318 220)">작업이 가는 길</text>
+    <circle class="pin-dot" cx="270" cy="144" r="13"/><text class="pin-num" x="270" y="144">1</text>
+    <circle class="pin-dot" cx="290" cy="340" r="13"/><text class="pin-num" x="290" y="340">2</text>
   </svg>
-  <figcaption>가상의 예다. 묶음은 포함, 점선은 참조, 실선 화살표는 작업이 지나가는 길이다. 휴대폰 폭에서 읽히도록 부분을 세로로 쌓았다.</figcaption>
+  </div>
+  <ol class="callouts">
+    <li data-pin="1">작업의 뜻을 바꾸려면 여기만 고친다.</li>
+    <li data-pin="2">worker 는 규칙을 들고 있지 않고 작업마다 사전에서 읽는다.</li>
+  </ol>
+  <figcaption>묶음은 포함, 점선은 참조, 실선 화살표는 작업이 지나가는 길이다.</figcaption>
+  <p class="g-src"><b>자료</b> 형식 견본을 위한 가상의 구조</p>
 </figure>
 </section>

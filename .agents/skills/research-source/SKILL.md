@@ -55,7 +55,7 @@ Write `.research/<slug>/sources.jsonl`, one source per line, before opening file
 ```
 
 - **`by`**: every source says who produced it, and which page says so (the organization and
-  team, or the author and role). The cover names it. When no page names anyone, record that.
+  team, or the author and role). The byline names it. When no page names anyone, record that.
 - **A web source** carries `url`, `retrieved_at`, an `archive_url` when the archive has one, and
   `text_sha256` of the text you read, saved as `notes/web/<id>.txt`. That file must hold the text
   the page served, not a model's rendering of it: a paraphrased copy still passes the quote check,

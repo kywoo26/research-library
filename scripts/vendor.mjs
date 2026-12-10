@@ -14,6 +14,7 @@ const HELP = `사용법: node scripts/vendor.mjs [--check | --update]
   (옵션 없음)  manifest 의 package@version 을 npm 에서 받아 path 의 파일을 assets/vendor/<file> 로 쓴다.
                받은 파일의 sha256 이 manifest 와 다르면 쓰지 않고 1 로 끝난다.
   --check      받지 않는다. assets/vendor 의 파일이 manifest 의 sha256 과 같은지, 목록에 없는 파일이 없는지만 본다.
+               assets/fonts 의 글꼴도 assets/fonts/manifest.json 과 견준다. 글꼴은 받지 않는다(만든 법은 그 manifest 에).
   --update     version 을 고친 뒤에 쓴다. 받은 파일로 file 이름, bytes, sha256 을 다시 적는다.
 
 버전을 올리는 순서: manifest.json 에서 그 항목을 복사해 옛 항목에 "retired": true 를 적고, 새 항목의 version 을 고친다 →
@@ -38,7 +39,16 @@ if (check) {
   }
   const known = new Set(['manifest.json', ...manifest.libraries.map((l) => l.file)]);
   for (const f of readdirSync(dir)) if (!known.has(f)) fail(`${f} 는 manifest 에 없는 파일이다`);
-  console.log(bad ? `\n${bad}개 위반` : `vendor 파일 ${manifest.libraries.length}개가 manifest 와 같다`);
+  // article 셸이 부르는 글꼴. 받지 않고 고정본과 견주기만 한다
+  const fdir = join(dir, '..', 'fonts'), fonts = JSON.parse(readFileSync(join(fdir, 'manifest.json'), 'utf8')).fonts;
+  for (const f of fonts) {
+    const p = join(fdir, f.file);
+    if (!existsSync(p)) fail(`fonts/${f.file} 이 없다`);
+    else if (sha(readFileSync(p)) !== f.sha256) fail(`fonts/${f.file} 의 sha256 이 fonts/manifest.json 과 다르다`);
+    const lic = (f.license || '').split(' ')[0];
+    if (!lic || !existsSync(join(fdir, lic))) fail(`fonts/${f.file} 의 라이선스 파일(${lic})이 없다`);
+  }
+  console.log(bad ? `\n${bad}개 위반` : `vendor 파일 ${manifest.libraries.length}개, 글꼴 ${fonts.length}개가 manifest 와 같다`);
   process.exit(bad ? 1 : 0);
 }
 

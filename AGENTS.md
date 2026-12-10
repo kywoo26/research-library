@@ -67,7 +67,7 @@ node scripts/render.mjs research/<slug>          # chapter screenshots in headle
 node scripts/charts.mjs research/<slug>          # load Chart.js and the plugins a figure.chart's builder uses
 node scripts/vendor.mjs --check                  # assets/vendor matches its manifest; no option refetches it
 node scripts/doc-text.mjs research/<slug>        # the document as reading-order text
-node scripts/restamp-shell.mjs --all            # put the current shell into board documents
+node scripts/restamp-shell.mjs --all            # put the current shell into board and article documents
 node scripts/check-harness.mjs                   # harness definitions agree
 
 node .agents/skills/research-verify/scripts/check-claims.mjs research/<slug>

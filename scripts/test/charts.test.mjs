@@ -15,25 +15,25 @@ const REPO = resolve(import.meta.dirname, '..', '..');
 const SPEC = join(REPO, '.agents/skills/research-doc/references/specimens');
 const manifest = JSON.parse(readFileSync(join(REPO, 'assets/vendor/manifest.json'), 'utf8'));
 const ver = Object.fromEntries(manifest.libraries.map((l) => [l.id, l.version]));
-const SLUG = '2026-12-08-chart-test';
+const SLUG = '2026-12-10-chart-test';
 const TITLE = 'chart 시험';
 
-// 견본 둘을 그대로 붙인 board 문서. builder 는 window.charts 하나로 모은다
+// 견본 둘을 그대로 붙인 article 문서. builder 는 window.charts 하나로 모은다
 function chartDoc({ extraBuilder = '', extraSection = '', figs = true } = {}) {
   const parts = ['chart-series.html', 'chart-flow.html'].map((f) => {
     const s = readFileSync(join(SPEC, f), 'utf8');
     return { sec: s.slice(s.indexOf('<section'), s.indexOf('</section>') + 10), b: /window\.charts = \{\n([\s\S]*?)\n\};/.exec(s)[1] };
   });
-  const slides = `<section class="slide" data-role="cover"><h1>${TITLE}</h1><p class="answer">견본 둘을 그린다.</p><p class="src">가상의 시험 문서다.</p></section>
+  const body = `<header class="lede"><h1>${TITLE}</h1><p class="standfirst">견본 둘을 그린다.</p><p class="byline"><span>가상의 시험 문서다.</span></p></header>
 ${figs ? parts.map((p) => p.sec).join('\n') : ''}${extraSection}
-<section class="slide" data-role="sources"><h2>출처</h2></section>
+<section class="chapter sources" id="sources"><h2>출처</h2><p>가상의 시험 문서다.</p></section>
 <script data-charts>
 window.charts = {
 ${(figs ? parts.map((p) => p.b) : []).concat(extraBuilder ? [extraBuilder] : []).join(',\n')}
 };
 </script>`;
-  return readFileSync(join(REPO, 'assets/deck-shell.html'), 'utf8').replaceAll('{{TITLE}}', TITLE)
-    .replaceAll('{{SUMMARY}}', '시험').replaceAll('{{SLUG}}', SLUG).replace('{{SLIDES}}', () => slides);
+  return readFileSync(join(REPO, 'assets/article-shell.html'), 'utf8').replaceAll('{{TITLE}}', TITLE).replaceAll('{{DATE_KO}}', '2026년 12월 10일')
+    .replaceAll('{{SUMMARY}}', '시험').replaceAll('{{SLUG}}', SLUG).replace('{{BODY}}', () => body);
 }
 
 const charts = (file, ...a) => spawnSync(process.execPath, [join(REPO, 'scripts/charts.mjs'), file, ...a], { encoding: 'utf8' });
@@ -57,13 +57,13 @@ test('charts.mjs 는 쓰는 플러그인만 manifest 순서로 넣고, 다시 �
     assert.equal(charts(file, '--check').status, 0);
 
     // 흐름 그림을 빼면 sankey 태그가 빠진다
-    writeFileSync(file, once.replace(/<section class="slide" data-role="mechanism"[\s\S]*?<\/section>/, '').replace(/  'c-flow'[\s\S]*?\n  \}\n/, '').replace(/,\n\n\};/, '\n};'));
+    writeFileSync(file, once.replace(/<section class="chapter">\s*<h2>요청 흐름<\/h2>[\s\S]*?<\/section>/, '').replace(/  'c-flow'[\s\S]*?\n  \}\n/, '').replace(/,\n\n\};/, '\n};'));
     assert.equal(charts(file, '--check').status, 1);
     assert.equal(charts(file).status, 0);
     assert.deepEqual(tagsOf(readFileSync(file, 'utf8')), ['chart', 'datalabels', 'annotation'].map((id) => `${id}@${ver[id]}`));
 
     // 그림이 하나도 없으면 태그를 모두 지운다
-    writeFileSync(file, readFileSync(file, 'utf8').replace(/<figure class="chart"[\s\S]*?<\/figure>/g, ''));
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/<figure class="graphic chart"[\s\S]*?<\/figure>/g, ''));
     assert.equal(charts(file).status, 0);
     assert.deepEqual(tagsOf(readFileSync(file, 'utf8')), []);
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -85,13 +85,13 @@ test('charts.mjs 의 판별표: builder 글의 키와 type 이 플러그인을 �
   };
   try {
     for (const [id, cfg] of Object.entries(cases)) {
-      const fig = `<section class="slide"><figure class="chart" id="c-x" aria-label="시험"><table class="plot-data"><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table><figcaption>시험</figcaption></figure></section>`;
+      const fig = `<section class="chapter"><h2>시험</h2><p class="opening">시험이다.</p><figure class="graphic chart" id="c-x" aria-label="시험"><p class="g-title">시험</p><table class="plot-data"><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table><figcaption>시험</figcaption><p class="g-src"><b>자료</b> 시험</p></figure></section>`;
       writeFileSync(file, chartDoc({ figs: false, extraSection: fig, extraBuilder: `  'c-x': function () { return ${cfg}; }` }));
       assert.equal(charts(file).status, 0, id);
       assert.deepEqual(tagsOf(readFileSync(file, 'utf8')), ['chart', id].map((x) => `${x}@${ver[x]}`), id);
     }
     for (const [id, cfg] of Object.entries(loose)) {
-      const fig = `<section class="slide"><figure class="chart" id="c-x" aria-label="시험"><table class="plot-data"><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table><figcaption>시험</figcaption></figure></section>`;
+      const fig = `<section class="chapter"><h2>시험</h2><p class="opening">시험이다.</p><figure class="graphic chart" id="c-x" aria-label="시험"><p class="g-title">시험</p><table class="plot-data"><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table><figcaption>시험</figcaption><p class="g-src"><b>자료</b> 시험</p></figure></section>`;
       writeFileSync(file, chartDoc({ figs: false, extraSection: fig, extraBuilder: `  'c-x': function () { return ${cfg}; }` }));
       assert.equal(charts(file).status, 0, id);
       assert.deepEqual(tagsOf(readFileSync(file, 'utf8')), ['chart', id].map((x) => `${x}@${ver[x]}`), `줄여 쓴 ${id}`);
@@ -123,8 +123,9 @@ function gateRoot() {
   mkdirSync(join(root, 'scripts/lib'));
   copyFileSync(join(REPO, 'scripts/lib/chart-needs.mjs'), join(root, 'scripts/lib/chart-needs.mjs'));
   copyFileSync(join(REPO, 'scripts/lib/gate-log.mjs'), join(root, 'scripts/lib/gate-log.mjs'));
+  copyFileSync(join(REPO, 'scripts/lib/doc-format.mjs'), join(root, 'scripts/lib/doc-format.mjs'));
   cpSync(join(REPO, 'assets/vendor'), join(root, 'assets/vendor'), { recursive: true });
-  writeFileSync(join(root, 'research', SLUG, 'meta.json'), JSON.stringify({ title: TITLE, date: '2026-12-08', seq: 1, summary: '시험', purpose: 'report' }));
+  writeFileSync(join(root, 'research', SLUG, 'meta.json'), JSON.stringify({ title: TITLE, date: '2026-12-10', seq: 1, summary: '시험', purpose: 'report' }));
   const write = (html) => writeFileSync(join(root, 'research', SLUG, 'index.html'), html);
   const run = () => spawnSync(process.execPath, [join(root, 'scripts/check-doc.mjs'), `research/${SLUG}`], { encoding: 'utf8', cwd: root });
   return { root, write, run };
@@ -147,8 +148,8 @@ test('check-doc 은 바른 차트 문서를 통과시키고 chart-form 위반을
     let r = g.run();
     assert.equal(r.status, 0, r.stdout + r.stderr);
     const bad = {
-      'id 없음': good.replace('<figure class="chart" id="c-flow"', '<figure class="chart"'),
-      'aria-label 없음': good.replace(/(<figure class="chart" id="c-cost") aria-label="[^"]*"/, '$1'),
+      'id 없음': good.replace('<figure class="graphic chart" id="c-flow"', '<figure class="graphic chart"'),
+      'aria-label 없음': good.replace(/(<figure class="graphic chart" id="c-cost") aria-label="[^"]*"/, '$1'),
       '행 하나': good.replace(/<tr><td>요청<\/td><td>원본 서버[\s\S]*?(<\/tbody>)/, '$1'),
       '표 없음': good.replace(/<table class="plot-data">\s*<thead><tr><th>출발[\s\S]*?<\/table>/, ''),
       'figcaption 없음': good.replace(/<figcaption>가상의 예다\. 띠의[\s\S]*?<\/figcaption>/, ''),
@@ -160,7 +161,7 @@ test('check-doc 은 바른 차트 문서를 통과시키고 chart-form 위반을
       '쓰지 않는 태그': good.replace('<script data-charts>', `<script data-vendor="zoom@${ver.zoom}" src="../../assets/vendor/zoom-${ver.zoom}.min.js"></script>\n<script data-charts>`),
       'window.charts 없음': good.replace('window.charts = {', 'var charts = {'),
       '옛 셸': good.replace('function drawCharts()', 'function drawOld()'),
-      'figure 없는 builder 블록': good.replace(/<figure class="chart"[\s\S]*?<\/figure>/g, ''),
+      'figure 없는 builder 블록': good.replace(/<figure class="graphic chart"[\s\S]*?<\/figure>/g, ''),
     };
     for (const [name, html] of Object.entries(bad)) {
       assert.notEqual(html, good, `${name}: 바꾼 것이 없다`);
@@ -233,7 +234,7 @@ test('글을 읽는 도구는 builder 와 라이브러리 태그를 글로 세�
     assert.match(text, /요청 100건이 가는 길/);
     assert.doesNotMatch(text, /흥미롭게도|window\.charts|data-vendor/);
     // restamp 는 셸 스크립트만 갈아 끼우고 차트 태그와 builder 는 그대로 둔다
-    writeFileSync(join(dir, 'index.html'), html.replace(/<script>\n\/\* board 셸 스크립트/, '<script>\n/* 옛 셸 */ /* board 셸 스크립트'));
+    writeFileSync(join(dir, 'index.html'), html.replace(/<script>\n\/\* article 셸 스크립트/, '<script>\n/* 옛 셸 */ /* article 셸 스크립트'));
     const rs = spawnSync(process.execPath, [join(REPO, 'scripts/restamp-shell.mjs'), dir], { encoding: 'utf8' });
     assert.equal(rs.status, 0, rs.stdout + rs.stderr);
     assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), html);

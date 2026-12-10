@@ -6,6 +6,7 @@
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { docFormat } from './lib/doc-format.mjs';
 
 const HELP = `사용법: node scripts/doc-text.mjs research/<slug> [옵션]
 
@@ -19,7 +20,10 @@ const HELP = `사용법: node scripts/doc-text.mjs research/<slug> [옵션]
 
 board 문서(<html data-format="board">)에서는 상자 제목 뒤에서 줄을 바꾸고, 화살표를
 [화살표: A → B (이름)] 로, 반응 상자를 [외부 반응 → 대상 상자] 와 누가·원문 대조(판정) 줄로 쓴다.
-그림 표(table.plot-data)는 다른 표처럼 행 단위다. --scan 은 [data-role] 과 .lead 를 쓴다.`;
+그림 표(table.plot-data)는 다른 표처럼 행 단위다. --scan 은 [data-role] 과 .lead 를 쓴다.
+
+article 문서(<html data-format="article">)는 첫 화면(header.lede)이 장 1, section.chapter 가 그 뒤 장이다. 판은
+board 문서처럼 풀어 쓴다. --scan 은 첫 화면 전부(차례 빼고)와 장마다 h2 와 p.opening 을 쓴다.`;
 
 const args = process.argv.slice(2);
 if (args.some((a) => a === '--help' || a === '-h') || !args.length) { console.log(HELP); process.exit(args.length ? 0 : 1); }
@@ -48,7 +52,9 @@ const part = (s, cls) => {
 };
 
 const html = readFileSync(file, 'utf8');
-const board = /<html\b[^>]*\sdata-format=["']board["']/i.test(html);
+const article = docFormat(html) === 'article';
+// 판을 글로 옮기는 규칙은 board 와 article 이 같다(같은 판 엔진)
+const board = article || docFormat(html) === 'board';
 let body = html.slice(html.indexOf('<body')).replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
 
 // board 문서: 판은 화면에서 위치로 읽히는 것을 글로 옮겨야 한다. 상자 제목은 줄을 바꾸고,
@@ -99,11 +105,16 @@ if (board) {
     .replace(/<span class="g">([\s\S]*?)<\/span>/g, '[$1] ')
     .replace(/<\/a>(\s*<span class="f">)/g, '</a> · $1');
 }
-const sections = body.split(/(?=<section\s+class="slide)/).slice(1).map((s) => s.split('</section>')[0]);
+// 정보 줄은 칸 사이를 가운뎃점으로 읽는다
+if (article) body = body.replace(/<p class="byline">[\s\S]*?<\/p>/, (m) => m.replace(/<\/span>\s*(?=<(?:span|a)\b)/g, '</span> · '));
+const sections = article
+  ? body.split(/(?=<header\b[^>]*class="lede|<section\s+class="chapter)/).slice(1).map((s) => s.split(/<\/section>|<\/header>/)[0])
+  : body.split(/(?=<section\s+class="slide)/).slice(1).map((s) => s.split('</section>')[0]);
 const text = sections.map((s, i) => {
   const h2 = /<h2[^>]*>([\s\S]*?)<\/h2>/.exec(s);
-  const title = h2 ? clean(h2[1]) : i === 0 ? '표지' : '';
+  const title = h2 ? clean(h2[1]) : i === 0 ? (article ? '첫 화면' : '표지') : '';
   const head = `===== 장 ${i + 1}: ${title} =====`;
+  if (scan && article) return i === 0 ? `${head}\n${clean(s.replace(/<details\b[^>]*class="contents"[\s\S]*?<\/details>/, ''))}` : `${head}\n${part(s, 'opening')}`;
   if (scan && board && i >= 1) return `${head}\n[${(/data-role="([^"]*)"/.exec(s) || [])[1] || ''}] ${part(s, 'lead')}`;
   return scan && i >= 2 ? `${head}\n[${part(s, 'eyebrow')}] ${part(s, 'key')}` : `${head}\n${clean(s)}`;
 }).join('\n\n');

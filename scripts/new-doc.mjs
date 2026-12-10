@@ -11,10 +11,9 @@
 // 손으로 옮기면 research/ 와 .research/ 가 어긋나 근거를 찾을 수 없게 된다.
 // rename 이 둘을 함께 옮기고 문서 안의 slug 도 같이 고친다.
 //
-// 셸을 assets/deck-shell.html 로 떼어둔 이유: 세 문서의 CSS 블록 md5 가 완전히
-// 같고(142d819f, 17,909바이트) JS 도 같다. 이미 복붙 자산이었다. 파일 하나로
-// 모으면 복붙 과정에서 생기는 사고가 없어진다. LLM-Wiki 문서에 덱 스크립트가
-// 두 번 들어간 채 커밋 5개를 지나온 적이 있다.
+// 셸을 assets/ 의 파일 하나로 떼어둔 이유: 문서마다 CSS 와 JS 를 복붙하면 사고가 난다. LLM-Wiki 문서에
+// 덱 스크립트가 두 번 들어간 채 커밋 5개를 지나온 적이 있다. 새 문서는 assets/article-shell.html 을 쓴다.
+// assets/deck-shell.html 은 board 문서(2026-10-26 ~ article 이전)를 다시 찍을 때만 쓴다(restamp-shell.mjs).
 
 import { spawnSync } from 'node:child_process';
 import { readFile, writeFile, mkdir, rename as fsRename, readdir } from 'node:fs/promises';
@@ -35,12 +34,8 @@ const ROOT = findRoot(dirname(fileURLToPath(import.meta.url)));
 
 // ---- 장 구성 ----
 //
-// 출발용 골격이다. 장은 두 축으로 정해진다. corpus (paper|oss) 는 setup·result·critique 의
-// 힌트를, purpose (comparison|explainer|walkthrough) 는 가운데 장을 정한다. 도입 판단은
-// comparison 에만 있다. 다른 종류에도 넣으면 아무도 묻지 않은 질문에 답하는 장이 생긴다.
-// 셸은 board 셸이다(<html data-format="board">). 장마다 data-role 이 붙고, check-doc.mjs 는 그중
-// cover/critique/sources 만 요구한다. 나머지 장은 합치거나 빼거나 더한다. 장은 20개 안쪽이다.
-// 옛 셸의 tl-dr 장은 없다. 표지의 흐름 판이 그 자리를 맡는다.
+// 출발용 골격이다. 장 이름과 수는 소유자 요청의 항목(run.json asks)과 notes/plan.md 가 정한다.
+// corpus (paper|oss|web) 는 한계 장의 힌트만 정한다. 장은 20개 안쪽이다.
 
 const CORPORA = ['paper', 'oss', 'web'];
 // 2026-11-08 부터 새 문서는 종류가 없다. 소유자 요청에서 나온 항목(run.json 의 asks)이 장을 정한다.
@@ -73,163 +68,67 @@ const H = {
   },
 };
 
-const MIDDLE = {
-  comparison: (h) => [
-    ['compare', '대안과의 비교', h.compare],
-    ['cost', '유지 비용', '도입 뒤에도 계속 드는 운영, 의존성, 되돌리기 비용'],
-    ['adopt', '도입 판단', 'adopt / trial / assess / hold 와 그 근거'],
-  ],
-  explainer: (h) => [
-    ['mechanism', '원리', '독자가 원 자료에 없는 사례의 동작을 예측할 수 있을 만큼'],
-    ['case', '사례 하나', h.case],
-  ],
-  walkthrough: (h) => [
-    ['map', '구조', h.map],
-    ['trace', '경로 추적', h.trace],
-    ['change', '바꿀 자리', '확장하거나 고치면 어디가 닿는가'],
-  ],
-};
-
-function chaptersFor(corpus, purpose) {
+function chaptersFor(corpus) {
   const h = H[corpus];
-  if (purpose === 'report') {
-    return [
-      ['cover', '표지', null],
-      ['body', 'TODO 장 이름', '요청 항목 하나를 덮는 장. notes/plan.md 의 장 구성대로 늘리고 이름을 바꾼다'],
-      ['critique', '한계', h.critique],
-      ['sources', '출처', null],
-    ];
-  }
   return [
-    ['cover', '표지', null],
-    ['problem', '문제 정의', h.problem],
-    ...MIDDLE[purpose](h),
-    ['result', '결과', h.result],
-    ['critique', '해석의 한계', h.critique],
-    ['setup', '읽은 범위', h.setup],
-    ['sources', '출처', null],
+    ['body', '요청 항목 하나를 덮는 장. notes/plan.md 의 장 구성대로 늘리고, 끌고 가는 예제의 걸음 순서로 놓는다'],
+    ['limits', h.critique],
   ];
 }
 
-const pad2 = (n) => String(n).padStart(2, '0');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const dateKo = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${y}년 ${m}월 ${dd}일`; };
+const KIND = { paper: '논문 분석', oss: '오픈소스 분석', web: '웹 글 정리' };
 
-// ---- board 장 골격 ----
-// 장은 h2(주장 한 문장) → p.lead(두 문장 이하) → 판이나 그림 → ul.notes → details.orig 다.
-// 판은 작성자가 줄(data-lane)과 칸(data-col)만 쓰고 셸이 그린다. TODO 판은 모양을 보이는 자리표시라
-// 장의 주장에 맞는 모양으로 바꾼다 (견본: .agents/skills/research-doc/references/specimens/).
-// 상자 id 는 문서 안에서 하나여야 하므로 장 번호를 앞에 붙인다.
-const card = (id, col, tone = '') =>
-  `    <div class="card${tone ? ' ' + tone : ''}" id="${id}" data-col="${col}"><b>TODO 이름</b><p>TODO 한두 줄</p><p class="ev">TODO 원문 위치</p></div>`;
-
-function bodyFor(role, n) {
-  const c = `c${n}`;
-  if (role === 'body') {
-    return [
-      '  <div class="explanation"><p>TODO 이 장이 설명하는 것. 이유와 연결은 문장으로 쓴다</p></div>',
-      '  <figure class="diagram">',
-      '    <svg viewBox="0 0 720 260" role="img" aria-label="TODO 이 그림이 보여 주는 구조를 한 문장으로"></svg>',
-      '    <figcaption>TODO 무엇을 그렸고 어디서 왔는가. 원문 그림이면 그대로 싣고(.plate) 출처를 적는다</figcaption>',
-      '  </figure>',
-    ];
-  }
-  if (role === 'result') {
-    return [
-      '  <figure class="plot">',
-      '    <p class="fig-title">TODO 그림이 보여 주는 것</p>',
-      '    <table class="plot-data" data-series="0" data-x="1" data-y="2">',
-      '      <thead><tr><th>계열</th><th>TODO x</th><th>TODO y</th></tr></thead>',
-      '      <tbody><tr><td>TODO</td><td>TODO</td><td>TODO</td></tr><tr><td>TODO</td><td>TODO</td><td>TODO</td></tr></tbody>',
-      '    </table>',
-      '    <figcaption>TODO 원문의 어느 그림·표에서 왔는가, 근삿값이면 그 사실</figcaption>',
-      '  </figure>',
-    ];
-  }
-  if (role === 'trace') return ['  <pre>TODO 사례 하나가 지나는 경로. 원문 위치(§)를 줄마다 둔다</pre>'];
-  if (role === 'critique') return ['  <ul class="points"><li><b>TODO 한계의 이름</b>TODO 무엇을 모르는가, 그래서 독자가 무엇을 하는가</li></ul>'];
-  if (role === 'setup') {
-    return [
-      '  <div class="board dense" data-cols="읽음|열지 않음" aria-label="읽은 자료와 열지 않은 자료">',
-      '    <div class="card" data-col="읽음"><b>TODO 읽은 것</b></div>',
-      '    <div class="card t-quiet" data-col="열지 않음"><b>TODO 열지 않은 것</b><p class="ev">TODO 그래서 얕아진 장</p></div>',
-      '  </div>',
-    ];
-  }
-  return [
-    '  <div class="board" data-cols="TODO 칸 이름|TODO 칸 이름" aria-label="TODO 이 판이 보여 주는 것을 한 문장으로">',
-    card(`${c}-a`, 1), card(`${c}-b`, 2, 't-key'),
-    `    <span class="edge" data-from="${c}-a" data-to="${c}-b"></span>`,
-    '  </div>',
-  ];
-}
-
-function buildReportCover(chapters, { title }) {
-  return [
-    '  <!-- 01 · cover. 메시지와 전체 그림 하나. 그림은 주제의 구조를 보여 준다(장 목차를 상자로 옮기지 않는다) -->',
-    '  <section class="slide" data-role="cover" data-label="표지">',
-    `  <h1>${esc(title)}</h1>`,
-    '  <p class="answer">TODO 이 리서치가 찾은 것부터, 주제를 처음 보는 독자도 무엇인지 알 수 있게. 이어서 소유자에게 갖는 의미 (공백 뺀 280자 이하)</p>',
-    '  <p class="src">TODO 누가 낸 어떤 자료인가 (조직과 팀, 또는 저자와 역할)와 고정한 판</p>',
-    '  <figure class="diagram">',
-    '    <svg viewBox="0 0 720 300" role="img" aria-label="TODO 메시지를 실어 나르는 그림을 한 문장으로. 그릴 구조가 없으면 figure 를 지운다"></svg>',
-    '    <figcaption>TODO 그림이 보여 주는 것과 출처</figcaption>',
+// ---- article 골격 ----
+// 첫 화면은 제목 → 답 문단 → 정보 줄 → 차례(셸이 장에서 채운다)다. 장은 짧은 이름(h2) → 주장 첫 문장(p.opening)
+// → 설명 문단과 그림이다. 그림과 표는 figure.graphic 안에 한 줄 제목(.g-title)과 자료 줄(.g-src)을 갖는다.
+// 원자료의 전문은 부록 장으로 보낸다. 견본: .agents/skills/research-doc/references/specimens/.
+function buildBody(chapters, { title, corpus, date }) {
+  const graphic = [
+    '  <figure class="graphic">',
+    '    <p class="g-title">TODO 그림이 보여 주는 것 한 줄</p>',
+    '    <div class="g-body">',
+    '      <svg viewBox="0 0 640 300" role="img" aria-label="TODO 이 그림이 보여 주는 구조를 한 문장으로"></svg>',
+    '    </div>',
+    '    <figcaption>TODO 무엇을 볼지. 원문 그림이면 .g-body 에 그대로 싣는다(.plate)</figcaption>',
+    '    <p class="g-src"><b>자료</b> TODO 어디서 온 그림인가. 원문 그림의 이름, 또는 직접 그렸다는 사실</p>',
     '  </figure>',
-    '  <div class="toc">',
-    '    <p class="toc-h">장</p>',
-    '    <ul>',
-    ...chapters.slice(1).map(([, label], k) =>
-      `      <li><span class="g"></span><a href="#p${k + 2}">${k + 2} · ${esc(label)}</a><span class="f">TODO 이 장에서 얻는 것 한 줄</span></li>`),
-    '    </ul>',
-    '  </div>',
-    '  </section>',
-  ].join('\n');
-}
-
-function buildSlides(chapters, { title, purpose }) {
-  const flow = chapters.map((ch, i) => [ch, i + 1]).filter(([[role]]) => !['cover', 'critique', 'setup', 'sources'].includes(role)).slice(0, 3);
-  const cover = purpose === 'report' ? buildReportCover(chapters, { title }) : [
-    '  <!-- 01 · cover. 흐름 판의 칸은 논증의 단계다. 이름과 수는 논증이 정하고, 장 번호 칩은 셸이 href 에서 만든다 -->',
-    '  <section class="slide" data-role="cover" data-label="표지">',
+  ];
+  const lede = [
+    '<header class="lede">',
     `  <h1>${esc(title)}</h1>`,
-    '  <p class="answer">TODO 질문에 대한 답. 무엇인지, 핵심 하나, 가장 중요한 차이 하나 (공백 뺀 280자 이하)</p>',
-    '  <p class="src">TODO 누가 낸 어떤 자료인가 (조직과 팀, 또는 저자와 역할)와 고정한 판</p>',
-    `  <div class="board flow" data-cols="${flow.map((_, k) => `TODO 단계 ${k + 1}`).join('|')}" aria-label="TODO 이 문서의 논증을 한 문장으로">`,
-    ...flow.map(([[, label], n], k) =>
-      `    <a class="card" id="f-${k + 1}" href="#p${n}" data-col="${k + 1}"><b>TODO ${esc(label)} 장의 주장</b><p>TODO 그 장의 숫자와 대상 하나</p></a>`),
-    ...flow.slice(1).map((_, k) => `    <span class="edge" data-from="f-${k + 1}" data-to="f-${k + 2}"></span>`),
-    '  </div>',
-    '  <div class="toc">',
-    '    <p class="toc-h">논증 밖에서 더 보는 장</p>',
-    '    <ul>',
-    ...chapters.slice(1).map(([, label], k) =>
-      `      <li><span class="g"></span><a href="#p${k + 2}">${k + 2} · ${esc(label)}</a><span class="f">TODO 사실 하나. 흐름 판에 있는 장은 지운다</span></li>`),
-    '    </ul>',
-    '  </div>',
-    '  </section>',
+    '  <p class="standfirst">TODO 질문에 대한 답. 이 리서치가 찾은 것부터, 주제를 처음 보는 독자도 무엇인지 알 수 있게 (공백 뺀 280자 이하)</p>',
+    `  <p class="byline"><span><b>${dateKo(date)}</b></span><span>${KIND[corpus]}</span><span>TODO 누가 낸 어떤 자료인가와 고정한 판</span><a href="#sources">출처 목록</a></p>`,
+    '  <details class="contents"><summary>이 글의 차례 <span class="count"></span></summary></details>',
+    '</header>',
   ].join('\n');
-  const rest = chapters.slice(1).map(([role, label, hint], k) => {
-    const n = k + 2;
-    if (role === 'sources') {
-      return [
-        `  <!-- ${pad2(n)} · sources -->`,
-        `  <section class="slide" data-role="sources" data-label="${esc(label)}">`,
-        `  <h2>${esc(label)}</h2>`,
-        '  <ul class="sources"><li><a href="TODO">TODO id · 제목</a> <span class="t">TODO 누가, 언제, 고정한 판</span></li></ul>',
-        '  </section>',
-      ].join('\n');
-    }
-    return [
-      `  <!-- ${pad2(n)} · ${role}${hint ? `: ${hint}` : ''} -->`,
-      `  <section class="slide" data-role="${role}" data-label="${esc(label)}">`,
-      '  <h2>TODO 주장을 한 문장으로</h2>',
-      ...(role === 'body' ? [] : ['  <p class="lead">TODO 두 문장 이하</p>']),
-      ...bodyFor(role, n),
-      ...(role === 'result' || role === 'body' ? [] : ['  <ul class="notes"><li>TODO 판의 출처. 원문에 없는 그림이면 그 사실</li></ul>']),
-      '  <details class="orig"><summary>원문</summary><p>TODO 원문 인용(<span class="q">“…”</span>)과 위치</p></details>',
-      '  </section>',
-    ].join('\n');
-  });
-  return [cover, ...rest].join('\n\n');
+  const chs = chapters.map(([role, hint]) => [
+    `<!-- ${hint} -->`,
+    `<section class="chapter">`,
+    `  <h2>TODO 짧은 이름</h2>`,
+    '  <p class="opening">TODO 주장 한 문장</p>',
+    `  <p>TODO ${role === 'limits' ? '한계를 한 번에. 독자가 할 수 있는 것과 함께' : '설명. 독자가 모르는 것은 처음 쓰는 문장에서 푼다'}</p>`,
+    ...(role === 'body' ? graphic : []),
+    '  <details class="orig"><summary>원문</summary><p>TODO 원문 인용(<span class="q">“…”</span>)과 위치</p></details>',
+    '</section>',
+  ].join('\n'));
+  const appendix = [
+    '<!-- 실행 출력, 로그, diff, 스펙 전문처럼 본문에는 뜻 한 문장만 둔 원자료. 없으면 장을 지운다 -->',
+    '<section class="chapter appendix" id="appendix">',
+    '  <h2>부록</h2>',
+    '  <p class="opening">TODO 본문에서 뜻만 말한 원자료의 전문을 여기 둔다</p>',
+    '  <details><summary>TODO 무엇인가 (몇 줄)</summary><pre>TODO</pre></details>',
+    '</section>',
+  ].join('\n');
+  const sources = [
+    '<section class="chapter sources" id="sources">',
+    '  <h2>출처</h2>',
+    '  <p>TODO 읽은 것과 열지 않은 것</p>',
+    '  <ul class="src-list"><li><a href="TODO">TODO id · 제목</a><span class="t">TODO 누가, 언제, 고정한 판</span></li></ul>',
+    '</section>',
+  ].join('\n');
+  return [lede, ...chs, appendix, sources].join('\n\n');
 }
 
 // ---- create ----
@@ -295,14 +194,15 @@ async function create(slug, corpus, purpose, opts) {
 
   const title = opts.title || `TODO 제목 (${slug})`;
   const summary = opts.summary || 'TODO 목록에 표시될 한 줄 설명';
-  const chapters = chaptersFor(corpus, purpose);
+  const chapters = chaptersFor(corpus);
 
-  const shell = await readFile(join(ROOT, 'assets', 'deck-shell.html'), 'utf8');
+  const shell = await readFile(join(ROOT, 'assets', 'article-shell.html'), 'utf8');
   const html = shell
     .replace(/\{\{TITLE\}\}/g, esc(title))
     .replace(/\{\{SUMMARY\}\}/g, esc(summary))
     .replace(/\{\{SLUG\}\}/g, slug)
-    .replace('{{SLIDES}}', buildSlides(chapters, { title, purpose }));
+    .replace(/\{\{DATE_KO\}\}/g, dateKo(date))
+    .replace('{{BODY}}', () => buildBody(chapters, { title, corpus, date }));
 
   await mkdir(docDir, { recursive: true });
   await writeFile(join(docDir, 'index.html'), html);
@@ -342,10 +242,8 @@ async function create(slug, corpus, purpose, opts) {
 
   console.log(`research/${slug}/          index.html, meta.json (seq ${seq})`);
   console.log(`.research/${slug}/         sources.jsonl, evidence.jsonl, claims.jsonl, notes/`);
-  console.log(`\n출발용 ${chapters.length}장 (${corpus}, ${purpose}), board 셸. 장마다 data-role 이 있고 TODO 판은 장의 주장에 맞는 모양으로 바꾼다.`);
-  console.log('견본: .agents/skills/research-doc/references/specimens/. 장은 합치거나 빼서 20개 안쪽으로 두고, 표지의 흐름 판과 목록을 장에 맞춘다.');
-  if (chapters.some((c) => c[0] === 'setup')) console.log(`읽은 범위는 조사를 마친 뒤 ${chapters.findIndex((c) => c[0] === 'setup') + 1}장에 직접 적는다.`);
-  else console.log('읽은 범위와 열지 않은 것은 출처 장에 짧게 적는다.');
+  console.log(`\n출발용 골격 (${corpus}), article 셸. 첫 화면, 장 ${chapters.length}개, 부록, 출처. 장 이름과 수는 notes/plan.md 가 정한다.`);
+  console.log('견본: .agents/skills/research-doc/references/specimens/. 그림과 표는 figure.graphic 안에 제목 줄(.g-title)과 자료 줄(.g-src)을 둔다.');
 }
 
 // ---- rename ----
@@ -416,13 +314,13 @@ if (!argv.length || argv.includes('--help') || argv.includes('-h')) {
   console.log('문서 종류는 고르지 않는다. 소유자 요청에서 나온 항목(run.json 의 asks)과 notes/plan.md 의 장 구성이 장을 정한다.');
   console.log('meta.json 의 purpose 는 report 다. 옛 종류(comparison|explainer|walkthrough)는 2026-11-08 전 문서에만 남는다.\n');
   console.log('만드는 것:');
-  console.log('  research/<slug>/     index.html (board 셸의 출발용 골격), meta.json');
+  console.log('  research/<slug>/     index.html (article 셸의 출발용 골격), meta.json');
   console.log('  .research/<slug>/    sources.jsonl, evidence.jsonl, claims.jsonl, notes/\n');
-  console.log('골격은 board 셸이다(<html data-format="board">, assets/deck-shell.html).');
-  console.log('  표지        h1, p.answer(메시지), p.src(누구의 자료인가), figure.diagram(주제의 전체 그림), 장 목록(.toc)');
-  console.log('  장          h2(이 장이 설명하는 것), 본문(.explanation 문단, figure.diagram 의 SVG, 표, 원문 그림 .plate, 필요할 때 .board)');
-  console.log('  data-role   cover, sources 는 check-doc 이 요구한다. 한계(critique)는 있으면 한 곳에 둔다');
-  console.log('  도식의 모양은 .agents/skills/research-doc/references/visual.md 와 specimens/ 를 따른다\n');
+  console.log('골격은 article 셸이다(<html data-format="article">, assets/article-shell.html, 값은 DESIGN.md).');
+  console.log('  첫 화면    h1, p.standfirst(답), p.byline(날짜·종류·자료·출처 링크), details.contents(셸이 장에서 채운다)');
+  console.log('  장        section.chapter: h2(짧은 이름), p.opening(주장 한 문장), 설명 문단, figure.graphic(.g-title, 그림이나 표, .g-src)');
+  console.log('  부록·출처  section.chapter.appendix(원자료 전문), section.chapter.sources(#sources)');
+  console.log('  그림의 모양은 .agents/skills/research-doc/references/visual.md 와 specimens/ 를 따른다\n');
   console.log('두 트리는 항상 같은 이름을 쓴다. 이름을 바꿀 때는 rename 을 쓸 것.');
   console.log('직접 옮기면 두 트리가 어긋나 문서와 근거를 이어붙일 수 없다.');
   process.exit(0);

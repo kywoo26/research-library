@@ -1,11 +1,12 @@
 <!-- 차트 견본: 가상의 두 모델, 형식만 참고. 계열 둘을 log 축에 그리고 기준선 하나에 이름을 단다. 값은 표에 먼저 쓰고 builder 는 표에서만 읽는다.
      그림 앞 문장이 무엇을 볼지 말하고, 뒤 문장이 그래서 무엇인지 말한다.
      script[data-charts] 는 문서에 하나다. 그림이 둘이면 window.charts 에 키를 더한다. 쓴 뒤 node scripts/charts.mjs research/<slug> -->
-<section class="slide" data-role="result" data-label="비용과 점수">
-  <h2>Alpha 는 Beta 의 가장 비싼 설정보다 싸게 더 높은 점수를 낸다</h2>
-  <p class="lead">두 모델을 같은 과제에 세 설정으로 돌린 결과다. 점선은 Beta 가 가장 비싼 설정에서 낸 점수다.</p>
-  <figure class="chart" id="c-cost" aria-label="두 가상 모델의 실행 비용과 점수. Alpha 는 medium 부터 Beta max 의 점수 52% 를 넘고, 그때 비용은 Beta max 의 3분의 1 아래다.">
-    <p class="fig-title">실행 한 번의 비용과 점수</p>
+<section class="chapter">
+  <h2>비용과 점수</h2>
+  <p class="opening">Alpha 는 Beta 의 가장 비싼 설정보다 싸게 더 높은 점수를 낸다.</p>
+  <p>두 모델을 같은 과제에 세 설정으로 돌린 결과다. 점선은 Beta 가 가장 비싼 설정에서 낸 점수다.</p>
+  <figure class="graphic chart" id="c-cost" aria-label="두 가상 모델의 실행 비용과 점수. Alpha 는 medium 부터 Beta max 의 점수 52% 를 넘고, 그때 비용은 Beta max 의 3분의 1 아래다.">
+    <p class="g-title">실행 한 번의 비용과 점수</p>
     <table class="plot-data">
       <thead><tr><th>모델</th><th>설정</th><th>비용</th><th>점수</th></tr></thead>
       <tbody>
@@ -18,8 +19,9 @@
       </tbody>
     </table>
     <figcaption>가상의 예다. 가로축은 log 다. 점은 왼쪽부터 low, medium, max 이고, Alpha 의 점에는 점수를 적었다.</figcaption>
+    <p class="g-src"><b>자료</b> 형식 견본을 위한 가상의 값</p>
   </figure>
-  <p class="so">Alpha 는 medium 으로만 돌려도 Beta max 보다 점수가 높고 비용은 3분의 1 아래다. 이 과제라면 Beta 의 설정을 올릴 이유가 없다.</p>
+  <p>Alpha 는 medium 으로만 돌려도 Beta max 보다 점수가 높고 비용은 3분의 1 아래다. 이 과제라면 Beta 의 설정을 올릴 이유가 없다.</p>
 </section>
 <script data-charts>
 window.charts = {
