@@ -1,0 +1,171 @@
+{
+ "request": "https://www.anthropic.com/research/migrating-api-to-rust 이거 리서치 맡겨. 의뢰서는 아래로 이미 정했으니 다시 묻지 말고 바로 넘겨.\n\n의뢰서\n1. 알고 싶은 것\n   ① AI 에이전트에게 큰 코드 이전을 맡길 때 검증 고리를 어떻게 짜는가. 정답지와 대조하는 방식, 차이를 묶는 방식, 사람이 고친 내용을 규칙으로 남기는 방식.\n   ② 언어를 옮길지, 어떻게 옮길지 판단하기. 부분 이전과 전체 재작성 중 무엇을 고르는지, 성능 수치를 어디까지 믿을 수 있는지.\n2. 용도: 읽고 내 작업에 직접 가져다 쓴다.\n3. 읽는 쪽: 에이전트로 직접 개발하는 사람. 결과보다 \"나라면 어떻게 하나\"를 찾는다.\n4. 이미 아는 것과 모르는 것: Claude Code와 에이전트 작업 방식은 안다. 비교 테스트(shadow/diff)와 Rust 내부 사정은 짧게 짚어 준다.\n5. 꼭 다룰 것\n   - 내 규모에도 통하나: 이 방식은 정답지가 되는 기존 시스템, 실제 트래픽, 에이전트 여러 개를 전제로 한다. 트래픽이 적거나 혼자 하는 작업에서 무엇이 남고 무엇이 빠지는지.\n   - 비슷한 공개 사례: GitHub Scientist, Twitter Diffy, Bun의 Zig→Rust 이전과 견주어 무엇이 같고 무엇이 새로운지.\n   - 수치를 어디까지 믿을지(②번 안에서): CPU 70%는 한 리전 값이고, 비용·인력·코드 규모는 공개되지 않았다.\n6. 빼거나 가볍게: Go나 Python 최적화 같은 다른 언어 대안은 따로 장을 세우지 않는다.\n7. 만족스러운 답: 다 읽은 뒤 \"내 이전 작업에 이 검증 고리 중 무엇을 어떤 순서로 들여올지\", \"언어 교체를 판단할 때 무엇을 볼지\"를 바로 말할 수 있는 상태.\n8. 장 구성, 그림, 분량: 연구자가 판단한다.",
+ "asks": [
+  {
+   "id": "a1",
+   "text": "에이전트에게 큰 코드 이전을 맡길 때의 검증 고리: 기존 시스템을 정답지로 대조하는 법, 차이를 지문으로 묶는 법, 사람의 교정을 규칙·검사로 남기는 법, 그리고 내 작업에 어떤 순서로 들여올지",
+   "chapters": [
+    "테스트 통과와 실제 일치",
+    "정답지와 단계별 비교",
+    "차이를 지문으로 묶기",
+    "세 고리",
+    "들여오는 순서"
+   ]
+  },
+  {
+   "id": "a2",
+   "text": "언어를 옮길지와 어떻게 옮길지의 판단: 부분 이전과 전체 재작성의 선택 근거, 공개된 성능 수치(CPU 70% 등)를 어디까지 믿을 수 있는가",
+   "chapters": [
+    "언어를 바꿀 때 볼 것"
+   ]
+  },
+  {
+   "id": "a3",
+   "text": "내 규모에도 통하나: 기존 시스템·실트래픽·다수 에이전트가 없는 작은 작업이나 혼자 하는 작업에서 무엇이 남고 무엇이 빠지는가",
+   "chapters": [
+    "혼자, 트래픽 없이",
+    "들여오는 순서"
+   ]
+  },
+  {
+   "id": "a4",
+   "text": "GitHub Scientist, Twitter Diffy, Bun 의 Zig→Rust 이전과 견주어 무엇이 같고 무엇이 새로운가",
+   "chapters": [
+    "먼저 있던 사례들",
+    "정답지와 단계별 비교"
+   ]
+  }
+ ],
+ "decided": [
+  "의뢰서가 확정되어 있어 소유자에게 묻지 않았다(요청 원문).",
+  "Twitter 의 Diffy 소개 글(blog.x.com)은 403 이었고 archive.org 도 조회 시각에 내려가 있어 열지 못했다. Diffy 서술은 보관 저장소 README(커밋 고정)에만 기댄다.",
+  "작은 규모의 대안으로 golden master(characterization test) 를 한 출처(Wikipedia 판 고정)로 붙였다. 소유자가 이름을 든 비교 대상은 아니지만, a3 에 '혼자일 때 정답지 대조를 무엇으로 대신하나'의 답이 필요하다.",
+  "Go·Python 최적화 같은 다른 언어 대안은 장을 세우지 않는다(의뢰서 6).",
+  "plan-review 판정 고친 뒤 진행: 언어 판단 기준을 임시 이음 코드로 넓히고 짧은 시험, 묶인 의존성, 옛 코드 정지 여부를 더함. 수치 표에 쓸 수 있는 판단 열과 8~10% 대 70% 비교 불가를 넣음. Scientist ignore 를 교정 행에 반영. 도입 순서를 독립 장으로 세우고 원문의 시간 순서에 기댐. 원문 Figure 2, 7, 8, 15 를 실음.",
+  "원문 그림 6장(Figure 2, 6, 7, 8, 9, 15)은 assets.claude.com 에서 webp 로 받아 data URI 로 실었다. 파일 크기 1MB 제한 안.",
+  "렌즈 A·B 1회차 지적을 고쳤다(notes/lens-reports.txt). Figure 8 이 390px 에서 글자가 작다는 지적은 캡션이 요점을 한국어로 다 옮기고 있어 원문 그림을 그대로 두었다.",
+  "recheck 1회차의 막는 결함(첫 화면이 혼자 할 때 잃는 것을 지움)과 언어 경계 비용의 원인 단정을 고쳤고, recheck 2회차에서 막는 결함은 없었다."
+ ],
+ "needs_owner": [],
+ "commands": [
+  {
+   "cmd": "grep -n -i -E \"lines of|cost|engineers|headcount|region\" notes/web/w1.txt",
+   "result": "비용 수치, 코드 줄 수, 인원 수, 리전 이름이 없음. region 은 Figure 15 캡션의 CPU is one region 한 곳뿐"
+  }
+ ],
+ "commitSubject": "Anthropic Messages API 의 Rust 이전에서 가져올 에이전트 검증 고리 문서를 더한다",
+ "commitBody": "읽는 쪽: 에이전트로 직접 개발하는 사람. Claude Code 는 알고 shadow/diff 비교와 Rust 내부는 짧게만 필요하다.\n메시지: Anthropic 은 Rust 이전에서 코드 생성보다 같음을 재는 장치(정답지 대조, 지문 묶기, 교정을 규칙으로)에 품을 들였고, 이 셋은 혼자 하는 작은 이전에도 들어오며 실트래픽 비교만 녹화 재생으로 바뀐다. CPU 70% 는 한 리전 요청당 값이라 언어 교체 근거로는 약하다.\n장: 테스트 통과와 실제 일치 / 정답지와 단계별 비교 / 차이를 지문으로 묶기 / 세 고리 / 먼저 있던 사례들 / 혼자, 트래픽 없이 / 들여오는 순서 / 언어를 바꿀 때 볼 것 / 출처.\n뺀 것: Go 나 Python 최적화 같은 다른 대안, Rust 언어 세부, 원문의 트래픽 그림과 병합 수 그림.\n\n출처:\n- Anthropic Engineering, Migrating our Messages API to Rust (2026-11-25, 2026-12-10 받은 판)\n- Jarred Sumner, Rewriting Bun in Rust (bun.com, 2026-07-08)\n- Jesse Toth, Scientist: Measure Twice, Cut Once (GitHub 블로그, 2016)\n- github/scientist README @2cd5c16, twitter-archive/diffy README @6212af8\n- Wikipedia Characterization test (판 1374190248)\n- Twitter Diffy 소개 글은 열지 못함",
+ "unfixed": [
+  {
+   "item": "첫 화면은 Scientist·Diffy 와 다른 점을 둘로, 「먼저 있던 사례들」 첫 문장은 셋으로 든다. 셋째(교정을 규칙으로)는 첫 화면 앞 문장에 이미 있다",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "첫 화면 \"핵심 경로를 약 일주일 만에 짰다\" 에 \"첫 판\" 이 빠졌다",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "Figure 8, 2, 9, 15 는 원문 영문 그림이라 390px 에서 그림 속 글자가 작다. 캡션이 요점을 옮긴다",
+   "meaning": false,
+   "impact": "wording"
+  }
+ ],
+ "rendered": true,
+ "unverified": [
+  "Twitter Diffy 소개 글(w5)은 403 과 archive.org 장애로 열지 못해 Diffy 는 README 로만 확인했다",
+  "Figure 15 의 첫 토큰 시간 구간은 alt 문구(9월 7일~21일 무렵)를 따랐고, 그림 속 점은 9월 4일·17일 무렵에 찍혀 있다"
+ ],
+ "shippedAt": "2026-12-10T09:05:25.193Z",
+ "usage": {
+  "tokens": 22966230,
+  "usd": 11.5,
+  "roles": {
+   "researcher": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 228,
+    "cache_write": 324969,
+    "cache_read": 18944411,
+    "output": 117204,
+    "usd": 7.76
+   },
+   "recheck": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 66,
+    "cache_write": 131087,
+    "cache_read": 1550611,
+    "output": 30915,
+    "usd": 1.58
+   },
+   "lens-numbers": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 36,
+    "cache_write": 101095,
+    "cache_read": 1071612,
+    "output": 18270,
+    "usd": 1.09
+   },
+   "lens-reader": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 24,
+    "cache_write": 66454,
+    "cache_read": 414696,
+    "output": 11204,
+    "usd": 0.64
+   },
+   "plan-review": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 12,
+    "cache_write": 45473,
+    "cache_read": 129023,
+    "output": 8840,
+    "usd": 0.43
+   }
+  }
+ },
+ "ship": {
+  "branch": "doc/2026-12-10-anthropic-api-rust-migration",
+  "draft": false,
+  "draftReasons": [],
+  "gates": {
+   "check-doc": true,
+   "check-prose": true,
+   "check-claims": true
+  },
+  "docSha": "cf56aaea7c79ea8aa5b059336c398276c82ed9cf7c2c49945d5fa80cc2fd8456",
+  "unreviewed": false,
+  "harness": "claude",
+  "modelCheck": "관찰된 전환 없음, 행위자 6개 모두 확인(agent 기록에 남은 응답 모델)",
+  "runId": "2026-12-10-0b0c58"
+ },
+ "planRun": {
+  "runId": "2026-12-10-0b0c58",
+  "reviewed": true
+ },
+ "gateHits": [
+  {
+   "runId": "2026-12-10-0b0c58",
+   "hits": [
+    {
+     "tool": "check-doc",
+     "rule": "cover-length",
+     "msg": "답 문단(p.standfirst)이 공백을 뺀 312자다 (상한 280). 무엇인지, 찾은 것 하나, 소유자에게 갖는 뜻만 두고 나머지는 장으로 보낸다",
+     "first": "2026-12-10T08:59:08.109Z",
+     "blocked": 1,
+     "allowed": 0
+    }
+   ]
+  }
+ ]
+}

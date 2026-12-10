@@ -1,0 +1,9 @@
+{
+  "title": "Anthropic Messages API 의 Rust 이전에서 가져올 에이전트 검증 고리",
+  "date": "2026-12-10",
+  "seq": 52,
+  "summary": "Anthropic 이 Python API 를 Rust 로 옮길 때 쓴 정답지 대조, 지문 묶기, 교정을 규칙으로 남기는 고리를 Scientist, Diffy, Bun 과 견주고, 혼자 하는 작은 이전에 들여올 순서와 성능 수치를 읽는 법을 정리한다",
+  "category": "note",
+  "format": "article",
+  "purpose": "report"
+}
