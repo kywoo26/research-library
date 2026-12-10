@@ -17,8 +17,8 @@ document says. And the owner has to get back what they asked for. This skill set
 ## 1. Record the request and what it asks
 
 Scaffold both trees with `node scripts/new-doc.mjs <YYYY-MM-DD-slug> <paper|oss|web>`. The slug
-can change later through `rename`. Then write the owner's request into `.research/<slug>/run.json`
-as `request`, verbatim, and split it into `asks`: the few things the owner wants to come away with.
+can change later through `rename`. Then write the owner's request, with the brief they accepted when there is
+one, into `.research/<slug>/run.json` as `request`, verbatim, and split it into `asks`: the few things the owner wants to come away with.
 
 ```json
 "request": "<the owner's words, unedited>",
@@ -40,7 +40,7 @@ source's own publisher.
 
 ## 2. Pin the identity before reading
 
-Write `.research/<slug>/sources.jsonl`, one source per line, before opening files.
+Write `.research/<slug>/sources.jsonl`, one source per line, as you retrieve each source and before you analyze it.
 
 ```json
 {"id":"r1","kind":"repo","repo":"owner/name","commit":"<full 40-char sha>",

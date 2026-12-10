@@ -35,12 +35,14 @@ builder 글에 이 낱말이 있으면 넣는다 (플러그인은 낱말이 어�
   --check      쓰지 않고, 문서의 태그가 이 스크립트가 쓸 것과 다르면 1 로 끝난다
 
 ── 쓰는 법 ──
-장 안에:
-  <figure class="chart" id="c-cost" aria-label="그림이 무엇을 보여 주는지 한 문장">
-    <p class="fig-title">…</p>
+장 안에(article 문서):
+  <figure class="graphic chart" id="c-cost" aria-label="그림이 무엇을 보여 주는지 한 문장">
+    <p class="g-title">…</p>
     <table class="plot-data"><thead>…</thead><tbody>…</tbody></table>
     <figcaption>…</figcaption>
+    <p class="g-src"><b>자료</b> …</p>
   </figure>
+  옛 board 문서는 <figure class="chart"> 에 <p class="fig-title"> 을 쓰고 자료 줄이 없다.
   data-height="400" 으로 그림 높이(px)를 바꾼다. 기본 320.
 
 <main> 의 마지막 요소로 하나:

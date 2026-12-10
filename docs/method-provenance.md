@@ -1560,3 +1560,35 @@ seed key, 범위, 모드, 판, 클라이언트 판 번호뿐이었다. 이 엔�
 제목과 첫 화면의 답 문단), 라벨 11px → 12px 하한, 한글 라벨은 대문자·자간 없이, 12단 격자 → 한 단. 어두운 화면 값, 그림
 톤 색, 둘째 차트 계열(#6c70c4)은 카드에 없어 채웠다. impeccable 의 finish 리뷰를 따로 띄워 판정받고 지적을 고쳤으며,
 DESIGN.md 는 impeccable 의 documenter 절차로 지은 셸에서 다시 썼다.
+
+## 맡기기 전에 소유자와 의뢰서를 맞추게 한 이유 (2026-12-10)
+
+article 틀을 만든 뒤에도 계획 단계는 researcher 혼자 짰다. 소유자는 계획을 PR 이 열린 뒤 `commitBody` 첫머리에서야
+봤다. 소유자는 "계획해준다는게 어떤식으로 연구하고 보고조사할지 나랑 소통하는 형태"를 기대했고, "그 계획에서 요청한
+사용자의 의도와 방향, 관점 그런 걸 드러내주는 플래너/인터뷰어가 필요한건데"라고 했다. 그리고 "prompt-audit, 최신 모델
+지침 등을 참고하여 만들어질수있도록하자"고 정했다.
+
+"pr까지 묻지 않는건 계속감"은 그대로다. 묻는 자리는 researcher 를 띄우기 전, 소유자가 말을 건 세션 하나뿐이다.
+research skill 의 "Do not ask the owner anything first"(2026-11-02, Codex 인계를 고칠 때 들어간 줄)를 이 대화로 바꿨다.
+researcher 와 그 뒤 단계는 묻지 않는다.
+
+소유자는 이어서 "플래너가 해줘야하는일에대해 조금더 고민하고 선례도 살펴봐. 어떤 unknown이나 조금더 사용자의 의도를
+더 드러내고 파악하기위한 에이전트잖아"라고 했다. 그래서 할 일을 다섯 선례에서 정했다.
+- 도서관 참고 면담(Taylor, "Question-Negotiation and Information Seeking in Libraries", 1968): 말로 나온 질문은 이용자가
+  가진 수단에 맞춰 줄인 질문이고, 사서는 대화로 진짜 필요까지 거슬러 간다. 다섯 거름(주제, 동기, 묻는 사람의 특성,
+  자료와의 관계, 기대하는 답)이 의뢰서 칸(질문, 쓸 곳, 아는 것·모르는 것, 원문이 답할 수 있는 것, 만족할 답의 꼴)이 됐다.
+- Co-STORM(arXiv 2408.15232, "Into the Unknown Unknowns", EMNLP 2024): 사용자가 모르는 줄도 모르는 것은 agent 가 대신
+  묻고, 직접 답은 아니지만 관련 있는 자료를 꺼내 보일 때 드러난다. 사회자를 빼면 새로움 점수가 가장 크게 떨어졌다. 그래서
+  원문의 전제, 건너뛴 부분, 알려진 논쟁과 대안, 원문이 답할 수 없는 사실을 찾아 추가 항목으로 제안한다.
+- OpenAI Deep Research cookbook(Triage → Clarifier → Instruction builder): 맥락이 모자랄 때만 짧게 묻고, 말하지 않은 것은
+  지어내지 않고 정하지 않은 채 넘긴다. 그래서 칸마다 "말씀함 / 짐작 / researcher 에게 맡김"을 표시한다.
+- Gemini Deep Research(Edit plan, API 의 collaborative planning): 계획을 제안하고 고친 뒤 승인해야 시작한다.
+- Anthropic claude-api skill 의 Managed Agents 설정 면담(`shared/managed-agents-onboarding.md`): 열린 질문 하나로 시작하고
+  질문지를 늘어놓지 않으며, 구체적인 초안을 제안해 고치게 한다("propose, don't interrogate").
+면담하는 세션과 실행하는 세션을 나누는 것은 Claude Code 의 "interview me" 관행(면담으로 명세를 쓰고 새 세션에서 만든다)과
+같다. 질문에 원문이 받쳐 줄 관점 두셋을 붙이는 것은, 소유자가 답을 지어내는 대신 가리키게 하려는 것이다.
+
+의뢰서는 새 기록 칸이 아니다. researcher 에게 요청 원문과 함께 넘기고, research-source 가 둘을 `request` 에 그대로 적는다.
+그래서 plan-review 와 lens-reader 는 지금처럼 `request` 와 견주기만 하면 의뢰서와 견주게 된다. 의뢰서는 소유자가 알고 싶은
+것을 적을 뿐 답을 적지 않는다. 읽기 전에 정한 답이 읽기를 굽게 하기 때문이다(research-source §1). 소유자가 "바로 시작"이라고
+하거나, 요청이 이미 다 정했거나, 대답할 소유자가 대화에 없으면(다른 agent 가 맡긴 경우) 의뢰서 없이 넘긴다.

@@ -4,9 +4,7 @@ A vendor guide, an announcement or a blog post has no commit and no arXiv versio
 written in the vendor's order. Take from it what the asks need and let that order go. The
 sources chapter names the pages read and, in a line, the linked sub-pages left unopened.
 
-A locator is the page's own heading, written `§Behavior differences`. Quotes and numbers are
-matched against the fixed copy `notes/web/<id>.txt` (`../../research-source/SKILL.md` §2), and a
-value that appears only in a chart goes into `notes/figures.md`.
+A locator is the page's own heading, written `§Behavior differences`.
 
 ## Reception
 

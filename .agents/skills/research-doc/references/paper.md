@@ -7,7 +7,7 @@ and let the order go. Derivations the reader will not reuse go in the fold.
 
 Read every number from the tables, not from the text or a summary: papers restate their
 numbers loosely in prose, and the table is what got reviewed. Take table values from the
-LaTeX source (`../../research-source/SKILL.md` §6).
+source `../../research-source/SKILL.md` §6 names.
 
 ## Ablations
 
@@ -17,7 +17,7 @@ ablation that also cut the budget cannot answer a budget objection, because two 
 
 ## Limits
 
-In the limits chapter, keep what the paper admits apart from what you assert, so the reader can
+Keep what the paper admits apart from what you assert, so the reader can
 tell who is accountable for each. Papers rarely volunteer these, so look for them:
 - conditions not controlled across a comparison;
 - unreported cost;

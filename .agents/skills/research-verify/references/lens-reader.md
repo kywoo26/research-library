@@ -55,7 +55,7 @@ Read the whole document as the owner would, top to bottom. Report, by location:
 ## 4. The diagrams
 
 Open the screenshots of every chapter that carries a diagram or a source figure, at 1280 and at
-390. For each one, read its `<desc>` or `aria-label` and check:
+390. For each one, read its `<desc>`, `aria-label` or `alt` and check:
 
 - the picture shows that structure;
 - its form fits the relationship (`../../research-doc/references/visual.md` §Choose the form);
@@ -68,7 +68,7 @@ Report a picture `visual.md` says shows nothing, and a structure the subject pla
 picture shows.
 When `.research/<slug>/notes/figures.md` exists, it lists the source's figures: report a
 picture redrawn from one whose caption does not name it and say what differs, and a value cited
-from an image the document does not show.
+from an image that no text or table in the document carries.
 If there are no screenshots, say that you could not judge the rendered form.
 
 ## Report format

@@ -58,8 +58,7 @@ out cards in named cells, and the shell draws its arrows and phone layout.
 Write the values in a `table.plot-data`, then the builder, then run
 `node scripts/charts.mjs research/<slug>`; its `--help` holds the markup, the theme keys, the
 plugins and the limits. `render.mjs` catches a number missing from the table, not a swapped series
-or axis; read the rendered chart against its table. Bars start at zero. Draw shares as bars, not a pie, and several attributes as grouped
-bars or a table, not a radar: readers misjudge angles and areas.
+or axis; read the rendered chart against its table. Bars start at zero.
 
 ## The source's own figures
 
