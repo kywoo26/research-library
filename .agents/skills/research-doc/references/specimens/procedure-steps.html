@@ -1,18 +1,25 @@
 <!-- 견본: 절차. 2026-08-28 opsharness-self-evolving-rca. 번호 단계와 되돌아가는 화살표(아래로 돌아간다) -->
-<section class="slide" data-role="procedure" data-label="자가진화">
-  <h2>게이트에 걸린 제안은 evolver 로 돌아가 최대 세 번 다시 시도한다</h2>
-  <p class="lead">진단이 끝난 세션에서 제안을 만들고, 이중 게이트를 넘은 것만 승격한다. 세 번째 라운드에도 넘지 못하면 폐기한다.</p>
-  <div class="board" data-cols="1|2|3|4" aria-label="OpsHarness 자가진화. 사용자 피드백으로 라벨을 붙이고, 제안을 합성하고, inner 와 outer 게이트를 거쳐 승격한다. 게이트에 걸리면 실패 케이스를 negative 로 받아 합성 단계로 되돌아간다">
-    <div class="card t-person" id="o1" data-col="1"><b>① 라벨</b><p>진단이 끝나면 사용자가 thumbs-up · thumbs-down 과 실제 root cause 를 붙인다</p><p class="ev">§V-A</p></div>
-    <div class="card" id="o2" data-col="2"><b>② 제안 합성</b><p>맞은 실행의 공통점과 틀린 실행에서 고친 점을 하나씩 제안으로 만든다</p><p class="ev">§V-B</p></div>
-    <div class="card t-key" id="o3" data-col="3"><b>③ 이중 게이트</b><p>inner 는 원본 케이스에서 정확도나 비용이 나아져야, outer 는 따로 둔 testbed 에서 나빠지지 않아야 넘는다</p><p class="ev">§V-C</p></div>
-    <div class="card t-good" id="o4" data-col="4"><b>④ 승격</b><p>두 게이트를 넘은 제안만 승격된다</p></div>
-    <span class="edge" data-from="o1" data-to="o2"></span>
-    <span class="edge" data-from="o2" data-to="o3"></span>
-    <span class="edge" data-from="o3" data-to="o4"></span>
-    <span class="edge" data-from="o3" data-to="o2">실패 케이스를 negative 로, 최대 3라운드</span>
-  </div>
-  <ul class="notes"><li>진화 루프는 사람이 케이스마다 정답을 대 줘야 돈다.</li></ul>
+<section class="chapter">
+  <h2>자가진화</h2>
+  <p class="opening">게이트에 걸린 제안은 evolver 로 돌아가 최대 세 번 다시 시도한다.</p>
+  <p>진단이 끝난 세션에서 제안을 만들고, 이중 게이트를 넘은 것만 승격한다. 세 번째 라운드에도 넘지 못하면 폐기한다.</p>
+  <figure class="graphic wide">
+    <p class="g-title">OpsHarness 자가진화의 네 단계와 되돌아가는 길</p>
+    <div class="g-body">
+    <div class="board" data-cols="1|2|3|4" aria-label="OpsHarness 자가진화. 사용자 피드백으로 라벨을 붙이고, 제안을 합성하고, inner 와 outer 게이트를 거쳐 승격한다. 게이트에 걸리면 실패 케이스를 negative 로 받아 합성 단계로 되돌아간다">
+      <div class="card t-person" id="o1" data-col="1"><b>① 라벨</b><p>진단이 끝나면 사용자가 thumbs-up · thumbs-down 과 실제 root cause 를 붙인다</p><p class="ev">§V-A</p></div>
+      <div class="card" id="o2" data-col="2"><b>② 제안 합성</b><p>맞은 실행의 공통점과 틀린 실행에서 고친 점을 하나씩 제안으로 만든다</p><p class="ev">§V-B</p></div>
+      <div class="card t-key" id="o3" data-col="3"><b>③ 이중 게이트</b><p>inner 는 원본 케이스에서 정확도나 비용이 나아져야, outer 는 따로 둔 testbed 에서 나빠지지 않아야 넘는다</p><p class="ev">§V-C</p></div>
+      <div class="card t-good" id="o4" data-col="4"><b>④ 승격</b><p>두 게이트를 넘은 제안만 승격된다</p></div>
+      <span class="edge" data-from="o1" data-to="o2"></span>
+      <span class="edge" data-from="o2" data-to="o3"></span>
+      <span class="edge" data-from="o3" data-to="o4"></span>
+      <span class="edge" data-from="o3" data-to="o2">실패 케이스를 negative 로, 최대 3라운드</span>
+    </div>
+    </div>
+    <ul class="g-notes"><li>진화 루프는 사람이 케이스마다 정답을 대 줘야 돈다.</li></ul>
+    <p class="g-src"><b>자료</b> OpsHarness 논문 §V</p>
+  </figure>
   <details class="orig"><summary>원문</summary>
     <p>Section 5.3: <span class="q">“If a gate fails, the proposal returns to the evolver, which refines it with the failing cases as fresh negatives and retries, up to three rounds.”</span></p>
   </details>

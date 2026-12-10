@@ -6,6 +6,7 @@ import { existsSync, readFileSync, lstatSync, readlinkSync, realpathSync } from 
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROLES, REVIEWERS, MODEL, EFFORT } from './lib/roles.mjs';
+import { designTokenErrors } from './lib/design-tokens.mjs';
 
 const HELP = `사용법: node scripts/check-harness.mjs [--words[=<git ref>]] [--versions]
 
@@ -28,6 +29,9 @@ const HELP = `사용법: node scripts/check-harness.mjs [--words[=<git ref>]] [-
                    세션에서 돌지 않는다(docs/harness-parity.md 13행). settings 의 SubagentStop matcher 는 REVIEWERS 하나,
                    researcher 하나다
   hook-scripts     .claude/settings.json 과 Codex profile 의 hook 명령이 가리키는 스크립트가 있고 --harness 가 맞다
+  design-tokens    DESIGN.md 앞머리의 colors 가 assets/article-shell.html 의 :root 변수와 같다. 뒤에 다시 선언한 :root 는
+                   앞을 덮으므로 마지막 값을 견준다. 이름에 -dark 를 붙인 토큰은 어두운 화면(prefers-color-scheme: dark)
+                   :root 의 같은 변수다. 셸의 색 변수는 모두 DESIGN.md 에 있다. 색만 견주고 글꼴·간격은 견주지 않는다
   --words          두 harness 가 실제로 읽는 지침의 단어 수를 센다. =<ref> 를 주면 그 ref 와 비교한다(일회성 확인용)
   --versions       설치된 Claude Code·Codex 버전을 docs/harness-parity.md 가 확인한 버전과 비교한다. 다르면 다시 볼
                    대응표 행을 알린다. 막지는 않는다`;
@@ -132,6 +136,13 @@ for (const [ev, list] of Object.entries(claudeHooks)) for (const h of list) for 
 for (const m of (profile || '').matchAll(/scripts\/hooks\/([\w-]+\.mjs)([^"\n]*)/g)) {
   if (!existsSync(join('scripts', 'hooks', m[1]))) err('hook-scripts', `codex profile: scripts/hooks/${m[1]} 가 없다`);
   if (!/--harness=codex/.test(m[2])) err('hook-scripts', `codex profile: ${m[1]} 에 --harness=codex 가 없다`);
+}
+
+// DESIGN.md 와 article 셸의 색. 문서마다 디자인이 흔들리지 않게 값을 한 곳(DESIGN.md)에서만 고친다.
+{
+  const design = read('DESIGN.md'), shell = read(join('assets', 'article-shell.html'));
+  if (!design || !shell) err('design-tokens', 'DESIGN.md 또는 assets/article-shell.html 이 없다');
+  else for (const e of designTokenErrors(design, shell)) err('design-tokens', e);
 }
 
 // 단어 수(일회성). harness 마다 실제로 읽는 지침만 센다: skill 과 references 전부, agent 정의의 description 과 본문,

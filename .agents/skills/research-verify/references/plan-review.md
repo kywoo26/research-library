@@ -19,9 +19,11 @@ to understand the subject, not to audit it.
    for and what the research found. A sentence that would fit any document on the subject is a
    finding.
 3. **The plan goes past the source where the asks need it.** A plan built only from the source's
-   own description restates it. Name what an ask needs that the analysis has not done, and name
-   material the plan adds that no ask needs.
-4. **The chapters explain, in order.** Each answers part of the request and builds on the last.
+   own description restates it. Name what an ask needs that the analysis has not done, and at
+   least one thing the document would be better without that `What to leave out` misses.
+4. **The chapters explain, in order, from the reader.** They start from what the `Reader` line says
+   the owner knows, explain only what it says they do not, and carry the running example. Each
+   answers part of the request and builds on the last.
    Chapters that make the same point, a limit repeated across chapters, and a failure case that
    became the spine without the owner asking for one are findings.
 5. **Each picture shows a structure the text cannot**, in a form that fits the relationship

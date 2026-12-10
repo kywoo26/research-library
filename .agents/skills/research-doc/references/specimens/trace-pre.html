@@ -1,7 +1,11 @@
 <!-- 견본: 경로 추적. 2026-09-30 claude-sonnet-5-5-migration. 바꿀 코드를 diff 로 따라가고, 원문 위치(§)는 trace 안에 보이게 둔다 -->
-<section class="slide" data-role="trace" data-label="thinking">
-  <h2>Sonnet 5.5 에서 thinking 을 끄던 요청은 between_tools 로 바꾼다</h2>
-  <p class="lead">Sonnet 5.5 는 thinking 을 끄는 disabled 를 받지 않는다. migration guide 의 예제는 그 자리에 between_tools 를 쓰고 effort 를 함께 낮춘다.</p>
+<section class="chapter">
+  <h2>thinking 끄기</h2>
+  <p class="opening">Sonnet 5.5 에서 thinking 을 끄던 요청은 between_tools 로 바꾼다.</p>
+  <p>Sonnet 5.5 는 thinking 을 끄는 disabled 를 받지 않는다. migration guide 의 예제는 그 자리에 between_tools 를 쓰고 effort 를 함께 낮춘다.</p>
+  <figure class="graphic">
+    <p class="g-title">thinking 을 끄던 요청의 Before → After</p>
+    <div class="g-body">
   <pre><span class="c"># migration guide §Turn off up-front thinking 의 Before → After</span>
 <span class="r">- thinking={"type": "disabled"},</span>          <span class="c"># Sonnet 5.5 에서 400</span>
 <span class="k">+ thinking={"type": "between_tools"},</span>
@@ -11,7 +15,10 @@
 <span class="c"># 같은 절. between_tools 와 함께 보내면 400 인 것</span>
 display · budget_tokens · block_binding
 대화 중간에 메시지마다 바꾼 output_config.effort</pre>
-  <ul class="notes"><li>Sonnet 5 로 fallback 된 between_tools 요청은 거기서 disabled 로 돈다.</li></ul>
+    </div>
+    <ul class="g-notes"><li>Sonnet 5 로 fallback 된 between_tools 요청은 거기서 disabled 로 돈다.</li></ul>
+    <p class="g-src"><b>자료</b> Sonnet 5.5 migration guide §Turn off up-front thinking</p>
+  </figure>
   <details class="orig"><summary>원문</summary>
     <p>§Turn off up-front thinking: <span class="q">“It's accepted at <code>low</code>, <code>medium</code>, and <code>high</code> effort. At <code>xhigh</code> or <code>max</code>, it returns a 400 error.”</span> <span class="q">“<code>between_tools</code> takes no other field: <code>display</code>, <code>budget_tokens</code>, or <code>block_binding</code> sent with it returns a 400 error.”</span></p>
   </details>

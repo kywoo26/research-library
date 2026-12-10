@@ -14,8 +14,7 @@ These passages are the target: the topic and length come from your
 document, the way the sentences move comes from here.
 
 A first screen. The title says what the whole document is about, one paragraph answers the
-question, and a line under it says whose material it is. Under them, one figure shows the
-subject's structure (`specimens/structure-svg.html`).
+question, and the line under it says whose material it is.
 
 > **Sonnet 5 코드를 Sonnet 5.5로 옮길 때 바꿔야 하는 곳**
 >
@@ -42,10 +41,10 @@ A limit, stated once and tied to what the reader can do about it.
 > 전이다. 옮기기 전에 스테이징에서 대표 요청을 한 번씩 보내 보면 이 목록이 실제 응답과
 > 맞는지 바로 확인할 수 있다.
 
-Chapter headings. One sentence each, saying what is true; the short name goes in `data-label`.
+Chapter names, short enough to take in from the contents at a glance. Each chapter's first
+sentence states its claim.
 
-> thinking을 끄던 코드는 Sonnet 5.5에서 400을 받는다 / 강제 tool_choice는 auto와 strict로 옮긴다 /
-> tool call 사이 메모는 기본 설정에서 빈 thinking 블록으로 온다 / effort는 이름이 같아도 쓰는 양이 다르다
+> 400을 받는 설정 / 강제 tool_choice / tool call 사이 메모 / effort
 
 ## Principles
 
@@ -81,8 +80,7 @@ Prose and visuals share the explanation; choose each by what it carries:
   enumeration the reader has to count and hold.
 - A comparison on shared attributes, or a shape: a table or a diagram (`visual.md`).
 
-Say a thing once in a chapter. When a table holds the cases, the paragraphs around it explain
-what the table cannot show; they do not walk through the same cases again.
+Say a thing once in a chapter; around a table, explain what the table cannot show.
 
 - ✓ 두 CI 설정이 갈라지는 곳
   - 실패를 잡는 쪽: A 는 사람이 리뷰에서, B 는 매 PR 의 자동 검사가 잡는다.
@@ -113,28 +111,24 @@ The ✓ side is what a person would say, longer than the ✗ only by a reason th
 - ✓ 캐시를 켜면 응답이 빨라진다. 대신 값이 최대 5분 늦을 수 있다.
   ✗ 캐시를 활성화하는 경우 응답 속도가 향상되는 효과를 기대할 수 있으나, 이는 데이터의 최신성이 최대 5분까지 지연될 수 있다는 점을 함께 고려해야 한다는 것을 의미한다.
   Two facts buried in nouns (`~하는 경우`, `~다는 점`). Say each as a verb.
-- ✓ RAG에서 chunk 크기를 줄이면 recall이 오른다. 대신 chunk 하나에 담기는 문맥이 짧아져서 답을 만들 때 이웃 chunk를 함께 넘겨야 한다.
-  ✗ 검색 증강 생성에서 덩어리 크기를 줄이면 재현율이 오른다.
-  Developers search for and say the English term.
-- ✓ 외부 API가 가끔 503을 돌려주면 바로 다시 부르기보다 간격을 두고 재시도하는 편이 낫다. 재시도 자체는 흔한 기능인데, 핵심은 실패한 클라이언트들이 같은 순간에 다시 몰리지 않게 하는 것이다.
-  ✗ Retry 정책: 지수 backoff. 최대 5회. jitter.
-  Fragments leave the reader to rebuild the causes. A list suits parallel items; a chain of causes needs sentences.
+- ✓ 검사기는 AI 가 쓴 증명을 한 줄씩 다시 확인하는 작은 프로그램이다. 이 검사기를 통과한 증명만 receipt 에 기록된다.
+  ✗ 용어 정리 — kernel: 신뢰 기반. receipt: 검증 기록. axiom: 증명 없이 받아들이는 전제.
+  A glossary up front asks the reader to hold definitions that mean nothing yet; explain a term in the sentence that first uses it.
 
 ## Forms readers take as machine-written
 
 Each of these shows the shape of the writing in place of its content. They are signs to look
 at a sentence again, not forms to swap for a neighbour: rewrite toward the target passages above.
 
-- the first three pairs above: counting openers, the contrast family (`A라기보다 B`, `X도 Y도
-  아니다`, a trailing `~지 ~는 아니다`), paired parallel clauses, in headings above all
+- the contrast family (`A라기보다 B`, `X도 Y도 아니다`, a trailing `~지 ~는 아니다`)
 - a label and a colon or period before a heading or sentence (`문제: …`, `결과 2. …`, `사례 1: …`)
 - comma-list headings (`네 층: 지식, 추론, 평가, 개선`)
 - a run of sentences ending in absence or negation
-- the document talking about itself (`이 문서는`, `이 장에서는`, `이 대응은 이 문서가 만든 것이고`)
+- the document talking about itself (`이 문서는`, `이 장에서는`)
 - the source as a speaker, sentence after sentence (`원문은 … 적는다`, `원문이 든 사례`): a page does
   not speak. Name its author once where the claim starts (`Anthropic 은 … 권한다`), then state the facts.
-  A heading states the claim; it names a source only when who said it is the chapter's point (two
-  sources compared, a view that changed), and then by name and date, never `원문`
+  A chapter names a source only when who said it is its point (two sources compared, a view that
+  changed), and then by name and date, never `원문`
 
 Keep all of them out of headings; `check-doc.mjs` blocks the ones it can count. In the body they
 are review findings, read in context: a contrast that corrects what the reader actually believes

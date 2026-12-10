@@ -13,7 +13,7 @@ const VENDOR = join(ROOT, 'assets', 'vendor');
 
 const HELP = `사용법: node scripts/charts.mjs research/<slug> [--check]
 
-figure.chart 가 있는 board 문서에 Chart.js 와 필요한 플러그인을 불러오는 태그를 쓴다. <main> 안,
+figure.chart 가 있는 board·article 문서에 Chart.js 와 필요한 플러그인을 불러오는 태그를 쓴다. <main> 안,
 script[data-charts] 바로 앞에 <script data-vendor="<id>@<version>" src="../../assets/vendor/<file>"></script>
 를 manifest.json 순서로 쓴다. 문서는 저장소 안에서(Pages 포함) 열려야 그림이 그려지고, 따로 떼어 열면
 셸이 그림 자리에 한 줄을 남기고 값 표를 펼쳐 보인다.

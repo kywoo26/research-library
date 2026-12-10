@@ -1,10 +1,11 @@
 <!-- 흐름 견본(sankey): 가상의 요청 처리, 형식만 참고. 출발, 도착, 양 세 칸의 표에서 그린다. 띠에는 수가 찍히지 않으니 읽을 수는 figcaption 에 쓴다.
      builder 는 문서의 window.charts 하나에 키로 더한다 -->
-<section class="slide" data-role="mechanism" data-label="요청 흐름">
-  <h2>요청 셋 중 둘은 캐시에서 끝난다</h2>
-  <p class="lead">요청 100건이 어디에서 끝나는지 따라간다.</p>
-  <figure class="chart" id="c-flow" data-height="280" aria-label="가상의 요청 100건이 가는 길. 64건은 캐시에서 끝나고, 36건은 원본 서버로 가서 30건은 응답하고 6건은 시간이 초과된다.">
-    <p class="fig-title">요청 100건이 가는 길</p>
+<section class="chapter">
+  <h2>요청 흐름</h2>
+  <p class="opening">요청 셋 중 둘은 캐시에서 끝난다.</p>
+  <p>요청 100건이 어디에서 끝나는지 따라간다.</p>
+  <figure class="graphic chart" id="c-flow" data-height="280" aria-label="가상의 요청 100건이 가는 길. 64건은 캐시에서 끝나고, 36건은 원본 서버로 가서 30건은 응답하고 6건은 시간이 초과된다.">
+    <p class="g-title">요청 100건이 가는 길</p>
     <table class="plot-data">
       <thead><tr><th>출발</th><th>도착</th><th>요청</th></tr></thead>
       <tbody>
@@ -15,6 +16,7 @@
       </tbody>
     </table>
     <figcaption>가상의 예다. 띠의 굵기가 요청 수다. 100건 중 64건이 캐시에서 끝나고, 원본 서버로 간 36건 중 6건이 시간을 넘긴다.</figcaption>
+    <p class="g-src"><b>자료</b> 형식 견본을 위한 가상의 값</p>
   </figure>
 </section>
 <script data-charts>

@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { createHash } from 'node:crypto';
+import { docFormat, articleChapters } from './lib/doc-format.mjs';
 import { verdict, publicationBlockers, requestCoverage, needsPlanReview, planRun } from './lib/ship-verdict.mjs';
 import { classifyDocPrs, isDocBranch } from './lib/ship-prs.mjs';
 import { protectedSha } from './hooks/docs.mjs';
@@ -258,10 +259,15 @@ function agentModels(log = {}) {
   return by.size ? [...by].map(([role, ms]) => `${role} ${[...ms].join('·')}`).join(', ') : '기록 없음';
 }
 
-// 표지·요약·출처 같은 고정 장을 뺀 본문 장 가운데 그림(svg, img)이 든 장의 비율. 막지 않고 보이기만 한다.
+// 표지·요약·출처 같은 고정 장을 뺀 본문 장 가운데 그림(svg, img, 판, plot, 차트)이 든 장의 비율. 막지 않고 보이기만 한다.
+// article 문서는 main 의 직계 장을 클래스로 가른다(부록·출처는 본문 장이 아니다). 그림은 클래스 낱말로 찾는다
 function figureShare(path) {
+  const DRAWN = /<svg|<img|<canvas|class="[^"]*\b(?:board|plot|ladder|chart)\b/;
+  const html = readFileSync(path, 'utf8');
   const FIXED = /data-(?:label|role)="(index|cover|tl-dr|setup|sources|critique)"|<p class="eyebrow">(index|tl-dr|setup|sources|critique)</;
-  const body = readFileSync(path, 'utf8').split(/<section\s+class="slide/).slice(1).filter((s) => !FIXED.test(s.slice(0, s.indexOf('>'))) && !FIXED.test(s));
-  const drawn = body.filter((s) => /<svg|<img|class="board|class="plot|class="ladder/.test(s)).length;
+  const body = docFormat(html) === 'article'
+    ? articleChapters(html).filter((c) => !c.classes.includes('sources') && !c.classes.includes('appendix')).map((c) => c.inner)
+    : html.split(/<section\s+class="slide/).slice(1).filter((s) => !FIXED.test(s.slice(0, s.indexOf('>'))) && !FIXED.test(s));
+  const drawn = body.filter((s) => DRAWN.test(s)).length;
   return `${drawn}/${body.length}${body.length ? ` (${Math.round((drawn * 100) / body.length)}%)` : ''}`;
 }

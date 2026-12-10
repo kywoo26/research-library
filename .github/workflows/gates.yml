@@ -22,6 +22,8 @@ jobs:
         run: node scripts/test/check-prose.test.mjs
       - name: explanation body tests
         run: node --test scripts/test/check-doc-explanation.test.mjs
+      - name: article format tests
+        run: node --test scripts/test/article-format.test.mjs
       - name: chart layer tests
         run: node --test scripts/test/charts.test.mjs
       - name: vendored chart libraries

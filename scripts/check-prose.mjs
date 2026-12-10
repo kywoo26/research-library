@@ -121,9 +121,11 @@ export function visibleProse(html) {
   return s.replace(/["“][^"”]{0,400}["”]/g, ' ');
 }
 
-// 위반이 몇 번째 슬라이드인지 알려주려면 슬라이드 경계가 필요하다.
+// 위반이 몇 번째 장인지 알려주려면 장 경계가 필요하다. board 이전·board 문서는 section.slide, article 문서는
+// 첫 화면(header.lede)과 section.chapter 다.
+const PARTS = /<(?:section\b[^>]*class="[^"]*\b(?:slide|chapter)\b|header\b[^>]*class="[^"]*\blede\b)/i;
 function slidesOf(html) {
-  const parts = html.split(/<section\b[^>]*class="[^"]*\bslide\b/i);
+  const parts = html.split(PARTS);
   return parts.slice(1).map(visibleProse);
 }
 
@@ -193,7 +195,7 @@ export function commaAfterConnective(prose) {
 
 // 슬라이드마다 접힌 첨언(details) 을 빼고 보이는 한글 수. 훑는 독자가 한 화면에서 만나는 양이다.
 export function visiblePerSlide(html) {
-  const slides = html.split(/<section\b[^>]*class="[^"]*\bslide\b/i).slice(1);
+  const slides = html.split(PARTS).slice(1);
   const ko = (s) => (visibleProse(s).match(/[가-힣]/g) || []).length;
   const shown = slides.map((s) => ko(s.replace(/<details\b[\s\S]*?<\/details>/gi, ' ')));
   const all = slides.map(ko);
