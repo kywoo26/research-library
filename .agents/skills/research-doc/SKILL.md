@@ -58,7 +58,7 @@ The first screen, `header.lede`, decides whether the document gets read. Under t
   role), what kind of material it is, and the pinned version.
 - **The contents**, which the shell builds from each chapter's name and first sentence.
 
-The picture that carries the message opens the first chapter. `references/specimens/first-screen.html` shows
+When a picture carries the message, it opens the first chapter. `references/specimens/first-screen.html` shows
 a first screen. How the document was made has no place on it.
 
 ## 3. Chapters
@@ -66,7 +66,7 @@ a first screen. How the document was made has no place on it.
 A chapter explains one part of the answer, and the next builds on it. Merge chapters a reader
 would read as one; six solid chapters beat eighteen fragments that repeat each other. A chapter is
 `<section class="chapter">` with a short `h2` that names it, then `p.opening`, its claim in one
-sentence, then the explanation and the picture that carries its structure, then, optionally,
+sentence, then the explanation, with a picture where the chapter has a structure to show, then, optionally,
 `details.orig` with the source's own words and locators. The fold takes no claim the visible part
 has not made.
 

@@ -45,8 +45,8 @@ it names the version the document was written from, and say at the top of the re
 Once the draft passes `check-doc.mjs` and `check-prose.mjs`, renders, and you have read it
 through, launch `lens-numbers` (B) and `lens-reader` (A) as new agents, together, each with the
 values its reference file asks for. `lens-reader` gets the run record and the render directory.
-Extract claims while they read. An edit to the document or its ledgers before both reports are
-back is one the lenses did not see, so the chapters it touched go to `recheck`.
+Extract claims while they read. An edit to the document or a ledger the lenses read (any but
+`claims.jsonl`) before both reports are back is one the lenses did not see, so the chapters it touched go to `recheck`.
 
 ## 3. Extract claims from the shipped sentences
 
@@ -72,7 +72,7 @@ Skip background, definitions and navigation. A span already in `evidence.jsonl` 
 
 ## 4. Machine checks
 
-Run `check-claims.mjs` (with `--repo <owner/name>=<path>` for a repository) and `check-doc.mjs`.
+Run `check-claims.mjs` and `check-doc.mjs`.
 
 ## 5. Merge the findings
 
