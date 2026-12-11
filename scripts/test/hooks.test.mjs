@@ -29,6 +29,14 @@ draft('lens 하나만 끝나면 draft', verdict({ ...base, reviews: [S('lens-num
 const both = [S('lens-numbers', 'A'), S('lens-reader', 'A'), D('lens-numbers', 'A'), D('lens-reader', 'A')];
 ok('lens 둘이 함께 돌고 바뀐 것이 없으면 정상', verdict({ ...base, reviews: both }).reasons.length === 0, why(verdict({ ...base, reviews: both })));
 draft('lens 뒤 문서가 바뀌었는데 recheck 가 없으면 draft', verdict({ ...base, docSha: 'B', reviews: both }), 'recheck');
+{ // 다시 읽기 세 번을 다 쓴 뒤 고친 것은 draft 가 아니라 본문에 적는다. 세 번 전이면 draft 다
+  const rc = (n, sha) => [S('recheck', sha, 'p', { n }), D('recheck', sha, 'p', { n })];
+  const three = [...both, ...rc(1, 'B'), ...rc(2, 'C'), ...rc(3, 'D')];
+  const v3 = verdict({ ...base, docSha: 'E', reviews: three });
+  ok('recheck 세 번 뒤 고친 문서는 draft 가 아니다', v3.reasons.length === 0, why(v3));
+  ok('recheck 세 번 뒤 고친 것은 notes 에 남는다', v3.notes.some((r) => r.includes('바뀌었다')), JSON.stringify(v3.notes));
+  draft('recheck 두 번 뒤 고친 문서는 draft', verdict({ ...base, docSha: 'E', reviews: [...both, ...rc(1, 'B'), ...rc(2, 'C')] }), '바뀌었다');
+  draft('recheck 세 번이어도 막는 미해결이 남으면 draft', verdict({ ...base, docSha: 'E', reviews: three, blocking: [{ item: 'x', meaning: true }] }), '미해결'); }
 draft('새 문서에 plan-review 기록이 없으면 draft', verdict({ ...base, reviews: both, needPlan: true }), 'plan-review');
 ok('plan-review 가 돌았으면 새 문서도 정상', verdict({ ...base, reviews: [S('plan-review', 'A'), D('plan-review', 'A'), ...both], needPlan: true }).reasons.length === 0);
 { const html = '<section class="slide" data-role="cover" data-label="표지"></section><section class="slide" data-role="body" data-label="구조"></section>';

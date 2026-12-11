@@ -1,4 +1,4 @@
-<!-- 견본: 첫 화면. 2026-09-30 claude-sonnet-5-5-migration 의 내용을 새 틀에 옮겼다. 차례는 셸이 장 이름과 장 첫 문장으로 채운다 -->
+<!-- 견본: 첫 화면. 2026-09-30 claude-sonnet-5-5-migration의 내용을 새 틀에 옮겼다. 차례는 셸이 장 이름과 장 첫 문장으로 채운다 -->
 <header class="lede">
   <h1>Sonnet 5 코드를 Sonnet 5.5로 옮길 때 바꿔야 하는 곳</h1>
   <p class="standfirst">Sonnet 5로 돌던 Messages API 코드는 모델 ID만 바꾸면 바로 400을 받는 곳이 있다. thinking을 끄는 설정, 강제 tool_choice, 예전 computer use tool이 그렇다. 더 조심할 쪽은 요청이 성공한 채로 달라지는 변화다. tool call 사이 메모는 빈 thinking 블록으로 오고, effort는 이름이 같아도 쓰는 양이 다르다.</p>

@@ -6,6 +6,8 @@ F1, commit, locator, and the like. Quotes, identifiers and paths stay verbatim (
 the fold, `../SKILL.md` §4). Where a plain
 Korean phrase says the same thing, use it; a coined Korean rendering of an English term
 (착지 for land, 곁 루프 for outer loop) reads as a second, unfamiliar concept.
+Particles attach to an English word, a number or code as Korean spelling has it: `AI가`,
+`run.json의`, `400이`, not `AI 가`.
 `check-prose.mjs --help` lists the few forms the gate blocks.
 
 ## What it should read like
@@ -83,9 +85,9 @@ Prose and visuals share the explanation; choose each by what it carries:
 Say a thing once in a chapter; around a table, explain what the table cannot show.
 
 - ✓ 두 CI 설정이 갈라지는 곳
-  - 실패를 잡는 쪽: A 는 사람이 리뷰에서, B 는 매 PR 의 자동 검사가 잡는다.
-  - 실패를 설정에 옮기는 규칙: A 는 같은 실패가 두 번 나와야, B 는 한 번이면 옮긴다.
-  - 마지막 판정: A 는 테스트 통과, B 는 담당자 승인이다.
+  - 실패를 잡는 쪽: A는 사람이 리뷰에서, B는 매 PR의 자동 검사가 잡는다.
+  - 실패를 설정에 옮기는 규칙: A는 같은 실패가 두 번 나와야, B는 한 번이면 옮긴다.
+  - 마지막 판정: A는 테스트 통과, B는 담당자 승인이다.
   ✗ 두 설정은 실패를 사람이 잡는지 자동 검사가 잡는지가 다르고, 옮기는 규칙도 두 번과 한 번으로 다르며, 마지막 판정도 테스트와 승인으로 갈린다.
   Three parallel differences in one sentence make the reader count them; a list shows them.
 
@@ -111,7 +113,7 @@ The ✓ side is what a person would say, longer than the ✗ only by a reason th
 - ✓ 캐시를 켜면 응답이 빨라진다. 대신 값이 최대 5분 늦을 수 있다.
   ✗ 캐시를 활성화하는 경우 응답 속도가 향상되는 효과를 기대할 수 있으나, 이는 데이터의 최신성이 최대 5분까지 지연될 수 있다는 점을 함께 고려해야 한다는 것을 의미한다.
   Two facts buried in nouns (`~하는 경우`, `~다는 점`). Say each as a verb.
-- ✓ 검사기는 AI 가 쓴 증명을 한 줄씩 다시 확인하는 작은 프로그램이다. 이 검사기를 통과한 증명만 receipt 에 기록된다.
+- ✓ 검사기는 AI가 쓴 증명을 한 줄씩 다시 확인하는 작은 프로그램이다. 이 검사기를 통과한 증명만 receipt에 기록된다.
   ✗ 용어 정리 — kernel: 신뢰 기반. receipt: 검증 기록. axiom: 증명 없이 받아들이는 전제.
   A glossary up front asks the reader to hold definitions that mean nothing yet; explain a term in the sentence that first uses it.
 
@@ -126,7 +128,7 @@ at a sentence again, not forms to swap for a neighbour: rewrite toward the targe
 - a run of sentences ending in absence or negation
 - the document talking about itself (`이 문서는`, `이 장에서는`)
 - the source as a speaker, sentence after sentence (`원문은 … 적는다`, `원문이 든 사례`): a page does
-  not speak. Name its author once where the claim starts (`Anthropic 은 … 권한다`), then state the facts.
+  not speak. Name its author once where the claim starts (`Anthropic은 … 권한다`), then state the facts.
   A chapter names a source only when who said it is its point (two sources compared, a view that
   changed), and then by name and date, never `원문`
 

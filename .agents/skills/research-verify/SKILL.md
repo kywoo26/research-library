@@ -54,7 +54,7 @@ Walk the visible text, cards, notes, captions and table cells of the draft, and 
 `.research/<slug>/claims.jsonl`, one claim per line:
 
 ```json
-{"id":"c1","kind":"numeric","text":"Ours 전체 AC 62.6 으로 baseline 56.3 을 앞선다",
+{"id":"c1","kind":"numeric","text":"Ours 전체 AC 62.6으로 baseline 56.3을 앞선다",
  "verdict":"confirmed","scope":"arXiv:2601.00000v1 표 1 기준","evidence":["e3"]}
 ```
 
@@ -88,7 +88,9 @@ reason. Only two things go under `needs_owner`: a request that reads two ways wi
 answers, and something only the owner can supply.
 
 **Fix by cutting or narrowing first.** A wrong or overstated sentence is fixed by removing what the
-source does not support, not by stacking qualifiers on it. Fix every `고쳐야`; take a `판단` item
+source does not support, not by stacking qualifiers on it. A reading that stays past the source
+says once, where the reasoning starts, what it rests on (`직접 돌려 보니`, `두 자료를 겹쳐 보면`),
+not as a tag such as `이 글의 추론` after each sentence. Fix every `고쳐야`; take a `판단` item
 only when its fix leaves the document no longer and no more hedged. Add text when an ask is unanswered, and
 then give it the weight the owner gave it: rework the chapter or add one, rather than tucking it
 into a note or the fold.
@@ -96,8 +98,9 @@ into a note or the fold.
 After fixing, rerun the machine checks, and have a new `recheck` read what the edits touched. Repeat
 until a recheck finds nothing blocking (`meaning: true` or `impact: "understanding"`). Each later
 pass touches only the sentences the recheck names, and its recheck reads only those and their
-neighbours. Wording items go under `unfixed` without another pass. A run allows three rechecks; what
-the third still finds goes under `unfixed`, so no change ships that only the author has read.
+neighbours. Fix wording items too, without another pass. A run allows three rechecks; fix what the
+third still finds as well, rerun the machine checks, and name those sentences in `decided` as read
+by the author only. `unfixed` keeps only what you chose not to change, with the reason.
 
 Record each unfixed item as `{"item", "meaning", "impact"}`:
 - `meaning: true` when a reader would come away believing what the source does not support;

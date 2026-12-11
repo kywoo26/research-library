@@ -92,7 +92,7 @@ Output the source or your run produced (a log, a diff, a result card) goes whole
 the body says what it means, with at most the lines the reader must see (`references/specimens/raw-output.html`).
 
 ```html
-✓ <p>between_tools 는 effort 가 high 이하일 때만 받아들여진다. xhigh 나 max 에서는 400 이 난다.</p>
+✓ <p>between_tools는 effort가 high 이하일 때만 받아들여진다. xhigh나 max에서는 400이 난다.</p>
   <details class="orig"><summary>원문</summary><p>guide 「Turn off up-front thinking」:
   <span class="q">“It's accepted at low, medium, and high effort. At xhigh or max, it returns a 400 error.”</span></p></details>
 ```

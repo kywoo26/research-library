@@ -13,10 +13,10 @@
 <meta name="twitter:card" content="summary">
 <style>
 /* ═══ article 셸: 설명 논문 지면 ═══════════════════════════════
-   값은 저장소 루트의 DESIGN.md 가 원본이다. 아래 :root 의 색 이름은 DESIGN.md 의 colors 와 같고,
-   어두운 화면 값은 그 이름에 -dark 를 붙인 토큰이다. node scripts/check-harness.mjs 가 둘을 견준다.
-   html 의 data-format="article" 이 이 셸이라는 표시다. 게이트와 도구가 이것으로 옛 셸과 가른다.
-   그림 엔진(판, figure.plot, figure.chart)은 assets/deck-shell.html 의 것을 옮겨 왔다. */
+   값은 저장소 루트의 DESIGN.md가 원본이다. 아래 :root의 색 이름은 DESIGN.md의 colors와 같고,
+   어두운 화면 값은 그 이름에 -dark를 붙인 토큰이다. node scripts/check-harness.mjs가 둘을 견준다.
+   html의 data-format="article" 이 이 셸이라는 표시다. 게이트와 도구가 이것으로 옛 셸과 가른다.
+   그림 엔진(판, figure.plot, figure.chart)은 assets/deck-shell.html의 것을 옮겨 왔다. */
 
 /* ── 글꼴: assets/fonts (manifest.json). 축소판에 없는 글자는 기기 글꼴로 넘어간다 ── */
 @font-face { font-family:"Research Library Sans"; font-style:normal; font-weight:400 800; font-display:swap;
@@ -216,10 +216,10 @@ figure.graphic.wide { --wide:max(100%, min(1120px, calc(100vw - 128px))); max-wi
 @media (min-width: 1200px) {
   figure.graphic.wide { --wide:min(1120px, calc(100vw - var(--start) - 64px)); margin-left:0; }
 }
-/* 여백이 32px 보다 좁은 폭에서는 판이 여백만큼만 나간다. 기준 폭에 스크롤 막대(최대 36px)만큼 여유를 둔다 */
+/* 여백이 32px보다 좁은 폭에서는 판이 여백만큼만 나간다. 기준 폭에 스크롤 막대(최대 36px)만큼 여유를 둔다 */
 @media (max-width: 859px) { figure.graphic::before { inset:0 -24px; } }
 
-/* 손으로 그린 SVG 의 잉크. 톤(.t-key 등)은 판과 같은 변수를 쓴다 */
+/* 손으로 그린 SVG의 잉크. 톤(.t-key 등)은 판과 같은 변수를 쓴다 */
 .d-box { fill:var(--n-bg); stroke:var(--n-bd); stroke-width:1; }
 rect.d-box:not([rx]) { rx:8px; }
 .d-group { fill:var(--q-bg); stroke:var(--q-bd); stroke-width:1; stroke-dasharray:4 3; }
@@ -229,7 +229,7 @@ rect.d-box:not([rx]) { rx:8px; }
 .d-dash { stroke-dasharray:5 4; }
 .d-fill-wire { fill:var(--wire); }
 
-/* 본문 표: 1px 괘선만으로 짠다 (table.plot-data 는 그림의 데이터라 따로) */
+/* 본문 표: 1px 괘선만으로 짠다 (table.plot-data는 그림의 데이터라 따로) */
 figure.graphic table:not(.plot-data) { width:100%; border-collapse:collapse; font-size:15px; line-height:1.6; font-variant-numeric:tabular-nums; }
 figure.graphic table:not(.plot-data) th { text-align:left; font-size:13.5px; font-weight:600; color:var(--ink); padding:0 12px 8px 0; border-bottom:1px solid var(--ink); vertical-align:bottom; }
 figure.graphic table:not(.plot-data) td { padding:10px 12px 10px 0; border-bottom:1px solid color-mix(in srgb, var(--ink) 12%, transparent); vertical-align:top; }
@@ -237,7 +237,7 @@ figure.graphic table:not(.plot-data) .num { text-align:right; }
 figure.graphic table:not(.plot-data) tr.em td { font-weight:600; color:var(--ink); }
 figure.graphic table:not(.plot-data) .good { color:var(--good-ink); font-weight:600; }
 figure.graphic table:not(.plot-data) .bad { color:var(--bad-ink); font-weight:600; }
-/* 표 안에서만 옆으로 넘기는 표: 나란히 견줄 숫자표. 셸이 .t-scroll 로 감싸 띠 폭을 채우고, 넘치면 그 안에서만 넘긴다 */
+/* 표 안에서만 옆으로 넘기는 표: 나란히 견줄 숫자표. 셸이 .t-scroll로 감싸 띠 폭을 채우고, 넘치면 그 안에서만 넘긴다 */
 figure.graphic table.scroll { display:block; overflow-x:auto; }
 figure.graphic .t-scroll { overflow-x:auto; }
 figure.graphic .t-scroll > table.scroll { display:table; width:100%; }
@@ -256,7 +256,7 @@ ol.callouts > li { position:relative; padding-left:36px; margin:0 0 8px; font-si
 ol.callouts > li::before { content:attr(data-pin); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%;
   background:var(--spot); color:var(--spot-ink); font:600 13px/24px var(--sans); text-align:center; }
 
-/* ═══ 그림 엔진의 CSS (assets/deck-shell.html 에서) ═══ */
+/* ═══ 그림 엔진의 CSS (assets/deck-shell.html에서) ═══ */
 /* ── board ── */
 .board { position:relative; display:grid; column-gap:40px; row-gap:20px; align-items:stretch;
   background:none; border:0; border-radius:0; padding:6px 0 0; margin:0; }
@@ -350,7 +350,7 @@ ol.plot-marks b { font-family:var(--mono); }
 .bar-fill { display:block; height:100%; border-radius:0; }
 .bar-val { font:12px var(--mono); color:var(--ink-2); text-align:right; }
 figure.plot:not(.graphic) figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
-/* figure.chart: 표를 읽어 Chart.js 로 그린다(scripts/charts.mjs --help). canvas 는 상자 높이를 따르므로 높이를 고정한다 */
+/* figure.chart: 표를 읽어 Chart.js로 그린다(scripts/charts.mjs --help). canvas는 상자 높이를 따르므로 높이를 고정한다 */
 figure.chart:not(.graphic) { margin:18px 0; }
 .chart-box { position:relative; width:100%; height:320px; }
 .chart-box.chart-miss { height:auto; font-size:12.5px; color:var(--muted); padding:6px 0; }
@@ -385,7 +385,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
   figure.graphic pre { border-width:1px 0; }
   .strip .jump > ol { right:18px; }
   .byline > [data-k="자료"] { flex-basis:100%; }
-  /* 본문 표는 줄마다 한 덩어리로 쌓는다. 머리 칸 이름은 셸이 data-th 로 붙인다 */
+  /* 본문 표는 줄마다 한 덩어리로 쌓는다. 머리 칸 이름은 셸이 data-th로 붙인다 */
   figure.graphic table:not(.plot-data):not(.scroll), figure.graphic table:not(.plot-data):not(.scroll) tbody,
   figure.graphic table:not(.plot-data):not(.scroll) tr, figure.graphic table:not(.plot-data):not(.scroll) td { display:block; width:auto; }
   figure.graphic table:not(.plot-data):not(.scroll) thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
@@ -419,16 +419,16 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
 <footer class="colophon">research library · {{DATE_KO}}</footer>
 <script>
 /* article 셸 스크립트
-   board : data-cols/data-lanes 와 상자의 data-col/data-lane → CSS grid. .edge → 꺾은선 화살표
+   board : data-cols/data-lanes와 상자의 data-col/data-lane → CSS grid. .edge → 꺾은선 화살표
    plot  : table.plot-data → 그 자리 너비로 그린 SVG(선) 또는 막대. 표는 데이터로 남는다
-   chart : figure.chart 의 표 → script[data-charts] 의 builder 가 만든 Chart.js 설정. 라이브러리는 문서 안의 script[data-vendor]
+   chart : figure.chart의 표 → script[data-charts]의 builder가 만든 Chart.js 설정. 라이브러리는 문서 안의 script[data-vendor]
    좁은 화면(≤760px): 판은 읽는 순서대로 한 줄, 화살표는 상자 안의 글줄
-   차례  : section.chapter 의 h2 와 장 첫 문장(p.opening)으로 details.contents 를 채운다
-   표    : figure.graphic 의 본문 표 칸에 머리 이름(data-th)을 붙인다. 폰에서 줄마다 쌓을 때 쓴다
+   차례  : section.chapter의 h2와 장 첫 문장(p.opening)으로 details.contents를 채운다
+   표    : figure.graphic의 본문 표 칸에 머리 이름(data-th)을 붙인다. 폰에서 줄마다 쌓을 때 쓴다
    길찾기: 넓은 화면은 장에서 만든 왼쪽 차례(nav.route), 좁은 화면은 머리띠의 차례 단추(지금 장 이름)와 읽은 만큼 차는 선.
    인쇄  : 접힌 칸을 펼쳐 찍고 되돌린다
    스스로 검사: 상자를 지나는 화살표, 겹친 글, 넘친 글, 없는 칸 → window.__layout.warnings
-   render.mjs 는 window.__layout.done 이 true 가 된 뒤 warnings 를 읽는다 */
+   render.mjs는 window.__layout.done이 true가 된 뒤 warnings를 읽는다 */
 (function () {
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var list = function (s) { return (s || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean); };
@@ -446,7 +446,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
   window.__layout = { warnings: warnings, done: false };
   var warn = function (where, msg) { var w = where + ': ' + msg; if (warnings.indexOf(w) < 0) warnings.push(w); };
   var titleOf = function (el) { return ((el.querySelector(':scope > b') || el).textContent || '').replace(/\s+/g, ' ').trim(); };
-  // 그림의 값: [약|~] [+|-] [$] 숫자(쉼표 가능) [k|M|B] [단위]. 단위 목록은 check-doc.mjs 의 plot-data 와 같다
+  // 그림의 값: [약|~] [+|-] [$] 숫자(쉼표 가능) [k|M|B] [단위]. 단위 목록은 check-doc.mjs의 plot-data와 같다
   var NUM = /^([+-]?)\$?(\d+(?:\.\d+)?)([kMB]?)(%p|%|pt|ms|s|초|분|시간|일|건|개|번|회|명|배|x|×|원|달러)?$/;
   var num = function (t) {
     var m = NUM.exec(String(t).replace(/약|~|,|\s/g, ''));
@@ -593,7 +593,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     var named = function (ns) { return ns.length > 0 && !ns.every(function (c) { return /^\d+$/.test(c); }); };
     var laneLabels = named(lanes);
     var axis = named(cols);
-    // 좁은 화면의 읽는 순서: 이름 있는 줄이 있으면 줄마다, 없으면 칸마다. data-read 가 정하면 그것을 따른다
+    // 좁은 화면의 읽는 순서: 이름 있는 줄이 있으면 줄마다, 없으면 칸마다. data-read가 정하면 그것을 따른다
     var byCols = board.dataset.read ? board.dataset.read === 'cols' : !laneLabels;
     var widths = (board.dataset.widths || '').split(/\s+/).filter(Boolean);
     var cards = $$(':scope > .card', board);
@@ -883,9 +883,9 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     if (fig._t.dataset.kind === 'bars') drawBars(fig); else drawLine(fig);
   }
 
-  /* ── chart: 표가 데이터이고 builder 는 Chart.js 설정만 돌려준다 ──
+  /* ── chart: 표가 데이터이고 builder는 Chart.js 설정만 돌려준다 ──
      표가 원천이라 게이트와 인용 검사가 읽는 값과 그림이 다를 수 없게, 그림이 그리는 수가 모두 표에 있는지 잰다.
-     경고는 chartWarn 에 모아 두고 layout 이 다시 그릴 때마다 되살린다(layout 은 warnings 를 비우고 시작한다). */
+     경고는 chartWarn에 모아 두고 layout이 다시 그릴 때마다 되살린다(layout은 warnings를 비우고 시작한다). */
   var chartFigs = $$('figure.chart'), chartWarn = [], drawn = [];
   var cwarn = function (where, msg) { var w = where + ': ' + msg; if (chartWarn.indexOf(w) < 0) chartWarn.push(w); if (warnings.indexOf(w) < 0) warnings.push(w); };
   var BANNED = ['pie', 'doughnut', 'polarArea', 'radar'];
@@ -895,8 +895,8 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
       good: v('--g-bd'), warn: v('--w-bd'), bad: v('--b-bd'), sans: v('--sans') };
   };
   // 그림이 그리는 수. 수 그대로, 배열 안의 수(떠 있는 막대, 상자 그림의 원값), 점 객체의 x y v flow r, 상자 객체의 다섯 값,
-  // 데이터셋에 key 가 있으면(treemap) 객체의 그 칸, annotation 의 자리 값. 시간 축의 값은 표의 글과 견줄 수 없어 재지 않는다.
-  // 수로 읽지 못한 값(NaN)은 Chart.js 가 말없이 빼고 그리므로 nan 으로 센다
+  // 데이터셋에 key가 있으면(treemap) 객체의 그 칸, annotation의 자리 값. 시간 축의 값은 표의 글과 견줄 수 없어 재지 않는다.
+  // 수로 읽지 못한 값(NaN)은 Chart.js가 말없이 빼고 그리므로 nan으로 센다
   var drawnNumbers = function (cfg) {
     var out = [], nan = 0, opt = cfg.options || {}, scales = opt.scales || {}, skip = {};
     Object.keys(scales).forEach(function (id) { var sc = scales[id] || {}; if (sc.type === 'time' || sc.type === 'timeseries') skip[sc.axis || id.charAt(0)] = true; });
@@ -910,7 +910,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     };
     var blind = 0;
     ((cfg.data && cfg.data.datasets) || []).forEach(function (ds) {
-      // parsing 으로 칸 이름을 바꾼 점 객체는 그 칸을 잰다
+      // parsing으로 칸 이름을 바꾼 점 객체는 그 칸을 잰다
       var ps = [opt.parsing, ds.parsing], extra = typeof ds.key === 'string' ? [ds.key] : [];
       ps.forEach(function (p) { if (p && typeof p === 'object') ['xAxisKey', 'yAxisKey', 'key'].forEach(function (k) { if (typeof p[k] === 'string') extra.push(p[k]); }); });
       fields = FIELDS.concat(extra);
@@ -930,7 +930,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
   function buildChart(fig) {
     var name = 'chart "' + (fig.id || '?') + '"';
     var table = fig.querySelector('table.plot-data');
-    if (!table || !table.tBodies[0]) { cwarn(name, 'table.plot-data 가 없다'); return; }
+    if (!table || !table.tBodies[0]) { cwarn(name, 'table.plot-data가 없다'); return; }
     fig._rows = Array.prototype.slice.call(table.tBodies[0].rows).map(function (tr) {
       return Array.prototype.slice.call(tr.cells).map(function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); });
     });
@@ -940,8 +940,8 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     var det = document.createElement('details'); det.className = 'vals'; det.innerHTML = '<summary>값 표 보기</summary>';
     table.parentNode.insertBefore(det, table); det.appendChild(table);
     fig._name = name;
-    // 문서 파일만 따로 열면 ../../assets/vendor 가 없다. 빈 상자 대신 표를 펼쳐 값을 읽게 한다
-    if (!window.Chart) { box.className = 'chart-box chart-miss'; box.style.height = ''; box.textContent = '그림은 저장소의 assets 와 함께 열어야 그려진다. 값은 아래 표에 있다.'; det.open = true; return; }
+    // 문서 파일만 따로 열면 ../../assets/vendor가 없다. 빈 상자 대신 표를 펼쳐 값을 읽게 한다
+    if (!window.Chart) { box.className = 'chart-box chart-miss'; box.style.height = ''; box.textContent = '그림은 저장소의 assets와 함께 열어야 그려진다. 값은 아래 표에 있다.'; det.open = true; return; }
     var cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', fig.getAttribute('aria-label') || '');
     box.appendChild(cv); fig._cv = cv;
   }
@@ -949,39 +949,39 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     drawn.forEach(function (c) { c.destroy(); }); drawn = [];
     chartWarn.forEach(function (w) { var i = warnings.indexOf(w); if (i >= 0) warnings.splice(i, 1); }); chartWarn = [];
     if (!chartFigs.length) return;
-    if (!window.Chart) { cwarn('chart', 'figure.chart 가 있는데 Chart.js 가 없다. node scripts/charts.mjs 로 태그를 넣고, 문서를 저장소 안에서 연다'); return; }
+    if (!window.Chart) { cwarn('chart', 'figure.chart가 있는데 Chart.js가 없다. node scripts/charts.mjs로 태그를 넣고, 문서를 저장소 안에서 연다'); return; }
     var builders = window.charts || {}, t = chartTheme(), D = window.Chart.defaults;
-    // 문서는 대시보드가 아니다. 등장 애니메이션이 있으면 render.mjs 가 반쯤 그린 그림을 찍는다
+    // 문서는 대시보드가 아니다. 등장 애니메이션이 있으면 render.mjs가 반쯤 그린 그림을 찍는다
     D.animation = false; D.responsive = true; D.maintainAspectRatio = false;
     D.font.family = t.sans; D.font.size = 12; D.color = t.muted;
-    // borderColor 를 바꾸면 Chart.js 가 계열 기본 색을 끄므로 축과 격자 색만 바꾼다
+    // borderColor를 바꾸면 Chart.js가 계열 기본 색을 끄므로 축과 격자 색만 바꾼다
     D.scale.grid.color = t.rule; D.scale.border.color = t.rule;
-    // datalabels 는 스스로 등록하지 않는다. 등록하면 모든 그림에 값이 붙으므로 꺼 두고 그림마다 켠다
+    // datalabels는 스스로 등록하지 않는다. 등록하면 모든 그림에 값이 붙으므로 꺼 두고 그림마다 켠다
     if (window.ChartDataLabels && !window.Chart.registry.plugins.get('datalabels')) { window.Chart.register(window.ChartDataLabels); D.plugins.datalabels.display = false; }
     if (D.plugins.datalabels) D.plugins.datalabels.color = t.ink;
     Object.keys(builders).forEach(function (id) {
       var f = document.getElementById(id);
-      if (!f || !f.matches('figure.chart')) cwarn('chart "' + id + '"', 'builder 에 맞는 figure.chart 가 없다');
+      if (!f || !f.matches('figure.chart')) cwarn('chart "' + id + '"', 'builder에 맞는 figure.chart가 없다');
     });
     chartFigs.forEach(function (fig) {
       if (!fig._cv) return;
       var b = builders[fig.id], cfg;
-      if (typeof b !== 'function') { cwarn(fig._name, 'window.charts 에 이 id 의 builder 가 없다'); return; }
-      try { cfg = b(t, fig._rows, num); } catch (e) { cwarn(fig._name, 'builder 가 오류를 냈다: ' + e.message); return; }
-      if (!cfg || typeof cfg !== 'object') { cwarn(fig._name, 'builder 가 Chart.js 설정을 돌려주지 않았다'); return; }
+      if (typeof b !== 'function') { cwarn(fig._name, 'window.charts에 이 id의 builder가 없다'); return; }
+      try { cfg = b(t, fig._rows, num); } catch (e) { cwarn(fig._name, 'builder가 오류를 냈다: ' + e.message); return; }
+      if (!cfg || typeof cfg !== 'object') { cwarn(fig._name, 'builder가 Chart.js 설정을 돌려주지 않았다'); return; }
       var types = [cfg.type].concat(((cfg.data && cfg.data.datasets) || []).map(function (ds) { return ds.type; }));
       var bad = types.filter(function (x) { return BANNED.indexOf(x) >= 0; });
       if (bad.length) { cwarn(fig._name, bad[0] + ' 차트는 쓰지 않는다. 비율은 막대로, 여러 속성의 비교는 묶은 막대나 표로 그린다'); return; }
-      // 표에 없는 수를 그리면 표와 그림이 다른 말을 한다. 표의 칸을 num() 으로 읽은 값과 견준다
+      // 표에 없는 수를 그리면 표와 그림이 다른 말을 한다. 표의 칸을 num()으로 읽은 값과 견준다
       var have = []; fig._rows.forEach(function (r) { r.forEach(function (c) { var n = num(c); if (isFinite(n)) have.push(n); }); });
       var dn = drawnNumbers(cfg);
-      if (dn.nan) cwarn(fig._name, '수로 읽지 못한 값 ' + dn.nan + '개를 그린다. Chart.js 는 그 점을 말없이 뺀다. 표의 칸과 num() 에 넘긴 열을 확인한다');
-      if (dn.blind) cwarn(fig._name, '계열 ' + dn.blind + '개의 값을 표와 견주지 못했다. 점 객체는 x y v flow r 나 parsing 에 적은 칸 이름을 쓴다');
+      if (dn.nan) cwarn(fig._name, '수로 읽지 못한 값 ' + dn.nan + '개를 그린다. Chart.js는 그 점을 말없이 뺀다. 표의 칸과 num()에 넘긴 열을 확인한다');
+      if (dn.blind) cwarn(fig._name, '계열 ' + dn.blind + '개의 값을 표와 견주지 못했다. 점 객체는 x y v flow r나 parsing에 적은 칸 이름을 쓴다');
       var missing = dn.values.filter(function (x) {
         return !have.some(function (y) { return Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y)); });
       });
       if (missing.length) cwarn(fig._name, '표에 없는 수를 그린다: ' + missing.slice(0, 5).join(', ') + (missing.length > 5 ? ' 외 ' + (missing.length - 5) + '개' : '') + '. 값은 표에 먼저 쓴다');
-      try { drawn.push(new window.Chart(fig._cv, cfg)); } catch (e) { cwarn(fig._name, 'Chart.js 가 그리지 못했다: ' + e.message); }
+      try { drawn.push(new window.Chart(fig._cv, cfg)); } catch (e) { cwarn(fig._name, 'Chart.js가 그리지 못했다: ' + e.message); }
     });
   }
   chartFigs.forEach(buildChart);
