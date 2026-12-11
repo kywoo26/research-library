@@ -12,8 +12,8 @@ kywoo26 이 정리한 리서치 문서 모음입니다. 논문 분석, 주제 �
 
 | 날짜 | 문서 | 분류 |
 |---|---|---|
-| 2026-12-12 | [Anthropic이 Messages API를 Rust로 옮기며 에이전트를 부린 방식](https://kywoo26.github.io/research-library/research/2026-12-12-anthropic-api-rust-migration/) | 메모 |
 | 2026-12-12 | [Google Anneal은 AI가 쓴 Rust 코드의 편법을 어디까지 막는가](https://kywoo26.github.io/research-library/research/2026-12-12-google-anneal/) | 오픈소스 분석 |
+| 2026-12-12 | [Anthropic이 Messages API를 Rust로 옮기며 에이전트를 부린 방식](https://kywoo26.github.io/research-library/research/2026-12-12-anthropic-api-rust-migration/) | 메모 |
 | 2026-12-08 | [한국어 리서치의 문체와 HTML 리포트 설계](https://kywoo26.github.io/research-library/research/2026-12-08-korean-reports-ste-html/) | 메모 |
 | 2026-11-28 | [Claude Code와 Codex 연구 harness의 호환성과 개선 순서](https://kywoo26.github.io/research-library/research/2026-11-28-multi-harness-audit/) | 주제 리서치 |
 | 2026-11-28 | [rust-anything의 Rust 이식 검사와 보장 범위](https://kywoo26.github.io/research-library/research/2026-11-28-rust-anything/) | 오픈소스 분석 |
