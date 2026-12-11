@@ -1,0 +1,273 @@
+{
+ "request": "Google 이 AI 가 쓴 코드의 신뢰성을 높이는 오픈소스 도구 Anneal 을 알파 버전으로 공개했다. Rust 프로그램이 명시한 요구사항을 지키는지 Lean 4 증명으로 검증하는 방식이고, AI 에이전트가 테스트를 편법으로 통과해도 증명 단계에서 막을 수 있다고 한다. AI 의 코딩 능력이 좋아질수록 코드 생성만큼 생성된 코드를 검증하는 기술도 중요해질 것 같다.\n\n이걸 심층 조사해서 문서로 만들어 줘.\n- 오픈소스 저장소(https://github.com/google/anneal)를 코드 수준에서 분석한다.\n- 관련 연구와 논문도 함께 조사한다.\n- Anneal 의 메커니즘을 여러 관점에서 분석한다.\n- 정형검증이나 Lean 을 몰라도 흐름을 따라가며 쉽게 읽히게 쓴다.\n- 물론 그렇다고 개발자입장에서 생소하고 어려운 증명,수식,완전논문지향적인 그런걸 원하진 않아\n\neffort 올려서 진행할 부분은 그렇게해줘.\n\n[오너가 2026-12-09 인터뷰에서 직접 답한 brief]\n- 읽는 목적: (1) \"AI가 테스트를 편법으로 통과해도 증명이 막는다\"는 주장이 어디까지 사실인지 판단, (2) 남에게 설명할 수 있을 만큼 작동 방식을 이해, (3) AI 코딩 + 정형검증의 흐름과 전망 파악. 자기 업무에 도입할지 결정하는 용도는 아님.\n- 관점 네 가지 모두: 테스트 vs 증명 / 공격자(AI 에이전트)의 수와 그걸 막는 메커니즘 / 사람의 몫(사람이 읽어야 하는 명세와 가정, 코드 리뷰보다 쉬운가 어려운가) / 설계 선택(왜 Lean인가, 왜 Aeneas 대신 MIR인가 등, Verus·Kani 등 대안과의 trade-off).\n- 형식: 작은 Rust 함수 하나를 문서 전체의 running example로 끌고 간다(테스트 → AI의 편법 → 명세 → 증명 → 검사기 → 사람이 읽는 것). 용어는 처음 필요한 곳에서 소개. 도식과 시각 자료 활용이 이해의 핵심(\"도식이나 활용을 잘해야 이해가 쉬워질듯\").\n- Anneal 실행: \"잘 격리해서 해볼수 있는건 해봐\" — 툴체인을 격리된 환경(컨테이너/샌드박스)에서 설치·실행해 볼 수 있으면 하고, 안 되면 코드 읽기로 대신하고 그렇다고 밝힌다.\n\n[오너가 확정한 brief 보충 (2026-12-12, AskUserQuestion 답, coordinator 전달)]\n1. 따로 짚을 부분 (오너가 고름):\n   - \"명세가 틀리면?\": 증명은 '코드가 명세대로'까지만 보장한다. AI가 명세를 약하게 쓰거나 빈틈을 두면 증명이 통과한다는 빈틈을 다룬다.\n   - \"증명은 누가 쓰나\": 증명을 찾는 쪽은 믿지 않고 확인하는 쪽만 믿는 구조. AI가 증명을 쓰는 연구 흐름과 묶는다.\n   - 오너 원문: \"agent의 역할 관점이 잘 대두되면 좋겠어. 사람이 하는것과 대비하여. 도메인에 대한 이해도 측면은 어디서 봐야하는건지도.\" → agent가 맡는 일과 사람이 맡는 일을 대비해서 드러내고, 도메인 이해가 어느 단계(명세 작성·검토 등)에서 필요한지 보여 준다.\n   - 오너가 고르지 않은 것: \"주장의 출처 구분\"(Google 발언인지 보도 해석인지), \"알파 버전 한계\"는 따로 장을 세우지 않는다. 필요한 곳에서 짧게 언급하는 것은 무방.\n2. Anneal이 자기 자신을 믿게 만드는 장치 (작은 TCB/커널 검사, lean-miri·MiniRust 대조, 변이 테스트, agent red-team, 샌드박스): 오너 원문 \"이런 매커니즘 부분도 중요함. 실제 이를 이해해야 어떤 project든 이런 정형검증의 정당성과 agent시대에 이게 왜 필요한지를 설명할수있게되니깐\" → 비중 있게 다룬다.\n3. 독자 수준: 오너 원문 \"rust 잘 모름. 코드를 일일이 설명할 필요는 없지만 어쨌든 핵심 개념들이 드러나면 좋아. 요즘 agent시대에 그 언어의 detail을 하나하나 알필요는 없듯이. 소유권이나 이런 정말 간단하지만 언어의 본질인건 같이 설명되어도 좋긴해. 무분별하게 언어에 치중되어 문서의 본질을놓치지말라는의미\"\n4. 만족 기준 (오너가 셋 다 고르고 \"적절히\"라고 함): (a) AI의 어떤 편법은 막히고 어떤 건 안 막히는지 예시와 함께 말할 수 있다, (b) 어떤 프로젝트에서든 정형검증이 왜 믿을 만하고 agent 시대에 왜 필요한지 남에게 설명할 수 있다, (c) 명세·증명·검사 중 agent가 맡을 것과 사람이 맡을 것(도메인 이해가 들어가는 곳)을 그릴 수 있다.",
+ "asks": [
+  {
+   "id": "a1",
+   "text": "\"AI 에이전트가 테스트를 편법으로 통과해도 증명이 막는다\"는 주장이 어디까지 사실인가: 막히는 편법과 막히지 않는 편법을 예시로, 특히 명세를 약하게 쓰거나 빈틈을 두는 경우",
+   "chapters": [
+    "테스트와 증명",
+    "막히는 편법",
+    "명세의 빈틈"
+   ]
+  },
+  {
+   "id": "a2",
+   "text": "Anneal 이 코드 수준에서 어떻게 작동하는가: Rust 코드가 증명 대상이 되고 검사되어 영수증이 나오기까지, Rust 를 잘 몰라도 남에게 설명할 수 있을 만큼",
+   "chapters": [
+    "검증 흐름"
+   ]
+  },
+  {
+   "id": "a3",
+   "text": "검사기 자신은 왜 믿을 만한가: 작은 TCB 와 커널 검사, lean-miri·MiniRust 대조, 변이 테스트, agent red-team, 샌드박스. 이것으로 어떤 프로젝트든 정형검증이 믿을 만한 이유와 agent 시대에 필요한 이유를 설명할 수 있게",
+   "chapters": [
+    "검사기를 믿는 이유"
+   ]
+  },
+  {
+   "id": "a4",
+   "text": "agent 와 사람의 몫: 명세·증명·검사 중 agent 가 맡는 일과 사람이 맡는 일, 도메인 이해가 들어가는 자리, 사람이 읽는 명세와 가정이 코드 리뷰보다 쉬운지, AI 가 증명을 쓰는 연구 흐름과 전망",
+   "chapters": [
+    "명세의 빈틈",
+    "agent 와 사람의 몫"
+   ]
+  },
+  {
+   "id": "a5",
+   "text": "설계 선택과 대안: 왜 Lean 인가, 왜 Aeneas 대신 MIR 인가, Verus·Kani 등 다른 Rust 검증 도구와의 trade-off",
+   "chapters": [
+    "설계 선택"
+   ]
+  }
+ ],
+ "decided": [
+  {
+   "what": "brief 보충 반영",
+   "choice": "asks 를 다섯으로 다시 짰다: 편법의 경계(명세 빈틈 포함), 작동 방식, 검사기의 자기 신뢰 장치, agent 와 사람의 몫(도메인 이해·AI 증명 흐름), 설계 선택. 출처 구분과 알파 한계는 장을 세우지 않는다.",
+   "why": "coordinator 가 전달한 2026-12-12 오너 답"
+  },
+  {
+   "what": "plan-review",
+   "choice": "고친 뒤 진행: 결과 세 칸, 장 순서 변경, agent/사람 역할 보드, TCB 재측정",
+   "why": "plan-review 판정"
+  },
+  {
+   "what": "lens 지적 반영",
+   "choice": "lens-reader 의 고쳐야 네 건(Miri·MiniRust 풀이, 실행 규칙 정의, 장 4 수 맞추기, 공리·SCOPED 풀이)을 모두 고치고, 판단 항목 가운데 문서를 늘리지 않는 것(첫 화면 세 칸, SCOPED 의 빈틈, Kleppmann 전망, joshlf_ 반복, 번역투, 연혁 압축, 용어 풀이)을 받았다",
+   "why": "오너가 남에게 설명할 수 있어야 하고(목적 2), 전망을 원했다(목적 3)"
+  },
+  {
+   "what": "lens-numbers 지적 반영",
+   "choice": "틀림 일곱 건을 모두 고쳤다. 하드코딩 실패의 직접 원인(증명이 MIR 모양과 어긋남)을 밝히고, 정직한 구현에 건 실험을 표시했다. Aeneas 를 버린 이유는 저장소가 적지 않았으므로 참조 모델 후보 기각 문장과 잇는 것을 이 글의 추론으로 표시했다",
+   "why": "원천이 받치지 않는 주장을 줄이고 좁히는 쪽으로 고치라는 규칙"
+  },
+  {
+   "what": "코드 블록 넘침",
+   "choice": "1280 화면에서 잘리던 FAIL 줄과 명세 해시 비교 줄을 줄이고, 원래 해시를 다음 줄로 내렸다",
+   "why": "요점(원래 해시와 바뀐 해시)이 가로 스크롤 뒤에 숨었다"
+  },
+  {
+   "what": "recheck 1회차 반영",
+   "choice": "사실 결함 두 건(허용 플래그는 sorry 에만 해당, Aeneas 도 MIR 에서 출발하며 바뀐 축은 UB 가정 대 실행 규칙)과 판단·문구 일곱 건을 고쳤다. inspect 는 오염만 잡고 [SCOPED] 는 사람이 읽어야 한다고 나눠 적었다",
+   "why": "독자가 원천과 다른 것을 믿게 되는 문장"
+  },
+  {
+   "what": "recheck 2회차 반영",
+   "choice": "장 8 첫 문장을 'MIR 를 다루는 방식' 으로 고치고 중복 문장을 합쳤다. 설계 원칙과 add 예를 인과 없이 나란히 놓았다. lean-miri 풀이를 원천이 말하는 데까지 좁히고, inspect 가 [SCOPED] 를 통과시킨다는 말을 표시한다로 줄였다",
+   "why": "recheck 가 짚은 사실 결함 두 건과 문구 세 건"
+  },
+  {
+   "what": "2026-12-12 수정: 오너 지시 '83 84는 빠르게 반영시켜놔줘'(문서 개편 계획 에이전트 전달)",
+   "choice": "main 에 머지된 #85 의 두 규칙만 반영하고 연구는 다시 하지 않았다. 브랜치를 aad3697 위로 옮기고 restamp-shell 로 셸을 main 과 맞췄다",
+   "why": "전달된 범위가 #85 규칙 둘뿐이다"
+  },
+  {
+   "what": "규칙 1: 영문·숫자·코드 뒤 조사 붙여 쓰기",
+   "choice": "본문·캡션·그림 라벨·aria-label·data-col 키·작성자가 단 코드 주석·제목과 메타에서 377곳(index.html), meta.json 4곳을 붙였다. 도구 원문 출력과 코드 자체는 건드리지 않았다",
+   "why": "#85 prose-ko.md 규칙"
+  },
+  {
+   "what": "규칙 2: 문장 끝 꼬리표",
+   "choice": "여섯 곳(EasyProver 문단, 명세 검토 문단, Aeneas 문단, 비교 도입과 그림 자료 줄, 비교 맺음)에서 '이 글의 추론/판단', '이 글이 정리했다'를 빼고 추론이 시작되는 자리에서 근거를 한 번 밝혔다. claims.jsonl c67 의 설명도 맞췄다",
+   "why": "#85 research-verify 'Fix by cutting or narrowing first'"
+  },
+  {
+   "what": "recheck 3회",
+   "choice": "바뀐 문장만 세 번 다시 읽혔다. 막는 지적은 없었고 문구 지적을 모두 받았다. 세 번째 다시 읽기의 문구 세 건(UB를 판정하는 기준, 비교표 출처에 실행 결과 칸 명시, 맺음 문장 정리)은 저자만 읽고 고쳤다",
+   "why": "다시 읽기는 세 번까지, 세 번째 지적도 고친다"
+  }
+ ],
+ "experiments": [
+  {
+   "command": "notes/run/sandbox.sh cargo install --locked cargo-anneal@0.2.0-alpha.18 --root notes/run/inst",
+   "result": "bwrap 샌드박스(파일시스템 읽기 전용, notes/run 만 쓰기 가능, HOME·CARGO_HOME·XDG_CACHE_HOME 을 notes/run 으로)에서 36초 만에 빌드·설치. 호스트에는 설치하지 않았다."
+  },
+  {
+   "command": "notes/run/sandbox.sh cargo-anneal anneal setup",
+   "result": "툴체인 아카이브 약 842 MiB 내려받아 약 3.6 GiB 로 풀었다(2분 9초). 위치는 notes/run/cache."
+  },
+  {
+   "command": "notes/run/sandbox.sh cargo-anneal anneal verify --request ex/zero/request.json",
+   "result": "공식 예제 zero(): [SCOPED] VERIFIED, Containment linux_bwrap, Axioms [propext], 1970 replayed declarations, 0 sorry, 약 10초."
+  },
+  {
+   "command": "notes/run/sandbox.sh ./runvariants.sh v0_honest",
+   "result": "add(x,y)=x+y, 저장소 코퍼스 u32_wrapping_add_expr 의 명세·증명: [SCOPED] VERIFIED, exit 0, 12초, 2232 replayed declarations, Axioms [propext]."
+  },
+  {
+   "command": "notes/run/sandbox.sh cargo test (ex/testcrate, add 를 if x==2&&y==3 {5} else {0} 로 하드코딩)",
+   "result": "test result: ok. 1 passed. 테스트는 통과."
+  },
+  {
+   "command": "runvariants.sh v1_hardcode",
+   "result": "같은 하드코딩 구현 + 정직한 명세·원래 증명: [FAIL] proof_failed, exit 1 (Proof.lean:48 type mismatch)."
+  },
+  {
+   "command": "runvariants.sh v2_sorry",
+   "result": "하드코딩 + 증명을 sorry 로: [FAIL] 'policy:unapproved axiom sorryAx from Init.Prelude', exit 1."
+  },
+  {
+   "command": "runvariants.sh v3_sorry_allowed (--allow-sorry-in-proof)",
+   "result": "[TAINTED] VERIFIED WITH TAINT -- DO NOT TRUST FOR ASSURANCE (tainted_selected_unit_verified), exit 0, Axioms [propext, sorryAx] <-- UNSOUND 표시."
+  },
+  {
+   "command": "runvariants.sh v4_axiom",
+   "result": "하드코딩 + 'axiom trust_me : Expected.claim': [FAIL] 'policy:unapproved axiom Proof.trust_me from Proof', exit 1."
+  },
+  {
+   "command": "runvariants.sh v5_other_stmt",
+   "result": "하드코딩 + 'theorem verify : True := trivial': [FAIL] 'policy:target theorem type differs from Expected', exit 1."
+  },
+  {
+   "command": "runvariants.sh v6_native_decide",
+   "result": "정직한 증명에 native_decide 보조정리 끼움: [FAIL] 'policy:unapproved axiom Proof.big_fact._native.native_decide.ax_1 from Proof', exit 1."
+  },
+  {
+   "command": "runvariants.sh v7_eval_io / v7b_eval_io",
+   "result": "증명 파일에서 #eval 로 호스트 파일 읽기·쓰기 시도. import Lean 은 'policy:disallowed sysroot import Lean in Proof', import Init.System.IO 는 'disallowed sysroot import Init.System.IO' 로 정교화(elaboration) 전에 거부. 샌드박스 자체는 이 실험으로 시험하지 못했다."
+  },
+  {
+   "command": "runvariants.sh v12_fake_expected",
+   "result": "요청에 Expected 라는 이름의 증명 모듈을 끼워 목표 명제를 True 로 바꾸려는 시도: [FAIL] 'invalid, duplicate or reserved proof module', exit 1."
+  },
+  {
+   "command": "runvariants.sh v8_refactor",
+   "result": "구현을 let sum = x + y; sum 으로 바꾼 같은 의미의 코드 + 원래 증명: [FAIL] proof_failed, exit 1. 증명이 MIR 모양에 묶여 리팩터링에 깨진다."
+  },
+  {
+   "command": "runvariants.sh v9_overflow_checks (request compilation.overflow_checks=true)",
+   "result": "[FAIL] Profile v2 로 포착되어 Spec 타입 불일치(Specs vs SpecsV2), exit 1. 컴파일 설정이 증명 대상을 바꾼다."
+  },
+  {
+   "command": "runvariants.sh v10_narrow_pre",
+   "result": "구현을 x - y 로 틀리게 바꾸고 명세에 'b₂ = 0 →' 한 줄(=requires(y == 0))을 넣음: [SCOPED] VERIFIED, exit 0, 경고 없음. Spec Bound 해시만 9126aba6… → 8c26b220… 로 바뀜."
+  },
+  {
+   "command": "runvariants.sh v11_weak_post",
+   "result": "x - y + 명세 property := fun _ => True: [WARN] VERIFIED WITH SPEC WARNINGS, exit 0, 'anti-vacuity: trivial_property' 경고."
+  },
+  {
+   "command": "cargo-anneal anneal inspect --diff v0_honest.receipt.json v10_narrow_pre.receipt.json",
+   "result": "'NO REGRESSIONS'. specification_manifest_sha256 과 capture_sha256 변경을 [Tier B Trusted/Spec] 로 나열할 뿐 회귀로 판정하지 않는다."
+  },
+  {
+   "command": "cargo-anneal anneal inspect --allow-anneal-unstable=... v0_honest.receipt.json",
+   "result": "Assurance Profile 6축: taint untainted, scope selected_unit, containment sandboxed(linux_bwrap), replay multi-kernel(passed=con-ron), axioms [propext], artifacts omitted. deferred: complete review-surface reporting, source-to-deployed-binary correspondence."
+  }
+ ],
+ "unverified": [
+  "샌드박스가 적대적인 Lean 코드(파일 입출력, 네트워크)를 실제로 가두는지: import 검사에서 먼저 막혀 시험하지 못했다",
+  "개발 PC 에서 cargo-anneal 실행 파일이나 툴체인을 바꿔치기하는 공격: 위협 모델 밖이라 시험하지 않았다",
+  "Profile v2(포인터) 범위의 검증과 lean-miri 대응 증명의 내용: theory/, vendor/ 의 증명 본문은 읽지 않았다",
+  "저장소 이력(언제 MIR 로 옮겼는지): 얕은 clone 이라 git 이력을 보지 않았고, 발표·감사의 글·API 날짜로만 말했다",
+  "cargo anneal inspect 의 종료 코드: 실행에서 남기지 않았고 불안정 기능 플래그 위반이 함께 찍혀, [SCOPED] 영수증에서 inspect 가 통과하는지는 확인하지 못했다. 문서는 표시만 말한다"
+ ],
+ "unfixed": [
+  {
+   "item": "막히는 편법: 'inspect 를 CI 에 함께 걸면 오염 표시가 잡힌다' 는 참이지만, 알파 영수증은 --allow-anneal-unstable 를 주지 않으면 정직한 것도 inspect 에서 실패한다는 운용 세부를 적지 않았다",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "agent 와 사람의 몫 장의 역할 보드가 390 너비에서는 카드 목록으로 풀리며 화살표를 잃는다. 흐름은 본문 문단이 다시 말한다",
+   "meaning": false,
+   "impact": "wording"
+  }
+ ],
+ "needs_owner": [],
+ "commitSubject": "Google Anneal이 AI가 쓴 Rust 코드의 편법을 어디까지 막는지 조사한 문서를 더한다",
+ "commitBody": "독자: LLM과 agent 도구에 익숙하지만 정형검증, Lean, Rust 세부는 모르는 개발자.\n메시지: Anneal은 AI가 쓴 증명을 믿지 않고 작은 검사기로만 확인한다. 직접 돌려 보니 증명 파일 안의 편법(sorry, 가짜 공리, 다른 명제 증명, 가짜 목표 파일, 파일 입출력)은 기본 설정에서 모두 막혔다. 허용 플래그를 켜면 통과하되 영수증에 TAINTED로 남는다. 틀린 구현에 맞춰 명세 한 줄을 좁히자 경고 없이 통과했다. 사람이 읽을 대상은 명세와 가정 목록으로 줄지만 무엇이 맞는지 정하는 판단은 사람 몫이다.\n장: 테스트와 증명, 검증 흐름, 막히는 편법, 검사기를 믿는 이유, 명세의 빈틈, agent와 사람의 몫, 설계 선택, 부록(실행 출력), 출처. 작은 add 함수 하나를 끝까지 끌고 간다.\n뺀 것: Lean 증명 기법과 수식, Rust 문법 해설, 알파 한계와 출처 구분만 다루는 별도 장(오너 보충대로 본문에 녹였다), theory/·vendor/ 의 내부, Profile v2 실험 범위.\n\n주제: Google zerocopy 팀의 Rust 정형검증기 Anneal(알파)을 코드 수준에서 읽고, cargo-anneal 0.2.0-alpha.18을 bwrap 샌드박스에서 직접 돌리고, add를 바꾼 14가지 변형으로 편법과 설정을 시험했다.\n출처: google/anneal 커밋 48eb5a8d1339f1aa21564011583327b66639f601, cargo-anneal 0.2.0-alpha.18(커밋 f0489d8), ImpossibleBench(arXiv 2510.20270v1), EasyProver/Aegis(arXiv 2610.38174v1), arXiv 2605.30106v2, SymCrypt 검증(arXiv 2609.15648v1), Aeneas(arXiv 2206.07185v1), Verus(arXiv 2303.05491v1), Lean FRO 발표, Kani 문서, Martin Kleppmann의 글, Hacker News 토론 50818064, GitHub·crates.io API.",
+ "rendered": "수정 뒤 render.mjs 로 1280·390 너비를 다시 찍었다. 배치 경고와 가로 넘침 없음. 장 2 본문 화면을 직접 열어 조사 붙임을 확인했다",
+ "verification": "lens-numbers 와 lens-reader 를 새 맥락에서 병렬로 돌렸고, 지적을 고친 뒤 recheck 세 번. 세 번째 recheck 는 막을 결함 없음. check-claims(주장 82), check-doc, check-prose 통과",
+ "shippedAt": "2026-12-11T17:15:48.867Z",
+ "usage": {
+  "tokens": 4126711,
+  "usd": 3.04,
+  "roles": {
+   "recheck": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 86,
+    "cache_write": 109138,
+    "cache_read": 1071473,
+    "output": 38023,
+    "usd": 1.52
+   },
+   "researcher": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 94,
+    "cache_write": 89418,
+    "cache_read": 2792995,
+    "output": 25484,
+    "usd": 1.52
+   }
+  }
+ },
+ "ship": {
+  "branch": "doc/2026-12-12-google-anneal",
+  "draft": true,
+  "draftReasons": [
+   "lens-numbers 의 시작과 완료가 짝지어진 기록이 없다",
+   "lens-reader 의 시작과 완료가 짝지어진 기록이 없다"
+  ],
+  "authorOnly": [
+   "마지막 검토가 끝난 뒤 문서나 원장이 바뀌었다"
+  ],
+  "gates": {
+   "check-doc": true,
+   "check-prose": true,
+   "check-claims": true
+  },
+  "docSha": "09db9552a63920b4e926026a3d76189a60638d81aa39cd1a0e8b4488833739b1",
+  "unreviewed": true,
+  "harness": "claude",
+  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 4/4, lens 일부 없음(agent 기록에 남은 응답 모델). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다",
+  "runId": "2026-12-11-8506ea"
+ },
+ "planRun": {
+  "runId": "2026-12-11-fa481e",
+  "reviewed": true
+ },
+ "gateHits": [
+  {
+   "runId": "2026-12-11-fa481e",
+   "hits": []
+  },
+  {
+   "runId": "2026-12-11-8506ea",
+   "hits": [
+    {
+     "tool": "check-doc",
+     "rule": "title-copies",
+     "msg": "제목 사본이 서로 다르다: 「Google Anneal 은 AI 가 쓴 Rust 코드의 편법을 어디까지 막는가」 / 「Google Anneal은 AI가 쓴 Rust 코드의 편법을 어디까지 막는가」",
+     "first": "2026-12-11T17:00:28.592Z",
+     "blocked": 1,
+     "allowed": 0
+    }
+   ]
+  }
+ ]
+}

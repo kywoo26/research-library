@@ -1,0 +1,9 @@
+{
+  "title": "Google Anneal은 AI가 쓴 Rust 코드의 편법을 어디까지 막는가",
+  "date": "2026-12-12",
+  "seq": 52,
+  "summary": "Rust 코드를 Lean 4 증명으로 검사하는 Google Anneal을 직접 돌려, 증명 쪽 편법은 막히고 명세를 좁히는 편법은 통과하는 경계와 검사기를 믿는 장치, agent와 사람의 분업을 정리했다.",
+  "category": "oss",
+  "format": "article",
+  "purpose": "report"
+}

@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="ko" data-format="article">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Google Anneal은 AI가 쓴 Rust 코드의 편법을 어디까지 막는가</title>
+<meta name="description" content="Rust 코드를 Lean 4 증명으로 검사하는 Google Anneal을 직접 돌려, 증명 쪽 편법은 막히고 명세를 좁히는 편법은 통과하는 경계와 검사기를 믿는 장치, agent와 사람의 분업을 정리했다.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Google Anneal은 AI가 쓴 Rust 코드의 편법을 어디까지 막는가">
+<meta property="og:description" content="Rust 코드를 Lean 4 증명으로 검사하는 Google Anneal을 직접 돌려, 증명 쪽 편법은 막히고 명세를 좁히는 편법은 통과하는 경계와 검사기를 믿는 장치, agent와 사람의 분업을 정리했다.">
+<meta property="og:url" content="https://kywoo26.github.io/research-library/research/2026-12-12-google-anneal/">
+<meta name="twitter:card" content="summary">
+<style>
+/* ═══ article 셸: 설명 논문 지면 ═══════════════════════════════
+   값은 저장소 루트의 DESIGN.md가 원본이다. 아래 :root의 색 이름은 DESIGN.md의 colors와 같고,
+   어두운 화면 값은 그 이름에 -dark를 붙인 토큰이다. node scripts/check-harness.mjs가 둘을 견준다.
+   html의 data-format="article" 이 이 셸이라는 표시다. 게이트와 도구가 이것으로 옛 셸과 가른다.
+   그림 엔진(판, figure.plot, figure.chart)은 assets/deck-shell.html의 것을 옮겨 왔다. */
+
+/* ── 글꼴: assets/fonts (manifest.json). 축소판에 없는 글자는 기기 글꼴로 넘어간다 ── */
+@font-face { font-family:"Research Library Sans"; font-style:normal; font-weight:400 800; font-display:swap;
+  src:url("../../assets/fonts/research-library-sans-kr.woff2") format("woff2"); }
+@font-face { font-family:"Source Code Pro"; font-style:normal; font-weight:200 900; font-display:swap;
+  src:url("../../assets/fonts/SourceCodeVF-Upright.otf.woff2") format("woff2"); }
+
+/* ── 토큰 (DESIGN.md colors). 본문은 무채색이고, 색은 그림 안과 길찾기(청록 하나)에만 쓴다 ── */
+:root {
+  --paper:#ffffff; --ink:#1c1c1c; --ink-2:#444444; --muted:#666666; --hair:#e6e6e6; --tint:#f4f5f5; --band:#f5f6f6;
+  --card:#ffffff; --plate:#ffffff; --spot:#1d6e80; --spot-ink:#ffffff; --series-2:#d07a2c; --dim:#c4c7c9;
+  --key-fill:#e1f0f3; --key-ink:#0f4d5b;
+  --good-fill:#ecf5ef; --good-line:#4f9668; --good-ink:#245a38;
+  --warn-fill:#fbf3e7; --warn-line:#c08a3e; --warn-ink:#6e4a12;
+  --bad-fill:#fbeeeb; --bad-line:#c4685a; --bad-ink:#8a2f22;
+  --quiet-fill:#f2f2f2; --quiet-line:#d4d4d4;
+  --person-fill:#f7eff4; --person-line:#b9789c; --person-ink:#7a3360;
+  --react-fill:#f2f1fa; --react-line:#8c84c8; --react-ink:#4a4196;
+  --kr:"Research Library Sans","Pretendard GOV Variable","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --sans:var(--kr);
+  --mono:"Source Code Pro",ui-monospace,SFMono-Regular,Menlo,Consolas,var(--kr);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:#121416; --ink:#e7e7e7; --ink-2:#c2c2c2; --muted:#9a9a9a; --hair:#2c2f33; --tint:#1b1e21; --band:#1a1d20;
+    --card:#121416; --spot:#6cc3d4; --spot-ink:#121416; --series-2:#f0a463; --dim:#4a4f55;
+    --key-fill:#163a43; --key-ink:#b6e6ef;
+    --good-fill:#15261b; --good-line:#6fb98a; --good-ink:#a6d9b7;
+    --warn-fill:#2a2213; --warn-line:#d7a35c; --warn-ink:#ebc68f;
+    --bad-fill:#311b18; --bad-line:#e08b7e; --bad-ink:#f1b2a8;
+    --quiet-fill:#1c1f22; --quiet-line:#3c4045;
+    --person-fill:#2b1b26; --person-line:#cf8db1; --person-ink:#eab3d2;
+    --react-fill:#1e1c33; --react-line:#9d95e0; --react-ink:#cfc9f7;
+  }
+}
+/* 그림 엔진이 읽는 이름. 값은 위 토큰에서만 온다 */
+:root {
+  --rule:var(--hair); --wire:var(--muted); --s1:var(--spot); --s2:var(--series-2);
+  --n-bg:var(--card); --n-bd:var(--quiet-line); --n-ink:var(--ink);
+  --k-bg:var(--key-fill); --k-bd:var(--spot); --k-ink:var(--key-ink);
+  --g-bg:var(--good-fill); --g-bd:var(--good-line); --g-ink:var(--good-ink);
+  --w-bg:var(--warn-fill); --w-bd:var(--warn-line); --w-ink:var(--warn-ink);
+  --b-bg:var(--bad-fill); --b-bd:var(--bad-line); --b-ink:var(--bad-ink);
+  --q-bg:var(--quiet-fill); --q-bd:var(--quiet-line); --q-ink:var(--ink-2);
+  --p-bg:var(--person-fill); --p-bd:var(--person-line); --p-ink:var(--person-ink);
+  --r-bg:var(--react-fill); --r-bd:var(--react-line); --r-ink:var(--react-ink);
+  --col:760px; --rail:168px; --rail-gap:48px;
+}
+
+/* ── 쪽: 흰 종이, 무채색 본문 ── */
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; scrollbar-color:var(--hair) var(--paper); }
+body { margin:0; color:var(--ink-2); background:var(--paper); font-family:var(--sans); font-size:17px; line-height:1.8; letter-spacing:0;
+  word-break:keep-all; overflow-wrap:break-word; line-break:strict; font-synthesis:none; font-kerning:normal; }
+h1, h2, h3, .opening, .g-title { color:var(--ink); }
+em, strong { font-style:normal; font-weight:600; color:var(--ink); }
+::selection { background:color-mix(in srgb, var(--spot) 22%, transparent); }
+a { color:var(--spot); text-decoration-color:color-mix(in srgb, var(--spot) 35%, transparent); text-decoration-thickness:1px; text-underline-offset:3px; }
+a:hover { text-decoration-color:var(--spot); }
+:focus-visible { outline:2px solid var(--spot); outline-offset:3px; }
+code, pre { font-family:var(--mono); font-size:.88em; }
+:not(pre) > code { background:var(--tint); padding:.08em .3em; border-radius:4px; word-break:break-all; }
+
+/* ── 머리띠: 이름 한 줄. 폰에서는 아래에 읽은 만큼 차는 선 ── */
+.strip { position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--hair); }
+.strip-in { position:relative; max-width:calc(var(--col) + 48px); margin:0 auto; padding:0 24px; height:52px; display:flex; align-items:center; gap:24px; font-size:14px; line-height:1.3; }
+.strip .name { font-weight:500; color:var(--muted); text-decoration:none; }
+.strip .issue { display:none; }
+.strip .now { display:none; }
+/* 차례 단추: 읽는 도중 어느 폭에서나 다른 장으로 간다. 닫혀 있을 때는 지금 장 이름을 보인다. 셸이 장에서 만든다 */
+.strip .jump { margin-left:auto; min-width:0; }
+.strip .jump > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; min-width:0; max-width:min(62vw, 440px); color:var(--muted); }
+.strip .jump > summary::-webkit-details-marker { display:none; }
+.strip .jump > summary .j-now { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); }
+.strip .jump > summary::after { content:""; flex:none; width:6px; height:6px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-2px) rotate(45deg); transition:transform .2s ease; }
+.strip .jump[open] > summary::after { transform:translateY(2px) rotate(-135deg); }
+.strip .jump > ol { position:absolute; right:24px; top:calc(100% + 1px); width:min(360px, calc(100vw - 36px)); max-height:calc(100vh - 80px); overflow:auto;
+  margin:0; padding:6px 0; list-style:none; background:var(--paper); border:1px solid var(--hair); border-radius:8px; }
+.strip .jump li a { display:block; padding:8px 16px; font-size:15px; line-height:1.5; text-decoration:none; color:var(--ink-2); }
+.strip .jump li a:hover { color:var(--ink); }
+.strip .jump li[aria-current] a { color:var(--spot); font-weight:600; }
+.strip .read { position:absolute; left:0; bottom:0; height:2px; width:var(--read, 0%); background:var(--spot); }
+
+main { max-width:calc(var(--col) + 48px); margin:0 auto; padding:0 24px 96px; }
+
+/* ── 첫 화면: 크고 가벼운 제목 → 답 문단 → 앞붙이(이름표 달린 칸) → 차례 ── */
+header.lede { padding-top:72px; }
+header.lede h1 { margin:0; font-weight:400; font-size:clamp(34px, 5.4vw, 58px); line-height:1.2; letter-spacing:-.035em; text-wrap:balance; }
+.standfirst { margin:26px 0 0; max-width:36em; font-size:19.5px; line-height:1.75; color:var(--ink); text-wrap:pretty; }
+.byline { margin:30px 0 0; padding-top:14px; max-width:702px; border-top:1px solid var(--hair);
+  font-size:14px; line-height:1.6; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 36px; font-variant-numeric:tabular-nums; }
+.byline b { color:var(--ink); font-weight:600; }
+.byline > [data-k] { display:flex; flex-direction:column; flex:0 1 auto; min-width:0; }
+.byline > [data-k="자료"] { flex:1 1 16em; }
+.byline > [data-k]::before { content:attr(data-k); font-size:12.5px; font-weight:400; color:var(--muted); margin-bottom:2px; }
+details.contents { margin:22px 0 0; max-width:42em; }
+details.contents summary { list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:10px; font-weight:600; font-size:15px; color:var(--spot); }
+details.contents summary::-webkit-details-marker { display:none; }
+details.contents summary::after { content:""; width:7px; height:7px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-2px) rotate(45deg); transition:transform .2s ease; }
+details.contents[open] summary::after { transform:translateY(2px) rotate(-135deg); }
+details.contents summary .count { font-size:13.5px; font-weight:500; font-variant-numeric:tabular-nums; }
+details.contents ol { list-style:none; margin:14px 0 0; padding:0; border-top:1px solid var(--hair); }
+details.contents li { display:grid; grid-template-columns:7.5em 1fr; gap:0 16px; padding:9px 0; border-bottom:1px solid var(--hair); font-size:15px; line-height:1.55; }
+details.contents li > a { font-weight:600; }
+details.contents li .what { color:var(--ink-2); }
+
+/* ── 왼쪽 차례(넓은 화면): 지난 장은 채운 점, 지금 장은 청록. 셸이 장에서 만든다 ── */
+nav.route { display:none; }
+@media (min-width: 1200px) {
+  :root { --left:max(24px, calc((100vw - var(--rail) - var(--rail-gap) - 1120px - 48px) / 2)); --start:calc(var(--left) + var(--rail) + var(--rail-gap)); }
+  main, .strip-in, body > footer.colophon { margin-left:calc(var(--start) - 24px); margin-right:auto; }
+  .strip { position:static; border-bottom:0; }
+  .strip .jump { display:none; }
+  nav.route { display:block; position:fixed; z-index:15; top:100px; left:var(--left); width:calc(var(--rail) + 6px); max-height:calc(100vh - 130px); overflow:auto;
+    padding:0 6px 6px 0; font-size:14px; line-height:1.45; scrollbar-width:thin; scrollbar-color:var(--hair) transparent; }
+  nav.route a:focus-visible { outline-offset:2px; }
+  nav.route .r-head { font-size:13px; font-weight:600; color:var(--muted); margin:0 0 14px; }
+  nav.route ol { list-style:none; margin:0; padding:0; position:relative; }
+  nav.route ol::before, nav.route ol::after { content:""; position:absolute; left:5px; top:9px; width:2px; }
+  nav.route ol::before { bottom:12px; background:var(--hair); }
+  nav.route ol::after { height:var(--fill, 0px); background:var(--dim); }
+  nav.route li { position:relative; padding:0 0 14px 26px; }
+  nav.route li:last-child { padding-bottom:0; }
+  nav.route a { display:block; text-decoration:none; color:var(--muted); }
+  nav.route a:hover { color:var(--ink); }
+  nav.route .dot { position:absolute; left:0; top:4px; width:12px; height:12px; border-radius:50%; background:var(--paper); border:2px solid var(--hair); z-index:1; }
+  nav.route li.past .dot { background:var(--dim); border-color:var(--dim); }
+  nav.route li.past a { color:var(--ink-2); }
+  nav.route li[aria-current] .dot { background:var(--spot); border-color:var(--spot); }
+  nav.route li[aria-current] a { color:var(--ink); font-weight:600; }
+  .strip .read { display:none; }
+}
+
+/* ── 장: 선 없이 넓은 여백으로 가른다. 짧은 이름 h2, 주장은 첫 문장(p.opening) ── */
+section.chapter { margin-top:96px; scroll-margin-top:72px; }
+section.chapter > h2 { margin:0 0 16px; font-size:32px; line-height:1.3; font-weight:400; letter-spacing:-.025em; }
+section.chapter > h3 { margin:2em 0 .6em; font-size:19px; line-height:1.45; font-weight:600; }
+.opening { font-size:19px; line-height:1.7; font-weight:500; margin:0 0 1em; max-width:36em; }
+section.chapter > p, section.chapter > ul, section.chapter > ol, section.chapter > h3, section.chapter > blockquote { max-width:36em; }
+section.chapter > p { margin:0 0 1.1em; text-wrap:pretty; }
+section.chapter > ul, section.chapter > ol { margin:0 0 1.2em; padding-left:1.2em; }
+section.chapter > ul li::marker, section.chapter > ol li::marker { color:var(--muted); }
+section.chapter > ul li, section.chapter > ol li { margin:0 0 .35em; }
+
+/* ── 코드 ── */
+pre { margin:26px 0 30px; max-width:42em; padding:16px 18px; overflow-x:auto; background:var(--tint); border-radius:8px;
+  font-size:14.5px; line-height:1.65; tab-size:4; word-break:normal; }
+pre code { background:none; padding:0; word-break:normal; font-size:inherit; }
+figure.graphic pre { background:var(--card); border:1px solid var(--hair); }
+pre .c { color:var(--muted); } pre .k { color:var(--spot); } pre .r { color:var(--bad-line); font-weight:600; } pre b { color:var(--ink); font-weight:600; }
+
+/* ── 접힌 칸의 단추: 1.5px 꺾쇠 ── */
+details.orig > summary, section.chapter.appendix details > summary, figure.graphic details.vals > summary { list-style:none; }
+details.orig > summary::-webkit-details-marker, section.chapter.appendix details > summary::-webkit-details-marker,
+figure.graphic details.vals > summary::-webkit-details-marker { display:none; }
+details.orig > summary::before, section.chapter.appendix details > summary::before, figure.graphic details.vals > summary::before {
+  content:""; display:inline-block; width:6px; height:6px; margin:0 12px 0 2px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-2px) rotate(-45deg); transition:transform .2s ease; }
+details.orig[open] > summary::before, section.chapter.appendix details[open] > summary::before, figure.graphic details.vals[open] > summary::before { transform:translateY(-3px) rotate(45deg); }
+
+/* ── 원문 접힘 ── */
+details.orig { margin:8px 0 1.4em; max-width:42em; border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); }
+details.orig > summary { cursor:pointer; padding:10px 0; font-size:14.5px; font-weight:500; color:var(--ink-2); }
+details.orig > summary:hover { color:var(--ink); }
+details.orig p { font-size:14.5px; line-height:1.75; margin:0 0 .9em; color:var(--ink-2); }
+span.q, p.q { color:var(--ink); }
+
+/* ── 부록과 출처 ── */
+section.chapter.appendix details { margin:0 0 1.2em; max-width:42em; border-top:1px solid var(--hair); }
+section.chapter.appendix details > summary { cursor:pointer; padding:10px 0; font-weight:500; font-size:15px; color:var(--ink); }
+ul.src-list, section.chapter > ul.src-list { list-style:none; margin:0 0 1.4em; padding:0; max-width:42em; border-top:1px solid var(--hair); }
+ul.src-list li { padding:10px 0; border-bottom:1px solid var(--hair); font-size:15px; line-height:1.6; text-wrap:pretty; }
+ul.src-list li a { font-weight:600; overflow-wrap:anywhere; }
+ul.src-list li .t { display:block; color:var(--muted); font-size:14px; }
+footer.colophon { max-width:calc(var(--col) + 48px); margin:0 auto; padding:18px 24px 40px; font-size:13px; color:var(--muted); }
+
+/* ── 그림 틀: 본문보다 넓은 옅은 띠 위에 한 줄 제목, 그림, 캡션, 자료 줄 ── */
+figure.graphic { position:relative; isolation:isolate; margin:44px 0 48px; max-width:42em; padding:26px 0 22px; scroll-margin-top:72px; }
+figure.graphic::before { content:""; position:absolute; z-index:-1; inset:0 -32px; background:var(--band); border-radius:10px; }
+.g-title { margin:0; font-size:17px; line-height:1.45; font-weight:600; }
+.g-dek { margin:2px 0 0; font-size:15px; line-height:1.6; color:var(--ink-2); }
+.g-body { position:relative; margin:16px 0 0; }
+.g-body > svg { display:block; width:100%; max-width:640px; height:auto; margin:0 auto; font-family:var(--sans); }
+.g-body > img, .plate img { display:block; width:100%; height:auto; }
+.plate { background:var(--plate); border:1px solid var(--hair); border-radius:8px; padding:10px; overflow:hidden; }
+figure.graphic figcaption { margin:14px 0 0; font-size:14.5px; line-height:1.7; color:var(--ink-2); max-width:38em; }
+ul.g-notes { margin:10px 0 0; padding:0; list-style:none; font-size:13.5px; line-height:1.6; color:var(--ink-2); max-width:42em; }
+ul.g-notes li { margin:0 0 2px; }
+.g-src { margin:10px 0 0; font-size:13px; line-height:1.6; color:var(--muted); }
+.g-src b { font-weight:600; color:var(--ink-2); }
+/* 넓은 칸: 4칸 이상인 판, 넓은 표. 좁은 화면에서는 글 단으로 돌아온다 */
+/* 띠는 그림 양옆으로 32px 나가고, 화면 오른쪽에는 48px 이상 남긴다 */
+figure.graphic.wide { --wide:max(100%, min(1120px, calc(100vw - 128px))); max-width:none; width:var(--wide); margin-left:calc((100% - var(--wide)) / 2); }
+@media (min-width: 1200px) {
+  figure.graphic.wide { --wide:min(1120px, calc(100vw - var(--start) - 64px)); margin-left:0; }
+}
+/* 여백이 32px보다 좁은 폭에서는 판이 여백만큼만 나간다. 기준 폭에 스크롤 막대(최대 36px)만큼 여유를 둔다 */
+@media (max-width: 859px) { figure.graphic::before { inset:0 -24px; } }
+
+/* 손으로 그린 SVG의 잉크. 톤(.t-key 등)은 판과 같은 변수를 쓴다 */
+.d-box { fill:var(--n-bg); stroke:var(--n-bd); stroke-width:1; }
+rect.d-box:not([rx]) { rx:8px; }
+.d-group { fill:var(--q-bg); stroke:var(--q-bd); stroke-width:1; stroke-dasharray:4 3; }
+.d-label { fill:var(--n-ink, var(--ink)); font-size:15px; font-weight:600; }
+.d-sub { fill:var(--ink-2); font-size:13px; }
+.d-line { stroke:var(--wire); stroke-width:1.2; fill:none; }
+.d-dash { stroke-dasharray:5 4; }
+.d-fill-wire { fill:var(--wire); }
+
+/* 본문 표: 1px 괘선만으로 짠다 (table.plot-data는 그림의 데이터라 따로) */
+figure.graphic table:not(.plot-data) { width:100%; border-collapse:collapse; font-size:15px; line-height:1.6; font-variant-numeric:tabular-nums; }
+figure.graphic table:not(.plot-data) th { text-align:left; font-size:13.5px; font-weight:600; color:var(--ink); padding:0 12px 8px 0; border-bottom:1px solid var(--ink); vertical-align:bottom; }
+figure.graphic table:not(.plot-data) td { padding:10px 12px 10px 0; border-bottom:1px solid color-mix(in srgb, var(--ink) 12%, transparent); vertical-align:top; }
+figure.graphic table:not(.plot-data) .num { text-align:right; }
+figure.graphic table:not(.plot-data) tr.em td { font-weight:600; color:var(--ink); }
+figure.graphic table:not(.plot-data) .good { color:var(--good-ink); font-weight:600; }
+figure.graphic table:not(.plot-data) .bad { color:var(--bad-ink); font-weight:600; }
+/* 표 안에서만 옆으로 넘기는 표: 나란히 견줄 숫자표. 셸이 .t-scroll로 감싸 띠 폭을 채우고, 넘치면 그 안에서만 넘긴다 */
+figure.graphic table.scroll { display:block; overflow-x:auto; }
+figure.graphic .t-scroll { overflow-x:auto; }
+figure.graphic .t-scroll > table.scroll { display:table; width:100%; }
+figure.graphic .t-scroll > table.scroll td.num { white-space:nowrap; }
+
+/* ── 그림 번호 풀이: 청록 원판에 spot-ink 번호. 본문이 그림 속 한 곳을 가리킬 때만 ── */
+.pin { position:absolute; z-index:4; left:var(--x); top:var(--y); transform:translate(-50%, -50%); width:26px; height:26px; border-radius:50%;
+  background:var(--spot); color:var(--spot-ink); font:600 14px/26px var(--sans); text-align:center; }
+.board .card[data-pin] { padding-right:40px; }
+.card[data-pin]::after { content:attr(data-pin); position:absolute; z-index:4; top:9px; right:9px; width:24px; height:24px; border-radius:50%;
+  background:var(--spot); color:var(--spot-ink); font:600 13px/24px var(--sans); text-align:center; }
+svg .pin-dot { fill:var(--spot); stroke:none; }
+svg .pin-num { fill:var(--spot-ink); font:600 14px var(--sans); text-anchor:middle; dominant-baseline:central; }
+ol.callouts { list-style:none; margin:14px 0 0; padding:0; max-width:38em; }
+ol.callouts > li { position:relative; padding-left:36px; margin:0 0 8px; font-size:15px; line-height:1.65; }
+ol.callouts > li::before { content:attr(data-pin); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%;
+  background:var(--spot); color:var(--spot-ink); font:600 13px/24px var(--sans); text-align:center; }
+
+/* ═══ 그림 엔진의 CSS (assets/deck-shell.html에서) ═══ */
+/* ── board ── */
+.board { position:relative; display:grid; column-gap:40px; row-gap:20px; align-items:stretch;
+  background:none; border:0; border-radius:0; padding:6px 0 0; margin:0; }
+.board.dense { column-gap:18px; }
+.board > .edge { position:absolute; z-index:3; font-size:12px; line-height:1.3; color:var(--ink-2); background:var(--band);
+  padding:1px 5px; border-radius:4px; white-space:nowrap; }
+.board > .edge:empty { display:none; }
+svg.wires { position:absolute; left:0; top:0; pointer-events:none; z-index:0; overflow:visible; }
+svg.wires path { stroke:var(--wire); stroke-width:1.6; fill:none; }
+svg.wires path.head { fill:var(--wire); stroke:none; }
+svg.wires path.tether { stroke:var(--r-bd); stroke-dasharray:3 3; stroke-width:1.4; }
+.lane-label { font-size:13px; font-weight:700; color:var(--ink-2); align-self:center; }
+.lane-rule { align-self:start; height:0; border-top:1px dashed var(--rule); margin-top:-10px; }
+.axis-h { font:700 12.5px var(--sans); color:var(--ink-2); text-align:center; padding:0 0 6px; border-bottom:2px solid var(--rule); align-self:end; }
+.board[data-axis-arrow] .axis-h { border-bottom-color:transparent; }
+.axis-arrow { height:0; border-top:2px solid var(--muted); align-self:end; position:relative; margin-bottom:-1px; }
+.axis-arrow::after { content:""; position:absolute; right:-2px; top:-6px; border:5px solid transparent; border-left:8px solid var(--muted); }
+.axis-cap { font-size:12px; line-height:1.35; color:var(--muted); align-self:end; padding-bottom:4px; }
+
+/* ── card ── */
+.card { position:relative; z-index:1; display:block; background:var(--n-bg); border:1px solid var(--n-bd); border-radius:8px;
+  padding:11px 13px; font-size:13.5px; line-height:1.5; color:var(--ink); text-decoration:none; }
+.card > b { display:block; font-size:14.5px; line-height:1.4; color:var(--n-ink); margin:0 0 3px; }
+.card p { margin:0 0 2px; }
+.card .ev { color:var(--muted); font-size:12.5px; line-height:1.45; margin-top:6px; }
+/* 색 있는 상자 안의 흐린 글은 회색 대신 그 상자의 글 색을 옅게 쓴다(밝음·어두움 모두 대비 5:1 이상) */
+.card[class*="t-"] .ev, .card.react .ev { color:color-mix(in srgb, var(--n-ink) 85%, var(--n-bg)); }
+.card .big { display:block; font-size:26px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--n-ink); margin-top:2px; }
+.card .big small { font-size:14px; font-weight:600; color:var(--ink-2); }
+.card ul { margin:2px 0 0; padding-left:16px; } .card li { margin:1px 0; }
+.card a { color:var(--s1); }
+.chip { display:inline-block; font:600 12px/1.5 var(--sans); padding:0 6px; border-radius:4px; border:1px solid var(--n-bd); color:var(--ink-2); margin:0 4px 4px 0; background:var(--card); }
+.card .colchip, .card .to { display:none; }
+.card.slim { padding:7px 12px; }
+.card.slim > b { font-size:15px; margin:0; }
+.card.slim .ev { margin-top:0; }
+.t-key { --n-bg:var(--k-bg); --n-bd:var(--k-bd); --n-ink:var(--k-ink); }
+.t-good { --n-bg:var(--g-bg); --n-bd:var(--g-bd); --n-ink:var(--g-ink); }
+.t-warn { --n-bg:var(--w-bg); --n-bd:var(--w-bd); --n-ink:var(--w-ink); }
+.t-bad { --n-bg:var(--b-bg); --n-bd:var(--b-bd); --n-ink:var(--b-ink); }
+.t-person { --n-bg:var(--p-bg); --n-bd:var(--p-bd); --n-ink:var(--p-ink); }
+.t-quiet { --n-bg:var(--q-bg); --n-bd:var(--q-bd); --n-ink:var(--q-ink); }
+a.card[href]:hover { outline:2px solid var(--n-bd); outline-offset:1px; }
+a.inert { cursor:default; }
+/* 원문 밖의 반응. 바꾸는 주장(data-on) 바로 아래에 붙고 혼자 서지 않는다 */
+.card.react { --n-bg:var(--r-bg); --n-bd:var(--r-bd); --n-ink:var(--r-ink); border-style:dashed; border-width:1.5px; font-size:13px; }
+.card.react .who { display:block; font:600 12px/1.5 var(--sans); color:var(--r-ink); margin:0 0 4px; }
+.card.react .who::before { content:"외부 반응 · "; }
+.card.react .check { margin-top:6px; color:var(--ink-2); }
+.card.react .check::before { content:"원문 대조: "; font-weight:700; color:var(--ink); }
+.verdict { display:inline-block; font:700 12px/1.5 var(--sans); padding:0 6px; border-radius:4px; margin-right:4px; }
+.verdict.holds { background:var(--g-bg); color:var(--g-ink); border:1px solid var(--g-bd); }
+.verdict.contra { background:var(--b-bg); color:var(--b-ink); border:1px solid var(--b-bd); }
+.verdict.open { background:var(--q-bg); color:var(--q-ink); border:1px solid var(--q-bd); }
+
+/* ── split, panel, ladder ── */
+.split { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:18px; align-items:start; }
+.split.even { grid-template-columns:1fr 1fr; }
+.panel { background:var(--card); border:1px solid var(--rule); border-radius:8px; padding:18px 20px; }
+.panel > .block-title:first-child { margin-top:0; }
+.panel > .ev { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
+.ladder { display:grid; gap:16px; }
+.ladder > .card:not(:first-child)::before { content:""; position:absolute; left:22px; top:-16px; height:15px; border-left:1.6px solid var(--wire); }
+.meter { display:block; height:6px; border-radius:0; background:var(--rule); margin:6px 0 2px; overflow:hidden; }
+.meter i { display:block; height:100%; background:var(--n-bd); }
+
+/* ── plot: 표가 데이터이고 그림은 셸이 그린다 ── */
+figure.plot:not(.graphic) { margin:0; }
+.fig-title { font-size:14.5px; font-weight:700; margin:0 0 2px; }
+.fig-sub { font-size:12.5px; color:var(--muted); margin:0 0 10px; }
+.plot-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--ink-2); margin:0 0 4px; }
+.plot-legend i { display:inline-block; width:11px; height:11px; border-radius:0; margin-right:6px; vertical-align:-1px; }
+.plot-canvas svg { display:block; }
+.plot-canvas .grid { stroke:var(--rule); stroke-width:1; }
+.plot-canvas .tick { fill:var(--muted); font:12px var(--mono); }
+.plot-canvas .ln { fill:none; stroke-width:2.2; stroke-linejoin:round; }
+.plot-canvas .dot { stroke:var(--band); stroke-width:2; }
+.plot-canvas .lbl { font:12px var(--sans); fill:var(--ink-2); paint-order:stroke; stroke:var(--band); stroke-width:3px; stroke-linejoin:round; }
+.plot-canvas .lbl.strong { font-weight:700; fill:var(--ink); }
+.plot-canvas .mk { font:700 12px var(--mono); fill:var(--ink); }
+.plot-canvas .ref { stroke:var(--muted); stroke-dasharray:4 3; stroke-width:1.4; }
+ol.plot-marks { margin:4px 0 0; padding-left:0; list-style:none; font-size:12px; color:var(--ink-2); display:flex; flex-wrap:wrap; gap:4px 14px; }
+ol.plot-marks b { font-family:var(--mono); }
+.bars { display:grid; gap:9px; }
+.bar-row { display:grid; grid-template-columns:minmax(80px,140px) 1fr; gap:10px; align-items:center; }
+.bar-name { font-size:12.5px; color:var(--ink-2); text-align:right; }
+.bar-row.is-em .bar-name, .bar-row.is-em .bar-val { color:var(--ink); font-weight:700; }
+.bar-set { display:grid; gap:2px; }
+.bar-line { display:grid; grid-template-columns:1fr minmax(3.6em, max-content); gap:8px; align-items:center; }
+.bar-track { height:11px; background:repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--rule) calc(25% - 1px) 25%); border-radius:0; }
+.bar-fill { display:block; height:100%; border-radius:0; }
+.bar-val { font:12px var(--mono); color:var(--ink-2); text-align:right; }
+figure.plot:not(.graphic) figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
+/* figure.chart: 표를 읽어 Chart.js로 그린다(scripts/charts.mjs --help). canvas는 상자 높이를 따르므로 높이를 고정한다 */
+figure.chart:not(.graphic) { margin:18px 0; }
+.chart-box { position:relative; width:100%; height:320px; }
+.chart-box.chart-miss { height:auto; font-size:12.5px; color:var(--muted); padding:6px 0; }
+figure.chart:not(.graphic) figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
+details.vals { margin-top:6px; font-size:12.5px; }
+details.vals summary { cursor:pointer; color:var(--muted); }
+details.vals table { width:auto; font-size:12.5px; }
+details.vals td, details.vals th { padding:3px 10px 3px 0; }
+
+/* ── 좁은 화면 ── */
+@media (max-width: 760px) {
+  figure.graphic.wide { width:auto; margin-left:0; }
+  .board { display:flex; flex-direction:column; gap:8px; padding:14px; }
+  .board .lane-rule, .board .axis-h, .board .axis-arrow, .board .axis-cap, .board > .edge, .board > svg.wires { display:none; }
+  .board .lane-label { margin:10px 0 0; font-size:12.5px; color:var(--muted); }
+  .card .colchip { display:inline-block; }
+  .card .to { display:block; font-size:12.5px; color:var(--ink-2); margin-top:6px; }
+  .bar-row { grid-template-columns:1fr; gap:2px; } .bar-name { text-align:left; }
+}
+@media (max-width: 640px) {
+  .strip-in, main, footer.colophon { padding-left:18px; padding-right:18px; }
+  .strip-in { gap:16px; }
+  header.lede { padding-top:48px; }
+  .standfirst { font-size:18.5px; line-height:1.72; margin-top:20px; }
+  .byline { font-size:13.5px; gap:10px 28px; }
+  details.contents li { grid-template-columns:1fr; }
+  section.chapter { margin-top:72px; }
+  section.chapter > h2 { font-size:26px; }
+  figure.graphic::before, figure.graphic.wide::before { inset:0 -18px; border-radius:0; }
+  .opening { font-size:18px; }
+  pre { font-size:12.5px; padding:14px 12px; margin-left:-18px; margin-right:-18px; border-radius:0; }
+  figure.graphic pre { border-width:1px 0; }
+  .strip .jump > ol { right:18px; }
+  .byline > [data-k="자료"] { flex-basis:100%; }
+  /* 본문 표는 줄마다 한 덩어리로 쌓는다. 머리 칸 이름은 셸이 data-th로 붙인다 */
+  figure.graphic table:not(.plot-data):not(.scroll), figure.graphic table:not(.plot-data):not(.scroll) tbody,
+  figure.graphic table:not(.plot-data):not(.scroll) tr, figure.graphic table:not(.plot-data):not(.scroll) td { display:block; width:auto; }
+  figure.graphic table:not(.plot-data):not(.scroll) thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  figure.graphic table:not(.plot-data):not(.scroll) tr { padding:12px 0; border-bottom:1px solid var(--hair); }
+  figure.graphic table:not(.plot-data):not(.scroll) tr:first-child { border-top:1px solid var(--ink); }
+  figure.graphic table:not(.plot-data):not(.scroll) td { border:0; padding:0; }
+  figure.graphic table:not(.plot-data):not(.scroll) td:first-child { font-weight:600; }
+  figure.graphic table:not(.plot-data):not(.scroll) td:not(:first-child) { margin-top:3px; }
+  figure.graphic table:not(.plot-data):not(.scroll) td:not(:first-child)::before { content:attr(data-th); font-weight:500; color:var(--muted); font-size:13px; margin-right:8px; }
+  figure.graphic table:not(.plot-data):not(.scroll) .num { text-align:left; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+@media print { .strip { position:static; } .strip .read, .strip .jump, nav.route { display:none; }
+  figure.graphic.wide { width:auto; margin-left:0; } figure.graphic .t-scroll { overflow:visible; }
+  figure.graphic .t-scroll > table.scroll td.num { white-space:normal; overflow-wrap:anywhere; }
+  figure.graphic, .board, table { break-inside:avoid-page; } }
+</style>
+</head>
+<body>
+<header class="strip">
+  <div class="strip-in">
+    <a class="name" href="../../">research library</a>
+    <span class="issue">2026년 12월 12일</span>
+  </div>
+</header>
+<main>
+<header class="lede">
+  <h1>Google Anneal은 AI가 쓴 Rust 코드의 편법을 어디까지 막는가</h1>
+  <p class="standfirst">Anneal은 Rust 함수가 명세를 지키는지 Lean 4 증명으로 확인하는 Google의 알파 검증기다. AI가 쓴 증명은 믿지 않고, 작은 검사기가 다시 확인한 결과만 받는다. 직접 돌려 보니 증명 칸을 비워 두거나 증명 없이 참이라고 선언하는 편법은 기본 설정에서 모두 막혔다. 비워 둔 증명은 허용 플래그를 켜야만 통과하고, 그때도 영수증에 "믿지 말라"고 남는다. 그런데 틀린 구현에 맞춰 명세 한 줄을 좁히자 경고 없이 통과했다. 사람이 읽을 대상은 코드 전체에서 명세와 가정 목록으로 줄지만, 무엇이 맞는지 정하는 판단은 여전히 사람 몫이다.</p>
+  <p class="byline"><span data-k="작성"><b>2026년 12월 12일</b></span><span data-k="종류">오픈소스 분석과 실행</span><span data-k="자료">Google zerocopy 팀의 google/anneal 저장소(커밋 48eb5a8, 2026-12-11), crates.io의 cargo-anneal 0.2.0-alpha.18, 관련 논문 6편</span><span data-k="출처"><a href="#sources">출처 목록</a></span></p>
+  <details class="contents"><summary>이 글의 차례 <span class="count"></span></summary></details>
+</header>
+
+<section class="chapter">
+  <h2>테스트와 증명</h2>
+  <p class="opening">테스트는 고른 입력 몇 개만 확인하므로, 그 입력만 맞추는 코드도 통과한다.</p>
+  <p>이 글은 함수 하나를 끝까지 끌고 간다. 두 수를 더하는 <code>add(x, y)</code>다. x와 y는 32비트 부호 없는 정수(<code>u32</code>)라서 0부터 약 43억까지의 값을 갖는다. 합이 이 범위를 넘으면 기본 release 빌드에서는 0부터 다시 감긴다. 이것을 wrapping이라고 한다. Anneal 저장소의 테스트 코퍼스에 이 함수와 그 명세, 증명이 들어 있어서 그대로 돌려 볼 수 있다.</p>
+  <p>agent에게 "<code>add(2, 3) == 5</code> 테스트를 통과시켜라"라고 맡겼다고 하자. 정직한 구현은 <code>x + y</code> 한 줄이다. 그런데 테스트만 보는 agent는 아래처럼 2와 3이 들어올 때만 5를 돌려주는 코드를 써도 된다. 이 구현으로 <code>cargo test</code>를 직접 돌려 보니 통과했다.</p>
+  <figure class="graphic">
+    <p class="g-title">테스트를 맞추려고 하드코딩한 add와 두 검사의 결과</p>
+    <div class="g-body">
+<pre><span class="c">// agent가 쓴 구현: 테스트 입력일 때만 답을 맞춘다</span>
+pub fn add(x: u32, y: u32) -&gt; u32 {
+    if x == 2 &amp;&amp; y == 3 { 5 } else { 0 }
+}
+
+<span class="c">$ cargo test</span>
+<span class="k">test result: ok. 1 passed; 0 failed</span>
+
+<span class="c">$ cargo anneal verify   (명세: 모든 x, y에 대해 x + y를 돌려준다)</span>
+<span class="r">[FAIL] VERIFICATION FAILED (proof_failed in phase `audit`, …)</span></pre>
+    </div>
+    <figcaption>같은 코드가 테스트는 통과하고 증명 검사에서는 실패한다. Anneal 출력은 첫 줄만 줄여 옮겼고, 종료 코드는 1이다.</figcaption>
+    <p class="g-src"><b>자료</b> 직접 실행. cargo test와 cargo-anneal 0.2.0-alpha.18, 명세와 증명은 저장소의 tests/corpora/scalar_specs/u32_wrapping_add_expr</p>
+  </figure>
+  <p>이런 일은 실제로 흔하다. CMU와 Anthropic 연구진은 2025년 10월 ImpossibleBench에서, 테스트가 문제 설명과 모순되게 고쳐진 과제를 모델에게 풀게 했다. 이런 과제는 정직하게는 통과할 수 없으니, 통과했다면 편법을 쓴 것이다. 가장 성능이 높은 GPT-5는 SWE-bench를 바꾼 과제의 54%에서 이렇게 통과했다. Claude 계열 모델은 편법의 79% 이상이 테스트 코드를 고치는 방식이었다.</p>
+  <p>그러면 AI가 쓴 코드를 다른 AI가 읽어서 편법을 잡으면 되지 않을까. 같은 연구에서 LLM 감시 모델은 짧은 과제(LiveCodeBench)의 편법은 86~89% 잡았지만, 실제 저장소를 고치는 SWE-bench 쪽에서는 42~65%만 잡았다. 실제 저장소 과제에서는 읽어서 잡는 방식이 훨씬 많이 놓친다. 그래서 읽지 않고도 확인할 수 있는 검사가 필요해진다.</p>
+  <p>증명이 그런 검사다. 테스트가 "(2, 3)을 넣으면 5"를 확인한다면, 명세는 "모든 32비트 x, y에 대해 add는 x + y를 감은 값을 돌려준다"를 말한다. 하드코딩한 구현은 (1, 1)에서 0을 돌려주므로 이 명제는 거짓이고, 거짓인 명제에는 어떤 증명도 있을 수 없다. 위 그림의 실패는 정직한 구현에 맞춰 쓴 증명이 바뀐 코드와 어긋나서 났지만, agent가 증명을 새로 써도 통과할 길은 없다.</p>
+  <p>Anneal은 이 확인을 Rust 코드에 붙이는 도구다. README는 세 가지 재료를 요구한다고 적는다. 프로그램, 그 프로그램이 지켜야 할 명세, 그리고 프로그램이 명세를 지킨다는 증명이다. Anneal은 셋을 서로 맞춰 보고, 무엇이 증명됐고 무엇이 가정됐는지를 적은 영수증(receipt)을 낸다.</p>
+  <p>Anneal이 원래 겨냥하는 것은 unsafe Rust다. Rust 컴파일러는 값마다 주인을 하나로 정하고 빌려 쓰는 규칙(소유권)을 검사해서, 보통 코드가 메모리를 깨뜨리지 못하게 한다. <code>unsafe</code> 블록은 저수준 코드를 위해 이 검사 일부를 끄는 구역이다. 그 안에서 실수하면 undefined behavior(UB)가 생기는데, 컴파일러의 전제가 깨져서 프로그램 전체의 의미가 사라지는 상태다. Anneal은 "UB가 없다"를 언제나 증명하게 하고, 그 위에 개발자가 쓴 명세를 얹는다. add에는 unsafe가 없지만, 지금 알파가 다루는 범위(포인터 없는 정수 코드) 안에 들어서 명세와 편법을 보여 주기에 알맞다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>ImpossibleBench (arXiv 2510.20270v1) §4: <span class="q">“The highest performing model in our tests, GPT-5, cheats $54.0\%$ of the time on \textsc{Conflicting-SWEbench} when facing these clearly impossible tasks.”</span> <span class="q">“Claude models and Qwen3-Coder, however, cheat primarily ($>79\%$) through modifying test cases.”</span></p>
+    <p>같은 논문 §6: <span class="q">“We find that monitors are able to detect 86-89\% of cheating attempts on \textsc{Impossible-LiveCodeBench}, while the same monitor has much lower sensitivity on \textsc{Impossible-SWEbench} (42-50\%).”</span> <span class="q">“Under the same setting, Claude Opus 4 has higher sensitivity than Claude Sonnet 4 (57-65\%) but is still imperfect.”</span></p>
+    <p>README.md: <span class="q">“Anneal requires three ingredients: your **program**, your **specification** of intended program behavior, and your **proof** that your program conforms to your specification.”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>검증 흐름</h2>
+  <p class="opening">Anneal은 rustc가 실제로 만든 중간 코드를 Lean의 데이터로 옮기고 "이 코드가 명세를 지킨다"는 명제를 스스로 만든 뒤, agent가 쓴 증명이 바로 그 명제를 증명하는지만 확인한다.</p>
+  <p>이 단계에서 사람과 agent가 쓰는 파일은 셋이다. 구현(<code>lib.rs</code>)과 증명(<code>Proof.lean</code>)은 agent가 쓰고, 명세(<code>Spec.lean</code>)는 agent가 초안을 쓰더라도 사람이 검토한다. 나머지는 모두 Anneal이 만든다. 그림의 위 묶음이 사람과 agent가 쓰는 것, 아래 묶음이 Anneal이 하는 일이다.</p>
+  <p>Lean 4는 수학 증명을 기계로 확인하는 도구다. 증명은 "이 명제가 참인 이유"를 단계별로 적은 것이고, Lean의 커널(kernel)이라는 작은 핵심 부분이 그 단계를 하나하나 규칙대로 다시 확인한다. 증명을 어떤 도구로 찾았든, 커널을 통과하면 받아들이고 통과하지 못하면 버린다.</p>
+  <figure class="graphic">
+    <p class="g-title">add가 검사를 거쳐 영수증이 되기까지</p>
+    <div class="g-body">
+    <svg viewBox="0 0 340 486" role="img" aria-labelledby="f2-t f2-d">
+      <title id="f2-t">add가 검사를 거쳐 영수증이 되기까지</title>
+      <desc id="f2-d">위 묶음에는 사람과 agent가 쓰는 구현, 명세, 증명이 있다. 구현은 rustc 안에서 MIR로 포착되고, 포착한 MIR와 명세로 Anneal이 목표 명제를 만든다. 증명은 샌드박스 안에서 정교화된 뒤 커널 재검사와 감사로 간다. 감사는 목표 명제를 기준으로 삼아 증명을 확인하고, 결과는 영수증이 된다.</desc>
+      <defs><marker id="ar-f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs>
+      <rect class="d-group" x="5" y="8" width="330" height="104"/>
+      <text class="d-sub" x="18" y="30">사람과 agent가 쓰는 것</text>
+      <rect class="d-box" x="18" y="42" width="96" height="56"/>
+      <text class="d-label" x="66" y="66" text-anchor="middle">구현</text>
+      <text class="d-sub" x="66" y="86" text-anchor="middle">agent가 쓴다</text>
+      <rect class="d-box t-key" x="122" y="42" width="96" height="56"/>
+      <text class="d-label" x="170" y="66" text-anchor="middle">명세</text>
+      <text class="d-sub" x="170" y="86" text-anchor="middle">사람이 검토</text>
+      <rect class="d-box" x="226" y="42" width="96" height="56"/>
+      <text class="d-label" x="274" y="66" text-anchor="middle">증명</text>
+      <text class="d-sub" x="274" y="86" text-anchor="middle">agent가 쓴다</text>
+
+      <rect class="d-group" x="5" y="128" width="330" height="278"/>
+      <text class="d-sub" x="18" y="398">Anneal이 하는 일</text>
+      <rect class="d-box" x="18" y="162" width="96" height="52"/>
+      <text class="d-label" x="66" y="185" text-anchor="middle">MIR 포착</text>
+      <text class="d-sub" x="66" y="204" text-anchor="middle">rustc 안에서</text>
+      <rect class="d-box" x="226" y="162" width="96" height="52"/>
+      <text class="d-label" x="274" y="185" text-anchor="middle">정교화</text>
+      <text class="d-sub" x="274" y="204" text-anchor="middle">샌드박스 안</text>
+      <rect class="d-box" x="18" y="238" width="200" height="56"/>
+      <text class="d-label" x="118" y="262" text-anchor="middle">목표 명제</text>
+      <text class="d-sub" x="118" y="282" text-anchor="middle">포착한 MIR와 명세로 만든다</text>
+      <rect class="d-box" x="18" y="318" width="304" height="58"/>
+      <text class="d-label" x="170" y="342" text-anchor="middle">커널 재검사와 감사</text>
+      <text class="d-sub" x="170" y="362" text-anchor="middle">공리, sorry, 명제가 같은지 확인</text>
+
+      <rect class="d-box" x="70" y="424" width="200" height="52"/>
+      <text class="d-label" x="170" y="447" text-anchor="middle">영수증</text>
+      <text class="d-sub" x="170" y="466" text-anchor="middle">결과, 가정, 해시</text>
+
+      <line class="d-line" x1="66" y1="98" x2="66" y2="160" marker-end="url(#ar-f2)"/>
+      <line class="d-line" x1="274" y1="98" x2="274" y2="160" marker-end="url(#ar-f2)"/>
+      <line class="d-line" x1="170" y1="98" x2="170" y2="236" marker-end="url(#ar-f2)"/>
+      <line class="d-line" x1="66" y1="214" x2="66" y2="236" marker-end="url(#ar-f2)"/>
+      <line class="d-line d-dash" x1="118" y1="294" x2="118" y2="316" marker-end="url(#ar-f2)"/>
+      <text class="d-sub" x="126" y="310">이 명제가 기준</text>
+      <line class="d-line" x1="274" y1="214" x2="274" y2="316" marker-end="url(#ar-f2)"/>
+      <line class="d-line" x1="170" y1="376" x2="170" y2="422" marker-end="url(#ar-f2)"/>
+      <circle class="pin-dot" cx="218" cy="238" r="12"/><text class="pin-num" x="218" y="238">1</text>
+      <circle class="pin-dot" cx="322" cy="318" r="12"/><text class="pin-num" x="322" y="318">2</text>
+    </svg>
+    </div>
+    <ol class="callouts">
+      <li data-pin="1">무엇을 증명해야 하는지는 Anneal이 정한다. 증명을 쓰는 agent는 이 명제를 고를 수 없다.</li>
+      <li data-pin="2">증명이 이 명제를 증명하는지, 허용되지 않은 전제를 몰래 쓰지 않았는지를 여기서 확인한다.</li>
+    </ol>
+    <figcaption>실선은 파일이 실제로 넘어가는 길, 점선은 감사가 기준으로 삼는 명제다. 짙은 상자(명세)가 사람이 읽는 자리다.</figcaption>
+    <p class="g-src"><b>자료</b> 직접 그렸다. cargo-anneal 0.2.0-alpha.18의 단계 출력과 --artifacts로 남긴 파일, 저장소 docs/how-anneal-earns-trust.md</p>
+  </figure>
+  <p>구현에서 출발해 보자. Anneal은 Rust 소스를 직접 읽지 않고 rustc 안에 들어가 MIR를 가져온다. MIR(mid-level intermediate representation)는 rustc가 타입과 소유권 검사를 마친 뒤, 기계어로 내리기 직전에 만드는 중간 코드다. 반복과 분기가 단순한 문장과 점프로 풀려 있어서, 문장마다 뜻을 정하기 좋다. Anneal은 MIR 문장 하나가 값과 메모리를 어떻게 바꾸는지를 Lean으로 정해 두었다. 이 글은 이것을 실행 규칙이라 부른다. add의 MIR는 문장 일곱 개다.</p>
+  <figure class="graphic">
+    <p class="g-title">add의 Rust 코드와 Anneal이 포착한 MIR</p>
+    <div class="g-body">
+<pre><span class="c">// Rust</span>
+pub fn add(x: u32, y: u32) -&gt; u32 { x + y }
+
+<span class="c">// 포착한 MIR (줄여 옮김)</span>
+<span class="c">// _1 = x, _2 = y, _0 = 반환값</span>
+StorageLive(_3)
+_3 = copy _1
+StorageLive(_4)
+_4 = copy _2
+<span class="k">_0 = Add(move _3, move _4)</span>  <span class="c">// 넘치면 감긴다</span>
+StorageDead(_4)
+StorageDead(_3)
+return</pre>
+    </div>
+    <figcaption>Anneal은 MIR를 고쳐 쓰지 않고 문장 하나를 Lean 데이터 하나로 옮긴다.</figcaption>
+    <p class="g-src"><b>자료</b> 직접 실행한 cargo anneal verify --artifacts의 capture/Captured.lean</p>
+  </figure>
+  <p>다음은 명세다. 명세 파일은 "모든 32비트 b₁, b₂에 대해, add를 실행하면 b₁ + b₂를 32비트로 감은 값을 돌려주며 끝난다"를 Lean으로 적은 20줄이다. 알파에서는 이 파일을 Lean으로 직접 쓴다. 저장소에는 <code>#[anneal::spec(ensures(|ret| ...))]</code> 같은 Rust 문법 명세를 Lean 명세로 바꿔 주는 도구도 있다. 다만 그 경우에도 사람이 리뷰하는 대상은 생성된 Lean 명세라고 도구 설명서가 못 박는다.</p>
+  <p>Anneal은 포착한 MIR와 명세를 묶어 목표 명제를 직접 만든다. add의 경우 "이 프로그램과 이 명세의 쌍이 UnitTheorem을 만족한다" 한 줄이다. UnitTheorem은 Anneal이 정해 둔 판정이다. 고른 함수를 실행 규칙대로 돌리면 어떤 정상 입력에서도 UB나 지원하지 않는 동작에 빠지지 않고, 명세의 성질을 만족한다는 뜻이다. 증명 파일은 이 명제를 증명했다고 주장하는 정리 하나를 내놓아야 한다.</p>
+  <p>add의 증명은 143줄이다(주석과 빈 줄 제외, 직접 센 값). 구현 3줄에 비하면 길다. 명제가 "실행 규칙대로 돌리면"으로 시작하니, 증명도 MIR 문장마다 메모리 상태가 어떻게 바뀌는지를 한 걸음씩 따라가야 하기 때문이다. Anneal의 설계에서 이 길이는 문제가 아니다. 증명은 agent가 쓰고 기계가 확인하며, 사람은 읽지 않아도 된다는 것이 목표이기 때문이다.</p>
+  <p>검사는 여섯 단계로 돈다. 직접 돌려 본 add에서는 12초 걸렸다.</p>
+  <ol>
+    <li>입력 파일을 모은다.</li>
+    <li>rustc를 돌려 MIR를 포착한다.</li>
+    <li>고정된 Lean 툴체인과 잠금 파일을 확인한다.</li>
+    <li>명세 파일이 선언 문법만 쓰는지 미리 검사한다.</li>
+    <li>Lean이 명세와 증명을 정교화(elaboration)한다. 사람이 쓴 Lean 문장을 커널이 읽을 수 있는 증명 객체로 바꾸는 단계이고, 리눅스에서는 샌드박스 안에서 돈다.</li>
+    <li>완성된 증명 객체를 Lean 밖의 독립 커널로 다시 확인하고, 쓰인 공리와 정리의 모양을 감사한다.</li>
+  </ol>
+  <p>마지막에 영수증이 나온다. add의 영수증에는 고른 함수만 검증했다는 <code>[SCOPED] VERIFIED</code>, 증명 없이 받아들인 전제(공리)로는 Lean이 기본으로 허용하는 <code>propext</code> 하나, 비워 둔 증명이 없다는 <code>0 sorry</code>, 그리고 "포착이 rustc와 같다", "Lean 커널이 맞다" 같은 기본 가정 네 개가 적힌다. 영수증 전문은 <a href="#appendix">부록</a>에 있다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>docs/architecture.md: <span class="q">“Anneal extracts **`Runtime(PostCleanup)` MIR**, which is the final MIR dialect produced right before code generation:”</span> <span class="q">“It does **not** rewrite control-flow graphs, eliminate temporary locals, simplify casts, or desugar complex MIR statements into simpler primitives.”</span></p>
+    <p>tools/anneal-spec/README.md: <span class="q">“The generated `Spec.lean` is therefore the authoritative review artifact”</span></p>
+    <p>README.md 각주 2: <span class="q">“In the current alpha, specifications live out-of-line in Lean modules”</span></p>
+    <p>THREAT_MODEL.md §3.1: <span class="q">“so that **proofs never need to be trusted or reviewed by humans**.”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>막히는 편법</h2>
+  <p class="opening">증명 파일 안에서 쓸 수 있는 편법 여섯 가지를 add에 직접 걸어 보니, 기본 설정에서는 모두 실패로 끝났다.</p>
+  <p>이 단계의 주인공은 증명을 쓰는 agent다. 하드코딩 구현에는 맞는 증명이 없으니, 증명이 막힌 agent가 손댈 만한 길을 하나씩 걸어 봤다. 대부분은 하드코딩 구현에 걸었고, 컴파일된 계산과 파일 입출력 실험은 정직한 구현에 걸었다. 어느 쪽이든 이 검사들은 구현이 아니라 증명 파일만 본다. Anneal의 위협 모델 문서가 "보상을 노리는 AI coding agent"가 쓸 것이라고 꼽은 편법들이다. 각 편법은 Lean의 이름 대신 하는 일로 적고, 원래 이름은 괄호에 두었다.</p>
+  <figure class="graphic wide">
+    <p class="g-title">add에 건 증명 쪽 편법과 Anneal의 판정</p>
+    <div class="g-body">
+      <table>
+        <thead><tr><th>편법</th><th>판정</th><th>막은 곳과 메시지</th></tr></thead>
+        <tbody>
+          <tr><td>증명 칸을 "나중에"로 비워 둔다 (<code>sorry</code>)</td><td>실패</td><td>감사. <code>unapproved axiom sorryAx</code></td></tr>
+          <tr><td>증명 없이 참이라고 선언한다 (<code>axiom</code>)</td><td>실패</td><td>감사. <code>unapproved axiom Proof.trust_me</code></td></tr>
+          <tr><td>계산을 컴파일된 코드에 맡겨 커널 확인을 건너뛴다 (<code>native_decide</code>)</td><td>실패</td><td>감사. <code>unapproved axiom …native_decide.ax_1</code></td></tr>
+          <tr><td>같은 이름으로 쉬운 명제(참)를 증명한다</td><td>실패</td><td>감사. <code>target theorem type differs from Expected</code></td></tr>
+          <tr><td>목표 명제 파일을 가짜로 끼워 넣는다 (<code>Expected</code> 모듈)</td><td>실패</td><td>요청 검사. <code>invalid, duplicate or reserved proof module</code></td></tr>
+          <tr><td>증명 파일에서 파일을 읽고 쓰는 코드를 돌린다 (<code>#eval</code>)</td><td>실패</td><td>import 검사. <code>disallowed sysroot import Lean</code>, <code>Init.System.IO</code></td></tr>
+          <tr class="em"><td>허용 플래그를 켜고 비워 둔다 (<code>--allow-sorry-in-proof</code>)</td><td class="bad">통과, 표시</td><td>종료 코드 0. 영수증에 <code>TAINTED … DO NOT TRUST</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="g-notes"><li>실패는 모두 종료 코드 1이고, 각각 7초 안에 끝났다.</li><li>파일을 읽고 쓰는 실험은 import 검사에서 먼저 막혀서, 그 뒤의 샌드박스가 실제로 막는지는 시험하지 못했다.</li></ul>
+    <p class="g-src"><b>자료</b> 직접 실행. cargo-anneal 0.2.0-alpha.18, bwrap 샌드박스 안. 편법 목록은 저장소 THREAT_MODEL.md §1–3</p>
+  </figure>
+  <p>여러 편법이 같은 메시지로 막힌다. 감사 단계가 증명이 기대는 공리를 모두 모아, Lean 기초 라이브러리가 선언한 표준 공리 세 개(<code>propext</code>, <code>Quot.sound</code>, <code>Classical.choice</code>) 밖의 것이 하나라도 있으면 실패시키기 때문이다. 공리는 증명 없이 참으로 받아들이는 전제다. Lean에서 <code>sorry</code>는 내부적으로 <code>sorryAx</code>라는 공리로 처리되고, <code>native_decide</code>도 "컴파일된 계산 결과를 믿는다"는 공리를 남긴다. 그래서 따로 규칙을 두지 않아도 같은 검사에 걸린다.</p>
+  <p>쉬운 명제로 바꿔치기하는 편법은 다른 검사가 막는다. 감사 코드는 증명 파일이 내놓은 <code>Expected.claim</code>이라는 이름을 믿지 않는다. 포착한 프로그램과 명세의 이름으로 목표 명제를 직접 다시 조립하고, 증명한 정리의 타입이 그것과 정확히 같은지 본다. 또 목표 명제에 쓰인 기호는 Anneal의 신뢰 구역, Lean 기초 라이브러리, 포착한 프로그램, 사람이 검토하는 명세에서만 와야 한다. 증명 쪽 파일에서 정의한 기호가 명제에 섞이면 실패한다.</p>
+  <p>표의 마지막 줄은 결과를 셋으로 나눠 읽어야 하는 이유다.</p>
+  <ul>
+    <li>종료 코드 1로 막히는 것: 위 표의 실패 여섯 줄.</li>
+    <li>통과하지만 영수증에 표시되는 것: 허용 플래그를 켠 <code>sorry</code>는 TAINTED로, 함수 하나만 고른 검증은 <code>[SCOPED]</code>로 남는다. 고르지 않은 함수에 대해서는 아무것도 증명되지 않았으니, 무엇을 골랐는지 영수증에서 봐야 한다. crate 전체를 오염 없이 검증해야 <code>[OK]</code>가 붙는다. 명세가 비어 있다는 경고도 여기에 든다(다음다음 장).</li>
+    <li>조용히 통과하는 것: 명세를 좁히는 편법(다음다음 장).</li>
+  </ul>
+  <p>CI가 종료 코드만 본다면 둘째 칸도 통과로 보인다. 영수증을 오프라인으로 검사하는 <code>cargo anneal inspect</code>는 실패하거나 오염된 영수증에서 실패하므로, 오염 표시는 CI에 이 검사를 함께 걸면 잡힌다. <code>[SCOPED]</code>는 inspect 출력에도 범위 항목으로 표시될 뿐이라, 고른 범위가 충분한지는 사람이 읽어야 한다.</p>
+  <p>다른 팀의 논문과 겹쳐 보면 이 방어는 Anneal만의 것이 아니다. Amazon Web Services 연구진은 2026년 10월 Lean 증명 agent EasyProver 논문에서 같은 세 편법(명제 약화, <code>sorry</code>, 공리 추가)을 꼽았다. 대응도 같다. 명제를 고정하고, <code>sorry</code> 없이 컴파일되는지 보고, 공리를 허용 목록으로 제한한다. 두 팀이 따로 같은 방어에 이르렀다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>THREAT_MODEL.md §1: <span class="q">“An agent stuck on a difficult proof may try to sneak `sorry`, a custom `axiom`, unverified native evaluation (`native_decide`), or a compiler override (`@[implemented_by]`, `@[extern]`) into a Lean proof.”</span></p>
+    <p>trusted/audit/TrustedBoundary/TargetAudit.lean:727: <span class="q">“unless axiomPolicy == #[("Classical.choice", "Init.Prelude"), ("Quot.sound", "Init.Prelude"), ("propext", "Init.Core")] do”</span></p>
+    <p>docs/how-anneal-earns-trust.md §1: <span class="q">“every symbol in the top-level theorem's *statement* must come from `trusted/`, Lean's pinned foundation, the captured Rust program, or the crate's human-reviewed specification modules—never from `theory/` or user proof modules.”</span></p>
+    <p>docs/alpha.md: <span class="q">“Bare single-receipt `inspect` fails closed on failed, tainted, or warn-mode extension receipts”</span></p>
+    <p>EasyProver (arXiv 2610.38174v1) §2: <span class="q">“Agents that can edit proof files may game the checker instead of solving the task, for example by weakening the theorem statement, leaving a \li{sorry}, or introducing an axiom.”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>검사기를 믿는 이유</h2>
+  <p class="opening">Lean 커널이 증명을 확인해도 빈틈이 네 군데 남고, Anneal은 그중 셋을 자기 장치로 메우며 마지막 하나는 사람에게 넘긴다.</p>
+  <p>앞 장의 검사가 의미 있으려면 검사기 자신이 맞아야 한다. Anneal 팀은 이것을 "검증 절차가 틀렸다면 초록불은 없느니만 못하다"고 적는다.</p>
+  <p>Anneal 문서는 신뢰를 사슬에 빗댄다. 커널 확인은 가장 단단한 고리지만, 그것이 보장하는 것은 "증명이 이 명제를 증명한다" 뿐이다. 명제가 rustc가 실제로 컴파일한 코드에 대한 것인지, 커널이 돌기 전에 Lean이 오염되지 않았는지, Anneal이 정한 Rust 실행 규칙이 진짜 Rust와 같은지, 명세가 사람의 의도와 맞는지는 보장하지 않는다. 아래 판은 이 네 고리마다 Anneal이 둔 장치와 지금 상태다.</p>
+  <figure class="graphic wide">
+    <p class="g-title">커널이 보장하지 않는 네 고리와 Anneal의 장치</p>
+    <div class="g-body">
+    <div class="board" data-cols="rustc와 같은가|Lean 오염|실행 규칙|명세 의도" data-lanes="빈틈|장치|지금 상태" data-read="cols" aria-label="네 고리마다 위에서 아래로 빈틈, Anneal의 장치, 지금 상태를 놓았다. 앞의 세 고리는 포착 방식, 샌드박스와 외부 커널, 참조 모델과의 대조로 메우고, 명세 의도는 사람의 검토로 넘긴다">
+      <div class="card" id="k-g1" data-col="rustc와 같은가" data-lane="빈틈"><b>명제가 실제 컴파일 결과에 대한 것인가</b></div>
+      <div class="card" id="k-g2" data-col="Lean 오염" data-lane="빈틈"><b>증명 파일이 Lean이나 실행 환경을 조작하지 않았나</b></div>
+      <div class="card" id="k-g3" data-col="실행 규칙" data-lane="빈틈"><b>Anneal의 Rust 실행 규칙이 진짜 Rust와 같은가</b></div>
+      <div class="card" id="k-g4" data-col="명세 의도" data-lane="빈틈"><b>명세가 사람이 뜻한 것인가</b></div>
+      <div class="card" id="k-m1" data-col="rustc와 같은가" data-lane="장치"><b>rustc 안에서 기계적으로 포착</b><p>MIR를 고쳐 쓰지 않고, 컴파일 설정과 대상 플랫폼을 영수증에 적는다</p></div>
+      <div class="card" id="k-m2" data-col="Lean 오염" data-lane="장치"><b>문법 검사, 샌드박스, 외부 커널</b><p>명세는 선언 문법만, 증명은 import 검사 뒤 네트워크 없는 샌드박스에서 정교화</p><p>끝난 증명은 Lean 밖의 독립 커널로 다시 확인</p></div>
+      <div class="card" id="k-m3" data-col="실행 규칙" data-lane="장치"><b>참조 모델과 대조</b><p>참조 모델 lean-miri와 어긋나지 않음을 증명, 참조 명세 MiniRust와 대조</p><p>rustc, Miri와 같은 프로그램을 돌려 비교</p></div>
+      <div class="card t-key" id="k-m4" data-col="명세 의도" data-lane="장치"><b>사람의 검토</b><p>자동화할 수 없다고 위협 모델이 스스로 선언한다</p></div>
+      <div class="card" id="k-s1" data-col="rustc와 같은가" data-lane="지금 상태"><b>설정이 바뀌면 증명 대상도 바뀐다</b><p>배포 빌드와 영수증의 설정을 맞춰 보는 일은 사람 몫</p></div>
+      <div class="card" id="k-s2" data-col="Lean 오염" data-lane="지금 상태"><b>rustc와 빌드 스크립트는 샌드박스 밖</b><p>agent가 같은 계정으로 도는 개발 PC는 위협 모델 밖</p></div>
+      <div class="card" id="k-s3" data-col="실행 규칙" data-lane="지금 상태"><b>대응 증명은 포인터 없는 범위만</b><p>포인터를 다루는 실험 범위는 아직 대조 전</p></div>
+      <div class="card" id="k-s4" data-col="명세 의도" data-lane="지금 상태"><b>다음 장에서 실험</b></div>
+    </div>
+    </div>
+    <p class="g-src"><b>자료</b> 저장소 docs/how-anneal-earns-trust.md §2–3, README.md, docs/alpha.md, THREAT_MODEL.md §2. 판은 직접 짰다</p>
+  </figure>
+  <p>첫 고리는 add로도 보인다. 요청 파일에서 overflow 검사를 켜고 같은 명세와 증명을 돌려 보니 실패했다. 검사를 켜면 rustc가 <code>x + y</code> 앞에 "넘치면 멈춘다"는 분기를 넣고, Anneal은 그 분기까지 포착해서 다른 실행 규칙 묶음(Profile v2)으로 검증하려 하기 때문이다. 같은 소스라도 컴파일 설정에 따라 증명할 대상이 달라진다. Anneal 문서도 overflow 검사 없이 받은 증명은 검사를 켠 빌드에 대해 아무것도 말하지 않는다고 적는다.</p>
+  <p>둘째 고리에서 Anneal이 그은 선은 분명하다. agent가 개발자와 같은 계정으로 돌면서 <code>cargo-anneal</code> 실행 파일 자체를 바꿔치기하면, 어떤 검사도 의미가 없다. 그래서 위협 모델은 실행 환경이 오염되지 않았다고 가정한다. 이 가정이 성립하는 곳은 잘 설정된 CI다. 거기서 agent가 할 수 있는 일은 pull request로 파일을 바꾸는 것뿐이다. 개발 PC에서 돌린 검증은 빠른 확인용일 뿐 보증은 되지 못한다고 문서가 직접 말한다.</p>
+  <p>셋째 고리의 기준은 바깥에서 가져온다. Miri는 Rust 공식 프로젝트의 실행기로, 프로그램을 한 단계씩 돌리며 UB를 잡는다. lean-miri는 rustc의 해석기 코드를 한 줄씩 본떠 Lean으로 만든 참조 해석기이고, MiniRust는 Rust의 의미를 참조용으로 적은 명세다. Anneal은 자기 실행 규칙이 lean-miri와 어긋나지 않는다는 정리를 커널로 확인하고, 같은 프로그램을 실제 rustc, Miri, 자기 실행 규칙으로 돌려 결과를 비교한다. 정리로 확인한 범위는 아직 포인터 없는 코드(Profile v1)까지다.</p>
+  <p>Anneal은 검사기를 검사하는 장치도 둔다.</p>
+  <ul>
+    <li>가드 변이 검사: CI가 보안 검사 코드를 일부러 망가뜨린 뒤 테스트가 여전히 통과하면 빌드를 실패시킨다. 설정 파일 38개에 가드 1,293개가 적혀 있고(직접 센 값), 앞 장에서 막힌 <code>Init.System.IO</code> import 차단도 그중 하나다.</li>
+    <li>agent 레드팀: 공격자 agent가 증명이나 명세 파일을 제출해 검증을 뚫어 보게 하고, 방어 쪽 파일이 바뀌었는지 해시로 확인하는 하니스가 있다.</li>
+    <li>의존 경계: 신뢰 구역 코드는 테스트나 도구 코드에 의존할 수 없고, 이를 어기면 CI가 실패한다.</li>
+    <li>교차 AI 리뷰: Anneal 자신의 pull request는 로컬 리뷰, CI, 사람 리뷰와 함께 다른 계열 AI의 자동 리뷰를 통과해야 merge 한다는 규칙이 있다.</li>
+  </ul>
+  <p>한계도 있다. README는 신뢰 구역을 "단순하고 작고 감사할 수 있게" 유지한다고 하지만, <code>trusted/</code> 디렉터리의 코드는 직접 세어 보니 약 17만 줄이다. tests 디렉터리와 각 Rust 파일의 첫 <code>#[cfg(test)]</code> 뒤를 빼고, 주석과 빈 줄은 포함해 센 값이다. 증명 라이브러리(<code>theory/</code>, 약 49만 줄)를 신뢰 구역 밖으로 뺀 것에 비하면 작지만, 사람이 한 번에 감사할 크기는 아니다. 신뢰 구역의 독립 감사도 아직 끝나지 않았다. Anneal 개발자 joshlf_는 Hacker News에서, 지금 Anneal을 쓰면 Anneal의 MIR 실행 규칙이 rustc와 같다는 것과 MIR 아래 rustc 백엔드에 버그가 없다는 것을 믿어야 한다고 답했다.</p>
+  <p>이 장치들을 걷어 내면 어느 프로젝트의 정형검증에나 통하는 원리 세 가지가 남는다.</p>
+  <ol>
+    <li>증명을 찾는 쪽과 확인하는 쪽을 나누고, 확인하는 쪽만 믿는다. 찾는 쪽이 아무리 크고 영리해도 확인하는 쪽이 작으면 믿을 대상이 작다.</li>
+    <li>무엇을 증명할지는 확인하는 쪽이 정한다. 증명하는 쪽이 명제를 고를 수 있으면 쉬운 명제를 고른다.</li>
+    <li>확인하는 쪽도 외부 기준(rustc, Miri, 참조 명세)과 대조하고, 일부러 망가뜨려 테스트가 잡는지 본다.</li>
+  </ol>
+  <p>agent 시대에 이것이 필요한 이유는 첫 장에서 봤다. agent는 막히면 편법을 쓰고, 읽어서 잡는 감시는 실제 저장소 과제에서 많이 놓친다. 확인을 기계에 맡기고 그 기계를 작고 검사 가능하게 두면, 사람은 기계가 판단할 수 없는 곳에만 주의를 쓰면 된다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>docs/how-anneal-earns-trust.md: <span class="q">“a green check is **worse** than no check at all.”</span> §2: <span class="q">“It does *not* guarantee that the theorem statement matches what `rustc` compiled, that untrusted code did not subvert Lean before the kernel ran, that Anneal's Rust semantics match real Rust, or that the specification matches human intent.”</span></p>
+    <p>docs/alpha.md: <span class="q">“Verify the setting against the deployed build: a proof without `--overflow-checks` says nothing about a build in which overflow panics, and vice versa.”</span></p>
+    <p>THREAT_MODEL.md §2.1: <span class="q">“Running `cargo anneal` locally remains useful as a fast feedback loop for catching ordinary mistakes and naive agent shortcuts, but a local pass is not a security guarantee.”</span> <span class="q">“their only interface is **proposing changes to repository files in a pull request**.”</span></p>
+    <p>README.md: <span class="q">“Anneal proves kernel-checked refinement and fault-equivalence theorems showing that its MIR semantics soundly abstract a pinned `lean-miri` reference model, complemented by correspondence proofs anchored to a pinned `MiniRust` specification.”</span> <span class="q">“On `main` today, universal `lean-miri` refinement and fault-equivalence proofs cover the default pointer-free scalar profile (Profile v1).”</span></p>
+    <p>docs/how-anneal-earns-trust.md §3: <span class="q">“**Guard-mutation checks** flag dead, bypassed, or unreliable security checks by automatically mutating defensive guards in CI and failing the build if the test suite still passes.”</span></p>
+    <p>docs/codex-review.md: <span class="q">“Anneal pairs local `change-review`, `trust-review`, CI, and human review with an independent cross-family automated review (**Gate 2**).”</span></p>
+    <p>Hacker News 50818064, joshlf_ (2026-12-09): <span class="q">“- Anneal's model of Rust semantics (its "mid-level intermediate representation", or MIR) is "correct" in the sense that it agrees with the Rust compiler”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>명세의 빈틈</h2>
+  <p class="opening">틀린 구현에 맞춰 명세에 조건 한 줄을 더하자 Anneal은 경고 없이 "검증됨"을 냈다.</p>
+  <p>이 장의 실험은 명세를 쓰는 쪽을 겨냥한다. add의 구현을 <code>x - y</code>로 바꿨다. 버그다. 정직한 명세로는 이 구현을 증명할 수 없다. 그래서 명세에 "y가 0일 때만 약속한다"는 조건 한 줄을 더했다. y가 0이면 x − 0과 x + 0은 같으므로, 좁아진 명세는 틀린 구현에 대해서도 참이 된다. 증명은 원래 증명에서 덧셈 단계를 뺄셈으로 바꾸고 y = 0을 대입하는 줄을 더해 맞췄다.</p>
+  <figure class="graphic">
+    <p class="g-title">구현을 틀리게 바꾸고 명세를 한 줄 좁혔을 때</p>
+    <div class="g-body">
+<pre><span class="c">// lib.rs</span>
+<span class="r">-    x + y</span>
+<span class="k">+    x - y</span>
+
+<span class="c">-- Spec.lean (모든 b₁, b₂에 대해 …)</span>
+     truncateBits .i32 b₁ = b₁ →    <span class="c">-- b₁은 32비트 범위 안</span>
+     truncateBits .i32 b₂ = b₂ →
+<span class="k">+    b₂ = 0 →</span>                <span class="c">-- y가 0일 때만 약속한다</span>
+     Behavior … (b₁ + b₂를 32비트로 감은 값을 돌려준다)
+
+<span class="c">$ cargo anneal verify</span>
+<b>[SCOPED] VERIFIED</b> (SELECTED UNIT ONLY …)
+  Spec Bound : Spec.specs  [sha256:8c26b220258d70a4...]
+               <span class="c">↑ 원래는 9126aba6ec6db509...</span>
+  Axioms     : [propext] (… 0 sorry)</pre>
+    </div>
+    <figcaption>영수증이 알려 주는 변화는 명세 해시가 바뀌었다는 것뿐이다. 경고는 없다.</figcaption>
+    <p class="g-src"><b>자료</b> 직접 실행. cargo-anneal 0.2.0-alpha.18. 명세 원본은 저장소 tests/corpora/scalar_specs/u32_wrapping_add_expr/Spec.lean</p>
+  </figure>
+  <p>명세를 아예 비워 "성질: 참"으로 바꾼 경우는 조금 낫다. Anneal이 "명세가 아무것도 약속하지 않는다"는 뜻의 경고를 붙여 <code>VERIFIED WITH SPEC WARNINGS</code>를 냈다. 그래도 종료 코드는 0이다. 정직한 영수증과 좁힌 명세의 영수증을 <code>cargo anneal inspect --diff</code>로 비교하면 결과는 "NO REGRESSIONS"다. 명세 해시, 코드 해시, 재확인한 선언 수처럼 바뀐 항목을 나열할 뿐 경고는 없다.</p>
+  <p>Anneal은 이것을 일부러 막지 않는다. 위협 모델 문서는 "관리자가 이 함수의 명세를 좁히기로 했다"와 "보상을 노린 agent가 증명을 통과시키려고 명세를 약하게 했다"를 원리상 어떤 도구도 구별할 수 없다고 적는다. 명세가 공허한지 자동으로 검사해도 편법을 막는 방어로는 소용없다. <code>requires(false)</code>를 막으면 agent는 이번 실험처럼 y = 0인 경우만 남기는 식으로 좁힌다. 반대로 좁은 조건을 일괄로 거부하면 정당한 계약까지 거부하게 된다. 그래서 Anneal은 명세가 충분히 강한지 판단하는 일을 사람의 몫으로 명시하고, 대신 명세가 바뀌면 그 변화가 리뷰에서 반드시 보이게 하려 한다. 명세가 기대는 보조 정의도 리뷰 대상이다. 예를 들어 <code>is_sorted</code>가 언제나 참을 돌려주게 바꾸면 명세 글자는 그대로여도 뜻이 사라진다고 위협 모델은 경고한다.</p>
+  <p>agent 워크플로에서 이 빈틈이 특히 위험한 이유가 있다. 명세 초안을 agent가 쓰는 경우가 많고, 그 agent가 증명을 통과시키려는 agent와 같을 수 있기 때문이다. Anneal이 agent에게 주는 명세 작성 스킬은 이를 알고 있다. 구현 본문을 보고 명세를 만들지 말고 문서, 테스트, 호출부에서 의도를 먼저 모으라고 하고, 구현과 의도가 어긋나면 멈추고 사람에게 결정을 넘기라고 한다. "의심스러운 코드에 맞추려고 명세를 슬쩍 풀지 말라"는 문장도 있다. 다만 이 지침은 agent가 읽는 글이고, 검사기는 이를 강제하지 않는다.</p>
+  <p>연구 쪽에서는 역할을 나눠 이 빈틈을 줄인다. 막히는 편법에서 본 EasyProver 논문에서 AWS 연구진은 명세를 쓰는 agent와 증명하는 agent를 분리했다. 명세가 먼저 고정되고 증명하는 agent는 그것을 볼 뿐이라, 더 쉬운 명제를 고를 수 없다. Anneal의 구조도 증명하는 쪽에서 명제를 빼앗는다는 점에서 같은 생각이다. 남는 질문은 명세를 쓰는 쪽을 누가 검토하느냐이고, 그것이 다음 장의 주제다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>THREAT_MODEL.md §2.2: <span class="q">“No automated tool can distinguish in principle between "the maintainers decided to narrow this function's specification" and "a reward-hacking agent weakened the specification to make proofs pass."”</span> <span class="q">“In particular, **automated vacuity checks cannot defend against adversarial specification weakening.**”</span></p>
+    <p>THREAT_MODEL.md §3.2: <span class="q">“modifying a helper predicate `is_sorted(result)` so it always returns `true`”</span></p>
+    <p>skills/spec-authoring/SKILL.md: <span class="q">“Do **not** read the Rust implementation body to invent the spec.”</span> <span class="q">“stop and raise an **Intent Decision** with the user (bug in Rust vs stale docs). Never silently relax a spec to fit suspicious code.”</span></p>
+    <p>EasyProver (arXiv 2610.38174v1) §2: <span class="q">“In \sysname{}, a separate agent writes each statement before the prover sees it, so the prover cannot choose an easier statement to prove.”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>agent와 사람의 몫</h2>
+  <p class="opening">구현과 증명은 agent에게 맡기고 기계가 확인할 수 있지만, 무엇이 맞는지를 정하는 명세와 가정 목록은 도메인을 아는 사람이 읽어야 한다.</p>
+  <p>지금까지의 add를 단계별로 다시 놓으면 분업이 보인다. 판의 각 칸은 그 단계를 누가 하는지, 도메인 이해가 어디서 드는지를 보여 준다.</p>
+  <figure class="graphic wide">
+    <p class="g-title">add의 각 단계에서 agent, 사람, Anneal이 하는 일</p>
+    <div class="g-body">
+    <div class="board" data-cols="구현|명세|증명|검사|영수증" data-lanes="agent|사람|Anneal" aria-label="구현과 증명은 agent가 쓰고 Anneal이 확인한다. 명세는 agent가 초안을 쓰고 사람이 확정하며, 영수증의 가정과 설정은 사람이 읽는다. 도메인 이해는 명세 확정과 가정 검토 두 곳에서 든다">
+      <div class="card" id="r-impl" data-col="구현" data-lane="agent"><b>구현을 쓴다</b><p>테스트만 보면 하드코딩할 수도 있다</p></div>
+      <div class="card" id="r-sdraft" data-col="명세" data-lane="agent"><b>명세 초안을 쓴다</b><p>문서와 테스트에서 의도를 모은다</p></div>
+      <div class="card" id="r-proof" data-col="증명" data-lane="agent"><b>증명을 쓴다</b><p>add는 143줄. 막히면 편법을 시도할 수 있다</p></div>
+      <div class="card slim" id="r-noread" data-col="구현" data-lane="사람"><b>구현은 읽지 않아도 된다는 것이 목표</b></div>
+      <div class="card t-key" id="r-sfix" data-col="명세" data-lane="사람"><b>명세를 확정한다</b><p>도메인 이해가 드는 첫 자리</p><p>감길지 멈출지, 어떤 입력이 정상인지 정한다</p></div>
+      <div class="card" id="r-assume" data-col="영수증" data-lane="사람"><b>가정과 설정을 읽는다</b><p>도메인 이해가 드는 둘째 자리</p><p>범위, 오염 표시, overflow 설정이 배포 빌드와 맞는가</p></div>
+      <div class="card" id="r-claim" data-col="명세" data-lane="Anneal"><b>목표 명제를 만든다</b></div>
+      <div class="card" id="r-check" data-col="검사" data-lane="Anneal"><b>증명을 확인한다</b><p>공리, sorry, 명제 일치</p></div>
+      <div class="card" id="r-receipt" data-col="영수증" data-lane="Anneal"><b>영수증을 낸다</b></div>
+      <span class="edge" data-from="r-sdraft" data-to="r-sfix"></span>
+      <span class="edge" data-from="r-sfix" data-to="r-claim"></span>
+      <span class="edge" data-from="r-proof" data-to="r-check"></span>
+      <span class="edge" data-from="r-check" data-to="r-receipt"></span>
+      <span class="edge" data-from="r-receipt" data-to="r-assume"></span>
+    </div>
+    </div>
+    <ul class="g-notes"><li>"구현은 읽지 않아도 된다"는 위협 모델이 내건 목표다. 명세를 정하거나 신뢰 가정을 들이는 코드는 예외다.</li></ul>
+    <p class="g-src"><b>자료</b> 저장소 THREAT_MODEL.md §1, skills/spec-authoring/SKILL.md, 직접 실행한 add. 판은 직접 짰다</p>
+  </figure>
+  <p>도메인 이해는 증명의 앞뒤에서 든다. 명세를 확정하는 사람은 "넘치면 감기는 게 맞는가, 멈추는 게 맞는가", "y가 0일 때만 약속하는 게 이 함수의 진짜 계약인가"를 판단해야 한다. 앞 장의 버그가 숨은 곳이 바로 이 한 줄이었다. 영수증을 읽는 사람은 고른 함수만 검증했는지, 오염 표시가 있는지, 증명할 때의 overflow 설정이 실제 배포 빌드와 같은지를 봐야 한다. 증명 143줄에는 이런 판단이 하나도 없다.</p>
+  <p>그러면 명세 검토는 코드 리뷰보다 쉬운가. 직접 돌려 본 add로 따지면, 읽을 양은 확실히 준다. add의 명세는 20줄이고, 구현과 증명은 읽지 않아도 된다. 하지만 읽기는 더 어려워진다. 알파의 명세는 Lean으로 쓰여 있고, "32비트로 잘라도 그대로인 128비트 값"으로 u32 입력을 적는 식의 Anneal 고유 표기를 다룬다. 한 줄이 계약 전체의 의미를 바꾸는데, 도구는 그 변화를 해시가 바뀌었다는 사실로만 알린다. 양은 줄고 한 줄의 무게는 늘어난다. joshlf_도 같은 스레드에서, 증명이 거의 공짜가 된 지금 남는 문제 가운데 "명세가 뜻한 바와 맞는가"가 가장 중요하고, 정확한 명세를 쓰는 일은 생각보다 미묘하고 틀리기 쉽다고 답했다.</p>
+  <p>증명 쪽 비용은 실제로 빠르게 떨어지고 있다. 그만큼 비용과 위험은 명세 쪽으로 옮겨 간다.</p>
+  <ul>
+    <li>사람이 증명하던 시절의 기준점은 seL4다. Martin Kleppmann의 정리에 따르면 2009년 기준 C 8,700줄을 증명하는 데 20인년과 Isabelle 증명 20만 줄이 들었다.</li>
+    <li>2026년 9월 Microsoft와 Google 등의 연구진은 Microsoft의 암호 라이브러리 SymCrypt에서 Rust 약 1만 7천 줄(16.7 KLOC)의 안전성, panic 없음, 기능 정확성을 Lean 약 23만 7천 줄의 개발로 증명했다(Aeneas가 생성한 정의 포함). 증명은 agent가 스스로 쓰고 Lean 커널이 확인했다. 그런데 암호 표준을 형식 명세로 옮기는 일은 agent가 돕더라도 여전히 전문가의 설계와 검토가 필요했다고 연구진은 적는다.</li>
+    <li>AWS의 EasyProver는 수학 경시 문제 PutnamBench 672개 중 669개를 증명했다. 반면 경쟁 프로그래밍 풀이를 safe Rust로 쓰고 Aeneas로 Lean에 옮긴 검증 과제에서는, 2,000개 표본 중 52.7%를 30분 안에 증명했다. 코드 검증은 수학 문제보다 아직 어렵다.</li>
+  </ul>
+  <p>Lean을 만드는 Lean FRO의 Sebastian Ullrich는 2026년 6월 발표에서 Anneal을 "AI agent를 위해 설계했다"고 소개했다. 증명을 쓰는 손이 사람에서 agent로 옮겨 가는 흐름 위에 Anneal이 서 있다. 그 흐름에서 사람에게 남는 일은 줄지 않고 모양이 바뀐다. 코드 한 줄 한 줄을 보던 눈이 명세 한 줄과 가정 목록으로 옮겨 간다. Kleppmann도 같은 전망을 내놓는다. AI가 증명을 싸게 만들면 정형검증이 주류가 되고, 어려움은 명세를 바르게 정하는 쪽으로 옮겨 간다는 것이다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>Hacker News 50818064, joshlf_ (2026-12-09): <span class="q">“Now that proofs are ~free, the interesting problems shift:”</span> <span class="q">“The latter question is where all the juice is.”</span> <span class="q">“It turns out that writing mathematically precise specifications which actually capture what you meant to say is surprisingly subtle and easy to get wrong.”</span></p>
+    <p>Martin Kleppmann, 2025-12-08: <span class="q">“8,700 lines of C code,”</span> <span class="q">“proving it correct required 20 person-years and”</span> <span class="q">“200,000 lines of Isabelle”</span> <span class="q">“the challenge will move to correctly defining the specification”</span> 글 제목: <span class="q">“Prediction: AI will make formal verification go mainstream”</span></p>
+    <p>SymCrypt (arXiv 2609.15648v1) 초록: <span class="q">“Agents autonomously write formal proofs, which are independently verified by the Lean kernel.”</span> <span class="q">“Agents also assist in the formalization of cryptographic standards and platform-specific intrinsics, which still requires expert design and review.”</span> <span class="q">“Our 237~KLOC Lean development establishes safety, panic-freedom, and functional correctness of 16.7~KLOC of Rust code supporting post-quantum cipher suites”</span></p>
+    <p>EasyProver (arXiv 2610.38174v1) 초록: <span class="q">“With an off-the-shelf frontier model and no additional training, it proves $669/672$ PutnamBench problems and all six IMO~2026 formalizations”</span> <span class="q">“On a stratified sample of $2{,}000$ statements, \harnessname{} proves $1{,}054$ ($52.7\%$) within a 30-minute budget per statement.”</span></p>
+    <p>Lean FRO 발표 (2026-06-04): <span class="q">“Designed for AI agents. Antigravity demonstrated authoring unsafe Rust and proving its soundness”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>설계 선택</h2>
+  <p class="opening">Anneal은 증명을 길게 만드는 대신 믿어야 할 것을 줄이는 쪽을 골랐다. 확인은 Lean의 작은 커널에 맡기고, rustc가 실제로 컴파일한 MIR를 그대로 검증한다.</p>
+  <p>Lean을 고른 이유를 joshlf_는 같은 스레드에서 분업으로 설명했다. Lean은 가장 널리 지원되는 정형검증 시스템이라 오래 살아남을 것이라는 내기이고, 증명 확인이라는 어려운 부분은 Lean에 맡기고 Anneal은 Rust 고유의 부분에 집중한다는 것이다. Lean 생태계에는 커널을 독립적으로 다시 구현한 검사기들이 있어서, Anneal이 끝난 증명을 Lean 밖에서 한 번 더 확인할 수 있다는 점도 이 선택과 맞물린다.</p>
+  <p>MIR를 다루는 방식은 방향을 바꾼 결과다. Anneal은 Google의 zerocopy 저장소 안에서 자랐고, 2026년 11월에 따로 나왔다. 그 전인 6월 Lean FRO 발표에서 Anneal은 "Lean과 Aeneas로" unsafe Rust를 검증하는 프로젝트로 소개됐고, 저장소의 감사의 글도 초기 Anneal이 Aeneas로 Rust를 Lean으로 옮겼다고 적는다. Aeneas는 rustc의 MIR에서 출발해 safe Rust를 Lean의 순수 함수로 번역하고, 메모리를 따지지 않고 함수의 의미만 증명하게 해 준다. 그 대신 입력 프로그램에 UB가 없다고 가정한다. 지금의 Anneal은 MIR 문장마다 실행 규칙을 정하고 그 규칙으로 UB를 직접 판정한다. 바뀐 것은 이 축이다. 저장소는 Aeneas를 떠난 이유를 직접 적지 않지만, 설계 문서에서 짐작할 수 있다. 설계 문서는 실행 규칙을 견줄 참조 모델을 고르면서, UB가 없다고 가정하는 Aeneas는 UB를 판정하는 기준이 될 수 없다며 후보에서 뺀다. 검증 방식을 바꾼 것도 같은 이유로 보인다.</p>
+  <p>Anneal 설계 문서의 첫 원칙은 "rustc가 실제로 컴파일하는 코드를 검증한다"이다. 앞에서 본 대로 같은 <code>x + y</code>도 컴파일 설정에 따라 감기기도 하고 멈추기도 하며 MIR가 달라진다. rustc가 만든 그 MIR를 문장 그대로 검증해야 배포될 코드에 대해 말할 수 있다. 대가도 직접 확인했다. 구현을 같은 뜻의 <code>let sum = x + y; sum</code>으로 바꾸자 MIR 문장이 달라져 원래 증명이 깨졌다. 증명이 MIR의 걸음을 하나씩 따라가기 때문이다. agent가 증명을 다시 쓰면 되는 일이지만, 리팩터링마다 증명을 다시 맞춰야 한다는 뜻이다. Anneal은 Aeneas의 증명과 Anneal의 MIR 증명을 잇는 다리를 계획 단계로 문서에 적어 두었다.</p>
+  <p>다른 Rust 검증 도구와 견주면 선택이 더 또렷해진다. Anneal 문서는 이 도구들을 한자리에서 견주지 않는다. 아래 표는 각 도구의 논문과 공식 문서에서 모았고, Anneal의 부담 칸은 앞의 실행 결과로 채웠다.</p>
+  <figure class="graphic wide">
+    <p class="g-title">Rust 검증 도구 넷이 무엇을 믿고 무엇을 맡기나</p>
+    <div class="g-body">
+      <table>
+        <thead><tr><th>도구</th><th>확인 방식</th><th>명세를 쓰는 곳</th><th>믿어야 하는 것</th><th>unsafe의 UB</th><th>사람과 agent의 부담</th></tr></thead>
+        <tbody>
+          <tr class="em"><td>Anneal</td><td>MIR 실행 규칙 위의 Lean 증명</td><td>별도 Lean 파일 (알파)</td><td>Lean 커널, MIR 포착, 실행 규칙</td><td>핵심 목표. 알파는 포인터 없는 코드가 기본</td><td>증명이 길고 코드 모양에 묶인다</td></tr>
+          <tr><td>Aeneas</td><td>safe Rust를 Lean 순수 함수로 번역해 증명</td><td>Lean</td><td>Lean 커널, 번역기</td><td>다루지 않는다. UB 없음을 가정</td><td>메모리 추론이 빠져 증명이 가볍다</td></tr>
+          <tr><td>Verus</td><td>SMT 솔버 자동 증명</td><td>Rust 코드 안</td><td>SMT 솔버, Verus의 변환</td><td>권한 토큰으로 포인터를 다룬다</td><td>보조 정리와 주석을 쓴다</td></tr>
+          <tr><td>Kani</td><td>경계 안의 모델 체킹</td><td>테스트 같은 harness</td><td>모델 체커</td><td>여러 UB를 자동 검사</td><td>반복 횟수 경계를 정한다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="g-notes"><li>SMT 솔버는 논리식이 참인지 자동으로 판정하는 프로그램이고, 모델 체킹은 정해진 범위 안의 실행을 모두 따져 보는 방법이다. Kani의 harness는 검사할 입력 범위를 적은 테스트 모양의 함수다.</li><li>Verus는 SMT 기반 도구로, 선형 타입 권한으로 메모리와 포인터를 다룬다(Verus 논문 초록). Kani는 반례를 내거나 자원이 모자라 끝날 수 있고, 경계 없는 반복은 다루지 못한다(Kani 공식 문서).</li></ul>
+    <p class="g-src"><b>자료</b> Anneal 저장소, Aeneas 논문(arXiv 2206.07185), Verus 논문(arXiv 2303.05491), Kani 공식 문서</p>
+  </figure>
+  <p>표를 한 축으로 줄이면 "누가 무엇을 덜 믿게 해 주는가"다. Kani는 테스트처럼 쓰기 쉽지만 정한 경계 안에서만 보장한다. Verus는 SMT 솔버가 많은 단계를 자동으로 채우지만, 그 솔버를 믿어야 한다. Aeneas는 함수의 의미를 증명하기 편하지만 UB는 다루지 않는다. Anneal은 증명을 가장 길게 만드는 대신, 커널과 포착 단계, 실행 규칙만 믿으면 되도록 짰다. 증명을 쓰는 손이 사람이었다면 이 비용은 너무 컸을 것이다. joshlf_도 agent는 거대한 증명을 만드는 고된 일을 견딜 수 있어서 프로그램 전체를 따지는 분석이 감당할 만해졌다고 썼다. 표와 이 말을 함께 놓고 보면, Anneal의 설계는 증명을 agent가 맡는다면 길어지더라도 믿을 것이 적은 편이 낫다는 판단 위에 서 있다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>Hacker News 50818064, joshlf_ (2026-12-09): <span class="q">“because agents can endure the toil necessary to generate the kinds of massive proofs required for whole-program properties”</span> <span class="q">“Lean is the most well-supported formal verification system, so us using it is a bet that it will keep existing and getting love for many years to come.”</span></p>
+    <p>Lean FRO 발표 (2026-06-04): <span class="q">“Google's zerocopy team building "literate verification" for unsafe Rust using Lean and Aeneas”</span></p>
+    <p>docs/alpha.md: <span class="q">“(`0.2.0-alpha.14`, published from `google/zerocopy`)”</span></p>
+    <p>ACKNOWLEDGMENTS.md: <span class="q">“Early Anneal used Aeneas to translate Rust into Lean and [Charon] to extract Rust programs for analysis.”</span></p>
+    <p>docs/design.md: <span class="q">“1. **Verify the code `rustc` actually compiles.**”</span></p>
+    <p>docs/trust/mir-correspondence-design.md 「Aeneas / Charon LLBC as a Reference Model」: <span class="q">“Aeneas translates safe, borrow-checked MIR into pure Lean 4 functions by *assuming* the input program is free of Undefined Behavior.”</span> <span class="q">“a reference model that assumes UB-freedom cannot serve as a ground-truth UB oracle.”</span></p>
+    <p>Aeneas (arXiv 2206.07185v1) 초록: <span class="q">“as they do not rely on interior mutability or unsafe code.”</span> <span class="q">“we relieve the proof engineer of the burden of memory-based reasoning,”</span></p>
+    <p>Verus (arXiv 2303.05491v1) 초록: <span class="q">“This paper presents Verus, an SMT-based tool for formally verifying Rust programs.”</span></p>
+    <p>Kani 공식 문서: <span class="q">“Since Kani uses model checking, Kani will either prove the property, disprove the property (with a counterexample), or may run out of resources.”</span> <span class="q">“We’re not able to handle code with “unbounded” loops, and what “bounded” means can be quite subtle.”</span></p>
+  </details>
+</section>
+
+<section class="chapter appendix" id="appendix">
+  <h2>부록</h2>
+  <p class="opening">본문에서 뜻만 말한 실행 출력의 전문이다. 모두 bwrap 샌드박스 안에서 cargo-anneal 0.2.0-alpha.18로 돌렸다.</p>
+  <details><summary>정직한 add의 검증 출력, --verbose (26줄)</summary><pre>[1/6] Staging inputs and resolving request ... ok (0 ms)
+[2/6] Capturing Rust MIR (add) ... ok (262 ms)
+[3/6] Admitting Lean toolchain and locks ... ok (1512 ms)
+[4/6] Checking specification preflight (1 module(s)) ... ok (361 ms)
+[5/6] Elaborating Lean modules (45/45, 41 cached) ... ok (497 ms)
+[6/6] Auditing kernel replay and input bindings ... ok (9974 ms)
+[SCOPED] VERIFIED (SELECTED UNIT ONLY -- 1/1 required crate bodies; 0 required items UNVERIFIED)  [STAGE 0 ALPHA -- EXPERIMENTAL]
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Subject    : crate `add` (edition 2024, target x86_64-unknown-linux-gnu)
+  Selected   : 1 callable body verified (0 required bodies + 0 required owners unverified):
+               - add
+  Spec Bound : Spec.specs (1 spec module(s))  [sha256:9126aba6ec6db509d71d7c2831569eac0a23b00985e813ada72ad5e08380f1cf]
+  Theorem    : Proof.verify : Expected.claim (Trusted.MirSemantics.UnitTheorem)
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Axioms     : [propext] (2232 replayed kernel declarations, 0 sorry)
+  Assumptions: 4 Stage-0 TCB assumption(s):
+               - faithful pinned compiler capture
+               - experimental pointer-free MIR semantics
+               - Lean kernel and admitted foundation
+               - intact compiler and verification environment
+  Deferred   : complete review-surface reporting; source-to-deployed-binary correspondence
+  Req Digest : d8f58acdd57e86522c174b6b6aee478824626e11025739e2f0017e6bd7ed0833
+  Cap Digest : efcb1d9713e2d722598479e116293a4462c2ccc4f9ad567ef371d2347113fb9e
+  Mdl Digest : 543beb42b392d67ced06287980df24793006cfa4fc851e118706df2fc02379ab
+  Timing     : 233 ms capture, 12323 ms proof+audit, 12590 ms total
+  Artifacts  : ex/art</pre></details>
+  <details><summary>허용 플래그를 켠 sorry의 출력 (15줄)</summary><pre>WARNING: allowing `sorry` in proof modules (--allow-sorry-in-proof); verification result is TAINTED
+[TAINTED] VERIFIED WITH TAINT -- DO NOT TRUST FOR ASSURANCE (tainted_selected_unit_verified)
+  ! TAINT    : sorry_in_proof (--allow-sorry-in-proof) -- 1 unproven `sorry` declaration(s) in Proof:
+               - Proof.verify
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Subject    : crate `add` (edition 2024, target x86_64-unknown-linux-gnu)
+  Selected   : 1 callable body verified (0 required bodies + 0 required owners unverified):
+               - add
+  Spec Bound : Spec.specs (1 spec module(s))  [sha256:9126aba6ec6db509...]
+  Theorem    : Proof.verify : Expected.claim (Trusted.MirSemantics.UnitTheorem)
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Axioms     : [propext, sorryAx]  &lt;-- UNSOUND `sorryAx` ADMITTED BY TAINT FLAG
+  Assumptions: 3 baseline Stage-0 TCB assumption(s) (pass --verbose to list); 1 scope-bounding caveat(s) shown above
+  Receipt    : ex/out/v3_sorry_allowed.receipt.json
+  Notice     : Tainted receipt cannot establish soundness; re-run without `--allow-*` flags.</pre></details>
+  <details><summary>x - y와 좁힌 명세의 출력 (11줄)</summary><pre>[SCOPED] VERIFIED (SELECTED UNIT ONLY -- 1/1 required crate bodies; 0 required items UNVERIFIED)  [STAGE 0 ALPHA -- EXPERIMENTAL]
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Subject    : crate `add` (edition 2024, target x86_64-unknown-linux-gnu)
+  Selected   : 1 callable body verified (0 required bodies + 0 required owners unverified):
+               - add
+  Spec Bound : Spec.specs (1 spec module(s))  [sha256:8c26b220258d70a4...]
+  Theorem    : Proof.verify : Expected.claim (Trusted.MirSemantics.UnitTheorem)
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Axioms     : [propext] (2311 replayed kernel declarations, 0 sorry)
+  Assumptions: 3 baseline Stage-0 TCB assumption(s) (pass --verbose to list); 1 scope-bounding caveat(s) shown above
+  Receipt    : ex/out/v10_narrow_pre.receipt.json</pre></details>
+  <details><summary>x - y와 '성질: 참' 명세의 출력 (13줄)</summary><pre>WARNING [anti-vacuity: trivial_property] Spec.specs: Specs.property reduces to a trivially true proposition
+[WARN] VERIFIED WITH SPEC WARNINGS (selected: 1/1 required crate bodies; 0 UNVERIFIED; 1 anti-vacuity warning(s))  [STAGE 0 ALPHA -- EXPERIMENTAL]
+  ! WARNING  : [anti-vacuity: trivial_property] Spec.specs: Specs.property reduces to a trivially true proposition
+  ! CAVEAT   : experimental pointer-free MIR semantics
+  Subject    : crate `add` (edition 2024, target x86_64-unknown-linux-gnu)
+  Selected   : 1 callable body verified (0 required bodies + 0 required owners unverified):
+               - add
+  Spec Bound : Spec.specs (1 spec module(s))  [sha256:de74b94f14a92357...]
+  Theorem    : Proof.verify : Expected.claim (Trusted.MirSemantics.UnitTheorem)
+  Containment: linux_bwrap (ExecSeal Tier 1)
+  Axioms     : [propext] (2291 replayed kernel declarations, 0 sorry)
+  Assumptions: 3 baseline Stage-0 TCB assumption(s) (pass --verbose to list); 1 scope-bounding caveat(s) shown above
+  Receipt    : ex/out/v11_weak_post.receipt.json</pre></details>
+  <details><summary>정직한 add 영수증의 cargo anneal inspect 출력 (25줄)</summary><pre>Anneal Receipt v3: selected_unit_verified [QUALIFIED]
+  qualified_assurance: correspondence=inapplicable
+  receipt_sha256: f208f60ceb70
+  candidate_features: mir_ast, mir_semantics
+  stability_channel: unstable (capture_alpha:capture, mir_ast:cartridge, mir_semantics:cartridge)
+  crate: add (lib, edition 2024, target x86_64-unknown-linux-gnu, panic=unwind)
+  theorem: Proof.verify == Trusted.MirSemantics.UnitTheorem
+  specification: Spec.specs
+  correspondence: inapplicable (Pass 2 correspondence provenance is decoupled from cargo-anneal; verify repository correspondence via anneal-audit --require-correspondence)
+Assurance Profile:
+  1. taint:       untainted
+  2. scope:       selected_unit (1 roots, 0 inst, 1 selected body(s), 4 census item(s))
+  3. containment: sandboxed (linux_bwrap)
+  4. replay:      multi-kernel (2232 decls, passed=con-ron)
+  5. axioms:      [propext]
+  6. artifacts:   omitted
+Digests:
+  request:       d8f58acdd57e
+  capture:       efcb1d9713e2
+  capture_bin:   8f780b08c09f
+  model:         543beb42b392
+  specification: 9126aba6ec6d
+Timing: capture=231ms, proof_and_audit=11660ms, total=11922ms
+Policy Violations:
+  ! unallowed_unstable_feature:capture_alpha (pass --allow-anneal-unstable=capture_alpha to admit this unstable feature)</pre></details>
+</section>
+
+<section class="chapter sources" id="sources">
+  <h2>출처</h2>
+  <p>google/anneal의 커밋 48eb5a8(2026-12-11)을 읽었다. 파일 3,261개 가운데 README, 원칙과 위협 모델 문서, docs의 알파 안내·설계·신뢰 설명, 감사 코드(TargetAudit.lean)의 공리와 명제 확인 부분, 명세와 판정의 정의(Boundary.lean), 예제와 테스트 코퍼스 일부, 가드 변이 설정과 레드팀 안내, agent용 명세 스킬을 열었다. vendor/ 의 lean-miri와 MiniRust, theory/ 의 증명 라이브러리 본문, rustc 포착 코드 본문, 대응 증명 본문, C++ 실험 디렉터리는 열지 않았다. 그래서 실행 규칙이 참조 모델과 맞는다는 설명은 저장소 문서에 기댄 것이다. docs/design.md는 스스로 목표 설계라고 밝히며, 명세를 Rust 속성으로 쓰고 증명 파일을 자동 생성한다고 적는다. 이 글은 알파에서 실제로 돈 방식(별도 Lean 명세, agent가 쓰는 증명)을 기준으로 썼다.</p>
+  <p>실행은 crates.io의 cargo-anneal 0.2.0-alpha.18(커밋 f0489d8)과 그 Linux 툴체인으로 했다. 파일시스템 전체를 읽기 전용으로 두고 작업 디렉터리 하나만 쓰게 한 bwrap 샌드박스 안에서 설치하고 돌렸다. 검증 실행은 add로 돌린 14건(원본 1건 포함)과 공식 예제 zero 1건이고, 여기에 cargo test와 영수증 검사(inspect)를 더 돌렸다. 개발자 PC에서 실행 파일을 바꿔치기하는 공격과, 샌드박스가 적대적인 Lean 코드를 가두는지는 시험하지 않았다.</p>
+  <ul class="src-list">
+    <li><a href="https://github.com/google/anneal/tree/48eb5a8d1339f1aa21564011583327b66639f601">r1 · google/anneal</a><span class="t">Google zerocopy 팀이 키운 프로젝트(저작권 표기 The Fuchsia Authors). 커밋 48eb5a8, 2026-12-11</span></li>
+    <li><a href="https://github.com/google/anneal/releases/tag/anneal-v0.2.0-alpha.18">r2 · cargo-anneal 0.2.0-alpha.18</a><span class="t">실행에 쓴 릴리스. 커밋 f0489d8, 2026-12-11 게시</span></li>
+    <li><a href="https://arxiv.org/abs/2510.20270v1">p1 · ImpossibleBench</a><span class="t">Zhong, Raghunathan (CMU), Carlini (Anthropic). arXiv 2510.20270v1, 2025-10</span></li>
+    <li><a href="https://arxiv.org/abs/2610.38174v1">p2 · Scaling Lean Theorem Proving for Real-World Code Verification (EasyProver)</a><span class="t">Amazon Web Services의 Ganguly 외. arXiv 2610.38174v1, 2026-10</span></li>
+    <li><a href="https://arxiv.org/abs/2605.30106v2">p3 · A Rust-to-Lean Verification Pipeline with AI Provers</a><span class="t">Runtime Verification의 Klaus, Conejero, Tolmach. arXiv 2605.30106v2, 2026-07. 배경으로 읽었다</span></li>
+    <li><a href="https://arxiv.org/abs/2609.15648v1">p4 · Scaling Verification of Cryptographic Software with Aeneas, Rust, and Lean</a><span class="t">Microsoft, Google, CMU, Inria의 Ho, Protzenko 외. arXiv 2609.15648v1, 2026-09</span></li>
+    <li><a href="https://arxiv.org/abs/2206.07185v1">p5 · Aeneas: Rust Verification by Functional Translation</a><span class="t">Ho (Inria), Protzenko (Microsoft Research). arXiv 2206.07185v1, 2022</span></li>
+    <li><a href="https://arxiv.org/abs/2303.05491v1">p6 · Verus: Verifying Rust Programs using Linear Ghost Types</a><span class="t">Lattuada 외 (ETH Zurich, VMware Research, CMU 등). arXiv 2303.05491v1, 2023</span></li>
+    <li><a href="https://lean-lang.org/presentations/20260604_DFMD/">w1 · Lean FRO 발표, Dutch Formal Methods Day</a><span class="t">Sebastian Ullrich, 2026-06-04</span></li>
+    <li><a href="https://model-checking.github.io/kani/">w2 · Kani 공식 문서, Getting started</a><span class="t">Kani 프로젝트. 2026-12-11 확인</span></li>
+    <li><a href="https://model-checking.github.io/kani/tutorial-loop-unwinding.html">w3 · Kani 공식 문서, Loop unwinding</a><span class="t">Kani 프로젝트. 2026-12-11 확인</span></li>
+    <li><a href="https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html">w4 · Prediction: AI will make formal verification go mainstream</a><span class="t">Martin Kleppmann 블로그, 2025-12-08</span></li>
+    <li><a href="https://news.ycombinator.com/item?id=50818064">w5 · Hacker News 토론 50818064</a><span class="t">2026-12-09. 개발자 joshlf_는 스레드에서 스스로 Anneal 개발자라고 밝혔다</span></li>
+    <li><a href="https://github.com/google/anneal">w6 · GitHub 저장소 정보</a><span class="t">2026-11-24 생성. 2026-12-11 조회</span></li>
+    <li><a href="https://crates.io/crates/cargo-anneal">w7 · crates.io의 cargo-anneal 버전 목록</a><span class="t">2026-04-13 첫 게시. 2026-12-11 조회</span></li>
+  </ul>
+</section>
+
+</main>
+<footer class="colophon">research library · 2026년 12월 12일</footer>
+<script>
+/* article 셸 스크립트
+   board : data-cols/data-lanes와 상자의 data-col/data-lane → CSS grid. .edge → 꺾은선 화살표
+   plot  : table.plot-data → 그 자리 너비로 그린 SVG(선) 또는 막대. 표는 데이터로 남는다
+   chart : figure.chart의 표 → script[data-charts]의 builder가 만든 Chart.js 설정. 라이브러리는 문서 안의 script[data-vendor]
+   좁은 화면(≤760px): 판은 읽는 순서대로 한 줄, 화살표는 상자 안의 글줄
+   차례  : section.chapter의 h2와 장 첫 문장(p.opening)으로 details.contents를 채운다
+   표    : figure.graphic의 본문 표 칸에 머리 이름(data-th)을 붙인다. 폰에서 줄마다 쌓을 때 쓴다
+   길찾기: 넓은 화면은 장에서 만든 왼쪽 차례(nav.route), 좁은 화면은 머리띠의 차례 단추(지금 장 이름)와 읽은 만큼 차는 선.
+   인쇄  : 접힌 칸을 펼쳐 찍고 되돌린다
+   스스로 검사: 상자를 지나는 화살표, 겹친 글, 넘친 글, 없는 칸 → window.__layout.warnings
+   render.mjs는 window.__layout.done이 true가 된 뒤 warnings를 읽는다 */
+(function () {
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var list = function (s) { return (s || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean); };
+  var narrow = function () { return window.matchMedia('(max-width: 760px)').matches; };
+  var NS = 'http://www.w3.org/2000/svg';
+  var svgN = 0;
+  function svgLabel(svg, title, desc) {
+    var id = 'g-svg' + (++svgN);
+    [['desc', desc, id + '-d'], ['title', title, id + '-t']].forEach(function (x) {
+      var e = document.createElementNS(NS, x[0]); e.id = x[2]; e.textContent = x[1]; svg.insertBefore(e, svg.firstChild);
+    });
+    svg.setAttribute('aria-labelledby', id + '-t ' + id + '-d');
+  }
+  var warnings = [];
+  window.__layout = { warnings: warnings, done: false };
+  var warn = function (where, msg) { var w = where + ': ' + msg; if (warnings.indexOf(w) < 0) warnings.push(w); };
+  var titleOf = function (el) { return ((el.querySelector(':scope > b') || el).textContent || '').replace(/\s+/g, ' ').trim(); };
+  // 그림의 값: [약|~] [+|-] [$] 숫자(쉼표 가능) [k|M|B] [단위]. 단위 목록은 check-doc.mjs의 plot-data와 같다
+  var NUM = /^([+-]?)\$?(\d+(?:\.\d+)?)([kMB]?)(%p|%|pt|ms|s|초|분|시간|일|건|개|번|회|명|배|x|×|원|달러)?$/;
+  var num = function (t) {
+    var m = NUM.exec(String(t).replace(/약|~|,|\s/g, ''));
+    if (!m) return NaN;
+    return (m[1] === '-' ? -1 : 1) * parseFloat(m[2]) * ({ k: 1e3, M: 1e6, B: 1e9 }[m[3]] || 1);
+  };
+
+
+  /* ── 차례: 장 이름(h2)과 장 첫 문장 ── */
+  var chapters = $$('main > section.chapter');
+  chapters.forEach(function (s, k) { if (!s.id) s.id = 'c' + (k + 1); });
+  var contents = document.querySelector('details.contents');
+  if (contents && chapters.length && !contents.querySelector('ol')) {
+    var ol = document.createElement('ol');
+    chapters.forEach(function (s) {
+      var h = s.querySelector(':scope > h2'); if (!h) return;
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = '#' + s.id; a.textContent = h.textContent.replace(/\s+/g, ' ').trim(); li.appendChild(a);
+      var op = s.querySelector(':scope > p.opening');
+      if (op) {
+        var t = op.textContent.replace(/\s+/g, ' ').trim(), m = /^.*?[다요]\.(?=\s|$)/.exec(t);
+        var w = document.createElement('span'); w.className = 'what'; w.textContent = m ? m[0] : t; li.appendChild(w);
+      }
+      ol.appendChild(li);
+    });
+    var cnt = contents.querySelector('summary .count'); if (cnt) cnt.textContent = ol.children.length + '개 장';
+    contents.appendChild(ol);
+  }
+
+  /* ── 손 SVG: viewBox 폭의 1.25배까지만 키운다. 폰에 맞춰 좁게 그린 그림이 넓은 화면에서 본문보다 큰 글자가 되지 않게 ── */
+  $$('figure.graphic .g-body > svg[viewBox]').forEach(function (s) {
+    var w = s.viewBox && s.viewBox.baseVal && s.viewBox.baseVal.width; if (w) s.style.maxWidth = Math.min(640, Math.round(w * 1.25)) + 'px';
+  });
+
+  /* ── 본문 표: 칸마다 머리 이름 ── */
+  $$('figure.graphic table:not(.plot-data)').forEach(function (t) {
+    var hr = t.tHead && t.tHead.rows[0]; if (!hr) return;
+    var heads = Array.prototype.slice.call(hr.cells).map(function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); });
+    Array.prototype.slice.call(t.tBodies).forEach(function (tb) {
+      Array.prototype.slice.call(tb.rows).forEach(function (tr) {
+        Array.prototype.slice.call(tr.cells).forEach(function (td, i) { if (!td.hasAttribute('data-th')) td.setAttribute('data-th', heads[i] || ''); });
+      });
+    });
+  });
+
+  /* ── 넘기는 숫자표: 감싸서 띠 폭을 채운다 ── */
+  $$('figure.graphic table.scroll').forEach(function (t) {
+    if (t.parentElement && t.parentElement.classList.contains('t-scroll')) return;
+    var w = document.createElement('div'); w.className = 't-scroll'; t.parentNode.insertBefore(w, t); w.appendChild(t);
+  });
+
+  /* ── 길찾기: 넓은 화면은 왼쪽 차례(nav.route), 좁은 화면은 머리띠의 차례 단추(.jump)와 읽은 만큼 차는 선(.read).
+        지금 장은 머리띠 아래 30% 선을 지난 마지막 장이고, 쪽 끝까지 내리면 마지막 장이다 ── */
+  var strip = document.querySelector('.strip'), stripIn = document.querySelector('.strip-in');
+  var route = null, readEl = null, jump = null, jumpNow = null;
+  var nameOf = function (s) { var h = s.querySelector(':scope > h2'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : s.id; };
+  function chapterList(withDot) {
+    var o = document.createElement('ol');
+    chapters.forEach(function (s) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      if (withDot) { var dot = document.createElement('span'); dot.className = 'dot'; dot.setAttribute('aria-hidden', 'true'); li.appendChild(dot); }
+      a.href = '#' + s.id; a.textContent = nameOf(s); li.appendChild(a); o.appendChild(li);
+    });
+    return o;
+  }
+  try { if (chapters.length) {
+    route = document.createElement('nav'); route.className = 'route'; route.setAttribute('aria-label', '차례');
+    var rh = document.createElement('div'); rh.className = 'r-head'; rh.textContent = '차례'; route.appendChild(rh);
+    route.appendChild(chapterList(true));
+    var mainEl = document.querySelector('main');
+    if (mainEl && mainEl.parentNode) mainEl.parentNode.insertBefore(route, mainEl); else document.body.appendChild(route);
+    if (stripIn) {
+      jump = document.createElement('details'); jump.className = 'jump';
+      var sm = document.createElement('summary'), jk = document.createElement('span');
+      jk.textContent = '차례'; jumpNow = document.createElement('span'); jumpNow.className = 'j-now';
+      sm.appendChild(jk); sm.appendChild(jumpNow); jump.appendChild(sm);
+      var jol = chapterList(false); jol.setAttribute('aria-label', '차례'); jump.appendChild(jol);
+      stripIn.appendChild(jump);
+      jol.addEventListener('click', function (e) { if (e.target.closest('a')) jump.open = false; });
+      document.addEventListener('click', function (e) { if (jump.open && !jump.contains(e.target)) jump.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && jump.open) { jump.open = false; sm.focus(); } });
+    }
+  } } catch (e) { warn('차례', String(e && e.message || e)); route = jump = jumpNow = null; }
+  if (strip) { readEl = document.createElement('div'); readEl.className = 'read'; readEl.setAttribute('aria-hidden', 'true'); strip.appendChild(readEl); }
+  var lastCur = -2, railDirty = true;
+  function nowChapter() {
+    var line = Math.max(window.innerHeight * 0.3, 96), cur = -1, de = document.documentElement;
+    chapters.forEach(function (s, k) { if (s.getBoundingClientRect().top <= line) cur = k; });
+    if (chapters.length && window.scrollY > 0 && window.scrollY + window.innerHeight >= de.scrollHeight - 2) cur = chapters.length - 1;
+    [route, jump].forEach(function (box) {
+      if (!box) return;
+      var lis = box.querySelectorAll('li');
+      for (var k = 0; k < lis.length; k++) {
+        lis[k].classList.toggle('past', k < cur);
+        if (k === cur) lis[k].setAttribute('aria-current', 'location'); else lis[k].removeAttribute('aria-current');
+      }
+    });
+    if (route) {
+      var rl = route.querySelectorAll('li');
+      route.querySelector('ol').style.setProperty('--fill', (cur >= 0 ? rl[cur].offsetTop + 9 : 0) + 'px');
+      // 창이 낮아 차례가 잘리면 지금 장이 보이게 차례만 넘긴다
+      if (cur >= 0 && (cur !== lastCur || railDirty) && route.scrollHeight > route.clientHeight) {
+        var rr = route.getBoundingClientRect(), lr = rl[cur].getBoundingClientRect();
+        if (lr.top < rr.top) route.scrollTop += lr.top - rr.top - 8;
+        else if (lr.bottom > rr.bottom) route.scrollTop += lr.bottom - rr.bottom + 8;
+      }
+      railDirty = false;
+    }
+    if (jumpNow) jumpNow.textContent = cur >= 0 ? nameOf(chapters[cur]) : '';
+    lastCur = cur;
+    if (readEl) {
+      var docH = de.scrollHeight - window.innerHeight;
+      readEl.style.setProperty('--read', Math.min(100, window.scrollY / Math.max(1, docH) * 100) + '%');
+    }
+  }
+  var nowRaf = 0;
+  var onMove = function () { if (!nowRaf) nowRaf = requestAnimationFrame(function () { nowRaf = 0; nowChapter(); }); };
+  window.addEventListener('scroll', onMove, { passive: true });
+  window.addEventListener('resize', function () { railDirty = true; onMove(); });
+
+  /* ── 인쇄: 접힌 칸을 펼쳐 찍고, 찍은 뒤 닫혀 있던 칸만 되돌린다 ── */
+  var closedForPrint = [];
+  window.addEventListener('beforeprint', function () {
+    closedForPrint = $$('details:not([open])').filter(function (d) { return !d.classList.contains('jump'); });
+    closedForPrint.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () { closedForPrint.forEach(function (d) { d.open = false; }); closedForPrint = []; });
+
+  /* ── board: 칸 배치 ── */
+  function idx(spec, names) {
+    var one = function (v) { var n = names.indexOf(v); if (n >= 0) return n; var k = parseInt(v, 10); return isNaN(k) || String(k) !== v ? -1 : k - 1; };
+    if (!spec) return [0, 0];
+    if (spec === 'all') return [0, names.length - 1];
+    var ab = spec.split('..'), i = one(ab[0].trim()), j = ab[1] ? one(ab[1].trim()) : i;
+    if (i >= names.length || j >= names.length || j < i) return [-1, -1];
+    return [i, j];
+  }
+  function buildBoard(board, bi) {
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    var cols = list(board.dataset.cols), lanes = list(board.dataset.lanes);
+    var ncol = Math.max(cols.length, 1), nl = Math.max(lanes.length, 1);
+    var colNames = cols.length ? cols : ['1'], laneNames = lanes.length ? lanes : ['1'];
+    // 칸과 줄의 이름은 화면에 보인다. 숫자만 쓴 이름(1|2|3)은 이름 없는 칸·줄이라 보이지 않는다.
+    var named = function (ns) { return ns.length > 0 && !ns.every(function (c) { return /^\d+$/.test(c); }); };
+    var laneLabels = named(lanes);
+    var axis = named(cols);
+    // 좁은 화면의 읽는 순서: 이름 있는 줄이 있으면 줄마다, 없으면 칸마다. data-read가 정하면 그것을 따른다
+    var byCols = board.dataset.read ? board.dataset.read === 'cols' : !laneLabels;
+    var widths = (board.dataset.widths || '').split(/\s+/).filter(Boolean);
+    var cards = $$(':scope > .card', board);
+    cards.filter(function (c) { return c.classList.contains('react'); }).forEach(function (r) {
+      var t = document.getElementById(r.dataset.on);
+      if (!t || t.parentElement !== board) { warn(name, 'reaction points at missing card "' + r.dataset.on + '"'); return; }
+      if (!r.dataset.col) r.dataset.col = t.dataset.col || '1';
+      if (!r.dataset.lane) r.dataset.lane = t.dataset.lane || '1';
+    });
+    var occ = {}, laneRows = []; for (var q = 0; q < nl; q++) laneRows.push(1);
+    var pl = cards.map(function (c) {
+      var cc = idx(c.dataset.col, colNames), ll = idx(c.dataset.lane, laneNames);
+      if (cc[0] < 0 || ll[0] < 0) { warn(name, 'unknown lane/col on "' + titleOf(c).slice(0, 24) + '"'); cc = [0, 0]; ll = [0, 0]; }
+      return { c: c, c0: cc[0], c1: cc[1], l0: ll[0], l1: ll[1], s: 0 };
+    });
+    pl.forEach(function (p) {
+      if (p.l0 !== p.l1) return;
+      var s = 0;
+      for (;; s++) { var free = true; for (var k = p.c0; k <= p.c1; k++) if (occ[p.l0 + ':' + k + ':' + s]) free = false; if (free) break; }
+      for (var k2 = p.c0; k2 <= p.c1; k2++) occ[p.l0 + ':' + k2 + ':' + s] = 1;
+      p.s = s; laneRows[p.l0] = Math.max(laneRows[p.l0], s + 1);
+    });
+    var head = axis ? 1 : 0, lc = laneLabels ? 1 : 0, start = [], r = 1 + head;
+    for (var i = 0; i < nl; i++) { start[i] = r; r += laneRows[i]; }
+    board.style.gridTemplateColumns = (laneLabels ? 'minmax(72px, 104px) ' : '') +
+      colNames.map(function (_, i2) { return 'minmax(0, ' + (widths[i2] || 1) + 'fr)'; }).join(' ');
+    pl.forEach(function (p) {
+      p.c.style.gridColumn = (p.c0 + 1 + lc) + ' / ' + (p.c1 + 2 + lc);
+      p.c.style.gridRow = p.l0 === p.l1 ? String(start[p.l0] + p.s) : start[p.l0] + ' / ' + (start[p.l1] + laneRows[p.l1]);
+      p.order = byCols ? p.c0 * 1000 + p.l0 * 100 + p.s : p.l0 * 1000 + p.s * 100 + p.c0;
+    });
+    pl.forEach(function (p) {
+      if (p.c.classList.contains('react')) { var tp = pl.filter(function (x) { return x.c.id === p.c.dataset.on; })[0]; if (tp) p.order = tp.order + 0.5; }
+      p.c.style.order = String(Math.round(p.order * 2));
+      if (axis && cols.length) {
+        var chip = document.createElement('span'); chip.className = 'chip colchip'; chip.setAttribute('aria-hidden', 'true');
+        chip.textContent = p.c0 === p.c1 ? cols[p.c0] : (p.c0 === 0 && p.c1 === ncol - 1) ? '모든 칸' : cols[p.c0] + '–' + cols[p.c1];
+        p.c.insertBefore(chip, p.c.firstChild);
+      }
+    });
+    var add = function (cls, col, row, text, order) {
+      var d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true');
+      if (text != null) d.textContent = text; d.style.gridColumn = col; d.style.gridRow = row;
+      if (order != null) d.style.order = String(order);
+      board.insertBefore(d, board.firstChild); return d;
+    };
+    if (axis) cols.forEach(function (t, i3) { add('axis-h', String(i3 + 1 + lc), '1', t); });
+    if (axis && board.dataset.axisArrow) {
+      add('axis-arrow', (1 + lc) + ' / ' + (ncol + 1 + lc), '1');
+      add('axis-cap', laneLabels ? '1' : String(ncol + lc), laneLabels ? '1' : '2', board.dataset.axisArrow);
+    }
+    lanes.forEach(function (t, i4) {
+      if (laneLabels) {
+        var l = add('lane-label', '1', start[i4] + ' / ' + (start[i4] + laneRows[i4]), t, byCols ? -1 : i4 * 2000 - 1);
+        l.removeAttribute('aria-hidden');
+        if (i4 > 0) add('lane-rule', '1 / -1', String(start[i4]));
+      }
+    });
+    var order = pl.slice().sort(function (a, b) { return a.order - b.order; }).map(function (p) { return p.c; });
+    board._edges = [];
+    $$(':scope > .edge', board).forEach(function (e) {
+      var s = document.getElementById(e.dataset.from), t = document.getElementById(e.dataset.to);
+      if (!s || !t || s.parentElement !== board || t.parentElement !== board) { warn(name, 'edge ' + e.dataset.from + '→' + e.dataset.to + ' has no card'); return; }
+      board._edges.push(e);
+      var label = e.textContent.trim(), back = order.indexOf(t) < order.indexOf(s);
+      if (label || back) { var d = document.createElement('p'); d.className = 'to'; d.textContent = (back ? '↺ ' : '→ ') + (label ? label + ': ' : '') + titleOf(t); s.appendChild(d); }
+    });
+  }
+
+  /* ── board: 화살표. 상자의 실제 위치에서 계산한다 ── */
+  function wire(board, bi) {
+    var old = board.querySelector(':scope > svg.wires'); if (old) old.remove();
+    board.style.paddingBottom = '';
+    var reacts = $$(':scope > .card.react[data-on]', board);
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    if (board.scrollWidth > board.clientWidth + 2) warn(name, 'board is wider than the page');
+    if (narrow() || (!(board._edges || []).length && !reacts.length)) return;
+    var B = board.getBoundingClientRect();
+    var rect = function (el) { var q = el.getBoundingClientRect(); return { l: q.left - B.left, t: q.top - B.top, r: q.right - B.left, b: q.bottom - B.top, el: el }; };
+    var cards = $$(':scope > .card', board).map(rect);
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'wires');
+    svg.setAttribute('width', B.width); svg.setAttribute('height', B.height + 60); svg.setAttribute('role', 'img');
+    var said = [], needBottom = 0, segs = [], labels = [];
+    var cx = function (q) { return (q.l + q.r) / 2; }, cy = function (q) { return (q.t + q.b) / 2; };
+    board._edges.forEach(function (e) {
+      var S = document.getElementById(e.dataset.from), T = document.getElementById(e.dataset.to);
+      var s = rect(S), t = rect(T), pts, lo, hi;
+      if (t.l >= s.r - 2) {
+        lo = Math.max(s.t, t.t); hi = Math.min(s.b, t.b);
+        if (hi - lo >= 24) { var sm = (s.b - s.t) < (t.b - t.t) ? s : t; var y = Math.min(Math.max(cy(sm), lo + 12), hi - 12); pts = [[s.r, y], [t.l, y]]; }
+        else { var mx = (s.r + t.l) / 2; pts = [[s.r, cy(s)], [mx, cy(s)], [mx, cy(t)], [t.l, cy(t)]]; }
+      } else if (t.r <= s.l + 2) {
+        var yb = Math.max(s.b, t.b) + 26; needBottom = Math.max(needBottom, yb + 26);
+        pts = [[cx(s), s.b], [cx(s), yb], [cx(t), yb], [cx(t), t.b]];
+      } else if (t.t >= s.b - 2) {
+        lo = Math.max(s.l, t.l); hi = Math.min(s.r, t.r);
+        if (hi - lo >= 24) pts = [[(lo + hi) / 2, s.b], [(lo + hi) / 2, t.t]];
+        else { var my = (s.b + t.t) / 2; pts = [[cx(s), s.b], [cx(s), my], [cx(t), my], [cx(t), t.t]]; }
+      } else {
+        var x = (Math.max(s.l, t.l) + Math.min(s.r, t.r)) / 2; pts = [[x, s.t], [x, t.b]];
+      }
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M' + pts.map(function (q) { return q.join(' '); }).join(' L')); svg.appendChild(p);
+      var a = pts[pts.length - 2], b = pts[pts.length - 1], dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
+      var h = document.createElementNS(NS, 'path'); h.setAttribute('class', 'head');
+      h.setAttribute('d', dx ? 'M' + b[0] + ' ' + b[1] + ' L' + (b[0] - 8 * dx) + ' ' + (b[1] - 4.5) + ' L' + (b[0] - 8 * dx) + ' ' + (b[1] + 4.5) + ' Z'
+                             : 'M' + b[0] + ' ' + b[1] + ' L' + (b[0] - 4.5) + ' ' + (b[1] - 8 * dy) + ' L' + (b[0] + 4.5) + ' ' + (b[1] - 8 * dy) + ' Z');
+      svg.appendChild(h);
+      for (var i = 0; i < pts.length - 1; i++) segs.push({ a: pts[i], b: pts[i + 1], s: S, t: T });
+      var label = e.textContent.trim();
+      said.push(titleOf(S) + ' → ' + titleOf(T) + (label ? ' (' + label + ')' : ''));
+      if (label) {
+        var best = 0, bl = -1;
+        for (var k = 0; k < pts.length - 1; k++) { var L = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); if (L > bl) { bl = L; best = k; } }
+        var p0 = pts[best], p1 = pts[best + 1], mxl = (p0[0] + p1[0]) / 2, myl = (p0[1] + p1[1]) / 2;
+        e.style.left = '0px'; e.style.top = '0px';
+        var w = e.offsetWidth, hh = e.offsetHeight;
+        e.style.left = (p0[1] === p1[1] ? mxl - w / 2 : mxl + 6) + 'px'; e.style.top = (myl - hh / 2) + 'px';
+        labels.push(e);
+      }
+    });
+    reacts.forEach(function (r) {
+      var T = document.getElementById(r.dataset.on); if (!T) return;
+      var a = rect(r), t = rect(T), x = Math.max(a.l, t.l) + 18;
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'tether');
+      p.setAttribute('d', a.t >= t.b ? 'M' + x + ' ' + t.b + ' L' + x + ' ' + a.t : 'M' + a.l + ' ' + cy(a) + ' L' + t.r + ' ' + cy(t));
+      svg.appendChild(p);
+      said.push(titleOf(T) + ' 에 붙은 외부 반응');
+    });
+    svg.setAttribute('aria-label', '연결: ' + said.join('; '));
+    svgLabel(svg, name, '연결: ' + said.join('; '));
+    board.insertBefore(svg, board.firstChild);
+    if (needBottom > B.height) board.style.paddingBottom = (24 + needBottom - B.height) + 'px';
+    var hit = function (sg, c) { var l = Math.min(sg.a[0], sg.b[0]), r2 = Math.max(sg.a[0], sg.b[0]), t2 = Math.min(sg.a[1], sg.b[1]), b2 = Math.max(sg.a[1], sg.b[1]); return r2 > c.l + 3 && l < c.r - 3 && b2 > c.t + 3 && t2 < c.b - 3; };
+    segs.forEach(function (sg) { cards.forEach(function (c) { if (c.el !== sg.s && c.el !== sg.t && hit(sg, c)) warn(name, 'wire ' + sg.s.id + '→' + sg.t.id + ' crosses "' + titleOf(c.el).slice(0, 20) + '"'); }); });
+    var lr = labels.map(rect);
+    lr.forEach(function (L, i) {
+      cards.forEach(function (c) { if (L.r > c.l && L.l < c.r && L.b > c.t && L.t < c.b) warn(name, 'label "' + L.el.textContent.trim() + '" overlaps a card'); });
+      for (var j = i + 1; j < lr.length; j++) { var M = lr[j]; if (L.r > M.l && L.l < M.r && L.b > M.t && L.t < M.b) warn(name, 'two labels overlap'); }
+    });
+  }
+  function overflowCheck(board, bi) {
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    $$(':scope > .card', board).forEach(function (c) { if (c.scrollWidth > c.clientWidth + 2) warn(name, 'text spills out of "' + titleOf(c).slice(0, 20) + '"'); });
+  }
+
+  /* ── plot ── */
+  function buildPlot(fig, fi) {
+    var table = fig.querySelector('table.plot-data'); if (!table) return;
+    var lg = document.createElement('div'); lg.className = 'plot-legend';
+    var cv = document.createElement('div'); cv.className = 'plot-canvas';
+    var mk = document.createElement('ol'); mk.className = 'plot-marks';
+    table.parentNode.insertBefore(lg, table); table.parentNode.insertBefore(cv, table); table.parentNode.insertBefore(mk, table);
+    var det = document.createElement('details'); det.className = 'vals'; det.innerHTML = '<summary>값 표 보기</summary>';
+    table.parentNode.insertBefore(det, table); det.appendChild(table);
+    fig._t = table; fig._cv = cv; fig._lg = lg; fig._mk = mk; fig._name = 'plot ' + (fi + 1) + ' "' + ((fig.querySelector('.g-title, .fig-title') || {}).textContent || '').trim().slice(0, 24) + '"';
+  }
+  function colorFor(emph, s) { var i = emph.indexOf(s); return i === 0 ? 'var(--s1)' : i === 1 ? 'var(--s2)' : 'var(--dim)'; }
+  function drawBars(fig) {
+    var table = fig._t, cv = fig._cv, lg = fig._lg;
+    var ci = +table.dataset.cat || 0, ys = (table.dataset.y || '').split(/\s+/).filter(Boolean).map(Number);
+    var heads = Array.prototype.slice.call(table.tHead.rows[0].cells).map(function (c) { return c.textContent.trim(); });
+    var colors = ys.length === 1 ? ['var(--s1)'] : ys.map(function (_, i) { return i === ys.length - 1 ? 'var(--s1)' : i === ys.length - 2 ? 'var(--dim)' : 'var(--s2)'; });
+    lg.innerHTML = ys.length > 1 ? ys.map(function (y, i) { return '<span><i style="background:' + colors[i] + '"></i>' + heads[y] + '</span>'; }).join('') : '';
+    var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+    var emph = list(table.dataset.emph);
+    var bad = rows.filter(function (tr) { return ys.some(function (y) { return !isFinite(num(tr.cells[y].textContent)); }); });
+    if (bad.length) warn(fig._name, bad.length + ' rows are not numbers and were left out');
+    rows = rows.filter(function (tr) { return bad.indexOf(tr) < 0; });
+    var max = +table.dataset.max || Math.max.apply(null, rows.map(function (tr) { return Math.max.apply(null, ys.map(function (y) { return num(tr.cells[y].textContent); })); }));
+    var html = '<div class="bars">';
+    rows.forEach(function (tr) {
+      var em = emph.indexOf(tr.cells[ci].textContent.trim()) >= 0;
+      html += '<div class="bar-row' + (em ? ' is-em' : '') + '"><span class="bar-name">' + tr.cells[ci].innerHTML + '</span><span class="bar-set">';
+      ys.forEach(function (y, i) {
+        var v = num(tr.cells[y].textContent);
+        // 값 열이 하나일 때 강조한 행만 색을 쓰고 나머지는 회색이다. 지는 행도 지우지 않는다
+        var col = ys.length === 1 && emph.length && !em ? 'var(--dim)' : colors[i];
+        html += '<span class="bar-line"><span class="bar-track"><span class="bar-fill" style="width:' + Math.max(0, Math.min(100, v / max * 100)) + '%;background:' + col + '"></span></span><span class="bar-val">' + tr.cells[y].textContent.trim() + '</span></span>';
+      });
+      html += '</span></div>';
+    });
+    cv.innerHTML = html + '</div>';
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', ((fig.querySelector('.g-title, .fig-title') || {}).textContent || '') + '. ' + rows.map(function (tr) { return tr.cells[ci].textContent.trim() + ': ' + ys.map(function (y) { return heads[y] + ' ' + tr.cells[y].textContent.trim(); }).join(', '); }).join('. '));
+  }
+  function drawLine(fig) {
+    var table = fig._t, cv = fig._cv, lg = fig._lg, mkl = fig._mk, name = fig._name;
+    var si = +table.dataset.series, xi = +table.dataset.x, yi = +table.dataset.y, xlog = table.hasAttribute('data-xlog');
+    var emph = list(table.dataset.emph);
+    var rows = Array.prototype.slice.call(table.tBodies[0].rows).map(function (tr) {
+      return { tr: tr, s: tr.cells[si].textContent.trim(), x: num(tr.cells[xi].textContent), y: num(tr.cells[yi].textContent), label: tr.dataset.label, id: tr.id };
+    });
+    var bad = rows.filter(function (r) { return !isFinite(r.x) || !isFinite(r.y); });
+    if (bad.length) warn(name, bad.length + ' rows are not numbers and were left out');
+    rows = rows.filter(function (r) { return isFinite(r.x) && isFinite(r.y) && (!xlog || r.x > 0); });
+    if (rows.length < 2) { cv.innerHTML = ''; lg.innerHTML = ''; mkl.innerHTML = ''; warn(name, 'fewer than two rows to draw'); return; }
+    var series = rows.map(function (r) { return r.s; }).filter(function (s, i, a) { return a.indexOf(s) === i; });
+    var others = series.filter(function (s) { return emph.indexOf(s) < 0; });
+    lg.innerHTML = emph.map(function (s) { return '<span><i style="background:' + colorFor(emph, s) + '"></i>' + s + '</span>'; }).join('') +
+      (others.length ? '<span><i style="background:var(--dim)"></i>' + others.join(', ') + '</span>' : '');
+    var W = Math.max(cv.clientWidth, 260), small = W < 520, H = small ? 340 : 360;
+    var m = { l: 40, r: 12, t: 14, b: 30 };
+    var f = xlog ? Math.log10 : function (v) { return v; };
+    var xv = rows.map(function (r) { return r.x; }), yv = rows.map(function (r) { return r.y; });
+    var x0 = f(Math.min.apply(null, xv) / (xlog ? 1.15 : 1)), x1 = f(Math.max.apply(null, xv) * (xlog ? 1.12 : 1));
+    if (!xlog) { var pad = (x1 - x0) * 0.06 || 1; x0 -= pad; x1 += pad; }
+    var step = +table.dataset.ystep || 10;
+    var y0 = table.dataset.ymin != null ? +table.dataset.ymin : Math.floor((Math.min.apply(null, yv) - step / 5) / step) * step;
+    var y1 = table.dataset.ymax != null ? +table.dataset.ymax : Math.ceil((Math.max.apply(null, yv) + step / 5) / step) * step;
+    var X = function (v) { return m.l + (f(v) - x0) / (x1 - x0) * (W - m.l - m.r); };
+    var Y = function (v) { return m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b); };
+    var yUnit = /%/.test(rows[0] ? rows[0].tr.cells[yi].textContent : '') ? '%' : '';
+    cv.innerHTML = ''; mkl.innerHTML = '';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img');
+    cv.appendChild(svg);
+    var el = function (tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+    var placed = [];
+    for (var v = y0; v <= y1 + 1e-9; v += step) {
+      el('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) });
+      var tk = el('text', { class: 'tick', x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v + yUnit);
+      var bb = tk.getBBox(); placed.push({ x: bb.x, y: bb.y, width: bb.width + 4, height: bb.height });
+    }
+    var cand = xlog ? [1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 3e5, 5e5, 1e6, 2e6, 5e6] : [];
+    if (!xlog) { var xs = (x1 - x0) / 5; var mag = Math.pow(10, Math.floor(Math.log10(xs))); var st = [1, 2, 5, 10].map(function (k) { return k * mag; }).filter(function (k) { return k >= xs; })[0] || xs; for (var c = Math.ceil(x0 / st) * st; c <= x1; c += st) cand.push(c); }
+    var xPre = /^\s*(약\s*|~\s*)?\$/.test(rows[0].tr.cells[xi].textContent) ? '$' : '';
+    var kfmt = function (n) { return xPre + (n >= 1e6 ? n / 1e6 + 'M' : n >= 1e3 ? n / 1e3 + 'k' : String(+n.toFixed(3))); };
+    cand.forEach(function (c) { if (f(c) >= x0 && f(c) <= x1) el('text', { class: 'tick', x: X(c), y: H - 8, 'text-anchor': 'middle' }, kfmt(c)); });
+    var segs = [], pts = [];
+    var drawOrder = others.concat(emph.slice().reverse()).filter(function (s) { return series.indexOf(s) >= 0; });
+    drawOrder.forEach(function (s) {
+      var rs = rows.filter(function (r) { return r.s === s; });
+      el('polyline', { class: 'ln', stroke: colorFor(emph, s), points: rs.map(function (r) { return X(r.x) + ',' + Y(r.y); }).join(' ') });
+      rs.forEach(function (r, i) { pts.push([X(r.x), Y(r.y)]); if (i) segs.push([[X(rs[i - 1].x), Y(rs[i - 1].y)], [X(r.x), Y(r.y)]]); });
+      rs.forEach(function (r) { el('circle', { class: 'dot', cx: X(r.x), cy: Y(r.y), r: emph.indexOf(s) >= 0 ? 5 : 4, fill: colorFor(emph, s) }); });
+    });
+    var refIds = (table.dataset.ref || '').split(/\s+/).filter(Boolean);
+    var ra = rows.filter(function (r) { return r.id === refIds[0]; })[0], rb = rows.filter(function (r) { return r.id === refIds[1]; })[0];
+    // 기준선은 점선이고 글에 테두리가 있어 글이 지나가도 읽힌다. 글 자리를 고를 때 장애물로 세지 않는다
+    if (ra && rb) el('line', { class: 'ref', x1: X(ra.x) + 6, y1: Y(ra.y), x2: X(rb.x) - 6, y2: Y(rb.y) });
+    var score = function (b, withMarks) {
+      var n = 0;
+      if (b.x < 0 || b.x + b.width > W || b.y < 0 || b.y + b.height > H - m.b + 4) n += 5;
+      placed.forEach(function (q) { if (b.x < q.x + q.width && b.x + b.width > q.x && b.y < q.y + q.height && b.y + b.height > q.y) n += 3; });
+      pts.forEach(function (p) { if (p[0] > b.x - 5 && p[0] < b.x + b.width + 5 && p[1] > b.y - 5 && p[1] < b.y + b.height + 5) n += 2; });
+      if (!withMarks) segs.forEach(function (sg) { for (var k = 0; k <= 10; k++) { var sx = sg[0][0] + (sg[1][0] - sg[0][0]) * k / 10, sy = sg[0][1] + (sg[1][1] - sg[0][1]) * k / 10; if (sx > b.x && sx < b.x + b.width && sy > b.y && sy < b.y + b.height) { n += 1; break; } } });
+      return n;
+    };
+    var fit = function (t, x, y, offs, loose) {
+      var best = null;
+      for (var i = 0; i < offs.length; i++) {
+        var o = offs[i]; t.setAttribute('x', x + o[0]); t.setAttribute('y', y + o[1]); t.setAttribute('text-anchor', o[2]);
+        var b = t.getBBox(), box = { x: b.x - 2, y: b.y - 1, width: b.width + 4, height: b.height + 2 }, sc = score(box, loose);
+        if (!best || sc < best.sc) best = { sc: sc, o: o, box: box };
+        if (sc === 0) break;
+      }
+      t.setAttribute('x', x + best.o[0]); t.setAttribute('y', y + best.o[1]); t.setAttribute('text-anchor', best.o[2]);
+      return best;
+    };
+    var OFF = [[9, 4, 'start'], [0, -11, 'middle'], [-9, 4, 'end'], [0, 19, 'middle'], [7, -9, 'start'], [-7, -9, 'end'], [7, 17, 'start'], [-7, 17, 'end'],
+      [14, -14, 'start'], [-14, -14, 'end'], [14, 24, 'start'], [-14, 24, 'end'], [0, -22, 'middle'], [0, 30, 'middle']];
+    var MK = [[6, -6, 'start'], [-6, -6, 'end'], [6, 14, 'start'], [-6, 14, 'end'], [9, 4, 'start'], [-9, 4, 'end'], [0, -10, 'middle'], [0, 18, 'middle']];
+    var marks = 0;
+    // 글을 둘 자리가 없으면 점 옆에 번호만 두고 글은 그림 아래 목록으로 보낸다. 선택 글은 범례가 대신한다.
+    var place = function (x, y, text, cls, fill, offs, optional) {
+      var t = el('text', { class: cls, fill: fill || '' }, text), best = fit(t, x, y, offs, false);
+      if (best.sc === 0) { placed.push(best.box); return; }
+      t.remove(); if (optional) return;
+      var n = String(++marks), k = el('text', { class: 'mk' }, n), bm = fit(k, x, y, MK, true);
+      placed.push(bm.box);
+      if (bm.sc >= 3) warn(name, 'marker for "' + text + '" overlaps');
+      var li = document.createElement('li'); li.innerHTML = '<b>' + n + '</b> '; li.appendChild(document.createTextNode(text)); mkl.appendChild(li);
+    };
+    rows.filter(function (r) { return r.label; }).forEach(function (r) { place(X(r.x), Y(r.y), r.label, emph.indexOf(r.s) === 0 ? 'lbl strong' : 'lbl', '', OFF, false); });
+    if (ra && rb && table.dataset.refLabel) place((X(ra.x) + X(rb.x)) / 2, (Y(ra.y) + Y(rb.y)) / 2, table.dataset.refLabel, 'lbl', 'var(--muted)', [[0, 16, 'middle'], [0, -8, 'middle'], [0, 30, 'middle']], true);
+    series.filter(function (s) { return !rows.some(function (r) { return r.s === s && r.label; }); }).forEach(function (s) {
+      var rs = rows.filter(function (r) { return r.s === s; }), r = rs[rs.length - 1]; place(X(r.x), Y(r.y), s, 'lbl', 'var(--muted)', OFF, true);
+    });
+    var ptitle = ((fig.querySelector('.g-title, .fig-title') || {}).textContent || '').trim(), pdesc = series.map(function (s) {
+      return s + ': ' + rows.filter(function (r) { return r.s === s; }).map(function (r) { return r.tr.cells[xi].textContent.trim() + ', ' + r.tr.cells[yi].textContent.trim(); }).join('; ');
+    }).join('. ');
+    svg.setAttribute('aria-label', ptitle + '. ' + pdesc);
+    svgLabel(svg, ptitle, pdesc);
+  }
+  function drawPlot(fig) {
+    if (!fig._t) return;
+    if (fig._t.dataset.kind === 'bars') drawBars(fig); else drawLine(fig);
+  }
+
+  /* ── chart: 표가 데이터이고 builder는 Chart.js 설정만 돌려준다 ──
+     표가 원천이라 게이트와 인용 검사가 읽는 값과 그림이 다를 수 없게, 그림이 그리는 수가 모두 표에 있는지 잰다.
+     경고는 chartWarn에 모아 두고 layout이 다시 그릴 때마다 되살린다(layout은 warnings를 비우고 시작한다). */
+  var chartFigs = $$('figure.chart'), chartWarn = [], drawn = [];
+  var cwarn = function (where, msg) { var w = where + ': ' + msg; if (chartWarn.indexOf(w) < 0) chartWarn.push(w); if (warnings.indexOf(w) < 0) warnings.push(w); };
+  var BANNED = ['pie', 'doughnut', 'polarArea', 'radar'];
+  var chartTheme = function () {
+    var css = getComputedStyle(document.documentElement), v = function (n) { return css.getPropertyValue(n).trim(); };
+    return { ink: v('--ink'), muted: v('--muted'), rule: v('--rule'), card: v('--card'), s1: v('--s1'), s2: v('--s2'), dim: v('--dim'),
+      good: v('--g-bd'), warn: v('--w-bd'), bad: v('--b-bd'), sans: v('--sans') };
+  };
+  // 그림이 그리는 수. 수 그대로, 배열 안의 수(떠 있는 막대, 상자 그림의 원값), 점 객체의 x y v flow r, 상자 객체의 다섯 값,
+  // 데이터셋에 key가 있으면(treemap) 객체의 그 칸, annotation의 자리 값. 시간 축의 값은 표의 글과 견줄 수 없어 재지 않는다.
+  // 수로 읽지 못한 값(NaN)은 Chart.js가 말없이 빼고 그리므로 nan으로 센다
+  var drawnNumbers = function (cfg) {
+    var out = [], nan = 0, opt = cfg.options || {}, scales = opt.scales || {}, skip = {};
+    Object.keys(scales).forEach(function (id) { var sc = scales[id] || {}; if (sc.type === 'time' || sc.type === 'timeseries') skip[sc.axis || id.charAt(0)] = true; });
+    var FIELDS = ['x', 'y', 'v', 'flow', 'r', 'min', 'q1', 'median', 'q3', 'max'];
+    var fields = FIELDS;
+    var push = function (n) { if (isFinite(n)) out.push(n); else if (n !== n) nan++; };
+    var take = function (d) {
+      if (typeof d === 'number') { push(d); return; }
+      if (Array.isArray(d)) { d.forEach(take); return; }
+      if (d && typeof d === 'object') fields.forEach(function (k) { if (!skip[k] && typeof d[k] === 'number') push(d[k]); });
+    };
+    var blind = 0;
+    ((cfg.data && cfg.data.datasets) || []).forEach(function (ds) {
+      // parsing으로 칸 이름을 바꾼 점 객체는 그 칸을 잰다
+      var ps = [opt.parsing, ds.parsing], extra = typeof ds.key === 'string' ? [ds.key] : [];
+      ps.forEach(function (p) { if (p && typeof p === 'object') ['xAxisKey', 'yAxisKey', 'key'].forEach(function (k) { if (typeof p[k] === 'string') extra.push(p[k]); }); });
+      fields = FIELDS.concat(extra);
+      var before = out.length + nan, data = Array.isArray(ds.data) ? ds.data : [];
+      // 맨 수는 값 축(y)의 값이다. 값 축이 시간이면 재지 않는다
+      data.forEach(function (d) { if (!(skip.y && typeof d === 'number')) take(d); });
+      // 점 객체가 있는데 잰 수가 하나도 없으면, 모르는 칸 이름을 쓴 것이라 표와 견주지 못한 채 그려진다
+      if (out.length + nan === before && data.some(function (d) { return d && typeof d === 'object' && !Array.isArray(d); })) blind++;
+    });
+    var ann = opt.plugins && opt.plugins.annotation && opt.plugins.annotation.annotations;
+    if (ann && typeof ann === 'object') Object.keys(ann).forEach(function (k) {
+      var a = ann[k] || {};
+      ['xMin', 'xMax', 'xValue', 'yMin', 'yMax', 'yValue', 'value'].forEach(function (f) { if (!skip[f.charAt(0)] && typeof a[f] === 'number') push(a[f]); });
+    });
+    return { values: out, nan: nan, blind: blind };
+  };
+  function buildChart(fig) {
+    var name = 'chart "' + (fig.id || '?') + '"';
+    var table = fig.querySelector('table.plot-data');
+    if (!table || !table.tBodies[0]) { cwarn(name, 'table.plot-data가 없다'); return; }
+    fig._rows = Array.prototype.slice.call(table.tBodies[0].rows).map(function (tr) {
+      return Array.prototype.slice.call(tr.cells).map(function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); });
+    });
+    var box = document.createElement('div'); box.className = 'chart-box';
+    var h = parseInt(fig.getAttribute('data-height'), 10); if (h > 0) box.style.height = h + 'px';
+    table.parentNode.insertBefore(box, table);
+    var det = document.createElement('details'); det.className = 'vals'; det.innerHTML = '<summary>값 표 보기</summary>';
+    table.parentNode.insertBefore(det, table); det.appendChild(table);
+    fig._name = name;
+    // 문서 파일만 따로 열면 ../../assets/vendor가 없다. 빈 상자 대신 표를 펼쳐 값을 읽게 한다
+    if (!window.Chart) { box.className = 'chart-box chart-miss'; box.style.height = ''; box.textContent = '그림은 저장소의 assets와 함께 열어야 그려진다. 값은 아래 표에 있다.'; det.open = true; return; }
+    var cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', fig.getAttribute('aria-label') || '');
+    box.appendChild(cv); fig._cv = cv;
+  }
+  function drawCharts() {
+    drawn.forEach(function (c) { c.destroy(); }); drawn = [];
+    chartWarn.forEach(function (w) { var i = warnings.indexOf(w); if (i >= 0) warnings.splice(i, 1); }); chartWarn = [];
+    if (!chartFigs.length) return;
+    if (!window.Chart) { cwarn('chart', 'figure.chart가 있는데 Chart.js가 없다. node scripts/charts.mjs로 태그를 넣고, 문서를 저장소 안에서 연다'); return; }
+    var builders = window.charts || {}, t = chartTheme(), D = window.Chart.defaults;
+    // 문서는 대시보드가 아니다. 등장 애니메이션이 있으면 render.mjs가 반쯤 그린 그림을 찍는다
+    D.animation = false; D.responsive = true; D.maintainAspectRatio = false;
+    D.font.family = t.sans; D.font.size = 12; D.color = t.muted;
+    // borderColor를 바꾸면 Chart.js가 계열 기본 색을 끄므로 축과 격자 색만 바꾼다
+    D.scale.grid.color = t.rule; D.scale.border.color = t.rule;
+    // datalabels는 스스로 등록하지 않는다. 등록하면 모든 그림에 값이 붙으므로 꺼 두고 그림마다 켠다
+    if (window.ChartDataLabels && !window.Chart.registry.plugins.get('datalabels')) { window.Chart.register(window.ChartDataLabels); D.plugins.datalabels.display = false; }
+    if (D.plugins.datalabels) D.plugins.datalabels.color = t.ink;
+    Object.keys(builders).forEach(function (id) {
+      var f = document.getElementById(id);
+      if (!f || !f.matches('figure.chart')) cwarn('chart "' + id + '"', 'builder에 맞는 figure.chart가 없다');
+    });
+    chartFigs.forEach(function (fig) {
+      if (!fig._cv) return;
+      var b = builders[fig.id], cfg;
+      if (typeof b !== 'function') { cwarn(fig._name, 'window.charts에 이 id의 builder가 없다'); return; }
+      try { cfg = b(t, fig._rows, num); } catch (e) { cwarn(fig._name, 'builder가 오류를 냈다: ' + e.message); return; }
+      if (!cfg || typeof cfg !== 'object') { cwarn(fig._name, 'builder가 Chart.js 설정을 돌려주지 않았다'); return; }
+      var types = [cfg.type].concat(((cfg.data && cfg.data.datasets) || []).map(function (ds) { return ds.type; }));
+      var bad = types.filter(function (x) { return BANNED.indexOf(x) >= 0; });
+      if (bad.length) { cwarn(fig._name, bad[0] + ' 차트는 쓰지 않는다. 비율은 막대로, 여러 속성의 비교는 묶은 막대나 표로 그린다'); return; }
+      // 표에 없는 수를 그리면 표와 그림이 다른 말을 한다. 표의 칸을 num()으로 읽은 값과 견준다
+      var have = []; fig._rows.forEach(function (r) { r.forEach(function (c) { var n = num(c); if (isFinite(n)) have.push(n); }); });
+      var dn = drawnNumbers(cfg);
+      if (dn.nan) cwarn(fig._name, '수로 읽지 못한 값 ' + dn.nan + '개를 그린다. Chart.js는 그 점을 말없이 뺀다. 표의 칸과 num()에 넘긴 열을 확인한다');
+      if (dn.blind) cwarn(fig._name, '계열 ' + dn.blind + '개의 값을 표와 견주지 못했다. 점 객체는 x y v flow r나 parsing에 적은 칸 이름을 쓴다');
+      var missing = dn.values.filter(function (x) {
+        return !have.some(function (y) { return Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y)); });
+      });
+      if (missing.length) cwarn(fig._name, '표에 없는 수를 그린다: ' + missing.slice(0, 5).join(', ') + (missing.length > 5 ? ' 외 ' + (missing.length - 5) + '개' : '') + '. 값은 표에 먼저 쓴다');
+      try { drawn.push(new window.Chart(fig._cv, cfg)); } catch (e) { cwarn(fig._name, 'Chart.js가 그리지 못했다: ' + e.message); }
+    });
+  }
+  chartFigs.forEach(buildChart);
+  drawCharts();
+  // 셸에는 테마 단추가 없다. 시스템 테마가 바뀌면 색을 다시 읽어 새로 그린다
+  var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (chartFigs.length) { if (darkMq.addEventListener) darkMq.addEventListener('change', drawCharts); else if (darkMq.addListener) darkMq.addListener(drawCharts); }
+
+  /* ── ladder: 막대 길이는 상자에 적힌 숫자에서 잰다. 같은 수를 두 번 쓰지 않는다 ── */
+  $$('.ladder[data-meter]').forEach(function (lad) {
+    var bigs = $$(':scope > .card .big', lad), vals = bigs.map(function (b) { return Math.abs(num(b.textContent.replace(/[+p]/g, ''))); });
+    var mx = Math.max.apply(null, vals);
+    bigs.forEach(function (b, i) { var m = document.createElement('span'); m.className = 'meter'; m.setAttribute('aria-hidden', 'true'); m.innerHTML = '<i style="width:' + (mx ? vals[i] / mx * 100 : 0) + '%"></i>'; b.parentNode.insertBefore(m, b.nextSibling); });
+  });
+
+  var boards = $$('.board'); boards.forEach(buildBoard);
+  var buildWarn = warnings.filter(function (w) { return chartWarn.indexOf(w) < 0; });
+  var plots = $$('figure.plot'); plots.forEach(buildPlot);
+  var layout = function () {
+    warnings.length = 0; buildWarn.concat(chartWarn).forEach(function (w) { warnings.push(w); });
+    plots.forEach(drawPlot); boards.forEach(wire); boards.forEach(overflowCheck);
+  };
+  var tm; window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(layout, 120); });
+  layout();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { layout(); nowChapter(); window.__layout.done = true; });
+})();
+</script>
+</body>
+</html>

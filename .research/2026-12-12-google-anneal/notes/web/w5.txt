@@ -1,0 +1,946 @@
+[50818064] droidjj (2026-12-09T03:30:24.000Z):
+
+
+  [50818086] Retro_Dev (2026-12-09T03:34:40.000Z):
+  If we have formal verification for Rust programs (in Lean 4), could we also formalize a less-safe language like C? Like, what is the purpose of Rust if by using Lean 4 formal verification, we could also verify code in C? Rust is great, but so much more software is written in C - and it compiles so much faster.
+
+    [50818157] tachim (2026-12-09T03:48:30.000Z):
+    Yep! https://docs.harmonic.fun/software/c (disclaimer: i work there)
+
+      [50820349] JonChesterfield (2026-12-09T09:10:35.000Z):
+      ISO C is surprisingly friendly to formal modelling. All the legitimately difficult mutations (e.g. another thread changed a function during execution) are UB and non-describable. Can't talk even about byte 16 of the implementation of foobar. And most C is hosted too, so the program is exactly the syscall sequence. Does leave one slightly bemused by the rust enthusiasts but each to their own.
+      Have you guys started looking seriously at the next layer down? The x86/aarch64/amdgpu interpreter is a big state machine, given a formal model of the architecture and sufficient stubbornness, compose it with the compiler. I see the verilog link but that's rather jumping over the machine ISA layer.
+      I have _mostly_ convinced myself that C as she is spoken means dealing with linking to sketchily written assembly, and I definitely want to articulate theorems about the system behaviour spanning coroutines and cache domains on GPUs, so I'm inclined to think one needs the hardware model in the same structure.
+
+        [50826497] yencabulator (2026-12-09T18:27:50.000Z):
+        > Have you guys started looking seriously at the next layer down?
+        Cryptographers are for sure:
+        https://github.com/awslabs/aws-lc-verification
+        I think the current fashion is to prove properties of RISC-V executables. That skips trusting the compiler. RISC-V already has a good comprehensive spec of behavior, I believe.
+        https://riscv.org/blog/sel4-on-risc-v-verified-to-binary-cod...
+        https://people.csail.mit.edu/nickolai/papers/kaashoek-machcs...
+        https://www.anthropic.com/research/formal-verification
+
+    [50818216] echelon (2026-12-09T03:58:27.000Z):
+    > Rust is great, but so much more software is written in C - and it compiles so much faster.
+    All of the world's software is about to be rewritten (probably in Rust or successor languages).
+    Writing Lean 4 for everything and evaluating it is probably more resource intensive than compiling Rust.
+    We'll probably design new languages to replace Rust (and everything) that have even stronger guarantees. C, C++, and even Rust do not need to exist - we can do better.
+
+      [50818268] awesome_dude (2026-12-09T04:05:48.000Z):
+      > All of the world's software is about to be rewritten (probably in Rust or successor languages).
+      I admire your moxy kid
+      But nobody is replacing Fortran/COBOL any time soon, and you can bet your bottom dollar there's a shed load of C/C++/Java that nobody is going to change before the heat death of the current implementation of our universe
+
+        [50818470] echelon (2026-12-09T04:39:58.000Z):
+        We are year one into agents being really good at their job. I can't fathom how good they'll be in 10 years.
+        I suspect they'll be good enough to rip out and replace all the Fortran and COBOL.
+
+          [50818482] awesome_dude (2026-12-09T04:41:27.000Z):
+          You're missing the key part - who is going to let you take 50 years of knowledge and understanding and let loose an LLM
+          I mean, it's not like rewrites of software written in those technologies hasn't been proposed a few... thousand... times before
+
+            [50818871] ricudis (2026-12-09T05:42:17.000Z):
+            Isn't this exactly the AI labs worldplan?
+
+              [50818951] awesome_dude (2026-12-09T05:57:50.000Z):
+              I'm not sure how that would work - hey we've written a comprehensive test suite that captures all of the institutional knowledge held in your codebase, including edge cases only held in the heads of people that retired/end of life'd some time ago.
+              We took all of that, and completely rewrote your (working) application
+              Any errors that occur, honestly, they were bugs that were already in the code, no, really, changing didn't break anything
+              It's a perfect copy, just written in a new technology
+
+            [50820404] duskdozer (2026-12-09T09:19:16.000Z):
+            The execs smitten by them? It'll be a disaster of course, but if you ask me these things are probably going to happen. Well, at least one time.
+
+          [50818932] bigstrat2003 (2026-12-09T05:53:39.000Z):
+          > We are year one into agents being really good at their job.
+          We are zero years into that. They still are worse than a human.
+
+            [50819512] awesome_dude (2026-12-09T07:18:28.000Z):
+            Also - AI development and growth has never been linear.
+            We've had more AI winters than I can count.
+            Will AI continue improving - who knows.
+            Will a plateau emerge that limits its abilities - again, who knows.
+
+            [50838004] echelon (2026-12-10T13:32:01.000Z):
+            I just made a 4M LOC functional Discord and Slack clone with scaled backend services in Rust within a week.
+            They're better than a thousand humans. Ten thousand humans.
+
+        [50819280] paaloeye (2026-12-09T06:49:39.000Z):
+        The universe will be rewritten in Rust soon...I'll free of use-after-free errors.
+
+      [50819449] uecker (2026-12-09T07:11:06.000Z):
+      You can just verify the memory safety in C, the Rust guarantees are completely pointless - there is simply no reason to use something complex as Rust which is designed to force safety onto human programmers.
+
+        [50822002] markhermeling (2026-12-09T12:54:36.000Z):
+        You can do your best to align with C memory safety rules and many projects do. They put strong limitations on what you can do, no dynamic allocation, limited pointers, strong coding standards. The cost to this is enormous.
+        And still, projects have problems.
+        The industry has proven over the past decades that C and C++ programs almost always have memory vulnerabilities and lead to cyber incidents.
+        Memory safety, such as in Rust or Ada/SPARK, or many other languages is the only way to move the industry forward (my opinion).
+        These languages help the programmer with writing better code, instead of leaving it all to the programmer. I, personally, will take all the help I can get. I understand C, but I am not a good C programmer. I feel safer in Rust or SPARK.
+        Formal methods further helps with this. Rust is already quite good, but can still have runtime panics. Formal methods helps with
+        1) Proving the absence of runtime errors, no panics in your code.
+        2) Proving key functional properties (no crossing lanes green in a traffic light).
+        Interestingly enough, often step 1 above already provides significant value to users.
+
+          [50834111] uecker (2026-12-10T05:58:27.000Z):
+          I think this is exaggerated,  but the point was that formal verification will cover memory safety for C.
+
+            [50838106] echelon (2026-12-10T13:40:08.000Z):
+            Why trust that it's set up correctly and that the code is correct?
+            These systems are brittle, could become disconnected, and probably take even more effort on the part of LLMs to continually prove and re-prove.
+            We should take the opportunity to kill C and C++ for good and port everything to Rust. Then come up with a successor language to Rust that is even safer (and faster to compile).
+            C and C++ belong in the rubbish bin now. Rust will be there eventually when we have better AI-native systems languages with even stronger guarantees.
+            Humans won't be writing any of this anymore. It doesn't matter what personal tastes and preferences are. Humans are no longer the target.
+
+              [50841351] uecker (2026-12-10T17:40:26.000Z):
+              I think C is just fine while Rust is overly complex while still having a poor type system. Note that for memory safety you do not need to write a specification as it is automatically implied.
+
+              [50848342] RustSupremacist (2026-12-11T03:51:16.000Z):
+              We were promised that there would be parity with the Adobe suite by now. Please focus on fulfilling that promise.
+
+        [50823586] the__alchemist (2026-12-09T15:15:13.000Z):
+        Rust isn't complex for writing reasonably complex software. It's the easiest/cleanest language I've found. C, and Python, for example, feel sloppier/easier to make structural errors with.
+
+      [50819739] bmitc (2026-12-09T07:43:45.000Z):
+      > All of the world's software is about to be rewritten (probably in Rust or successor languages).
+      Why, and why Rust?
+
+    [50818235] verandaguy (2026-12-09T04:01:27.000Z):
+    To be direct, Rust is nicer to write and read. It has richer semantics, a type system that's more expressive, a quite intuitive threading model, and a modern toolchain, including a first-class language-associated package manager.
+    You can argue that with more and more code being AI-extruded these days, these things matter less. I disagree, on the presumption that at the end of the day, when things go wrong, some person is going to have to understand a piece of code, and Rust is more conducive to this than C.
+    As a final note: formalizing, maintaining the correctness of statements in a Lean proof, and then running it at every change of a C project (or any other, for that matter) is a great way to make Rust's normal build times seem lightning-fast.
+
+      [50818514] dnautics (2026-12-09T04:46:28.000Z):
+      > Rust's normal build times seem lightning-fast
+      Well, two things.  For starters, you're comparing C + verifier to Rust, when what we are comparing here is C + verifier to Rust + verifier.  Also, you don't have to run the verifier on every compile cycle.  For example, you could auto run it only on CI, and let the developer/LLM "not deal with it most of the time".
+      So I'm having claude write lots and lots of Zig, and it really just doesn't write memory safety errors.  Would i feel better if I could know for sure?  Yes (and that's why I'm working on patching a formal verifier into a zig compiler pipeline)
+
+        [50821392] imtringued (2026-12-09T11:39:59.000Z):
+        Those bugs don't scream at you. You actually have to go and try to exploit them to know if they are there or not.
+        Auditing by eye is not enough.
+
+          [50832076] dnautics (2026-12-10T01:29:27.000Z):
+          Fwiw what ive built is a work-stealing multithreaded theorem proving lanugage and the llms are now building a towering corpus of math on top of it (probably 10s of thousands of executions), so if there were lots of memory safety errors, they would have tripped over some of them
+
+        [50822253] verandaguy (2026-12-09T13:20:42.000Z):
+        I mean, I hope you're writing that formal verifier by hand is all I'll say, given Zig's community's stance on human vs machine work.
+
+          [50822635] dnautics (2026-12-09T13:57:30.000Z):
+          I dont care about Zig's "community stance".  They dont have to use it if they dont want to.
+          The pipeline is a ~15 line patch  into the compiler currently maintained as a fork that the core team has told me they will implement something similar to in the future + a shared library.
+
+            [50822735] verandaguy (2026-12-09T14:06:41.000Z):
+            I just don't get the mindset. Zig is a bit of a refuge for people who don't want  AI to just eat all of programming, and now AI devs are encroaching on that too.
+            Is the rest of the entire programming world not enough?
+
+              [50822967] dnautics (2026-12-09T14:25:30.000Z):
+              Mitchell Hashimoto is a pretty big community member and he uses ai with zig.  Actually I find the AI is VERY good at writing zig, because it's explicit, and it's incredibly well-written with very few footguns (the existing footguns are "you just shouldn't write software like this", not "you might be tempted to do this but don't").
+              Quite frankly, I'm glad this language currently excludes AI contributions because it's a small team, and if they allowed it, the sprawling architecture (as any compiler would be) would become ensloppified, because there's no way it would fit in the context window.
+              Just because I want to use AI to GSD, doesn't mean I'm not glad there is a refuge for people who don't.
+
+      [50822293] kccqzy (2026-12-09T13:25:02.000Z):
+      If you like how Rust is nicer to write and its richer semantics and expressive type system, you should just write Lean itself. All your favorite features of Rust like traits are all present.
+
+        [50822413] verandaguy (2026-12-09T13:37:08.000Z):
+        I find that Lean's syntax is too esoteric for me, and with my interests being in computer networks and platform/OS-level programming, Lean's standard library is somewhat lacking in these areas.
+
+          [50823279] kccqzy (2026-12-09T14:52:27.000Z):
+          Can’t say I agree. Lean syntax is much cleaner than Rust with way fewer required parentheses and commas.
+          And if you can get used to the Rust syntax that’s busier than C, you can also get used to the Lean syntax. In general I find most discussions on syntax unproductive because people always underestimate the ability one gets used to syntax.
+
+            [50823782] verandaguy (2026-12-09T15:28:36.000Z):
+            I didn't say it wasn't clean, I said it was too esoteric for me. APL syntax is clean, too, but it abstracts too many of the things I care about and am interested in.
+            Rust's syntax exists in service of what it offers beyond C, and I can live with that; in most day-to-day hand-writing, syntax frankly takes a back seat to semantics, which are the real star of the show imo.
+
+          [50824322] MichaelNolan (2026-12-09T16:04:59.000Z):
+          > I find that Lean's syntax is too esoteric for me
+          Lean kind of has two very different flavors. Most of the examples online seem to be from the “math” side, which I do find hard to read. But it also has a more “programming” oriented flavor which is pretty easy to read.
+          For example the following are the same function signature:
+          * (math side) def add : Int -> Int -> Int
+          * (normal) def add (a b : Int) : Int
+          And you can write “normal” imperative code.
+            def sumEveryOther (xs : Array Int) : Int := Id.run do
+              let mut sum := 0
+              for i in [0:xs.size] do
+                if i % 2 == 0 then
+                  sum := sum + xs[i]!
+              return sum
+
+            [50824977] kccqzy (2026-12-09T16:45:19.000Z):
+            You’ll find the first style familiar when coming from Haskell or OCaml. But even then I usually don’t like the first style because I can’t refer to an earlier parameter in the later parameter, such as a 2D grid:
+                def p (n: Nat) (m: Nat) (v: Vector (Vector Int m) n) : Int
+
+            [50825096] verandaguy (2026-12-09T16:52:03.000Z):
+            How are its networking libraries and interop with PCIe device driver code?
+
+    [50818311] neuronexmachina (2026-12-09T04:14:27.000Z):
+    There's also the approach of going even lower-level that Theorem and Anthropic are basically trying to do: https://theorem.dev/blog/verified-software-stack/
+    > AI systems are now sufficiently capable of formal verification that we can seriously contemplate a future in which all software is verified. What would it take to reach that future?
+    > This post uses the nixpkgs bootstrapping chain as a blueprint for a verified software stack. Nix makes a good case study: it records the dependency chain behind every package, which can be followed from the bottom up, and it covers a significant share of the software running in production today, including critical infrastructure like glibc, OpenSSL, and curl. We estimate the cost and time needed to verify all of it. It’s within reach by the end of 2027: if models can be made to improve at verification much faster than they improve overall, 95% of nixpkgs’ machine code could be verified for about $134M
+    > ... These requirements push us to verify programs at the binary level. Verifying binaries means that programs in any language, built with any toolchain, can be represented in the proof assistant. And because the binary is what actually runs, bugs found while proving it are real bugs.
+    > Once we work at the binary level, broad verification becomes surprisingly cheap to specify. Abstractions are leaky, and optimized code strips out checks that are only unnecessary if the rest of the program is correct. So even a simple theorem like “this program is memory safe” can only be proved by establishing complex invariants and the functional correctness of its components.
+
+    [50818334] dyauspitr (2026-12-09T04:18:47.000Z):
+    This is on a tangent, but if people are not actually writing the code and don’t have to sit through iterations, why does compile time even matter it’s pretty insignificant.
+
+    [50818437] Paracompact (2026-12-09T04:34:20.000Z):
+    Such efforts have existed for decades. Google for "formal semantics of C" to find plenty. Their efforts are made much more routine thanks to the painstaking efforts of the ISO standardization of C. It is not a mechanized formalization, but it's about as precise as plain English gets. Such an effort has not been made for Rust, and indeed the Rust maintainers have rejected the proposition of pinning down their formal model just yet.
+    That said, the formal semantics of Rust, whenever there is consensus on what that is, will be much better behaved than that of C, and carry many guarantees essentially for free (e.g. memory safety) that formalization of a C program would need to sweat hard for.
+    If in the end your project is bottlenecked solely by the speed of C versus the speed of Rust (implausible), then you probably are at a level where you can provide for a behavioral bisimulation of the underlying machine code. (Yes, that does mean your same question of "Why formalize and write in Rust instead of C?" applies to ask "Why formalize and write in C instead of machine code?")
+
+      [50818502] dnautics (2026-12-09T04:44:35.000Z):
+      Here's my feeling:  If you're going to do formal verification anyways, maybe memory safety/alias checking belongs in the formal verification layer, and not in the language/compiler layer.
+
+        [50819360] _flux (2026-12-09T06:59:46.000Z):
+        Rust programs not using unsafe are memory-safe by construct (modulo compiler bugs and bugs in the type system, which are language bugs; both that should be fixed), which means that if you take a library that doesn't use unsafe, you can combine it with a new safe program and the combination is also safe. You have the formal proof there, done by the compiler.
+        Now if you construct a new program in C using this formal alias checking etc, and then pick an existing C library to combine it with, you need to quite deeply model the other C library as well to guarantee that the combination is safe. Quite possibly if the other program is not made with these proofs in mind, this work can be quite complex, and practically also find it impossible anyway because the other program is going to have safety issues..
+
+          [50819530] uecker (2026-12-09T07:20:36.000Z):
+          If you formally verify you need to model all components anyway, or formally verify them independently and abstract them away.  This is kind of what the type system does for Rust for some specific properties, but this seems useless in overall context.  It just unnecessarily restricts the kind of code you can write and make the Rust compiler do unnecessary work.
+
+            [50824682] dnautics (2026-12-09T16:27:20.000Z):
+            Any formal verification will restrict the kind of code you can write, but yes, the compiler is doing duplicated work
+
+        [50819694] joshlf_ (2026-12-09T07:38:34.000Z):
+        My bet is that the boundary between "formal verification tool" and "compiler" is going to get blurrier and blurrier over time.
+
+          [50822677] dnautics (2026-12-09T14:01:38.000Z):
+          Why?  Does the compiler run your testing suite for you every time you compile?  Why hasn't the boundary between "tester" and "compiler" blurred?
+
+            [50823398] joshlf_ (2026-12-09T15:01:57.000Z):
+            As others have pointed out, a static type system is kind of like a very weak form of formal verification, in which you can prove very simple properties like "this is an integer and not a string" or "this number is not zero" [1] etc. In theory, you could always have written a programming language which encodes far more sophisticated properties in the type system [2], but in practice they become extremely unwieldy to work with. However, agents are really good at working with these systems, [3] and so it changes the economics of what kinds of programming languages make sense to deploy. Instead of having to have a separate compiler and verifier, you can just have your compiler be your verifier and always require you (well, your agents) to prove very sophisticated properties.
+            Once you've done that, things start getting weird. For example, you could imagine a compiler which says "if you can give me a proof of , I can do ". So you could start to see way more powerful optimization passes that are only valid if the agent can provide a proof of some really complex or subtle property. Once you have a compiler which can encode whether or not an optimization is correct, you could even imagine letting users supply their own custom optimization passes which are tailored to their particular codebase. Agents really change the game in terms of what social arrangements make sense between the tool builder and the tool user.
+            [1] https://doc.rust-lang.org/std/num/type.NonZeroUsize.html
+            [2] This is what Lean actually does – the term to search for is "dependent typing"
+            [3] https://joshlf.com/posts/pl-renaissance/
+
+              [50825603] dnautics (2026-12-09T17:27:36.000Z):
+              those kinds of optimizations are basically "sneaky code transformations" (e.g. rewrite the scan so that it respects page boundaries and cache coherency, or, elide a temporary scratchpad because you know the memory spaces are aliased) If you've got formal verification and an LLM, why not just have the LLM find those, then rewrite those code transformation explicitly.
+              It's just so unsettling to both humans and AIs to have the compiler go "trust me bro".  Are you SURE the compiler did it?  Did you miss a compiler flag?  Is it disabled on XYZ architecture? etc.  Just write the frickin code out.
+
+          [50823213] articulatepang (2026-12-09T14:47:05.000Z):
+          I agree with this. Static types are a very lightweight form of formal verification, currently implemented in the compiler. The borrow checker is another example. As type systems get more expressive they look more like formal verification, and in the limit you get dependent types and full proofs like Lean.
+
+          [50826257] yencabulator (2026-12-09T18:13:29.000Z):
+          If you think Rust compile times are slow, just wait till you see the symbolic execution/SMT solver etc cpu usage!
+
+      [50821950] markhermeling (2026-12-09T12:48:01.000Z):
+      There is a formal language specification for Rust:
+      https://github.com/rust-lang/fls
+      Originally created by AdaCore and Ferrous Systems and now still maintained by the Safety Critical Rust Consortium. Goal is to be able to qualify Rust for functional safety.
+      While I like the ideal of Lean semantics for a Rust program, being able to write your specifications in_your_code is a better way of expressing intent and empowering the developer.
+      Especially if the specs are as easy to read as they are in SPARK. Have a look here for runnable examples: https://learn.adacore.com/courses/intro-to-spark/chapters/03...
+
+        [50826212] yencabulator (2026-12-09T18:10:21.000Z):
+        > being able to write your specifications in_your_code is a better way of expressing intent and empowering the developer.
+        > Especially if the specs are as easy to read as they are in [...]
+        As a complete outsider, I've been looking at formal methods from the viewpoint of a pragmatic working programmer, and here's my link dump:
+        Rust is slowly getting standard in-language pre-/postcondition support:
+        https://github.com/rust-lang/rust/issues/128044
+        Kani is very easy to grasp (feels like a symbolic fuzzer), but it's unfortunately limited in what code it can handle:
+        https://github.com/model-checking/kani
+        Flux seems promising (though still missing actual Rust understanding; last I looked it had no clue about e.g. unreachable!):
+        https://github.com/flux-rs/flux
+        Prusti seems nice but it's a very very tiny subset of Rust, last I looked it couldn't handle accessing fields of a borrowed struct, `#[derive(Debug)]`, or thiserror:
+        https://www.pm.inf.ethz.ch/research/prusti.html
+        I have very little love for Creusot's syntax:
+        https://creusot.rs/
+        Verus forcing everything to be inside its verus! macro is utterly maddeningly unusable:
+        https://github.com/verus-lang/verus
+        Aeneas comes across as overly abstract and detached from pragmatic code:
+        https://github.com/AeneasVerif/aeneas
+        Anodized is a pre-/postcondition annotation syntax that's pretty legible, but not really connected to anything:
+        https://github.com/anodized-rs/anodized
+
+          [50848357] synchronousq (2026-12-11T03:53:18.000Z):
+          > Verus forcing everything to be inside its verus! macro is utterly maddeningly unusable
+          With respect, have you actually tried Verus? The vast majority of mainstream Rust syntax is supported. You also can use the attribute-based Verus syntax, if you really hate using the macro.
+
+        [50844395] hitekker (2026-12-10T21:02:04.000Z):
+        It isn't the formal language spec, per the link:
+        > The FLS is not intended to be used as the normative specification of the Rust language (see the Rust Reference)
+        In any case, the team in Rust that was supposed to generate the actual specification churned over a few times and unfortunately, gave up. It touched on too many live wires.
+
+    [50818467] dnautics (2026-12-09T04:39:34.000Z):
+    I am an advocate for doing formal verification with Zig.  One of the Zig's IRs ZIR, is almost the "perfect digestible unit" for translating into all sorts of things (including proofs) and the stdlib is designed in a way that makes verification of things like memory safety easy.  For example, unlike C, where you have to intercept malloc/free, and then rebind that system to jemalloc, tcmalloc, erl_nif_alloc etc (or heaven forbid someone wrote an allocator system with an api that's "not quite exactly the same"), all allocators in idiomatic zig take the allocator interface, which is identifiable trackable, and segregatable at the IR level.  Same goes with the new io system -- should be able to easily track io dependencies (even when it's not an "effects system", e.g. if you make a global, shared io object), and get a consistent view of async operations into the future even when zig gets stackless coroutines eventually.
+    But my sentiments exactly.  If you're going to do formal verification anyways, maybe memory safety checking belongs in the formal verification layer, and not in the language/compiler layer.
+
+    [50819093] PhilipRoman (2026-12-09T06:21:11.000Z):
+    This already exists in the form of Frama-C and other similar projects.
+
+    [50819247] imtringued (2026-12-09T06:45:33.000Z):
+    Why not write everything in brainfuck?
+    Or pjmpls version: why not write everything in your specific CPU's machine code?
+
+      [50819529] j0h064 (2026-12-09T07:20:31.000Z):
+      I wrote some tooling to verify BF with Lean - that's pretty straight forward because of the simplicity of BF.
+      Then I switched to C as it's a bit more realistic for the experiment:
+      https://github.com/jfhg/c2lean
+
+    [50820248] Dashadower (2026-12-09T08:56:34.000Z):
+    Compcert and Cerberus are existing work on top of my head that supports a realistic subset
+
+    [50820768] Thom2503 (2026-12-09T10:15:28.000Z):
+    There has been a lot of research into this, for example from the RefinedC project by people at the Max Planck Institute https://plv.mpi-sws.org/refinedc/ which uses Iris https://iris-project.org/ both of them I don't see mentioned that much.
+
+    [50821009] im3w1l (2026-12-09T10:49:00.000Z):
+    I'm working on a project for a high-level assembly language with Lean verification. Would love finding someone to collaborate with.
+
+    [50821770] Nokinside (2026-12-09T12:27:25.000Z):
+    We who write safety critical code have been using formal correctness proofs for a long time.
+    C/C++: Astree (commercial) https://www.absint.com/astree/index.htm, NASA icos (open source) https://github.com/NASA-SW-VnV/ikos
+    Ada: SPARK & GNATProve (deductive formal verification), Polyspace Code Prover.
+    Rust: (don't use, can't vouch): MIRAI, and MirChecker.
+    You can more than one a the same time.
+
+    [50828039] rsrsrs86 (2026-12-09T20:04:06.000Z):
+    That has been done many times. See CompCert or F* LowLevel
+
+  [50818184] gr_norm (2026-12-09T03:53:16.000Z):
+  I've been trying out Aeneas (https://github.com/AeneasVerif/aeneas), another Rust verification framework for Lean (and other proof assistants). Can anyone compare it to this project?
+
+    [50818808] TuxedoBuddy (2026-12-09T05:31:18.000Z):
+    Thanks for linking this! I'm also working on a private project Annaeus for this exact same problem set.
+
+    [50819658] lqw01 (2026-12-09T07:34:15.000Z):
+    Thanks for the Aeneas pointer, that comparison is exactly what I wanted.
+
+      [50821227] lqw04 (2026-12-09T11:18:24.000Z):
+      The borrow checker comparison is interesting, though in practice Lean 4 still asks for plenty of manual annotation before it accepts a proof. I have only tried a couple of small examples so far.
+
+    [50819961] aostiles (2026-12-09T08:14:05.000Z):
+    In my little project, I wanted to connect a Rust implementation to a Lean model. I tried out Aeneas and it was really nice that the generated Lean code is high level. For example:
+      def usable_pid (r : Report) : Result Bool := do
+        match r.pid with
+        | none => ok false
+        | some pid => ok (pid > 0#i64)
+    
+    I haven't tried Anneal but my understanding is it defines operational semantics for Rust's MIR in Lean and you write proofs about how your program executes under those semantics.
+
+    [50822306] medler (2026-12-09T13:26:59.000Z):
+    They’re very different actually. Aeneas is for verifying the behavior of safe rust code.
+    Anneal is for proving that unsafe rust code is free of undefined behavior. Like Miri but with proofs, whereas Miri has the same pitfalls as any other testing framework, e.g. coverage gaps
+
+      [50826027] yencabulator (2026-12-09T17:58:58.000Z):
+      Comparing Anneal to Kani might be more interesting. A working-programmer description of Kani would be something like: symbolic execution that reveals any code path that can reach a panic.
+      https://github.com/model-checking/kani
+      https://model-checking.github.io/kani/
+      https://model-checking.github.io/kani-verifier-blog/
+      https://crates.io/crates/kani-verifier
+      https://arxiv.org/abs/2607.01504
+
+  [50818208] causalmodels (2026-12-09T03:56:53.000Z):
+  I've been using this since it was a sub dir in the zero copy repo. It is really nice!
+
+    [50818390] joshlf_ (2026-12-09T04:25:39.000Z):
+    My friend, that is dedication. I applaud you.
+
+  [50818233] joshlf_ (2026-12-09T04:00:47.000Z):
+  Hi, Anneal dev here! Thanks for all the love! This was earlier than we were planning on the grand reveal, but I guess the internet moves on its own schedule :)
+
+    [50818281] josh-wrale (2026-12-09T04:07:39.000Z):
+    With Rust sitting on top of LLVM, is formal verification extending to particular architectures and inclusive of LLVM IR's underpinnings?
+
+      [50818369] joshlf_ (2026-12-09T04:22:48.000Z):
+      Not yet. Right now, if you use Anneal, you're trusting:
+      - Anneal's model of Rust semantics (its "mid-level intermediate representation", or MIR) is "correct" in the sense that it agrees with the Rust compiler
+      - Rust's backend (everything between MIR and machine code) is bug-free
+      We're actively exploring different ways of shrinking the set of things you have to trust, but that's where we are right now.
+
+        [50818507] josh-wrale (2026-12-09T04:45:18.000Z):
+        I don't know if you're familiar with CakeML, but that might be a helpful stepping stone.
+
+    [50818419] nextaccountic (2026-12-09T04:31:28.000Z):
+    You have this in your readme
+    > The Rust type system has no way to express "a pair of usizes such that rhs != 0 and self % rhs == 0".
+    But why not have something along the lines of https://github.com/flux-rs/flux ? It has a way to express this property in the code itself: https://flux-rs.github.io/flux/tutorial/01-refinements.html
+    Or even like https://creusot.rs/ which also can express this inside the code https://guide.creusot.rs/basic_concepts/requires_ensures.htm...
+
+      [50818442] joshlf_ (2026-12-09T04:34:47.000Z):
+      Yeah annotations like these – and the semantics of what those annotations mean – is a pretty rich field. There a bajillion ways to design the system (although our design is naturally guided by the fact that we build on Lean).
+
+        [50818635] nextaccountic (2026-12-09T05:04:01.000Z):
+        But still, why not?
+        Or even, does Anneal conceptually works like this?
+
+          [50818662] joshlf_ (2026-12-09T05:08:05.000Z):
+          I'm not sure I understand the question.
+          If it helps, here's a bit more context on how inline annotations work in Anneal: They lower to attributes which get attached to the MIR that we extract from rustc, and we treat them as metadata that describe extra specifications which the user has to prove about their functions/types/traits, but which they are also then allowed to rely on in other proofs. Not sure if that answers your question.
+
+            [50824249] gavinray (2026-12-09T16:00:14.000Z):
+            They are asking why Anneal does not use or adopt Refinement Types, which allow you to express that
+            Using the "refinement" crate, it can be expressed as a type:
+                struct ExactlyDivisible;
+            
+                impl Predicate for ExactlyDivisible {
+                    fn test(&(lhs, rhs): &(usize, usize)) -> bool {
+                        rhs != 0 && lhs % rhs == 0
+                    }
+                }
+            
+                type DivisiblePair = Refinement;
+            
+            Or using Flux.rs, it can be expressed as either a struct, or a method refinement predicate:
+                #[refined_by(lhs: int, rhs: int)]
+                #[invariant(rhs != 0 && lhs % rhs == 0)]
+                pub struct ExactDivPair {
+                    #[field(usize[lhs])]
+                    pub lhs: usize,
+                    #[field(usize[rhs])]
+                    pub rhs: usize,
+                }
+            
+                #[spec(fn(lhs: usize, rhs: usize{rhs != 0 && lhs % rhs == 0}) -> usize)]
+                pub fn exact_div(lhs: usize, rhs: usize) -> usize {
+                    lhs / rhs
+                }
+
+    [50818701] vlovich123 (2026-12-09T05:13:41.000Z):
+    Does this support incremental adoption (eg starting with verifying only parts of the codebase) and does it support crates (eg if I call a crate method can I just assume it’s correct or do I have to also verify the crate too)?
+
+      [50819630] joshlf_ (2026-12-09T07:30:06.000Z):
+      > Does this support incremental adoption
+      Yes, although the exact DX is a tad up in the air. But yes, the goal is to let you e.g. write normal safety comments for some bits of your `unsafe` code and use Anneal to verify other bits.
+      > does it support crates
+      Great question! We don't have the DX fully built out yet, but the idea is that you can either just do your proof by referencing the MIR of your dependency (ie, by "opening up" or "stepping into" your dependency's source code), or you can just say "I'm taking it as given that my dependency is correct", in which case that assumption will show up in your "TCB audit log".
+
+    [50818838] nialse (2026-12-09T05:35:53.000Z):
+    How do you think about specification becoming the new software engineering? As programming and proof generation are increasingly delegated to agents, it seems that the engineering shifts towards specifying intent, constraints and invariants, essentially "just" specification. Is it a plausible avenue with the current tools or will there be "new" ways of doing this going forward?
+
+      [50818936] bigstrat2003 (2026-12-09T05:54:32.000Z):
+      > How do you think about specification becoming the new software engineering?
+      That isn't a thing which is happening. Engineers who care are still writing code, not just handing it off to an LLM.
+
+        [50819004] 0-_-0 (2026-12-09T06:07:12.000Z):
+        Not for long
+
+        [50820511] __mharrison__ (2026-12-09T09:36:41.000Z):
+        I would phrase it this way: Engineers who care to write code are still writing code. Many (soon to be most) engineers care about the final product that the code delivers and are using AI to deliver that.
+
+          [50821435] Ygg2 (2026-12-09T11:43:43.000Z):
+          Implying that those who care about final product don't care about the code (you can't write code and vibe code at the same time)? So if code decoheres or becomes too verbose to maintain you shouldn't care because it's not the final product?
+
+      [50819078] pastel8739 (2026-12-09T06:17:52.000Z):
+      I've been thinking about this for a while, but I don't think it works. I think for the most part software engineering already _is_ specification. The thing that has proven so valuable about AI is that it allows you to _skip_ specification of vast parts of your system.
+      That said, maybe a system where some high-level properties are specified manually by humans and verified could work. The clearest applications of formal verification to me have always been ones where the high-level behavior you want is very readily understandable (e.g. sorting a list) but there are all kinds of choices to make to get there. If we can expand this to larger systems, it could be useful even with AI so long as large less-important parts of the behavior can be left unspecified.
+      (of course, there is likely to be important oversights in the unspecified part of the system)
+
+        [50820286] gr_norm (2026-12-09T09:02:21.000Z):
+        The best specifications are the ones that only and fully talk about the things you care about, anyway. I think you're in agreement with the specification-driven programming crowd.
+
+        [50821110] beu5a (2026-12-09T11:02:33.000Z):
+        I think you can take this even further and get quite a bit of value out of the spec without proving anything about the implementation itself. The Turso folks did something interesting with Quint (An executable specification language) where they modeled parts of the SQLite API and used the model to generate tests against SQLite itself. They found a bunch of issues this way. The specs were fairly small since they only needed to model the bits of state relevant to whatever property they were testing.
+        https://turso.tech/blog/how-we-used-quint-to-find-over-10-bu...
+
+        [50821716] jappgar (2026-12-09T12:21:20.000Z):
+        the problem is that you also have to list what you want the program NOT to do.
+        you could do this at a high level too. "don't leak information" could work in some runtimes.
+        but other rules like "don't introduce bias" are impossible to specify. you're still going to be reviewing code.
+
+      [50819627] joshlf_ (2026-12-09T07:29:57.000Z):
+      Yeah, that's my guess. I've heard the term "specification-driven development" thrown around a lot. Now that proofs are ~free, the interesting problems shift:
+      1. Did you prove something relative to the right model (for example, if Anneal claims to have a model of Rust, is it a correct model of Rust)?
+      2. Does your specification match your intended meaning?
+      The former question is less of a big deal because we can solve it once or a few times and then everyone can just use the same tools. The latter question is where all the juice is. It turns out that writing mathematically precise specifications which actually capture what you meant to say is surprisingly subtle and easy to get wrong. So the next big challenge for the industry is going to be figuring out how to bridge that gap.
+      There are many approaches I could imagine working here, such as:
+      - Work with an LLM to "pentest" your model (imagine the agent saying, "According to your specification,  is correct. Did you intend for that to be the case?")
+      - Figure out how to reduce degrees of freedom in spec languages so that it's just harder to write down specs with unintuitive behavior
+      - Come up with some sort of unified "algebra" or other mathematical model in which you can reason in a principled way about where the "sources" of disagreement could be (I've been referring to this as an "algebra of no-surprise", and it's something we're mulling over but don't really have any sense of how tractable it is. If you know any math PhD students looking for a cool thesis topic...)
+
+        [50819718] jopsen (2026-12-09T07:42:03.000Z):
+        > Does your specification match your intended meaning?
+        I agree this is a really hard problem.
+        But I wonder if we have to fix solve, for formal verification code to become mainstream useful.
+        I can easily write a specification for undesired behavior, negate it and demand a proof.
+        That is more like "symbolic testing" than formal verification.
+        But I'm wondering if it wouldn't be easier to adopt.
+
+          [50822048] nomareu (2026-12-09T12:59:19.000Z):
+          I think this is the right framing. Specifying what must never happen is often much easier than specifying full intended behavior, and a proof that the bad state is unreachable still catches real bugs — it's how a lot of practical verification already works in security-critical code. The hard part, as you say, is trusting that the list of 'never' properties is complete enough.
+
+          [50827889] rsalus (2026-12-09T19:55:30.000Z):
+          Intent formalization is a _really_ difficult problem.
+          https://github.com/microsoft/intent-formalization/tree/main/...
+
+            [50833050] dnautics (2026-12-10T03:18:07.000Z):
+            Just do it like you would any other testing.  Make it red, then show green.
+
+        [50821506] teiferer (2026-12-09T11:51:48.000Z):
+        > It turns out that writing mathematically precise specifications which actually capture what you meant to say is surprisingly subtle and easy to get wrong.
+        Turns out, that's exactly what programming has been all along!
+        In other words, we still need software engineers/programmers/... to do the translation between the vague, imprecise idea of what a system should be doing and a precise formal expression of it. It's just that now that expression would be a theorem in lean instead of a C++ or Rust program.
+        There are many advantages to having made this progress, but the fundamental task remains.
+
+          [50828290] pastel8739 (2026-12-09T20:24:34.000Z):
+          But I think in the vast majority of cases, LLMs will just do this, filling in the vagueness, or you won’t have a spec at all. I think you’re correct that specification has been what programming has been all along—I somewhat see programming languages as specification languages—and so I don’t see why the same disruption that is happening to programming would not happen to specification. Clearly, incentives don’t point in the direction of carefully specifying a system.
+          The only way specifications provide value is if they are much higher level than code, at which point the need for software engineers to work out the details should be reduced.
+
+            [50838867] pbronez (2026-12-10T14:42:27.000Z):
+            Maybe. Many, perhaps most, people are pretty terrible at knowing what they want, let alone describing it. When they CAN do this it’s still expensive. Exhaustive requirements are exhausting.
+            So you get incomplete requirements and have to fill in the gaps. To the extent that priors are relevant, educated guesses are good enough, at least to start, and LLMs are optimal for this. So the trick is curating a set of relevant priors for the specific problem.
+            For the moment, there’s still a lot of niche context that matters. What your org does. What the culture there encourages or not. Who has pull and why. LLMs don’t know that out of the box, and I suspect even perfect data access won’t close the gap entirely. How much gap is left though, and how completely end users can close it through iteration… we’ll see.
+
+        [50822441] 0gs (2026-12-09T13:40:53.000Z):
+        to your last one, that is what MacroCOSM is, essentially. macro.cosmoes.org -- and it is working, as far as i can tell (transconception.com). but i don't really know what i am doing so hopefully some true heads hop on board sooner than later
+
+        [50824141] pmarreck (2026-12-09T15:53:23.000Z):
+        You know another thing whose code is indirectly driven by the enforced constraints/specifications of the environment it is being stochastically-created within?
+        DNA.
+        And that seems to have gone... More or less, well. Of course, DNA has bugs, oh so many bugs...
+
+          [50825152] sailfast (2026-12-09T16:55:53.000Z):
+          As long as we don't splice the code equivalent of frogs we'll be OK? :P
+
+        [50837414] pbronez (2026-12-10T12:41:34.000Z):
+        > Work with an LLM to "pentest" your model (imagine the agent saying, "According to your specification,  is correct. Did you intend for that to be the case?")
+        I’ve found FizzBee pretty useful for this. It’s kinda like a hardened version of Matt Pocock’s “Grilling” skill [1]
+        Grilling instructs the model to:
+        > Interview the user relentlessly until you reach a shared understanding. Map this as a design tree: every decision branches into the decisions that hang off it.
+        > Work the tree in rounds. The frontier is every decision whose prerequisites are already settled: the questions you can ask now without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+        FizzBee formalizes this with a specification. The agent can help you write the spec, then the agent interrogates the spec to identify edge cases. [2]
+        They have a hosted service that walks you through this process [3]. A few years ago that would have been a product, but today it’s trivial to reimplement with your own skill for local use.
+        Regardless, the result is fewer, better questions… as long as you’re working in a domain which FizzBee matches well. It’s mostly good for distributed systems stuff.
+        I’m actively thinking about:
+        - what are the major families of formal verification methods? What are their strengths and weaknesses? How do those map to practical problems?
+        - How do LLMs change the cost/benefit analysis of formal methods? How do formal methods change the cost/benefit of LLMs? Is there an obvious “better together” story here?
+        - What would a defensible product play look like here? Does the Bitter Lesson apply at this level?
+        I’m considering diving back into academic mathematics and computer science to scratch at this. Would love to connect with anybody exploring similar questions.
+        [1] https://github.com/mattpocock/skills/blob/main/skills/produc...
+        [2] https://github.com/fizzbee-io/fizzbee/blob/main/.claude/skil...
+        [3] https://fizzbee.ai
+
+      [50820603] learningstud (2026-12-09T09:52:16.000Z):
+      Specification should have always been the core and most basic of software engineering, but somehow people are just incapable of writing decent implementations, so all their time went into debugging which eclipsed the real work of specification. People were so caught up with debugging that they almost never experienced the massive benefits that a better thought-out spec can provide for implementation thus avoid most of the debugging just by knowing basic DSA and being able to reason about P/NP/coNP.
+      Most code is so broken that it is "not even wrong" because there was never a spec to falsify against in the first place. It is curious what kind of pointless tests and reviews went into the development of the code. With AI coding, some people are finaly realizing just how underspecified, unspecified, or overspecified to the point of contradictory their code is.
+      The intelligence and erudition of frontier models are undeniable at this point. The only gap left is the faithfulness between what you have in mind and what AI received. This is where mathematical specification through Lean4 is suddenly so helpful. We are finally realizing what Dijkstra had spent his whole life explicating.
+      To faithfully express one's intent, verify that one's extend is fully received by AI (or another person), and save tokens, just start with Lean4. Specifications can be spelled out in `Prop`; programs are `Decidable` instances that conforms to said specifications; optimizations can be "provably" refined with `@[csimp]` theorems; last mile optimizations and unavoidable system integrations can be done through the C-FFI with `@[extern]` and `@[implemented_by]` and tested with differential fuzzing. Tests will now take their real purpose: grounding the specs by deriving corollaries for humans to review, not for tying implementations to specs.
+      This is already possible with a 20 USD monthly subscription for Claude Opus 5.5. SOTA is at your fingertips due to the recent focused AI training regarding Lean4 for math. Furthermore, Claude already knows to inspect LLVM-IR/assembly, call valgrind/callgrind, and run coverage-guided fuzzing campaigns if tools are set up properly. The most likely source of mistakes come from people insisting on their existing code built through questionable TDD/BDD/reviews to be reasonable correct. No, they are most likely broken beyond repair and have no spec at all.
+
+        [50820831] nialse (2026-12-09T10:25:17.000Z):
+        Specification was at the core of software engineering back in the day. However, the [software] means did not meet the [business] ends, hence the era of fast-forward [agile] development.
+        The question is, what happens now? Will the semi-permanent state of software crisis resolve itself, or will it just materialise at a new level of abstraction? Something akin to a Peter principle of abstraction: "Abstraction tends to rise to the level of our inability to comprehend it."
+        While programming is something many can learn and do, does the same apply to specification? Or is specification inherently more difficult, and is that perhaps why so few programmers actively engage in it?
+        Funny you should mention reading LLVM IR. Frontier models are quite capable not only of reading but writing low-level code, and performant to boot. Link below to a post and repo where I explore [re-]implementing jq in .ll on a basic system abstraction layer without threads. [If the LLM didn't cheat somehow.] With the performance PRs applied it's faster than the original, and even faster than the threaded simdjson-jq [sjq] by Lemire. That is, its faster than hand optimised code by the world's foremost expert on the subject. What a time to be alive!
+        https://en.wikipedia.org/wiki/Software_crisis
+        https://nial.se/blog/57-billion-tokens-and-nothin-on/
+        https://github.com/nialse/jeqyll/
+        https://x.com/lemire/status/2130550774035873842
+
+          [50822102] everfrustrated (2026-12-09T13:05:33.000Z):
+          As an industry we've gone: waterfall -> agile -> rapid waterfall
+
+            [50823564] the__alchemist (2026-12-09T15:13:41.000Z):
+            As an outsider, this is perplexing. It is fitting a multi-dimensional space into 2 or 3 discrete items. "So, are you doing agile?" "No". "Ah so you're doing waterfall then?" "No". "WHAT?"
+
+              [50833053] nialse (2026-12-10T03:18:31.000Z):
+              Man needs abstraction to comprehend [compress] their perception of reality, and any dichotomy has a strong allure. If not this, then that. Simple. Clear. A substantial part of programming is variants of conditional statements. Checking for something, then doing something. It is not terribly hard to imagine the brain overfitting on this pattern given lots of training. Maybe we collectively should actively try to resist though.
+
+          [50822534] cannonpalms (2026-12-09T13:49:30.000Z):
+          I have been using frontier models to create all sorts of SIMD kernels for various encoding/decodings at work. What a blessing it is that labs have trained so heavily for their own work of tuning GPU kernels. It is some of the most satisfying work I've done recently due to how large the performance gains are over whatever LLVM / haphazard Rust comes up with.
+
+          [50823774] teiferer (2026-12-09T15:28:20.000Z):
+          I'd guess that it will pull the software "tiers" further apart. You'll have some apps where quality is kinda optional, like with lots of mobile apps these days which are already horribly broken and ad overloaded but nobody fixes it because there is no profit. And there is software where correctness and/or ux are more important. And the extreme end is software where lives are at stake. With AI tooling more non-tech folks will be able to hack things on one end of that spectrum and thereby widen it. But the end where correctness is crucial will stay and will need professionals. And those can't just rely on Claude to fix everything, spec or not.
+
+      [50822370] _puk (2026-12-09T13:32:52.000Z):
+      I've been working with an even higher abstraction.
+      Context Oriented Architecture.
+      It's my big bet that this is how it will end up.
+      Bounded Context (A'la Service Oriented Architecture), with key context contained within Context Capsules [0] to define the interfaces.
+      Plan the architecture up front, the interfaces between services. Capsules can be composite (sub capsules within a larger service). An agent can own a single service, never needs to know anything more of the system outside of interfaces if you're not leaking context (a massive smell).
+      Need to write it up properly somewhere, but it's a liberating way to work.
+      Feels like I'm writing C interfaces and then AI is writing the actual implementation. Something changes? Regenerate the code to match the interface contract.
+      As long as the input and output contracts are honoured then the system works. 
+      TDD at the service scale. Nothing new, just old ideas for the modern age.
+      Playing with injecting and caching these capsules in latent space, so you can have the whole system architecture understood without having to read in the whole codebase. You can then work on a single service at the code level, maintain the system context, but not suffer from token read latency. Great for local models.
+      Code is transient, it is the meaning and the context that lasts.
+      0: https://contextcapsules.com/v2/CONTEXT_CAPSULES.md
+
+      [50824708] 0c3ca83 (2026-12-09T16:28:58.000Z):
+      Specification seems to be happening via AI agents, so if it's the new software engineering, there's even fewer humans involved than in writing code.
+
+        [50841891] hexasquid (2026-12-10T18:17:15.000Z):
+        Something has to happen between talking to customers and handing specs to an agent, which would happily give people faster horses if they asked.
+
+    [50819098] pastel8739 (2026-12-09T06:21:51.000Z):
+    Exciting project! I understand that you weren't quite ready for primetime yet, but I would really have appreciated a simple example of what it looks like to write an Anneal proof for some Rust code on the README. Or maybe I missed a link to one somewhere?
+
+      [50823261] joshlf_ (2026-12-09T14:51:00.000Z):
+      Check back in the coming days and we should have some examples :)
+
+    [50820513] mentalgear (2026-12-09T09:36:45.000Z):
+    Interesting, but I'm quite skeptical by default of putting my software foundation on a vibe-coded project that is also very recent.
+    How do you compare to Rocq -> machine code (the proof is the code, which makes code/intent drift impossible).
+    > CertiRocq (formerly CertiCoq) is a compiler for Gallina, the specification language of the Rocq Prover. CertiRocq targets WebAssembly and Clight, a subset of the C language that can be compiled with any C compiler, including the CompCert verified compiler.
+    > The goal of the CertiRocq project is to build an end-to-end verified compiler for Gallina, bridging the gap between formally verified source programs and their compiled executables.
+
+      [50823128] HackerThemAll (2026-12-09T14:39:21.000Z):
+      This isn't a finished project. It just started. If you don't trust it yet, give yourself enough time, and come back when you're ready. Anneal will be more mature and tested by then.
+
+    [50821158] chiffaa (2026-12-09T11:09:33.000Z):
+    Hey, quick question - what're the benefits of using Anneal instead of Verus/Creusot (macro driven) or Aeneas+Charon?
+
+    [50821413] polyglotfacto (2026-12-09T11:41:45.000Z):
+    I'm missing some examples in your repo, what kind of verification of the Rust code are you targeting? is it more function level invariant type of things, or would it also work for system-wide concurrent algorithms (which might even cross process)?
+    I have been using TLA+ paired with tracing in the Rust code and model checking, focusing on current algorithms, in https://github.com/gterzian/formal-web/tree/main/verificatio...
+    I'd be very interested in something that could verify this kind of logic "natively" in Rust (even if the theorem and proof themselves are in Lean).
+
+      [50822237] joshlf_ (2026-12-09T13:18:40.000Z):
+      Our thesis is that, in the age of agents, whole-program analysis is both necessary (because reward-seeking agents will basically stick bugs wherever they can to get the proof to pass) and tractable (because agents can endure the toil necessary to generate the kinds of massive proofs required for whole-program properties).
+      We're starting with soundness correctness of the execution of your program itself (as encoded in MIR), but we're working on building integrations with other verification tools like TLA+.
+      As I've jokingly explained to my coworkers, the end goal is to be able to write down a Lean theorem like:
+        theorem GoogleIsCorrect : ...
+
+        [50823072] polyglotfacto (2026-12-09T14:35:35.000Z):
+        > theorem GoogleIsCorrect
+        That's exactly how it should be, and my question is rather, how would this work in practice? Because it is one thing to say, add a kind of dependent typing to Rust, and another to verify a distributed system.
+        I'd say what is needed is a kind of hierarchical proof, where you can say: this Rust thread is correct, and then on top of that you can say: the way these multiple Rust threads are working together is also correct, and then scale that up to processes and networked machines.
+        I'll be following how your project evolves.
+
+          [50823258] joshlf_ (2026-12-09T14:50:33.000Z):
+          Yeah, that sort of bottom-up approach is what we're taking. Basically the hope is that you can build your way up to higher and higher levels of abstraction until you can express concepts like "this program is free of deadlocks" and other abstract properties. You could then integrate with other spec languages to get things like cross-network correctness.
+          For example, one team expressed an interest in verifying that they're using some microservice's API correctly. That would entail having a model (for example in TLA+) of the service's API, mechanically encoding that model in a way that Anneal can understand, and then requiring that you provide a proof of program behavior relative to that model.
+
+    [50821746] mietek (2026-12-09T12:24:45.000Z):
+    "Formal methods have long been relegated to resolving hypotheticals like the Riemann Hypothesis." (https://anneal.rs)
+    It’s rather impressive just how much arrogance and ignorance has been squeezed into this one sentence. Wouldn’t expect anything less from a Google project.
+
+    [50822823] thomasahle (2026-12-09T14:14:27.000Z):
+    What do you think about also providing lean specs & theorems for common rust software libraries?
+    That would make it easier to prove code that's using those libraries
+
+      [50823193] joshlf_ (2026-12-09T14:44:44.000Z):
+      Really interesting idea! I like it!
+
+    [50823686] pmarreck (2026-12-09T15:22:02.000Z):
+    I need to know when you do floats. ;)
+
+  [50818364] manlymuppet (2026-12-09T04:22:16.000Z):
+  It looked like the opposite not too long ago now, but software (with great variability) is about to become radically more safe with the advent of LLMs.
+
+    [50818395] joshlf_ (2026-12-09T04:26:24.000Z):
+    Safer and, I'd bet, weirder: https://joshlf.com/posts/pl-renaissance/
+
+      [50818411] ch4s3 (2026-12-09T04:29:18.000Z):
+      I'm definitely building something weird[1], it's an FP language with actors, liquid type refinement, capabilities, memory reuse, SIMD acceleration, hot code deploys, and built in choreography. I'm having a real blast working on it and building libraries[2]. Relevant here, the language has lemmas that can be proven at compile time, and turned into property tests if they fail[3].
+      [1] https://march-lang.org/
+      [2] https://forgepm.org/
+      [3] https://march-lang.org/docs/lemmas/#your-first-lemma
+      *pardon the docs quality I mean to rewrite them before 1.0.
+
+    [50818585] orbital-decay (2026-12-09T04:57:53.000Z):
+    Safe in every sense, or just bug-free? Formal verification is not even a panacea for the latter. The labs don't even trust devs enough to let them verify the code the model has just written, and with LLMs they produce orders of magnitude more code than can realistically be made safe without letting models search for security flaws. Gatekeeping this capability overwhelmingly favors attackers.
+
+    [50818917] xbmcuser (2026-12-09T05:51:47.000Z):
+    I have commented earlier open source had a false sense of being secure as people just assume someone would have looked at the code. But now opensource app reaching millions lines of code that was not realistic but LLM and code auditing is going to become very good as 1-2 dev maintained project can get audit code that would require 1000s of man hours.
+
+    [50827064] yencabulator (2026-12-09T19:00:43.000Z):
+    I hope you remembered to tell the LLM about the exact real world boundaries and your expectations about them.
+    Formal methods can prove/check adherence to a spec. The spec does not have to match your desires.
+
+  [50818459] antimora (2026-12-09T04:38:45.000Z):
+  Nice!
+  With agent-generated code needing stronger verification, I recently put together a relational model finder and SQL schema verifier in pure Rust (started as a port of Alloy). It's here if you're interested: https://github.com/rustborg/elinvar
+
+    [50820873] feanaro (2026-12-09T10:30:33.000Z):
+    This is really interesting, but pages like these https://github.com/rustborg/elinvar/blob/main/docs/guide/all... really reek with unintelligible Claudespeak. Are you planning on rewriting those yourself as the tool matures?
+
+      [50822447] antimora (2026-12-09T13:41:34.000Z):
+      Thank you for catching. Definitely this should be improved!
+
+    [50828057] rsrsrs86 (2026-12-09T20:05:30.000Z):
+    I mix alloy and sql too by hacking on the alloy analyzer and doing code gen.
+
+  [50818498] drnick1 (2026-12-09T04:43:06.000Z):
+  Wouldn't something of this sort be even more useful for C?
+
+  [50818510] tiffanyh (2026-12-09T04:45:41.000Z):
+  How similar in concept is this to:
+    Rust: external tools (Kani, Prusti, Verus), or
+  
+    Ada/SPARK: built-in (GNATprove)
+
+  [50818540] ototot (2026-12-09T04:49:43.000Z):
+  Please add a comparison so I can know when to choose this tool.
+
+  [50818647] brandonpelfrey (2026-12-09T05:05:30.000Z):
+  I'm sure I'm wrong, because I'm not an expert here but... Why would you verify Rust programs in Lean if there are already formal verification systems specifically made for programming languages (I'm thinking Bitwuzla for instance). My understanding is that Lean is really oriented at mathematics and doesn't have constructs for specifying programming semantics or for efficiently proving programming behaviors. I would have assumed a specialized formalism would be more efficient and a better fit.
+
+    [50818674] hodgehog11 (2026-12-09T05:09:19.000Z):
+    I'm guessing it's because the Lean compatibility is very strong for LLMs, and they would rather stick to training on one formalization scheme than incorporate multiple.
+
+    [50818691] winwang (2026-12-09T05:12:32.000Z):
+    Lean does have ways you can specify programming semantics. And generally, "programming semantics" is math, especially type theory. As for efficiently doing so, sure, not all propositions are efficient to verify (for any given language).
+    I'm guessing the point is to piggyback off of the large amount of already-formalized theorems and general community pressure for faster verification tooling.
+    You can in general define basically-arbitrary verification tools inside Lean as well (and it even comes with SMT solving)
+
+      [50819218] piyh (2026-12-09T06:40:32.000Z):
+      We've witnessed the total of unification of math and computer science
+
+    [50818721] joshlf_ (2026-12-09T05:16:34.000Z):
+    Lean is the most well-supported formal verification system, so us using it is a bet that it will keep existing and getting love for many years to come. Turns out it's actually pretty straightforward to translate "what does my program do" into a mathematical statement that Lean understands, and so we only have to focus on the programming language-specific bits and leave all the (much harder) proof verification stuff up to Lean. It's a division of labor thing.
+
+    [50818997] nix-zarathustra (2026-12-09T06:05:53.000Z):
+    Lean was originally built by Microsoft for programming languages, but was later branched out to include mathematics. You can even write a web server in lean.
+
+    [50819537] nylonstrung (2026-12-09T07:21:08.000Z):
+    Bitwuzla is just an SMT solver, pretty limited in the type of verification it can actually do especially for arbitrary or novel domains. Same with most other software verification systems like TLA+ are essentially DSLs focused on specific types of verification
+    Lean's own heritage starts with Leo DeMoura's work on SMT solvers for verification (Z3 at Microsoft Research), but he saw the need to expand his work into a full programming language
+
+      [50823036] pron (2026-12-09T14:31:55.000Z):
+      TLA+ is a language for writing formal mathematics, but with ergonomics for digital system specification. You can write and prove general mathematical theorems, or theorems about programs, in TLA+. It is not, by any means, focused on a specific type of verification.
+      It was invented to address limitations and inconveniences/complications in languages like Coq and Isabelle.
+
+    [50822164] kccqzy (2026-12-09T13:11:23.000Z):
+    Lean has very good constructs for specifying programming semantics. The semantics of your problem domain are just Props that can be proven with tactics. You can easily state any property you need as a Prop separate from implementation details, and only refer to implementation details in the proof. Usual programming tools like preconditions and postconditions are handled just by passing preconditions an argument and returning a postcondition in a tuple.
+
+  [50818670] brandonpelfrey (2026-12-09T05:08:56.000Z):
+  I've been exploring recently game decompilation not by byte matching (which is extremely difficult), but instead LLMs write programs which have provably equivalent return values, calls, and memory/IO side effects. LLMs seem to be much more efficient in this space at producing matches. My procedure is to transform assembly instructions into "C code" which is ugly and matches one-to-one with the original assembly, which can be done automatically. Then there is a loop of edit, prove equivalence with the original assembly, etc. as long as you want to produce nicer more readable code.
+  I'm curious to see if all the new work in formal methods can accelerate my approach.
+
+    [50818908] hedgehog (2026-12-09T05:50:37.000Z):
+    Are you having the LLM write the candidate code directly or writing code to do the transforms? I tried the first version earlier this year and wasn't able to get it to make progress past a certain point.
+
+      [50825685] brandonpelfrey (2026-12-09T17:34:15.000Z):
+      In my case function was extracted by LLM+Ghidra, and each asm statement mechanically (i.e. via a script) is transformed to a statement in C, like reading from memory via a helper function, adding a constant to a register, etc. Then the transform and verify loop commences.
+
+    [50819128] pierrekin (2026-12-09T06:27:09.000Z):
+    I’ve been doing the same! We should compare notes.
+    My goal is to rewrite new source code which I compile against the game engine in a development context, so that the debugging features work, which means the memory layout of many things have changed, which means simple mechanical equivalence is not feasible.
+    I’ve been having agents write equivalence tests which I then run in dolphin among other approaches.
+
+      [50819281] anotherhue (2026-12-09T06:49:40.000Z):
+      I also also have begun working on this. Email in profile if either (or both!) of you folks would a quick call.
+
+      [50819286] gr-mk (2026-12-09T06:50:19.000Z):
+      I've also been doing something similar! Had Claude build an engine to symbolically prove equivalence between binaries, and used that as a softer criterion than byte-matching for decompilation, iterating on it hand-in-hand as the decompilation progressed.
+
+        [50820075] mapcars (2026-12-09T08:29:37.000Z):
+        Thats a lot of gta6 pc fans /s
+
+    [50819847] anon291 (2026-12-09T07:56:12.000Z):
+    You're looking for a proof of semantic correspondence. This is a compiler problem essentially. You're taking the assembly code and writing a new language code that ought to have the same effect
+    You verify this in lean as follows:
+    (1) Write an interpreter in lean for the source language (in this case it'd be an interpreter for your processor And peripherals). Call this 'proc : program -> machinestate' where proc is the interpreter and program is the program and it produces some result
+    (2) Write an interpreter for the target language (C, python, basic, whatever). 'interp: src -> machinestate'
+    (3) Your theorem is now 'proc original == interp decompiled'.
+    (4) Have library of equivalences handy so that you can construct terms with the type from (3) by combining them
+    (5) Have the llm produce the term using (4) while also producing src.
+    If your semantic models in (1) and (2) are correct and (3) is accepted by lean then you know the decompiled version is the same.
+
+      [50824235] saagarjha (2026-12-09T15:59:37.000Z):
+      > Your theorem is now 'proc original == interp decompiled'.
+      I think you are trying to solve the halting problem ;)
+
+        [50833812] anon291 (2026-12-10T05:14:08.000Z):
+        i'm not going to get into co-interpretation and stuff in a hacker news post. Yes, this only works in its present form for halting programs, but you can extend it to non-halting ones pretty easily by writing a co-interpreter (the interpreter results in an 'effect' and then a continuation) and then establishing a 'happens eventually' relation subject to memory ordering such that both interpreters eventuall do the same thing the other one does.
+
+    [50820028] satvikpendem (2026-12-09T08:23:14.000Z):
+    Doesn't this take forever and use a ton of tokens, especially with large games, compared to static recompilation or AI assisted decompilation the usual way, without even checking the assembly for matches? I'm working on a decomp and I don't even bother checking for byte matches, only that the game boots and no issues occur.
+
+      [50820175] gr-mk (2026-12-09T08:43:51.000Z):
+      I think that checking for byte matches actually helps for large games because it means you can't get stuck in a local minima with a structurally distinct implementation and start churning on that - your progress monotonically increases function-by-function and has a backbone for progress elsewhere.
+
+      [50824216] saagarjha (2026-12-09T15:58:12.000Z):
+      How do you know no issues occur? It’s very difficult to explore the entire space of a game.
+
+      [50825721] brandonpelfrey (2026-12-09T17:36:17.000Z):
+      There are several answers to this as what I described is like the 3rd different decomp approach I've done. To answer your question (why decomp, we have static recomps etc.), I want source code that matches the original game, not just to play games: that is already or very nearly solved. I like to analyze and modify the games, understand how the engines worked, add features, etc. which is harder if you just have opaque recomps.
+
+    [50821260] FunkyMushroom (2026-12-09T11:22:47.000Z):
+    > I'm curious to see if all the new work in formal methods can accelerate my approach.
+    You don't even need new formal methods. There is a fixed set of transformations that don't change the byte output.
+    Yes, optimizations make that a very complex set, but you're not trying to substantially alter the code to begin with, you're adding names/documentation and making equivalent transformations. Re-rolling loops and adding back 'switch' are easy.
+    You just restrict LLM inference output to only stylistic changes and then there's no need for expensive verification loops.
+
+      [50824204] saagarjha (2026-12-09T15:57:26.000Z):
+      It’s not actually that easy ;) Source: I work on decompilers
+
+    [50824277] saagarjha (2026-12-09T16:02:17.000Z):
+    There are tools that can prove that two assembly sequences have equivalent semantics, especially if your processor has a formal model (if not, many have community models which might be good enough for you). The issue is that even this might not be enough as certain constructs are intractable like unconstrained branches since you won’t know where code or data is after that (as one example).
+
+      [50825661] brandonpelfrey (2026-12-09T17:32:43.000Z):
+      That's a concern sure, but you don't need to handle every case for this to be useful. Most C code does reasonable things, enough so that you can reason about the vast majority of functions.
+
+        [50825969] saagarjha (2026-12-09T17:54:56.000Z):
+        C code does reasonable things but compilers can do all sorts of unreasonable ones :)
+
+  [50818673] japgolly (2026-12-09T05:09:18.000Z):
+  The website is so good! Really nice design! https://anneal.rs/
+
+    [50820414] duskdozer (2026-12-09T09:20:54.000Z):
+    Not really. I have to scroll to get any information at all.
+
+  [50818788] ricudis (2026-12-09T05:28:30.000Z):
+  Would you trust a formal verification system which, in its README, conflates memory safety with program correctness?
+
+    [50819893] joshlf_ (2026-12-09T08:03:11.000Z):
+    We use the term "memory safe" to be friendly to non experts. In the README, when you see "memory safety", you can replace it with "undefined behavior". Also note that we reason separately about soundness/well-formedness/UB and higher-level correctness properties. Soundness/well-formedness/UB-freedom is a base requirement that you can't aopt out of, but then you can also layer on arbitrary correctness requirements in the form of extra specifications if you want.
+
+      [50820261] nicce (2026-12-09T08:58:28.000Z):
+      > In the README, when you see "memory safety", you can replace it with "undefined behavior".
+      Memory safety in safe Rust makes program UB free by definition. It does not change the meaning of the comment. Formal verification is much more than that.
+
+        [50822273] joshlf_ (2026-12-09T13:23:17.000Z):
+        Er, sorry, "freedom from undefined behavior"
+
+  [50819382] Animats (2026-12-09T07:02:47.000Z):
+  Nice. But "In the current alpha, specifications live out-of-line in Lean modules (with an untrusted Rust-syntax lowering tool in tools/anneal-spec/); first-class inline Rust specification syntax is roadmap work."  I looked for the definition of the inline specification language, but can't find one.
+  That's one of the key design issues. What does the programmer have to write? Entry and exit conditions? Loop invariants? Class invariants? (OK, struct invariants.) How do they deal with the "when is control inside the class" problem; class invariants may be temporarily false while control is within the class, as when updating some data structure such as a tree.
+
+    [50819405] GoblinSlayer (2026-12-09T07:05:39.000Z):
+    I guess, you formalize the problem domain first, then write spec in this formalization.
+
+    [50820012] joshlf_ (2026-12-09T08:20:47.000Z):
+    Check back in a day or two :)
+    We weren't intending to publicize the repo yet, so the documentation isn't quite fully polished, and some docs are out of sync with the code. Should be cleaned up soon, but the internet snuck up on us :P
+
+  [50819606] nylonstrung (2026-12-09T07:27:55.000Z):
+  It's not clear enough to me here (and in some of the other Lean  Rust formalization projects) if the utility is primarily around guaranteeing memory safety while using unsafe Rust, or if it is about program correctness for Rust in general
+  These seem like 2 orthogonal domains that are often conflated in this space, and I'm unsure that a single library can genuinely be the right fit for both of them
+
+    [50819803] AlexCoventry (2026-12-09T07:50:53.000Z):
+    > Anneal's goal is to extend Rust's compile-time promise to unsafe code — and beyond memory safety to developer-defined contracts
+
+    [50823475] joshlf_ (2026-12-09T15:07:31.000Z):
+    Memory safety is a prerequisite to correctness. To over-simplify:
+    - Memory safety: "the binary has the same behavior as the source code"
+    - Correctness: "the behavior of the source code is 'correct' with reference to some externally-defined specification"
+    Further reading: https://raphlinus.github.io/programming/rust/2018/08/17/unde...
+
+      [50827012] yencabulator (2026-12-09T18:57:27.000Z):
+      You can make significantly faster progress if you assume unsafe blocks do not trigger undefined behavior and obey their postconditions, and that level of proof is very suitable for most real-world Rust code. You're practically forced to do that anyway the moment you encounter C FFI.
+
+      [50830286] rsrsrs86 (2026-12-09T22:49:52.000Z):
+      Memory safety is not about this. Source doing the same as binary is just correct complication. Memory safety is about leaking memory and out of bounds access. Things you would do in C
+
+  [50819686] neprotivo (2026-12-09T07:37:22.000Z):
+  That's nice.
+  I'm working on formal verification of SQL, and I currently have a sqlite proof-of-concept (https://github.com/vihren-dev/belay). It is also written in Lean 4. If you combine this with Anneal it means that one can write fully formally verified stateful Rust applications.
+  Soon you will be able to write a formal specification of your business model and have your agent prove that the application implements this model. To get there we need formal models not only of Rust, but also of all services (like databases, APIs, etc.) that a Rust app would use. We are on the way.
+
+    [50820124] sanroot9 (2026-12-09T08:37:06.000Z):
+    This is the future that always dreamed; things are moving so fast that it is hard to comprehend, I do wonder, how fast a moat of software industry will close for a startup or a new entrant ?
+
+    [50820297] iib (2026-12-09T09:03:18.000Z):
+    A form of SQL is already formalized in cslib-frontier[1]. I think it's the ANSI SQL standard, implemented as such by no one. Just making sure that you are aware of it, if it can help you.
+    [1] https://www.cslib.io/cslib-frontier/guide/SQL-Query-Semantic...
+
+      [50820510] neprotivo (2026-12-09T09:36:40.000Z):
+      Thank you for letting me know, I didn't know about this project. I'll follow it. Actually Belay started before cslib-frontier, but I'm not as good in popularising it.
+
+    [50822280] vjerancrnjak (2026-12-09T13:23:54.000Z):
+    Until OS is formally verified sqlite will have to model behavior of OS functions as axioms. But I assume a big company will soon rewrite the Linux kernel and formally verify it as well with a system like this.
+
+    [50822298] vjerancrnjak (2026-12-09T13:25:20.000Z):
+    Until OS is formally verified sqlite will have to model behavior of OS functions as axioms. But I assume a big company will soon rewrite the Linux kernel and formally verify it as well with a system like this.
+    The goal will then be to have a bunch of useful proven properties that others can use in their proofs. Testing disappears.
+
+      [50822755] panick21_ (2026-12-09T14:08:14.000Z):
+      Sqllite runs on seL4 I would assume.
+
+        [50823457] guenthert (2026-12-09T15:06:17.000Z):
+        Since seL4 by itself offers very little functionality, certainly not (any) POSIX standard conform one, I would not assume such.
+
+    [50828026] rsrsrs86 (2026-12-09T20:03:25.000Z):
+    You don’t need to build one because it’s already been done. Cosette
+    Dependent types are not the way to go for business applications, Alloy is far better suited.
+
+  [50819707] bmitc (2026-12-09T07:40:40.000Z):
+  How does one use it for
+  > beyond memory safety (to other safety or correctness properties)
+  ?
+
+  [50820084] paaloeye (2026-12-09T08:31:23.000Z):
+  If Rust wasn't complicated enough; let's add Lean to make it even more...
+
+  [50820230] devnull3 (2026-12-09T08:53:38.000Z):
+  Can we start by formally verifying the rust compiler first?
+  Maybe its done already and I am not aware.
+
+  [50820247] 2001zhaozhao (2026-12-09T08:56:24.000Z):
+  Great readme and website.
+  > Anneal is alpha quality software in rapid development. While it is not yet a trustworthy oracle for program correctness, it is a useful oracle for program bugginess. Proceed with cautious excitement.
+  i love this disclaimer and the way it is written
+
+  [50820270] michalskibinski (2026-12-09T09:00:11.000Z):
+  How does it handle 'unsafe' blocks though? Like those ones that depend on runtime guarantees outside Rust?
+
+    [50822284] joshlf_ (2026-12-09T13:24:23.000Z):
+    We emit a "TCB audit log" which enumerates all of the assumptions that are assumed without proof. You can tell Anneal to assume that external code satisfies some particular specification and we'll take your word for it, and include that assumption in the log.
+
+  [50820340] Dashadower (2026-12-09T09:09:57.000Z):
+  Is this built on top of an existing program logic or built from the ground up?
+
+  [50820426] IshKebab (2026-12-09T09:23:30.000Z):
+  This could do with explaining what it actually is somewhere near the top of the readme. Is it a MIRI to Lean compiler?
+
+  [50820490] mentalgear (2026-12-09T09:32:45.000Z):
+  Alternative: Rocq -> machine code. No separate code, and a project written by humans existing for many years already.
+
+    [50823758] kccqzy (2026-12-09T15:26:59.000Z):
+    Rocq suffers from the design that it has a separate term language and tactic language while Lean unifies them.
+
+  [50820642] Nokinside (2026-12-09T09:58:07.000Z):
+  FYI: We who write safety critical code  have been using formal correctness proofs for a long time.
+  C/C++: Astree (commercial) https://www.absint.com/astree/index.htm, NASA icos (open source) https://github.com/NASA-SW-VnV/ikos
+  Ada: SPARK & GNATProve (deductive formal verification),  Polyspace Code Prover.
+  Rust: (don't use, can't vouch): MIRAI, and MirChecker.
+
+  [50820899] dhruv3006 (2026-12-09T10:33:57.000Z):
+  Here are some existing (pre-vibe-coding-era) projects for Rust program verification:
+  https://creusot.rs/
+  https://github.com/sarsko/CreuSAT
+  https://model-checking.github.io/kani/
+  https://github.com/verus-lang/verus
+
+  [50821117] rienbdj (2026-12-09T11:03:43.000Z):
+  Is big tech converging on Rust now?
+  I knew Microsoft were all in.
+
+  [50821226] matthewsinclair (2026-12-09T11:18:24.000Z):
+  You can do something similar in Elixir now, too [0].
+  [0]: https://dashbit.co/blog/formally-verifying-erlang-elixir-pro...
+
+    [50821337] Weryj (2026-12-09T11:33:42.000Z):
+    This kick started my journey into F* -> F# for dotnet compatible code.
+
+  [50821388] alanreads2026 (2026-12-09T11:39:30.000Z):
+  Formal verification for Rust seems like a really promising direction for catching subtle bugs early.
+
+  [50822792] 294qht (2026-12-09T14:11:50.000Z):
+  Only decades behind Spark/Ada, which never got any hype.
+
+  [50823022] ActionHank (2026-12-09T14:30:42.000Z):
+  What differentiates this from unit / component / integration testing, what do you gain that you didn't already have?
+  Not a criticism, just not clear on the value prospect over asserting behaviour?
+
+    [50823233] menaerus (2026-12-09T14:48:45.000Z):
+    Testing checks how a system behaves on specific sample inputs, while formal verification uses math and logic to prove how it behaves across all possible states and inputs.
+
+  [50823515] guenthert (2026-12-09T15:10:16.000Z):
+  That's quite interesting.  Not intending to put oil on the language wars, but isn't the lack of a formal specification of Rust (the language) a hindrance to the formal verification of Rust programs?
+
+    [50823838] Ohentis (2026-12-09T15:32:04.000Z):
+    Unfortunately almost no languages have formal specifications.
+
+    [50824288] saagarjha (2026-12-09T16:03:21.000Z):
+    I believe the goal here is to make one using MIR
+
+    [50826740] yencabulator (2026-12-09T18:42:21.000Z):
+    That's why people are already working on that: https://rust-lang.github.io/fls/
+
+  [50823909] jabedude (2026-12-09T15:37:05.000Z):
+  I really wish the README contained a toy example of an Anneal specification
+
+    [50825212] mkeedlinger (2026-12-09T16:59:37.000Z):
+    I also found it surprisingly hard to find a minimal example
+
+  [50824628] valcron1000 (2026-12-09T16:24:26.000Z):
+  Holy slop. It's impossible to read through any of the docs. There is no examples at all. The only way to dig through all of that is using an agent.
+
+  [50827998] rsrsrs86 (2026-12-09T20:01:59.000Z):
+  The website for anneal is full of shit. “Formal methods were mainly used for solving mathematical problems” or the like. No mention to the relevant existing art and how it improves… slop methods really
+
+  [50833152] sanjitb (2026-12-10T03:32:03.000Z):
+  Where can I find examples of what the specs look like?
