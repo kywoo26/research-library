@@ -105,8 +105,10 @@ if (board) {
     .replace(/<span class="g">([\s\S]*?)<\/span>/g, '[$1] ')
     .replace(/<\/a>(\s*<span class="f">)/g, '</a> · $1');
 }
-// 정보 줄은 칸 사이를 가운뎃점으로 읽는다
-if (article) body = body.replace(/<p class="byline">[\s\S]*?<\/p>/, (m) => m.replace(/<\/span>\s*(?=<(?:span|a)\b)/g, '</span> · '));
+// 정보 줄은 칸 사이를 가운뎃점으로 읽고, 이름표 달린 칸(data-k)은 이름을 값 앞에 적는다
+if (article) body = body.replace(/<p class="byline">[\s\S]*?<\/p>/, (m) => m
+  .replace(/(<span\b[^>]*\bdata-k="([^"]*)"[^>]*>)/g, '$1$2: ')
+  .replace(/<\/span>\s*(?=<(?:span|a)\b)/g, '</span> · '));
 const sections = article
   ? body.split(/(?=<header\b[^>]*class="lede|<section\s+class="chapter)/).slice(1).map((s) => s.split(/<\/section>|<\/header>/)[0])
   : body.split(/(?=<section\s+class="slide)/).slice(1).map((s) => s.split('</section>')[0]);

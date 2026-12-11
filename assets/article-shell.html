@@ -167,7 +167,7 @@ section.chapter > ul li, section.chapter > ol li { margin:0 0 .35em; }
 /* ── 코드 ── */
 pre { margin:26px 0 30px; max-width:42em; padding:16px 18px; overflow-x:auto; background:var(--tint); border-radius:8px;
   font-size:14.5px; line-height:1.65; tab-size:4; word-break:normal; }
-pre code { background:none; padding:0; word-break:normal; }
+pre code { background:none; padding:0; word-break:normal; font-size:inherit; }
 figure.graphic pre { background:var(--card); border:1px solid var(--hair); }
 pre .c { color:var(--muted); } pre .k { color:var(--spot); } pre .r { color:var(--bad-line); font-weight:600; } pre b { color:var(--ink); font-weight:600; }
 
@@ -214,10 +214,10 @@ ul.g-notes li { margin:0 0 2px; }
 /* 띠는 그림 양옆으로 32px 나가고, 화면 오른쪽에는 48px 이상 남긴다 */
 figure.graphic.wide { --wide:max(100%, min(1120px, calc(100vw - 128px))); max-width:none; width:var(--wide); margin-left:calc((100% - var(--wide)) / 2); }
 @media (min-width: 1200px) {
-  figure.graphic.wide { --wide:min(1120px, calc(100vw - var(--start) - 48px)); margin-left:0; }
+  figure.graphic.wide { --wide:min(1120px, calc(100vw - var(--start) - 64px)); margin-left:0; }
 }
-/* 여백이 32px 보다 좁은 폭에서는 판이 여백만큼만 나간다 */
-@media (max-width: 823px) { figure.graphic::before { inset:0 -24px; } }
+/* 여백이 32px 보다 좁은 폭에서는 판이 여백만큼만 나간다. 기준 폭에 스크롤 막대(최대 36px)만큼 여유를 둔다 */
+@media (max-width: 859px) { figure.graphic::before { inset:0 -24px; } }
 
 /* 손으로 그린 SVG 의 잉크. 톤(.t-key 등)은 판과 같은 변수를 쓴다 */
 .d-box { fill:var(--n-bg); stroke:var(--n-bd); stroke-width:1; }
@@ -243,7 +243,7 @@ figure.graphic .t-scroll { overflow-x:auto; }
 figure.graphic .t-scroll > table.scroll { display:table; width:100%; }
 figure.graphic .t-scroll > table.scroll td.num { white-space:nowrap; }
 
-/* ── 그림 번호 풀이: 청록 원판에 흰 번호. 본문이 그림 속 한 곳을 가리킬 때만 ── */
+/* ── 그림 번호 풀이: 청록 원판에 spot-ink 번호. 본문이 그림 속 한 곳을 가리킬 때만 ── */
 .pin { position:absolute; z-index:4; left:var(--x); top:var(--y); transform:translate(-50%, -50%); width:26px; height:26px; border-radius:50%;
   background:var(--spot); color:var(--spot-ink); font:600 14px/26px var(--sans); text-align:center; }
 .board .card[data-pin] { padding-right:40px; }
@@ -399,6 +399,8 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 @media print { .strip { position:static; } .strip .read, .strip .jump, nav.route { display:none; }
+  figure.graphic.wide { width:auto; margin-left:0; } figure.graphic .t-scroll { overflow:visible; }
+  figure.graphic .t-scroll > table.scroll td.num { white-space:normal; overflow-wrap:anywhere; }
   figure.graphic, .board, table { break-inside:avoid-page; } }
 </style>
 </head>
@@ -510,12 +512,12 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     });
     return o;
   }
-  if (chapters.length) {
+  try { if (chapters.length) {
     route = document.createElement('nav'); route.className = 'route'; route.setAttribute('aria-label', '차례');
     var rh = document.createElement('div'); rh.className = 'r-head'; rh.textContent = '차례'; route.appendChild(rh);
     route.appendChild(chapterList(true));
     var mainEl = document.querySelector('main');
-    document.body.insertBefore(route, mainEl || null);
+    if (mainEl && mainEl.parentNode) mainEl.parentNode.insertBefore(route, mainEl); else document.body.appendChild(route);
     if (stripIn) {
       jump = document.createElement('details'); jump.className = 'jump';
       var sm = document.createElement('summary'), jk = document.createElement('span');
@@ -527,11 +529,11 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
       document.addEventListener('click', function (e) { if (jump.open && !jump.contains(e.target)) jump.open = false; });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && jump.open) { jump.open = false; sm.focus(); } });
     }
-  }
+  } } catch (e) { warn('차례', String(e && e.message || e)); route = jump = jumpNow = null; }
   if (strip) { readEl = document.createElement('div'); readEl.className = 'read'; readEl.setAttribute('aria-hidden', 'true'); strip.appendChild(readEl); }
-  var lastCur = -2;
+  var lastCur = -2, railDirty = true;
   function nowChapter() {
-    var line = window.innerHeight * 0.3, cur = -1, de = document.documentElement;
+    var line = Math.max(window.innerHeight * 0.3, 96), cur = -1, de = document.documentElement;
     chapters.forEach(function (s, k) { if (s.getBoundingClientRect().top <= line) cur = k; });
     if (chapters.length && window.scrollY > 0 && window.scrollY + window.innerHeight >= de.scrollHeight - 2) cur = chapters.length - 1;
     [route, jump].forEach(function (box) {
@@ -546,11 +548,12 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
       var rl = route.querySelectorAll('li');
       route.querySelector('ol').style.setProperty('--fill', (cur >= 0 ? rl[cur].offsetTop + 9 : 0) + 'px');
       // 창이 낮아 차례가 잘리면 지금 장이 보이게 차례만 넘긴다
-      if (cur >= 0 && cur !== lastCur && route.scrollHeight > route.clientHeight) {
-        var li = rl[cur], top = li.offsetTop, bot = top + li.offsetHeight;
-        if (top < route.scrollTop) route.scrollTop = top - 8;
-        else if (bot > route.scrollTop + route.clientHeight) route.scrollTop = bot - route.clientHeight + 8;
+      if (cur >= 0 && (cur !== lastCur || railDirty) && route.scrollHeight > route.clientHeight) {
+        var rr = route.getBoundingClientRect(), lr = rl[cur].getBoundingClientRect();
+        if (lr.top < rr.top) route.scrollTop += lr.top - rr.top - 8;
+        else if (lr.bottom > rr.bottom) route.scrollTop += lr.bottom - rr.bottom + 8;
       }
+      railDirty = false;
     }
     if (jumpNow) jumpNow.textContent = cur >= 0 ? nameOf(chapters[cur]) : '';
     lastCur = cur;
@@ -562,7 +565,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
   var nowRaf = 0;
   var onMove = function () { if (!nowRaf) nowRaf = requestAnimationFrame(function () { nowRaf = 0; nowChapter(); }); };
   window.addEventListener('scroll', onMove, { passive: true });
-  window.addEventListener('resize', onMove);
+  window.addEventListener('resize', function () { railDirty = true; onMove(); });
 
   /* ── 인쇄: 접힌 칸을 펼쳐 찍고, 찍은 뒤 닫혀 있던 칸만 되돌린다 ── */
   var closedForPrint = [];
