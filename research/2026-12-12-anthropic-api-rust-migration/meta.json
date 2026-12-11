@@ -1,0 +1,9 @@
+{
+  "title": "Anthropic이 Messages API를 Rust로 옮기며 에이전트를 부린 방식",
+  "date": "2026-12-12",
+  "seq": 52,
+  "summary": "Claude가 일주일에 쓴 Rust 첫 판을 운영 Python API와 견주는 검증 장치, 세 겹 루프, 에이전트가 빗나간 네 종류와 잡은 장치, Bun·Google과의 비교, 개인이 가져갈 것",
+  "category": "note",
+  "format": "article",
+  "purpose": "report"
+}

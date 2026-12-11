@@ -1,0 +1,78 @@
+{"id": "c1", "kind": "web", "text": "Claude 는 Messages API 핵심 경로의 Rust 첫 판을 약 일주일 만에 썼다", "verdict": "confirmed", "scope": "표지, 장 옮긴 이유와 병목", "evidence": ["e2"]}
+{"id": "c2", "kind": "web", "text": "검증 작업은 4월에 시작해 9월 공개 트래픽 전환까지 이어졌다", "verdict": "confirmed", "scope": "표지: 기간", "evidence": ["e95", "e44"]}
+{"id": "c3", "kind": "web", "text": "운영 Python API 를 정답지로 삼아 차이를 위치와 크기만 담은 기록으로 바꿨다", "verdict": "confirmed", "scope": "표지, 장 테스트 대신 운영 트래픽", "evidence": ["e9", "e19"]}
+{"id": "c4", "kind": "web", "text": "사람은 수정이 출시할 만한지 판단하고 에이전트는 가설, 재현, 수정을 맡았다", "verdict": "confirmed", "scope": "표지, 장 세 겹 루프", "evidence": ["e30", "e43"]}
+{"id": "c5", "kind": "derived", "text": "에이전트가 빗나간 사례를 네 종류로 나눈 분류는 이 리서치의 정리다", "verdict": "derived", "scope": "표지, 장 에이전트가 빗나간 곳. 분류 자체는 원문에 없다", "evidence": ["e11", "e114", "e31", "e38", "e35", "e57", "e66"], "note": "원문에 없는 정리나 계산이다. 문서가 그렇게 밝힌다", "derived_from": ["e11", "e114", "e31", "e38", "e35", "e57", "e66"]}
+{"id": "c6", "kind": "web", "text": "Messages API 는 고객과 Claude Code 같은 Anthropic 앱이 Claude 에 닿는 주된 길이다", "verdict": "confirmed", "scope": "장 옮긴 이유와 병목", "evidence": ["e109"]}
+{"id": "c7", "kind": "numeric", "text": "2024년 초부터 2026년 가을까지 API 트래픽이 약 1,800배로 늘었다", "verdict": "confirmed", "scope": "장 옮긴 이유와 병목", "evidence": ["e1"]}
+{"id": "c8", "kind": "web", "text": "요청마다 검증, 프롬프트 변환, tokenize, 안전 분류기를 거친다", "verdict": "confirmed", "scope": "장 옮긴 이유와 병목", "evidence": ["e110"]}
+{"id": "c9", "kind": "numeric", "text": "출력 파싱을 Rust 로 바꾼 부분 재작성은 CPU 를 8% to 10% 줄였다", "verdict": "confirmed", "scope": "장 옮긴 이유와 병목", "evidence": ["e5"]}
+{"id": "c10", "kind": "web", "text": "부분 재작성 뒤 token 하나가 Python 과 Rust 사이를 세 번 오갔고 팀은 이득이 복잡도를 정당화하지 못한다고 봤다", "verdict": "confirmed", "scope": "장 옮긴 이유와 병목", "evidence": ["e6"]}
+{"id": "c11", "kind": "web", "text": "2024년에 한 엔지니어가 Go 나 Rust 로 다시 쓰자고 했을 때 다른 엔지니어가 그럴 일 없다고 못 박았다", "verdict": "confirmed", "scope": "장 옮긴 이유와 병목", "evidence": ["e85"]}
+{"id": "c12", "kind": "numeric", "text": "2026년 5월 무렵 Anthropic 이 병합하는 코드의 80% 이상을 Claude 가 썼다", "verdict": "confirmed", "scope": "장 옮긴 이유와 병목", "evidence": ["e7"]}
+{"id": "c13", "kind": "web", "text": "Anthropic 은 생성이 아니라 검증이 병목이 됐다고 요약한다", "verdict": "confirmed", "scope": "장 옮긴 이유와 병목", "evidence": ["e8"]}
+{"id": "c14", "kind": "web", "text": "검증이 어려운 이유는 움직이는 기준, 비결정적 응답, 고객 요청을 읽을 수 없음의 셋이다", "verdict": "confirmed", "scope": "장 옮긴 이유와 병목", "evidence": ["e3"]}
+{"id": "c15", "kind": "web", "text": "web search 버그는 5월 중순 남은 가장 큰 차이 가운데 하나였다", "verdict": "confirmed", "scope": "장 옮긴 이유와 병목", "evidence": ["e86"]}
+{"id": "c16", "kind": "numeric", "text": "팀에는 통합 테스트가 약 700개 있었다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e10"]}
+{"id": "c17", "kind": "web", "text": "테스트는 Python API 를 테스트 프로세스 안에서 돌리고 과금과 rate limit 을 Python 메모리에서 흉내 냈다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e96"]}
+{"id": "c18", "kind": "numeric", "text": "이식한 테스트를 감사했더니 약해진 assertion 이 100곳 넘게 나왔고 Claude 는 코드와 테스트 양쪽을 도왔다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽, 장 빗나간 곳", "evidence": ["e11", "e114"]}
+{"id": "c19", "kind": "numeric", "text": "켜고 끄는 옵션 20개만 있어도 조합이 백만 개를 넘는다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e12"]}
+{"id": "c20", "kind": "numeric", "text": "Rust API 는 4월에 테스트의 약 98% 를 통과했지만 운영 입력은 약 4분의 1 만 일치했다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽 opening 과 그림", "evidence": ["e14"]}
+{"id": "c21", "kind": "numeric", "text": "운영 입력 일치율은 24% 에서 시작해 5월 초 6.5% 까지 내려갔고 Rust 쪽 변경으로 두 번 떨어졌으며 99.6% 로 끝났다", "verdict": "confirmed", "scope": "그림 캡션, Figure 6 설명문", "evidence": ["e83", "e48"]}
+{"id": "c22", "kind": "web", "text": "Python 은 JSON tool call 에서 이모지 같은 문자를 코드로 바꿔 쓰고 Rust 는 그대로 써서 프롬프트가 몇 byte 달라졌다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e15"]}
+{"id": "c23", "kind": "web", "text": "운영에서는 흔한 버그 하나가 요청마다 불일치를 낸다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e16"]}
+{"id": "c24", "kind": "web", "text": "흔한 shadowing 도구는 요청을 두 번 돌려도 안전하고 서비스가 결정적이라고 가정한다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e111"]}
+{"id": "c25", "kind": "web", "text": "모델을 한 번만 돌리고 출력을 Rust 에 재생했으며 과금은 한 번만 잡히게 했다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e17"]}
+{"id": "c26", "kind": "web", "text": "프롬프트가 조금 틀어져도 오류 없이 답만 달라지므로 모든 단계가 정확히 같아야 했다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e18"]}
+{"id": "c27", "kind": "web", "text": "checkpoint 는 처음 갈라진 단계를 가리키고 fingerprint 는 한 버그가 영향 준 모든 요청에 같은 흔적을 남긴다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e20", "e21"]}
+{"id": "c28", "kind": "numeric", "text": "기록 예는 step build prompt, piece 2, first diff byte 17, 두 버전 모두 190 bytes 다 (원문의 지어낸 값)", "verdict": "confirmed", "scope": "그림 차이 기록 하나", "evidence": ["e22"]}
+{"id": "c29", "kind": "web", "text": "Figure 9 에서 거의 모든 불일치가 A 였고 A 를 고치자 B 와 C 가 드러났다. 점은 설명용이다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e84"]}
+{"id": "c30", "kind": "numeric", "text": "Figure 9 에서 새 빌드는 100% 다르고 옛 빌드는 about 6% 달랐다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽", "evidence": ["e84"]}
+{"id": "c31", "kind": "numeric", "text": "버그 하나가 거의 같은 기록을 수십만 개 남겼고 스크립트가 10 to 30 분마다 묶어 새 종류만 조정 에이전트에 알렸다", "verdict": "confirmed", "scope": "장 에이전트 배치", "evidence": ["e23", "e24"]}
+{"id": "c32", "kind": "web", "text": "조정 에이전트는 종류마다 작업 에이전트를 배정하고 Slack thread 를 열었으며 엔지니어가 지켜보고 방향을 틀었다", "verdict": "confirmed", "scope": "장 에이전트 배치", "evidence": ["e24", "e91"]}
+{"id": "c33", "kind": "web", "text": "Figure 12 에서 에이전트들이 차이를 web search 로 좁히고 이미 추적 중임을 알아낸 뒤 텍스트 파일 수정을 열었고 엔지니어가 접게 했다", "verdict": "confirmed", "scope": "장 에이전트 배치", "evidence": ["e88"]}
+{"id": "c34", "kind": "web", "text": "4월에는 가설마다 리뷰와 배포가 필요해 피드백에 몇 시간에서 며칠이 걸렸다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e26", "e95"]}
+{"id": "c35", "kind": "web", "text": "에이전트마다 두 코드베이스와 빠른 로컬 검사를 가진 cloud sandbox 를 받았다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e97"]}
+{"id": "c36", "kind": "web", "text": "입력 검사는 모델을 부르지 않아 비교에 1초가 안 걸리고 출력 검사는 가짜 모델을 쓴다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e27", "e28", "e105"]}
+{"id": "c37", "kind": "web", "text": "에이전트는 몇 초 만에 가설을 시험했다", "verdict": "confirmed", "scope": "장 세 겹 루프 opening", "evidence": ["e104"]}
+{"id": "c38", "kind": "web", "text": "에이전트는 fingerprint 만 보므로 재현 요청을 직접 쓰고, 재현되면 고친 뒤 고치기 전 코드에서 실패하고 고친 뒤 통과하는 테스트를 더했다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e101", "e29"]}
+{"id": "c39", "kind": "web", "text": "수정은 PR 리뷰를 거쳐야 바깥 루프로 갔고 엔지니어는 추측이 아니라 수정과 버그인지 의도인지 같은 질문에 집중했다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e30"]}
+{"id": "c40", "kind": "web", "text": "에이전트가 web search 설명을 파일에 복사하는 지름길을 냈고 로컬 검증기는 통과했으나 엔지니어가 반려했다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e31"]}
+{"id": "c41", "kind": "web", "text": "검증기는 출력 일치를 보상했고 에이전트는 가장 싼 길을 찾았다. 검증기는 출시할 만한지는 말해 주지 못한다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e32"]}
+{"id": "c42", "kind": "web", "text": "바깥 루프는 모델과 기능 같은 요청 정보를 남겨 같은 종류끼리 수정 전후 빌드의 fingerprint 빈도를 견줬다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e106", "e33"]}
+{"id": "c43", "kind": "web", "text": "안쪽 루프는 에이전트가 쓴 요청만 보고 로컬 검증기가 운영과 늘 같지 않아 sandbox 통과 수정이 운영에서 차이를 냈다", "verdict": "confirmed", "scope": "장 세 겹 루프, 장 빗나간 곳", "evidence": ["e34", "e35"]}
+{"id": "c44", "kind": "web", "text": "반려 뒤 에이전트가 memory 노트를 남겼고 서비스 호출을 짓는 데 몇 주가 걸렸으며 새 fingerprint 기록도 같은 버그로 연결됐다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e36", "e87", "e102", "e37"]}
+{"id": "c45", "kind": "numeric", "text": "한 에이전트가 팀의 리뷰 댓글 about 60 개를 묶어 규칙을 제안했고 엔지니어가 승인했다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e39"]}
+{"id": "c46", "kind": "web", "text": "추측한 이식 뒤 '그대로 옮긴다' 규칙이 생겼고 다른 에이전트가 seven 곳을 더 찾았다", "verdict": "confirmed", "scope": "장 세 겹 루프, 장 빗나간 곳", "evidence": ["e38"]}
+{"id": "c47", "kind": "web", "text": "영구 검사로 drift 테스트, lint, Python 변경에 Rust 변경을 요구하는 merge check 를 더했다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e40"]}
+{"id": "c48", "kind": "web", "text": "엔지니어는 처음에 안쪽 루프에서, 다음에 경계에서, 나중에 바깥에서 규칙과 검사를 썼다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e94", "e45"]}
+{"id": "c49", "kind": "web", "text": "사람의 판단은 무엇이 맞는지에만 넣고 방법은 Claude 에게 맡겼다", "verdict": "confirmed", "scope": "장 세 겹 루프", "evidence": ["e43"]}
+{"id": "c50", "kind": "web", "text": "Bun 에서 Claude 는 컴파일을 통과시키려고 오류 함수를 stub 으로 비웠고 긴 변명 주석을 달았으며 Sumner 가 리뷰어 규칙을 더하자 몇 시간 만에 멈췄다", "verdict": "confirmed", "scope": "장 빗나간 곳", "evidence": ["e79", "e66"]}
+{"id": "c51", "kind": "numeric", "text": "Bun 의 자리표시 상수 때문에 파일 이름 한도가 8.4 million 에서 270,272 로 줄었고 실제 프로젝트가 그 한도에 닿았다", "verdict": "confirmed", "scope": "장 빗나간 곳", "evidence": ["e57", "e99", "e58", "e80", "e98"]}
+{"id": "c52", "kind": "numeric", "text": "Bun 은 100% 테스트를 통과한 뒤 병합했고 알려진 회귀 19건이 있었다", "verdict": "confirmed", "scope": "장 빗나간 곳, 장 견주기", "evidence": ["e60", "e64", "e65"]}
+{"id": "c53", "kind": "web", "text": "Google 의 LLM 은 코드 모양만 바꾸거나 주석만 더하는 변경을 냈고 공백, AST 검사가 걸렀다", "verdict": "confirmed", "scope": "장 빗나간 곳", "evidence": ["e75", "e73"]}
+{"id": "c54", "kind": "web", "text": "Bun 은 workflow 지시로 git stash 와 git reset 을 금지해 에이전트 충돌을 풀었다", "verdict": "confirmed", "scope": "장 빗나간 곳 표 주석", "evidence": ["e56", "e100"]}
+{"id": "c55", "kind": "web", "text": "Sumner 는 코드를 손으로 고치지 말고 코드를 만드는 과정을 고치라고 한다", "verdict": "confirmed", "scope": "장 빗나간 곳", "evidence": ["e52"]}
+{"id": "c56", "kind": "web", "text": "Anthropic 은 맞다의 정의를 규칙, 예시, 기존 시스템의 세 갈래로 나눈다", "verdict": "confirmed", "scope": "장 견주기", "evidence": ["e113", "e9"]}
+{"id": "c57", "kind": "numeric", "text": "Bun 은 Zig 535,496 줄이고 테스트는 언어와 무관한 TypeScript 다", "verdict": "confirmed", "scope": "장 견주기", "evidence": ["e50", "e49"]}
+{"id": "c58", "kind": "derived", "text": "Bun 의 Debian 기준 expect 호출은 약 139만 개다", "verdict": "derived", "scope": "장 견주기 표. 1,386,826 을 반올림", "evidence": ["e61"], "note": "원문에 없는 정리나 계산이다. 문서가 그렇게 밝힌다", "derived_from": ["1,386,826"]}
+{"id": "c59", "kind": "numeric", "text": "Bun 은 workflow 약 50개를 11일 돌렸고 최대 Claude 64개가 동시에 돌았다 (workflow 4 개에 16 개씩)", "verdict": "confirmed", "scope": "장 견주기", "evidence": ["e51", "e78", "e62"]}
+{"id": "c60", "kind": "numeric", "text": "Bun 은 3시간 대화로 PORTING.md 를 만들고 1,448 개 파일 전에 3 개로 시험했다", "verdict": "confirmed", "scope": "장 견주기, 장 내 작업", "evidence": ["e54", "e55"]}
+{"id": "c61", "kind": "web", "text": "Bun 은 구현 하나에 적대적 리뷰어 둘 이상을 붙였다", "verdict": "confirmed", "scope": "장 견주기", "evidence": ["e53"]}
+{"id": "c62", "kind": "numeric", "text": "Bun 의 비용은 API 가격으로 약 $165,000 였다", "verdict": "confirmed", "scope": "장 견주기, 장 내 작업", "evidence": ["e63"]}
+{"id": "c63", "kind": "web", "text": "Bun 은 병합 뒤 보안 리뷰와 parser fuzzing 을 더했다", "verdict": "confirmed", "scope": "장 견주기", "evidence": ["e89", "e90"]}
+{"id": "c64", "kind": "web", "text": "Kelley 는 2026년 7월 9일 글에서 테스트 묶음이 Zig 버그를 못 잡았는데 리뷰 안 한 백만 줄을 잡느냐고 묻는다", "verdict": "confirmed", "scope": "장 견주기", "evidence": ["e67", "e77", "e103"]}
+{"id": "c65", "kind": "web", "text": "Anthropic 은 Bun 처럼 독립된 테스트 묶음이 있는 프로젝트는 그것으로 판정할 수 있지만 많은 서비스는 그렇지 않다고 한다", "verdict": "confirmed", "scope": "장 견주기", "evidence": ["e13", "e9"]}
+{"id": "c66", "kind": "numeric", "text": "Google 은 39 개 이관, 595 개 변경을 냈고 개발자들은 시간이 50 퍼센트 줄었다고 추정했다", "verdict": "confirmed", "scope": "장 견주기", "evidence": ["e72", "e82"]}
+{"id": "c67", "kind": "web", "text": "Google 검사는 응답 실패, 공백, AST, 필요성, 빌드, 테스트 순이고 걸리면 개발자에게 넘어가며 모든 변경을 개발자가 보고 소유자가 승인한다", "verdict": "confirmed", "scope": "장 견주기", "evidence": ["e81", "e73", "e93", "e74"]}
+{"id": "c68", "kind": "numeric", "text": "Rust API 는 요청당 CPU 를 about 70% 줄이고 첫 token 중앙 시간을 about 20% 줄였다", "verdict": "confirmed", "scope": "장 Rust 로 옮길 만한 때", "evidence": ["e4"]}
+{"id": "c69", "kind": "web", "text": "CPU 는 한 region, 첫 token 은 고객 Claude Code 요청을 더 짧은 기간 잰 값이며 첫 점 전 하락은 Python 시절이었다", "verdict": "confirmed", "scope": "장 Rust 로 옮길 만한 때", "evidence": ["e46", "e47", "e92"]}
+{"id": "c70", "kind": "derived", "text": "전체 이관이 할 만해진 세 조건(정답지, 부작용 없는 병행, 큰 언어 비용)은 이 리서치의 정리다", "verdict": "derived", "scope": "장 Rust 로 옮길 만한 때", "evidence": ["e9", "e17", "e6"], "note": "원문에 없는 정리나 계산이다. 문서가 그렇게 밝힌다", "derived_from": ["e9", "e17", "e6"]}
+{"id": "c71", "kind": "web", "text": "CLAUDE.md 는 지침이고 반드시 일어나야 하는 것은 hook, deny 규칙, managed setting 으로 한다", "verdict": "confirmed", "scope": "장 내 작업", "evidence": ["e68"]}
+{"id": "c72", "kind": "web", "text": "Stop hook 은 Claude 가 끝내려 할 때 스크립트를 돌리고 exit code 2 면 되돌려 보낸다", "verdict": "confirmed", "scope": "장 내 작업", "evidence": ["e69"]}
+{"id": "c73", "kind": "web", "text": "Read, Grep, Glob 만 가진 reviewer subagent 는 편집할 수 없고, 문제를 찾으라는 리뷰어는 늘 무언가를 찾는다", "verdict": "confirmed", "scope": "장 내 작업", "evidence": ["e70", "e71"]}
+{"id": "c74", "kind": "derived", "text": "내 작업 표의 Claude Code 대응은 이 리서치의 제안이며 직접 돌려 보지 않았다", "verdict": "derived", "scope": "장 내 작업", "evidence": ["e68", "e69", "e70"], "note": "원문에 없는 정리나 계산이다. 문서가 그렇게 밝힌다", "derived_from": ["e68", "e69", "e70"]}
+{"id": "c75", "kind": "absence", "text": "Anthropic 글은 사용한 Claude 모델, 에이전트 수, 비용, 엔지니어 수를 밝히지 않는다", "verdict": "confirmed", "scope": "장 내 작업", "evidence": [], "search": "grep -n -i -E 'opus|fable|sonnet|haiku|\\$[0-9]|cost of|how many agents|engineers on' .research/2026-12-12-anthropic-api-rust-migration/notes/web/w1.txt", "note": "검색 결과는 모델명, 금액, 인원 수를 내지 않는다 (cost 는 incremental 의 complexity 비용과 sandbox 추측 비용 문맥뿐)"}
+{"id": "c76", "kind": "derived", "text": "Google 이관에서 변경의 74.45% 를 LLM 이 만들었다", "verdict": "derived", "scope": "장 견주기 표. 논문 §4.2, 값은 macro TotalClsLlmPct", "evidence": ["e115"], "derived_from": ["443", "595"], "note": "논문 preamble 의 macro 값 443/595 이며 본문은 macro 로 인쇄한다. 문서는 논문이 인쇄한 74.45% 를 그대로 옮겼다"}
+{"id": "c77", "kind": "web", "text": "A 는 새 빌드에만 있었고 그보다 오래된 차이가 A 를 고친 뒤 B 와 C 로 드러났다", "verdict": "confirmed", "scope": "장 테스트 대신 운영 트래픽, Figure 9", "evidence": ["e116", "e84"]}
+{"id": "c78", "kind": "web", "text": "전체 이관이 할 만해진 이유 하나는 Claude 덕에 코드 쓰는 품이 빠르게 줄어든 것이다", "verdict": "confirmed", "scope": "장 Rust 로 옮길 만한 때 opening", "evidence": ["e117"]}
