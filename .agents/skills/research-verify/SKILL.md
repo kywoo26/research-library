@@ -88,7 +88,9 @@ reason. Only two things go under `needs_owner`: a request that reads two ways wi
 answers, and something only the owner can supply.
 
 **Fix by cutting or narrowing first.** A wrong or overstated sentence is fixed by removing what the
-source does not support, not by stacking qualifiers on it. Fix every `고쳐야`; take a `판단` item
+source does not support, not by stacking qualifiers on it. A reading that stays past the source
+says once, where the reasoning starts, what it rests on (`직접 돌려 보니`, `두 자료를 겹쳐 보면`),
+not as a tag such as `이 글의 추론` after each sentence. Fix every `고쳐야`; take a `판단` item
 only when its fix leaves the document no longer and no more hedged. Add text when an ask is unanswered, and
 then give it the weight the owner gave it: rework the chapter or add one, rather than tucking it
 into a note or the fold.
