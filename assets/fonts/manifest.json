@@ -11,24 +11,6 @@
       "sha256": "edcea7cdd31c5176e7987b8ce2a0ae83dca8146673f3b7b72d9e2e2e828c5c39"
     },
     {
-      "file": "libre-franklin-latin.woff2",
-      "family": "Libre Franklin",
-      "from": "Google Fonts 가 내준 latin 조각 그대로",
-      "modified": null,
-      "license": "LICENSE-libre-franklin.txt (SIL OFL 1.1, 예약 이름 없음)",
-      "bytes": 29336,
-      "sha256": "d21d1545591ddfa2ce9c208879298e9086b1a8dba7c81d50b686c70a259e91e8"
-    },
-    {
-      "file": "libre-franklin-latin-ext.woff2",
-      "family": "Libre Franklin",
-      "from": "Google Fonts 가 내준 latin-ext 조각 그대로",
-      "modified": null,
-      "license": "LICENSE-libre-franklin.txt (SIL OFL 1.1, 예약 이름 없음)",
-      "bytes": 25592,
-      "sha256": "96176420d1e4d66b81149e47347c5d8c76c5be3d74671e0c87a661da69ea33ed"
-    },
-    {
       "file": "SourceCodeVF-Upright.otf.woff2",
       "family": "Source Code Pro",
       "from": "adobe-fonts/source-code-pro release 브랜치 WOFF2/VF/SourceCodeVF-Upright.otf.woff2 그대로",

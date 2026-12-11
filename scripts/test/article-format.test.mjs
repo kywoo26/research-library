@@ -49,7 +49,7 @@ test('틀을 깨면 그 규칙이 막는다', () => {
     ['figure-frame', '표가 그림 틀 밖에 있다', swap('<p class="opening">red-teaming', '<table><tr><th>a</th></tr><tr><td>1</td></tr></table><p class="opening">red-teaming')],
     ['figure-frame', '그림에 제목 줄이 없다', swap('<p class="g-title">누가 무엇을 쓰고 읽는가</p>', '')],
     ['svg-label', '손 SVG 의 aria-labelledby 가 가리키는 <title> 이 없다', swap('<title id="fx-t">누가 무엇을 쓰고 읽는가</title>', '')],
-    ['cover-source', '정보 줄에 골격의 TODO 가 남았다', swap('<span>근거: 웹 글 2 · 논문 1</span>', '<span>TODO 누가 낸 어떤 자료인가</span>')],
+    ['cover-source', '정보 줄에 골격의 TODO 가 남았다', swap('<span data-k="자료">Anthropic 의 effort 글 2편(Hallie, Thariq), vericoding 논문(arXiv 2509.22908v1)</span>', '<span data-k="자료">TODO 누가 낸 어떤 자료인가</span>')],
     ['article-lede', '답 문단이 없다', html.replace(/<p class="standfirst">[\s\S]*?<\/p>/, '')],
     ['article-chapters', '출처 장이 없다', html.replace(/<section class="chapter sources"[\s\S]*?<\/section>/, '')],
     ['article-format', '날짜는 article 인데 형식 표시가 없다', swap(' data-format="article"', '')],
@@ -165,8 +165,8 @@ test('DESIGN.md 대조는 뒤에 다시 선언한 :root 와 빠진 색을 잡는
   assert.ok(shell.includes(at));
   const later = designTokenErrors(design, shell.replace(at, ':root { --ink:#ffffff; }\n' + at));
   assert.ok(later.some((e) => /colors\.ink /.test(e)), later.join('\n'));
-  const missing = designTokenErrors(design.replace(/^  seal: "#[0-9a-f]+"\n/m, ''), shell);
-  assert.ok(missing.some((e) => /--seal\(/.test(e)), missing.join('\n'));
+  const missing = designTokenErrors(design.replace(/^  band: "#[0-9a-f]+"\n/m, ''), shell);
+  assert.ok(missing.some((e) => /--band\(/.test(e)), missing.join('\n'));
 });
 
 // 렌더 시험은 headless 브라우저가 있어야 돈다. CI(gates.yml)에는 Node 만 있어 건너뛴다. 브라우저를 CI 에 넣을지는 소유자가 정한다
