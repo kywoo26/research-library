@@ -2,20 +2,20 @@
 <section class="chapter">
   <h2>체크리스트</h2>
   <p class="opening">어느 /claude-api 명령을 돌릴지는 가진 자료가 정한다.</p>
-  <p>세 명령은 읽는 자료가 다르다. 아래 결과는 모두 Anthropic 이 자기 벤치마크에서 잰 값이다.</p>
+  <p>세 명령은 읽는 자료가 다르다. 아래 결과는 모두 Anthropic이 자기 벤치마크에서 잰 값이다.</p>
   <figure class="graphic">
     <p class="g-title">세 /claude-api 명령을 고르는 조건과 잰 결과</p>
     <div class="g-body">
     <div class="board dense" data-cols="prompt-audit|cost-optimize|hillclimb" data-lanes="이럴 때|원문이 잰 결과" aria-label="세 /claude-api 명령을 칸으로 놓고, 각 명령을 돌릴 상황과 원문이 잰 결과를 그 아래에 놓은 판">
       <div class="card" data-lane="이럴 때" data-col="prompt-audit"><b>frontier 모델로 막 옮겼다</b><p class="ev">작업 디렉터리의 프롬프트 파일을 읽는다</p></div>
-      <div class="card" data-lane="이럴 때" data-col="cost-optimize"><b>API 청구서를 줄여야 한다</b><p class="ev">API 코드를 읽고, Admin API key 나 usage 로그가 있으면 쓴다</p></div>
-      <div class="card" data-lane="이럴 때" data-col="hillclimb"><b>평가 세트가 있다</b><p class="ev">평가를 train 과 test 로 나눠 held-out 으로 채점한다</p></div>
+      <div class="card" data-lane="이럴 때" data-col="cost-optimize"><b>API 청구서를 줄여야 한다</b><p class="ev">API 코드를 읽고, Admin API key나 usage 로그가 있으면 쓴다</p></div>
+      <div class="card" data-lane="이럴 때" data-col="hillclimb"><b>평가 세트가 있다</b><p class="ev">평가를 train과 test로 나눠 held-out으로 채점한다</p></div>
       <div class="card slim t-good" data-lane="원문이 잰 결과" data-col="prompt-audit"><b>비용 −14.6%, 정확도 +5.3</b><p class="ev">legacy 프롬프트 여섯 개의 평균</p></div>
-      <div class="card slim t-good" data-lane="원문이 잰 결과" data-col="cost-optimize"><b>run 당 비용 −52.4 ~ −72.7%</b><p class="ev">네 벤치마크. 점수 변화의 95% 신뢰구간은 모두 0 을 포함한다</p></div>
+      <div class="card slim t-good" data-lane="원문이 잰 결과" data-col="cost-optimize"><b>run 당 비용 −52.4 ~ −72.7%</b><p class="ev">네 벤치마크. 점수 변화의 95% 신뢰구간은 모두 0을 포함한다</p></div>
       <div class="card slim t-good" data-lane="원문이 잰 결과" data-col="hillclimb"><b>held-out 78.6% → 90.5%</b><p class="ev">티켓 14건, 비용은 약 1/5</p></div>
     </div>
     </div>
-    <ul class="g-notes"><li>고정 커밋 41bbe19 의 skill 저장소에는 hillclimb 정의가 아직 없다.</li></ul>
+    <ul class="g-notes"><li>고정 커밋 41bbe19의 skill 저장소에는 hillclimb 정의가 아직 없다.</li></ul>
     <p class="g-src"><b>자료</b> Anthropic 「Claude Platform cost and performance」 글, skill 저장소 41bbe19</p>
   </figure>
   <details class="orig"><summary>원문</summary>

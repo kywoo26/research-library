@@ -1,22 +1,22 @@
-<!-- 견본: 경로 추적. 2026-09-30 claude-sonnet-5-5-migration. 바꿀 코드를 diff 로 따라가고, 원문 위치(§)는 trace 안에 보이게 둔다 -->
+<!-- 견본: 경로 추적. 2026-09-30 claude-sonnet-5-5-migration. 바꿀 코드를 diff로 따라가고, 원문 위치(§)는 trace 안에 보이게 둔다 -->
 <section class="chapter">
   <h2>thinking 끄기</h2>
-  <p class="opening">Sonnet 5.5 에서 thinking 을 끄던 요청은 between_tools 로 바꾼다.</p>
-  <p>Sonnet 5.5 는 thinking 을 끄는 disabled 를 받지 않는다. migration guide 의 예제는 그 자리에 between_tools 를 쓰고 effort 를 함께 낮춘다.</p>
+  <p class="opening">Sonnet 5.5에서 thinking을 끄던 요청은 between_tools로 바꾼다.</p>
+  <p>Sonnet 5.5는 thinking을 끄는 disabled를 받지 않는다. migration guide의 예제는 그 자리에 between_tools를 쓰고 effort를 함께 낮춘다.</p>
   <figure class="graphic">
-    <p class="g-title">thinking 을 끄던 요청의 Before → After</p>
+    <p class="g-title">thinking을 끄던 요청의 Before → After</p>
     <div class="g-body">
-  <pre><span class="c"># migration guide §Turn off up-front thinking 의 Before → After</span>
-<span class="r">- thinking={"type": "disabled"},</span>          <span class="c"># Sonnet 5.5 에서 400</span>
+  <pre><span class="c"># migration guide §Turn off up-front thinking의 Before → After</span>
+<span class="r">- thinking={"type": "disabled"},</span>          <span class="c"># Sonnet 5.5에서 400</span>
 <span class="k">+ thinking={"type": "between_tools"},</span>
 <span class="r">- output_config={"effort": "xhigh"},</span>
-<span class="k">+ output_config={"effort": "high"},</span>       <span class="c"># between_tools 는 low · medium · high 만</span>
+<span class="k">+ output_config={"effort": "high"},</span>       <span class="c"># between_tools는 low · medium · high 만</span>
 
-<span class="c"># 같은 절. between_tools 와 함께 보내면 400 인 것</span>
+<span class="c"># 같은 절. between_tools와 함께 보내면 400 인 것</span>
 display · budget_tokens · block_binding
 대화 중간에 메시지마다 바꾼 output_config.effort</pre>
     </div>
-    <ul class="g-notes"><li>Sonnet 5 로 fallback 된 between_tools 요청은 거기서 disabled 로 돈다.</li></ul>
+    <ul class="g-notes"><li>Sonnet 5로 fallback 된 between_tools 요청은 거기서 disabled로 돈다.</li></ul>
     <p class="g-src"><b>자료</b> Sonnet 5.5 migration guide §Turn off up-front thinking</p>
   </figure>
   <details class="orig"><summary>원문</summary>

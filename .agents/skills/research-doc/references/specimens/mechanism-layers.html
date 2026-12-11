@@ -3,23 +3,23 @@
 <section class="chapter">
   <h2>겹친 층</h2>
   <p class="opening">격리 층은 안쪽 통제가 뚫려도 바깥 통제가 버티도록 겹쳐 있다.</p>
-  <p>OpenAI 는 이 구성을 defense in depth 라고 부른다. 가장 바깥의 network 와 cloud 경계는 agent 가 sandbox 를 빠져나와 host 를 장악해도 버티도록 설계됐다.</p>
+  <p>OpenAI는 이 구성을 defense in depth라고 부른다. 가장 바깥의 network와 cloud 경계는 agent가 sandbox를 빠져나와 host를 장악해도 버티도록 설계됐다.</p>
   <figure class="graphic wide">
     <p class="g-title">격리 층 넷과 하지 않는 air-gap</p>
     <div class="g-body">
-    <div class="board" data-cols="sandbox|microVM|monitoring|network·cloud 경계" data-lanes="1|2" data-read="rows" aria-label="agent 를 가둔 sandbox 가 뚫리면 microVM 이, 그것도 뚫리면 monitoring 이 잡고, 앞의 모든 통제가 실패해도 network 와 cloud 경계가 격리를 지키도록 층이 이어진다. air-gap 은 하지 않는다">
-      <div class="card" id="l-sb" data-col="sandbox" data-lane="1"><b>제한된 container</b><p>agent 가 접근하고 실행할 수 있는 것을 제한한다</p></div>
-      <div class="card" id="l-vm" data-col="microVM" data-lane="1"><b>가벼운 microVM</b><p>자기 커널을 돌리고 hypervisor 로 host 와 떨어진다</p></div>
+    <div class="board" data-cols="sandbox|microVM|monitoring|network·cloud 경계" data-lanes="1|2" data-read="rows" aria-label="agent를 가둔 sandbox가 뚫리면 microVM이, 그것도 뚫리면 monitoring이 잡고, 앞의 모든 통제가 실패해도 network와 cloud 경계가 격리를 지키도록 층이 이어진다. air-gap은 하지 않는다">
+      <div class="card" id="l-sb" data-col="sandbox" data-lane="1"><b>제한된 container</b><p>agent가 접근하고 실행할 수 있는 것을 제한한다</p></div>
+      <div class="card" id="l-vm" data-col="microVM" data-lane="1"><b>가벼운 microVM</b><p>자기 커널을 돌리고 hypervisor로 host와 떨어진다</p></div>
       <div class="card" id="l-mon" data-col="monitoring" data-lane="1"><b>허가 없는 활동 탐지</b><p>제때 개입하기 위한 층이다</p></div>
-      <div class="card t-key" id="l-net" data-col="network·cloud 경계" data-lane="1"><b>바깥 트래픽과 시스템 간 이동 제한</b><p>host 에서 직접 또는 다른 서비스를 거쳐 닿는 서비스까지 제한한다</p></div>
-      <div class="card t-warn" id="l-gap" data-col="microVM..network·cloud 경계" data-lane="2"><b>완전한 air-gap 은 하지 않는다</b><p>OpenAI 는 실험을 돌리고 감시하려면 바깥 연결이 필요해서 지금은 할 수 없다고 적는다</p></div>
-      <div class="card react" data-on="l-gap"><span class="who">Hacker News · betterunix2 · 2026-10-23</span><p>air-gap 망 안에 workstation 을 두고 거기서 실험을 돌리고 감시하면 되지 않느냐고 묻는다</p><p class="check"><span class="verdict open">open</span>OpenAI 가 바깥 연결이 왜 필요한지 더 밝히지 않아서 이 물음은 열려 있다</p></div>
+      <div class="card t-key" id="l-net" data-col="network·cloud 경계" data-lane="1"><b>바깥 트래픽과 시스템 간 이동 제한</b><p>host에서 직접 또는 다른 서비스를 거쳐 닿는 서비스까지 제한한다</p></div>
+      <div class="card t-warn" id="l-gap" data-col="microVM..network·cloud 경계" data-lane="2"><b>완전한 air-gap은 하지 않는다</b><p>OpenAI는 실험을 돌리고 감시하려면 바깥 연결이 필요해서 지금은 할 수 없다고 적는다</p></div>
+      <div class="card react" data-on="l-gap"><span class="who">Hacker News · betterunix2 · 2026-10-23</span><p>air-gap 망 안에 workstation을 두고 거기서 실험을 돌리고 감시하면 되지 않느냐고 묻는다</p><p class="check"><span class="verdict open">open</span>OpenAI가 바깥 연결이 왜 필요한지 더 밝히지 않아서 이 물음은 열려 있다</p></div>
       <span class="edge" data-from="l-sb" data-to="l-vm"></span>
       <span class="edge" data-from="l-vm" data-to="l-mon"></span>
       <span class="edge" data-from="l-mon" data-to="l-net"></span>
     </div>
     </div>
-    <ul class="g-notes"><li>층의 순서와 이름은 원문 §Enforcing isolation with defense in depth 의 나열을 따랐다.</li></ul>
+    <ul class="g-notes"><li>층의 순서와 이름은 원문 §Enforcing isolation with defense in depth의 나열을 따랐다.</li></ul>
     <p class="g-src"><b>자료</b> OpenAI 「frontier training containment」 글, Hacker News 50216357</p>
   </figure>
   <p>바깥 연결을 남겨 둔 이상, 마지막 층이 막아야 하는 것은 남겨 둔 연결을 거쳐 나가는 간접 경로다.</p>

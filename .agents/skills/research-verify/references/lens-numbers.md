@@ -76,15 +76,15 @@ paraphrase that changes nothing the reader believes is not a finding.
 수치 42개, 동작 주장 18개 대조.
 
 ## 틀림
-- 장 N "표 4 격차": 문서는 넓어진다고 썼으나 6.2/5.1/3.4 로 좁아진다.
+- 장 N "표 4 격차": 문서는 넓어진다고 썼으나 6.2/5.1/3.4로 좁아진다.
   근거: arXiv:2601.00000v1 표 4
 
-- 장 N "플러그인은 설정 파일을 바꾸지 않는다": src/plugin/apply.ts:88 이 settings.json 을 쓴다.
+- 장 N "플러그인은 설정 파일을 바꾸지 않는다": src/plugin/apply.ts:88이 settings.json을 쓴다.
   근거: owner/name@abc1234 src/plugin/apply.ts:88
 
 ## 확인 못 함
-- 장 N "이슈 응답 중앙값 2일": sources.jsonl 에 근거 출처가 없다.
-- 장 N "커밋 빈도": shallow clone 이라 원문에서 얻을 수 없는 값이다.
+- 장 N "이슈 응답 중앙값 2일": sources.jsonl에 근거 출처가 없다.
+- 장 N "커밋 빈도": shallow clone이라 원문에서 얻을 수 없는 값이다.
 ```
 
 ## Do not

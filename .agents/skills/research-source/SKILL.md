@@ -23,8 +23,8 @@ one, into `.research/<slug>/run.json` as `request`, verbatim, and split it into 
 ```json
 "request": "<the owner's words, unedited>",
 "asks": [
-  {"id": "a1", "text": "X 가 무엇이고 무엇에 쓰는가"},
-  {"id": "a2", "text": "X 가 그 일을 하는 방식 (코드 수준)"},
+  {"id": "a1", "text": "X가 무엇이고 무엇에 쓰는가"},
+  {"id": "a2", "text": "X가 그 일을 하는 방식 (코드 수준)"},
   {"id": "a3", "text": "써 본 사람들의 평가"}
 ]
 ```
@@ -44,13 +44,13 @@ Write `.research/<slug>/sources.jsonl`, one source per line, as you retrieve eac
 
 ```json
 {"id":"r1","kind":"repo","repo":"owner/name","commit":"<full 40-char sha>",
- "by":{"who":"Acme 의 storage 팀","from":"https://github.com/owner/name#readme"},
+ "by":{"who":"Acme의 storage 팀","from":"https://github.com/owner/name#readme"},
  "shallow":true,"history_available":false,"scope_excluded":["assets"]}
 {"id":"p1","kind":"paper","arxiv_id":"2605.25480","version":"v1",
- "by":{"who":"Foo University 와 Bar Labs 연구진","from":"https://arxiv.org/abs/2605.25480v1"},
+ "by":{"who":"Foo University와 Bar Labs 연구진","from":"https://arxiv.org/abs/2605.25480v1"},
  "text_sha256":"<64-char sha of the pinned text>","sections_read":["1-7","A","B"]}
 {"id":"w1","kind":"web","url":"https://…","retrieved_at":"2026-09-29T06:56:48Z",
- "by":{"who":"Anthropic 의 공식 문서","from":"https://…"},
+ "by":{"who":"Anthropic의 공식 문서","from":"https://…"},
  "archive_url":"http://web.archive.org/web/2026…","text_sha256":"<sha256 of notes/web/w1.txt>"}
 ```
 

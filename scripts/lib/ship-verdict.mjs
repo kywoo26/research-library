@@ -1,6 +1,7 @@
 // ship.mjs 의 판정. 기록(hooks.json)과 지금 문서로 내보낼지, draft 로 열지를 정한다. 부수 효과가 없어 시험할 수 있다.
 //   refuse      모델이 저절로 바뀐 것이 관찰됐다. 내보내지 않는다
 //   reasons     draft 로 여는 이유. 비면 정상 PR
+//   notes       다시 읽기 세 번을 다 쓴 뒤 고쳐 검토가 다시 읽지 못한 것. draft 이유가 아니고 PR 본문에 적는다
 //   modelCheck  PR 본문에 적는 모델 확인 상태. draft 를 정하지는 않는다
 // 검증 기록이 없으면 정상 PR 로 내보내지 않는다(fail-closed). hook 이 돌지 않았거나 일부만 돈 run 도 여기서 걸린다.
 import { LENSES } from './roles.mjs';
@@ -64,7 +65,7 @@ export const needsPlanReview = ({ report, onMain, plan, runId }) =>
 // docSha 는 지금 문서, pSha 는 지금 보호 집합(문서와 원장, docs.mjs 의 protectedSha). changes 는 lens 가 읽는 동안
 // window.mjs 가 본 보호 파일 변경이다. pSha 를 주지 않으면(옛 호출) 문서만 본다.
 export function verdict({ reviews = [], modelSwitches = [], docSha, pSha = null, changes = [], harness = null, runId = null, modelLog = {}, needs = [], blocking = [], needPlan = false, coverage = [] }) {
-  const reasons = [];
+  const reasons = [], stale = [];
   const auto = modelSwitches.filter((m) => m.source === 'auto');
   const refuse = auto.length ? `모델이 저절로 바뀐 채 쓰였다(${auto.map((m) => `${m.from} → ${m.to}`).join(', ')}). 바뀐 모델이 쓴 문서는 내보내지 않는다` : null;
 
@@ -84,10 +85,10 @@ export function verdict({ reviews = [], modelSwitches = [], docSha, pSha = null,
   for (const lens of LENSES) {
     const mine = of(lens);
     if (!mine.length) { reasons.push(`${lens} 의 시작과 완료가 짝지어진 기록이 없다`); continue; }
-    if (!current(mine.at(-1).done) && !rereadAfter(mine.at(-1).doneAt)) reasons.push(`${lens} 가 읽은 판본(문서나 원장)이 지금과 다른데, 지금 판본을 recheck 가 끝까지 읽은 기록이 없다`);
+    if (!current(mine.at(-1).done) && !rereadAfter(mine.at(-1).doneAt)) stale.push(`${lens} 가 읽은 판본(문서나 원장)이 지금과 다른데, 지금 판본을 recheck 가 끝까지 읽은 기록이 없다`);
   }
   const last = ps.filter((p) => p.agent !== 'plan-review').sort((a, b) => a.doneAt - b.doneAt).at(-1);
-  if (last && !current(last.done)) reasons.push('마지막 검토가 끝난 뒤 문서나 원장이 바뀌었다');
+  if (last && !current(last.done)) stale.push('마지막 검토가 끝난 뒤 문서나 원장이 바뀌었다');
   // 검토가 읽는 동안 바뀐 것은 양 끝 sha 가 같아도(고쳤다가 되돌림) 그 검토가 보지 못한 판본이 있었다는 뜻이다. 기록은 그때 열려
   // 있던 호출마다 남는다. 바뀐 뒤 같은 역할이 다시 돌아 지금 판본을 읽었거나, 그 호출이 끝난 뒤 시작한 recheck 가 지금 판본을
   // 읽었어야 해소된다. 역할을 적지 않은 옛 기록은 두 lens 모두 읽고 있었다고 본다.
@@ -99,7 +100,7 @@ export function verdict({ reviews = [], modelSwitches = [], docSha, pSha = null,
     return of('recheck').some((k) => k !== reading && t(k.start) > Math.max(t(c), reading ? t(reading.done) : 0) && current(k.done));
   };
   const unseen = changes.filter((c) => c.runId === runId && (c.role ? [c.role] : c.roles?.length ? c.roles : LENSES).some((r) => !resolved(c, r)));
-  if (unseen.length) reasons.push(`검토가 읽는 동안 ${[...new Set(unseen.flatMap((c) => c.files || []))].join(', ')} 가 바뀐 기록이 있는데, 그 뒤 지금 판본을 끝까지 읽은 검토가 없다`);
+  if (unseen.length) stale.push(`검토가 읽는 동안 ${[...new Set(unseen.flatMap((c) => c.files || []))].join(', ')} 가 바뀐 기록이 있는데, 그 뒤 지금 판본을 끝까지 읽은 검토가 없다`);
 
   // lens·recheck 가 도는 동안 보호 파일이 바뀌었다: 셸로 쓴 것을 사후에 잡는다(끝까지 남은 변경만 보인다).
   // 역할마다 마지막 짝만 본다. 앞선 라운드가 그랬어도 그 뒤에 다시 돈 검토가 지금 문서를 깨끗이 읽었으면 그것이 기준이다.
@@ -108,8 +109,14 @@ export function verdict({ reviews = [], modelSwitches = [], docSha, pSha = null,
     const p = of(agent).at(-1);
     if (!p || !p.start.psha || !p.done.psha || p.start.psha === p.done.psha) continue;
     const coveredLater = agent !== 'recheck' && of('recheck').some((r) => r.startAt > p.doneAt && current(r.done));
-    if (!coveredLater) reasons.push(`${agent} 가 도는 동안 문서나 원장이 바뀌었다`);
+    if (!coveredLater) stale.push(`${agent} 가 도는 동안 문서나 원장이 바뀌었다`);
   }
+
+  // 다시 읽기는 세 번까지다. 세 번을 다 쓴 run 은 세 번째가 짚은 것까지 저자가 고치고 나간다(research-verify). 그 수정은
+  // 검토가 다시 읽지 못했으므로 draft 이유가 아니라 PR 본문에 밝힌다. 세 번 전이면 다시 읽기를 더 돌릴 수 있었으므로 draft 다.
+  const capped = of('recheck').length >= 3;
+  const notes = capped ? stale : [];
+  if (!capped) reasons.push(...stale);
 
   // 새 문서는 쓰기 전에 계획 검토를 거친다. 고치는 run 은 계획을 다시 짜지 않으므로 묻지 않는다.
   if (needPlan && !of('plan-review').length) reasons.push('plan-review 의 시작과 완료가 짝지어진 기록이 없다');
@@ -125,5 +132,5 @@ export function verdict({ reviews = [], modelSwitches = [], docSha, pSha = null,
   const modelCheck = auto.length ? '전환 관찰됨'
     : actors.length && seen.length === actors.length && lensSeen ? `관찰된 전환 없음, 행위자 ${seen.length}개 모두 확인(${how})`
       : `확인 못 함: 실제 모델을 본 행위자 ${seen.length}/${actors.length}${lensSeen ? '' : ', lens 일부 없음'}(${how}). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다`;
-  return { refuse, reasons: [...new Set(reasons)], modelCheck, planReviewed: of('plan-review').length > 0 };
+  return { refuse, reasons: [...new Set(reasons)], notes: [...new Set(notes)], modelCheck, planReviewed: of('plan-review').length > 0 };
 }

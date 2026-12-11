@@ -136,7 +136,7 @@ const v = verdict({ reviews, modelSwitches, docSha: sha, pSha: protectedSha(proc
   harness, runId, modelLog: hooks.modelLog || {}, needs, blocking, needPlan, coverage });
 if (v.refuse) die(v.refuse);
 const isDraft = v.reasons.length > 0;
-const unreviewed = v.reasons.some((r) => r.includes('바뀌었다'));
+const unreviewed = [...v.reasons, ...v.notes].some((r) => r.includes('바뀌었다'));
 
 // 3. 브랜치. README.md 와 index.html 은 생성물이라 작업 중에 다시 만든 것을 버린다(merge 뒤 main 에서 만든다).
 const current = sh('git', ['branch', '--show-current']).stdout.trim();
@@ -171,7 +171,7 @@ if (current !== branch) {
 run.shippedAt = new Date().toISOString();
 // 이 job 이 ship 할 때까지 쓴 토큰과 API 환산 금액(ccusage). 통계로 쌓는다.
 run.usage = await jobUsage(harness, process.cwd());
-run.ship = { branch, draft: isDraft, draftReasons: v.reasons, gates, docSha: sha, unreviewed: !!unreviewed, harness, modelCheck: v.modelCheck,
+run.ship = { branch, draft: isDraft, draftReasons: v.reasons, authorOnly: v.notes, gates, docSha: sha, unreviewed: !!unreviewed, harness, modelCheck: v.modelCheck,
   runId };
 // 작성 run 과 그 계획 검토 여부. 마지막 ship 의 run 이 바뀌어도 이 값은 그대로 남아, 다음 ship 의 요구를 정한다.
 if (needPlan) run.planRun = { runId: plan?.runId ?? runId, reviewed: v.planReviewed };
@@ -208,7 +208,7 @@ ${list(asList(run.unverified))}
 
 ## 확인했지만 고치지 못한 것
 ${list(unfixed)}
-
+${v.notes.length ? `\n## 세 번째 다시 읽기 뒤 저자만 읽은 수정\n다시 읽기 세 번을 다 쓴 뒤 고친 문장은 검토가 다시 읽지 않았다. 고친 문장은 위 "researcher 가 대신 정한 것"에 있다.\n${list(v.notes)}\n` : ''}
 ## 실행 기록
 - 게이트(이 스크립트가 돌렸다): ${Object.entries(gates).map(([k, v]) => `${k} ${v ? '통과' : '막힘'}`).join(', ')}
 - 실행한 harness: ${harness || '기록 없음'}
