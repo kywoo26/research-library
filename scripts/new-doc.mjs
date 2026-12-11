@@ -99,7 +99,7 @@ function buildBody(chapters, { title, corpus, date }) {
     '<header class="lede">',
     `  <h1>${esc(title)}</h1>`,
     '  <p class="standfirst">TODO 질문에 대한 답. 이 리서치가 찾은 것부터, 주제를 처음 보는 독자도 무엇인지 알 수 있게 (공백 뺀 280자 이하)</p>',
-    `  <p class="byline"><span><b>${dateKo(date)}</b></span><span>${KIND[corpus]}</span><span>TODO 누가 낸 어떤 자료인가와 고정한 판</span><a href="#sources">출처 목록</a></p>`,
+    `  <p class="byline"><span data-k="작성"><b>${dateKo(date)}</b></span><span data-k="종류">${KIND[corpus]}</span><span data-k="자료">TODO 누가 낸 어떤 자료인가와 고정한 판</span><span data-k="출처"><a href="#sources">출처 목록</a></span></p>`,
     '  <details class="contents"><summary>이 글의 차례 <span class="count"></span></summary></details>',
     '</header>',
   ].join('\n');

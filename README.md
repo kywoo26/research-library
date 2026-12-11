@@ -74,7 +74,7 @@ kywoo26 이 정리한 리서치 문서 모음입니다. 논문 분석, 주제 �
 ├── index.html                      # Pages 목록 페이지 (스크립트가 생성)
 ├── assets/
 │   ├── index.css                   # 목록 페이지 스타일
-│   ├── article-shell.html          # 새 문서의 CSS·JS 셸, 한 단 도판 지면 (new-doc.mjs 가 찍어낸다)
+│   ├── article-shell.html          # 새 문서의 CSS·JS 셸, 한 단 설명 논문 지면 (new-doc.mjs 가 찍어낸다)
 │   ├── deck-shell.html             # 2026-12-10 전 board 문서의 셸. 새 문서에는 쓰지 않는다
 │   ├── fonts/                      # article 문서가 함께 쓰는 글꼴과 라이선스 (manifest.json 으로 고정)
 │   └── vendor/                     # 차트 라이브러리 (manifest.json 으로 고정)
@@ -184,7 +184,7 @@ node scripts/build-index.mjs
 
 `new-doc.mjs` 가 출발용 골격이 들어간 `index.html` 과 `meta.json`, 그리고 `.research/<slug>/` 의 작업 파일을 함께 만듭니다. corpus(`paper`, `oss`, `web`)는 장마다 무엇을 채울지의 힌트를 정합니다. 2026-11-08 부터는 문서 종류를 고르지 않습니다. 소유자 요청을 `run.json` 의 `request` 에 원문 그대로, `asks` 에 항목으로 적고, 계획(`notes/plan.md`)이 항목마다 장을 정합니다. `meta.json` 의 `purpose` 는 `report` 이고, 그 전 문서에는 옛 종류(`comparison`, `explainer`, `walkthrough`)가 남아 있습니다. article 문서에서 게이트가 요구하는 것은 첫 화면(`header.lede` 의 제목과 답 문단)과 출처 장(`section.chapter.sources`)이고, 나머지 구조 규칙은 `--help` 가 알려 줍니다.
 
-새 문서의 CSS 와 JS 는 `assets/article-shell.html` 에 있고, 문서는 `<html data-format="article">` 로 표시됩니다. 한 단으로 읽는 해설 틀이고, 화면은 디자인 연감의 도판면을 따른 "도판 지면"입니다. 제목 아래 답 문단이 오고, 장 제목은 짧은 이름이며, 그림과 표마다 제목 줄과 자료 줄이 붙습니다. 색, 글자, 간격 값은 `DESIGN.md` 에 있고 셸이 그 값을 씁니다. `check-harness.mjs` 는 색만 대조합니다. `DESIGN.md` 의 `colors` 와 셸 `:root` 의 색 변수(뒤에 다시 선언한 값까지)가 어긋나면 막고, 글자와 간격은 대조하지 않습니다. `render.mjs` 는 그림 글자가 12px 아래인지 재지만 Chart.js 캔버스 안 글자는 재지 못합니다. 셸의 Chart.js 기본 글자는 12px 이고, 캔버스 글자는 독자 검토가 렌더 화면에서 봅니다. 셸을 고친 뒤에는 `node scripts/restamp-shell.mjs --all` 로 문서에 다시 넣습니다. 2026-12-10 전의 board 문서(`assets/deck-shell.html`)와 그 전 문서는 손대지 않고, 게이트도 날짜와 형식 표시로 옛 규칙을 그대로 적용합니다.
+새 문서의 CSS 와 JS 는 `assets/article-shell.html` 에 있고, 문서는 `<html data-format="article">` 로 표시됩니다. 한 단으로 읽는 해설 틀이고, 화면은 설명 논문(Distill 식 글)을 따른 "설명 논문 지면"입니다. 제목 아래 답 문단과 이름표 달린 앞붙이(작성, 종류, 자료, 출처)가 오고, 장 제목은 짧은 이름이며, 그림과 표는 본문보다 넓은 옅은 띠 위에 제목 줄과 자료 줄을 달고 섭니다. 넓은 화면에는 셸이 장에서 만든 왼쪽 차례가, 그보다 좁은 화면에는 머리띠의 차례 단추와 읽은 만큼 차는 선이 붙습니다. 색, 글자, 간격 값은 `DESIGN.md` 에 있고 셸이 그 값을 씁니다. `check-harness.mjs` 는 색만 대조합니다. `DESIGN.md` 의 `colors` 와 셸 `:root` 의 색 변수(뒤에 다시 선언한 값까지)가 어긋나면 막고, 글자와 간격은 대조하지 않습니다. `render.mjs` 는 그림 글자가 12px 아래인지 재지만 Chart.js 캔버스 안 글자는 재지 못합니다. 셸의 Chart.js 기본 글자는 12px 이고, 캔버스 글자는 독자 검토가 렌더 화면에서 봅니다. 셸을 고친 뒤에는 `node scripts/restamp-shell.mjs --all` 로 문서에 다시 넣습니다. 2026-12-10 전의 board 문서(`assets/deck-shell.html`)와 그 전 문서는 손대지 않고, 게이트도 날짜와 형식 표시로 옛 규칙을 그대로 적용합니다.
 
 이름은 조사가 끝나야 정해지는 경우가 많습니다. 바꿀 때는 직접 옮기지 말고 `rename` 을 쓰세요.
 
