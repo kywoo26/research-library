@@ -1,0 +1,6 @@
+# Figures
+
+- F1 zlib 압축 해제 막대 그래프. r1 `rattle/examples/zlib/plots/decompression.svg` (커밋 3237c14). 제목 "Decompression", 부제 "42 held-out files, raw format, warm process, AMD EPYC 9R45 96-Core Processor", 단위 "MiB/s of output, with the slowest and fastest repeat (right is better)", "Pale: implementation is not formally verified." SVG text 에서 읽은 점: rattle-assembly 1880 (1799–1980); rattle-faster 1880 (1801–1977); libdeflate 1179 (1123–1240); isa-l 1071 (1026–1128); rattle-lean-zip 1014 (969–1071); zlib-rs 990 (947–1045); zlib-ng 972 (928–1022); miniz_oxide 615 (589–646); zlib 501 (479–527); lean-zip-pgo 400 (383–421); lean-zip 369 (351–389).
+- F2 zlib 압축 곡선. r1 `rattle/examples/zlib/plots/compression.svg`. 축: "Compressed size, % of the original"(23–38), "MiB/s, logarithmic"(2–1000). 범례만 텍스트로 있고 점 좌표는 path 라 숫자로 읽지 않았다. 쓰지 않는다.
+- F3 레이 트레이서 장면 room.jpg. r1 `rattle/examples/ray_tracer/room.jpg`. 쓰지 않는다(요점과 무관).
+- F4 zlib 벤치마크 결과표. r1 `rattle/examples/zlib/benchmark/README.md` 「Results (preliminary)」. 각 칸은 rattle-lean-zip, rattle-faster, rattle-assembly 의 배수. "Decoding, over libdeflate" 열(zlib 형식): Held out 0.85, 1.51, 1.56; Held out fresh 0.84, 1.28, 1.31; 32 KiB 0.84, 1.42, 1.45; 4 KiB 0.75, 1.01, 1.01; 4 KiB fresh 0.23, 0.35, 0.36; Intel held out 0.82, 1.41, 1.45. 문서는 rattle-faster 열을 쓴다.

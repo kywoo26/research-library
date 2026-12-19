@@ -1,0 +1,420 @@
+[story 50958822] Three bugs in Anthropic's verified Rattle parser by modulovalue at 2026-12-18T23:17:24.000Z url=https://modulovalue.com/blog/bugs-in-a-verified-parser/
+
+
+[50959302] depth=1 by vatsachak at 2026-12-18T23:55:11.000Z
+Separate keywords from identifier names people!
+Great article!
+
+[50959386] depth=1 by tgma at 2026-12-19T00:03:29.000Z
+The trend to generate a specification based from the code or prompt itself and then verify against it is not verification. Don't get me wrong it can still be useful. It is a form of validation, and effectively helps with catching bugs by redundancy, and also can reduce drift over time.
+But if your specs are just as stochastically generated as your actual code is nothing guarantees the intent is formalized correctly.
+
+[50959525] depth=2 by jpgvm at 2026-12-19T00:16:00.000Z
+It's definitely lower value but it does provide a much smaller review surface.
+Of course ideally you create your formal spec with care before writing code or from some other spec, i.e recently I did a formally verified PCIe controller by first translating the PCI SIG spec and producing traces useful for full verification.
+I am working on something very similar to Rattle but for formally verified RTL/hardware so I am a bit biased in thinking there is legs to this approach.
+
+[50959565] depth=3 by tgma at 2026-12-19T00:19:27.000Z
+Sure if you are assuming in these contexts the spec is written to get reviewed [and that it is more readable or concise than the code itself, which isn't necessarily true.]  I do not assume that will happen long term from these kinds of effort. I absolutely take the under.
+In fact, if that were the goal, I'd argue the best path forward is to design higher level descriptions that systemically and deterministically generate correct-by-construction code, not writing in lower level primitives and then pad them with specs.
+
+[50959627] depth=3 by gleenn at 2026-12-19T00:25:44.000Z
+"Having value" is a low bar. I don't want a Lean program validating grandiose mathematical proofs to have value, I want it to prove the math is correct.
+
+[50961400] depth=3 by foohis at 2026-12-19T04:27:03.000Z
+Yah I pretty much did the same, a Rust-like correct-by-construction HDL with built in formal methods. Already have the simulators/synthesis/validators/etc.
+Started this last year in the Sonnet 3.7 era when the LLMs just kept on writing buggy RTL, so a new HDL with built-in validation was necessary. It was obvious that the languages we've all been writing in were half-assed.
+
+[50962117] depth=4 by jpgvm at 2026-12-19T06:16:07.000Z
+Yeah it's very clear to anyone building large designs (and hasn't been living in a cave) that SystemVerilog and VHDL have outlived their usefulness for actually authoring hardware at this point.
+Similarly once you have a higher level / more expressive language you end up with higher level IR that is substantially faster to simulate... which is also good for agents and easier to tie to a functional model... etc.
+To be clear I don't mean "higher level synthesis" which is detached from hardware, but zero-cost abstraction style languages that are still fully explicit but have expressive generics/traits/behavioural constraints/contracts etc that are amenable or directly formally verified by construction.
+Probably preaching to the choir if you have already gone down this route but I think HW is probably the most immediately disruptable field right now because it's about to not only get hit with the AI hammer but also about 30 years of programming language research.
+
+[50959550] depth=2 by xyzzy_plugh at 2026-12-19T00:17:42.000Z
+Ding ding ding!
+This is why the vast majority of trendy "proofs" being stapled to software projects is just theater.
+All you've proven is that you could write a proof in parallel. Does the program actually match? Does either actually implement correct business logic?
+Sure, something was proven, perhaps, but it's hard to say what exactly.
+
+[50959763] depth=3 by vikramkr at 2026-12-19T00:38:03.000Z
+This is also true of unit tests. And all tests. And all verification and validation practices. And all of QA. In other words yeah welcome to the real world it's a powerful new tool and the rest we have plenty of experience with
+
+[50960404] depth=3 by latentsea at 2026-12-19T01:59:49.000Z
+This why conformance checking tools exist. As the saying goes "all models are wrong, some models are useful".
+
+[50959563] depth=2 by RomanKornev at 2026-12-19T00:19:17.000Z
+The value of being correct got reduced massively. It's much more important to be correct and fast. Just how a math proof a year too late would be obsolete.
+Having these massive swarms replace the human-in-the-loop is a quality of its own.
+
+[50959716] depth=2 by fwlr at 2026-12-19T00:33:47.000Z
+Exactly. You have your idea A made of thoughts, you write a text description t(A) of it, the AI interprets t(A).
+Best case, it has a representation B made of vectors, and it writes a text description t(B), a code implementation c(B), and a valid proof p(B). B is now all verified, but you still have no guarantee that B is A.
+(Worst case you get t(B), c(D), and p(Z), ie the AI describes one thing, implements a second thing, and proves a third thing, with no guarantee of those three things being the same.)
+
+[50959827] depth=3 by 0xdecade at 2026-12-19T00:44:44.000Z
+Put another way, the map (t(A)) is not the territory (A). Information is not its referent, the word fire has no heat.
+
+[50961177] depth=4 by fwlr at 2026-12-19T03:50:40.000Z
+I had not heard “the word fire has no heat” before, did you come up with that? It’s brilliant, thank you.
+
+[50962562] depth=5 by Pokepokalypse at 2026-12-19T07:26:23.000Z
+Or "Ceci n'est pas une pipe", from Magritte's Treachery of Images.
+
+[50960397] depth=3 by latentsea at 2026-12-19T01:58:21.000Z
+If that's the problem, that's what you work to engineer a solution around.
+
+[50959993] depth=2 by pastel8739 at 2026-12-19T01:03:56.000Z
+I agree with you, but who is proposing generating specifications from code/who is this in response to? I don’t think this was a proposition of Rattle.
+
+[50959401] depth=1 by jakubadamw at 2026-12-19T00:04:47.000Z
+As soon as I heard about Rattle, I asked Claude to help me compare it against projects like CakeML. When I asked it whether Rattle is verified end-to-end, Claude told me:
+> Almost, but not fully. Even setting aside the CPU and the kernel, Rattle has two notable trusted gaps: one at the top (source code to MIR) and one in the toolchain itself. Everything in between is covered by theorems. This is based on the project's own threat model; I haven't run anything.
+So this shouldn’t really be a surprise. But it probably hasn’t been communicated properly by the authors.
+
+[50959538] depth=1 by olaird25 at 2026-12-19T00:17:03.000Z
+The recent Lean proofs have everyone excited about formal verification, but formal verification is much messier for software than for math.
+Specifying correctness for a mathematical theorem is a few lines of Lean and precise (assuming the background is already established).
+Specifying correctness for a program is often thousands of lines, lots of edge cases, and somewhat subjective. So in software, unlike mathematics, it is far easier to have bugs in the correctness specification itself (like happened here).
+The disturbing reality is that the property of software correctness is a fuzzy property, not a formal property.
+(Some examples and discussions of this point: https://vitalik.eth.link/general/2026/05/18/fv.html)
+
+[50959659] depth=2 by tmpz22 at 2026-12-19T00:28:27.000Z
+I mean its crypto all over again. All of a sudden a bunch of people who are bad at math are really excited about math because this changes everything. It does not.
+
+[50959978] depth=3 by pastel8739 at 2026-12-19T01:02:26.000Z
+Really? You’re claiming that math has not been fundamentally changed by LLMs and Lean?
+
+[50960127] depth=4 by Lebenita at 2026-12-19T01:20:05.000Z
+The comparison was made between crypto and formal verification of software, not crypto and the recent advances in math achieved by LLMs, no?
+
+[50960438] depth=5 by pastel8739 at 2026-12-19T02:03:16.000Z
+I thought the “really excited about math” suggested that they were just talking about automated theorem proving in general, but yeah I may have misunderstood
+
+[50960098] depth=3 by hellohello2 at 2026-12-19T01:16:43.000Z
+LLMs sure changed nothing!
+
+[50960608] depth=4 by bigstrat2003 at 2026-12-19T02:24:53.000Z
+This, but unironically. They haven't actually made anything better yet.
+
+[50960867] depth=5 by serf at 2026-12-19T02:59:27.000Z
+it's unreal to me that this opinion exists after so many folks including myself have found use for these things, demonstrated their use, demonstrated how to use these things, and done so in a completely open and transparent fashion..
+.. but then I remember the compiler/linker squabbles on comp.compilers and comp.programming in the 90s that were advocating for hand unrolling loops and bit-shifting instead of multiplying because the grey-beards of the 70s were absolutely sure that modern compilers couldn't do these things as well as they could.
+(... but the compilers could, and they did -- that didn't matter, the grey-beards were right no matter what )
+
+[50962465] depth=6 by geaibleu at 2026-12-19T07:13:30.000Z
+90s compilers were not very sophisticated, hand unrolling and bit magic was absolutely necessary if you wanted to get everything out of CPU.  Famous example is fast inverse square root.  It stil holds for current state of the art compilers except now same can be achieved via unroll pragmas and templates.
+
+[50959726] depth=2 by RGS1811 at 2026-12-19T00:34:27.000Z
+This is my personal hobby horse, but folks in tech love logically pure, atomic systems (a la Wittgenstein's Tractatus), but fail to grasp that human language, knowledge, and behavior -- the things ultimately served and modeled by technical systems -- are inherently ambiguous and incredibly resistant to formalization (a la Wittgenstein's Investigations).
+Formalization is wonderful, but it's not magic.
+
+[50959829] depth=3 by skydhash at 2026-12-19T00:44:58.000Z
+It’s quite easy to verify the core logic of a program. But interface it with the real world and everything becomes a mess. Especially when what seems to be the correct action does not cleanly translate across systems (remind me of the push button issue in electronics).
+This is one reason most architecture books will told you to extract the core logic and push dependencies to the edge. It’s easier to monitor the latter that way and have a trace of bad inputs and not suitable output. Because that’s mostly what you’ll be doing after you become confident of the core logic.
+
+[50961365] depth=3 by fc417fc802 at 2026-12-19T04:21:26.000Z
+Sure, but (for example) my network stack doesn't need to be ambiguous or fuzzy in any way. In fact I'd argue any instance of that is almost certain to pose a serious security issue.
+
+[50962272] depth=4 by StilesCrisis at 2026-12-19T06:41:50.000Z
+Sadly, network stacks are far from idempotent pure functions! UDP arrives in whatever order it feels like, or never. The NIC can autonomously split up large TCP packets on your behalf, or not.
+
+[50962324] depth=5 by fc417fc802 at 2026-12-19T06:49:26.000Z
+That's fine, we should still be able (at least in principle) to formally and exhaustively specify how each of those pieces of logic works. We don't even necessarily need to guarantee that a given communication stream will be reconstructed correctly, merely that there are no memory, concurrency, or other logic errors that could result in RCE, DoS, or similar.
+
+[50961515] depth=3 by wahern at 2026-12-19T04:43:51.000Z
+I still like Perl, too.
+
+[50959727] depth=2 by onlyrealcuzzo at 2026-12-19T00:35:01.000Z
+> Specifying correctness for a program is often thousands of lines, lots of edge cases, and somewhat subjective.
+It doesn't have to be if the language is designed for this NOT to be the case.  It's obviously never going to be as easy as untyped Python...
+That is how Rattle SHOULD be designed.  I don't know how it actually is.
+
+[50959832] depth=3 by majormajor at 2026-12-19T00:45:17.000Z
+>It doesn't have to be if the language is designed for this NOT to be the case.
+Unless you're writing a new language for every problem or business I don't think you can avoid it.
+Trying to formalize a business process often reveals that the process was actually fairly underspecified, with people filling in with their judgement on the fly before.
+When writing code this often results in weird edge cases doing things you don't expect. When trying to write a specification for the process you can front-load your noticing and considering of all those weird cases but you don't get to avoid actually nailing them all down.
+
+[50960006] depth=4 by onlyrealcuzzo at 2026-12-19T01:05:03.000Z
+> Trying to formalize a business process often reveals that the process was actually fairly underspecified
+I don't think this is for your standard awful ECOM Crud app...
+This is likely for building databases, operating systems, caches, things of that nature.
+
+[50959998] depth=3 by stouset at 2026-12-19T01:04:27.000Z
+It must be the case because any nontrivial software project has thousands of requirements, some unstated, some conflicting, some implied, some intentional, some unintentional, etc.
+
+[50959741] depth=2 by vikramkr at 2026-12-19T00:36:00.000Z
+I feel there's a huge disconnect between mathematicians and engineers here because mathematicians and theoreticians keep pointing that out as if it's some sort of big deal breaker. Engineers work in the rel world none of our tools are perfect it's fine. Human written codebases could get 100% test coverage but still have bugs because unit tests are just asserting buggy behavior is correct - it's the same thing. Yeah it's a fuzzy property - we use tools literally called fuzzers it's fine it's not a big deal.
+It's just a more powerful tool and extends our ability to verify and validate systems even more. For security critical stuff you spend a shit ton of time and human effort and tokens on locking in a few critical specifications, maybe these are a few core open source projects where everyone just puts crazy effort into making sure the verification is doing what we want or it's a new NIST standard/spec that we battle test that we tell agents to formally verify against. And then like what's happening in this thread it'll be immediately and continuously battle tested by critical humans and swarms of agents and you keep fixing what you can until it's good enough (bar for good enough keeps going up)
+What if there are subtle edge cases and issues that a more capable generation of llm could catch that a less capable one couldn't? Then wouldn't there be a risk that a future llm would compromise systems verified by specs developed by current LLMs? Well yeah that's what's happening anyway. The way to mitigate that is to make sure you are the one who gets the more powerful llm first so you can fix it first. Oh look it's the incentive structure for an arms race. Specifically for the arms race we're currently already in.
+What if the spec is so subtlu wrong it's in a way that no human or llm ever finds out? Then that means it wasn't hacked mission accomplished we're good.
+Basically this is not new stuff if it's weird for theoreticians but for engineers it's like oh cool new tool we get to brute force a bunch of math and it's probably better than unit tests hooray. It's fine we'll figure it out. The test conditions here are also pretty realistic we'd be verifying it by setting a ton of agents on it which is what the adversarial actor would be doing too that's really nice that we get to stress test iy under realistic conditions
+
+[50959876] depth=3 by gr_norm at 2026-12-19T00:51:33.000Z
+You're right that the looser applications of proof assistants are still useful, but many of them should probably be called something other than '(formal) verification'. It should always be clear exactly what you've verified when you invoke that concept.
+
+[50959975] depth=4 by latentsea at 2026-12-19T01:02:21.000Z
+Formal Vibefication.
+
+[50960332] depth=3 by ShinyLeftPad at 2026-12-19T01:47:55.000Z
+> What if the spec is so subtlu wrong it's in a way that no human or llm ever finds out?
+that never happens with math lean proofs?
+
+[50959775] depth=2 by crystal_revenge at 2026-12-19T00:39:02.000Z
+> is much messier for software than for math
+It also doesn't solve the problem I've seen most frequently on teams building software heavily using AI. The problem has not been bugs around correctness, it's the people driving the software development process have no idea what they actually want to build.
+Questions around what precisely is being built and why has, from what I've seen at multiple places and heard from others, largely been met with whip cracks to get shipping faster.
+The most common source of errors I've seen is typically when an engineer, rushing to build a product they don't understand (because nobody does), asks the agent to do two things that are subtly contradictory. It does it's best to solve an impossible task, but can't so there are errors.
+Verification requires more effort on the part of making software that people are currently failing at.
+
+[50959851] depth=3 by DriverDaily at 2026-12-19T00:47:51.000Z
+> the people driving the software development process have no idea what they actually want to build
+Same as it ever was
+
+[50959927] depth=4 by grebc at 2026-12-19T00:57:19.000Z
+I mean, usually the paying customer tells you very vaguely what they want and you spend time getting something in front of them only for them to tell you it is completely wrong.
+Now it seems the paying customer is MIA but devs are cranking… something.
+
+[50960293] depth=5 by jeffbee at 2026-12-19T01:43:36.000Z
+You can find out what the customer wants, but never by listening to what they think they want.
+
+[50961179] depth=6 by ChrisMarshallNY at 2026-12-19T03:51:12.000Z
+What was that famous Ford quote?
+> "If I had asked people what they wanted, they would have said faster horses."
+I've learned not to ask what do people want, but rather, what do people want to do.
+
+[50962639] depth=7 by grebc at 2026-12-19T07:39:26.000Z
+To be fair to Ford the car was a step change in personal transportation.
+The average bit of software is not that, especially in regards to prompters.
+
+[50960067] depth=3 by ativzzz at 2026-12-19T01:12:43.000Z
+> Questions around what precisely is being built and why has, from what I've seen at multiple places and heard from others
+> The most common source of errors I've seen is typically when an engineer, rushing to build a product they don't understand
+This is just a fundamental of our job no? Software is very hard to define - that's why code is so good - it defines very precisely what should happen. Everything else, feature definitions/specifications, customer requests, etc are an approximation. The value of an engineer who's worked for several years at an organization is they develop a sense of what questions need answering by someone else early on in the process and what they can just answer themselves.
+
+[50961961] depth=4 by overfeed at 2026-12-19T05:49:48.000Z
+> This is just a fundamental of our job no?
+It is, but a lot of AI-pilled senior engineering leadership and the fine folk at Anthropic think that you can sprinkle magic AI-dust and have more provably correct software built by fewer engineers.
+
+[50962121] depth=4 by crystal_revenge at 2026-12-19T06:16:24.000Z
+> they develop a sense of what questions need answering
+I'm guessing you haven't worked at an AI-pilled startup recently?
+My point is precisely that there is a penalty, currently, for trying to get these questions answered.
+Shipping speed is all that matters right now, it doesn't matter if what you ship makes sense, and if you do try to make sense of it, and that costs time, you'll be let go. Turn around time, in my experience, from inception to shipping to prod and being ready for customers is two weeks. Someone has an idea for what should be in the product, if that's not live and functioning in the product in two weeks, that's late. If that happens twice, you're fired.
+In a sane world, AI would mean that we have plenty of time to make sure we understand the requirements, how the product should behave, whose needs the product/feature is meeting, etc. Unfortunately, I have seen no evidence we live in such a world.
+The spirit of your comment is perfectly rational, but that does not reflect what I've observed in the wild.
+
+[50960399] depth=3 by drdexebtjl at 2026-12-19T01:58:33.000Z
+I think this may be getting worse now.
+A few weeks ago a stakeholder very unprofessionally snapped at me in a meeting when I was trying to understand some edge cases from their own feature request. This is someone who’s done these types of meetings many times in the past, so they know how it goes.
+People are getting accustomed to using agents that take a very vague prompt and, without asking questions, scour private messages and meeting notes for context and build something subtly wrong.
+Then when they interact with an engineer and we need to understand their problem and ask them questions, not only are they increasingly worse at expressing themselves, they are less patient and less tolerant of these interactions.
+
+[50960625] depth=4 by ethin at 2026-12-19T02:26:03.000Z
+This is why when I do use agents to write code I use the superpowers plugin and similar ones like it. I can architecturally plan out what I want to build before I or my AI of choice actually goes forth to write it, and they will point out open questions or vagueness/ambiguity and we'll go through them one by one. It isn't perfect, obviously. But it's way better than "do this vague thing and I don't really know all the problems with it".
+
+[50961067] depth=4 by dml2135 at 2026-12-19T03:28:44.000Z
+I feel like part of this is that AI usage has sped up so many things, and increased the expectations around delivery so much, that when one needs to slow down just a bit to have a human conversation, it feels like it is much slower and carries a much higher relative cost than it did before.
+There are some things that AI just can't replace but people are not receptive to hearing that right now. Hopefully the fever will break at some point.
+
+[50962483] depth=4 by Pokepokalypse at 2026-12-19T07:15:47.000Z
+Yes; when the solutions guys decided to vibe-code a customer demo, sell a product, and find that it's fundamentally flawed (usually either a fatal security issue, or inability to scale - because they don't pay any attention to our platform's scalability features). Then engineering has to spend the next 9 months unwinding the foolishness, to get to a viable product.
+
+[50961377] depth=3 by 01100011 at 2026-12-19T04:22:45.000Z
+On the other hand, the biggest source of delayed features and unsatisfied customers on my product is the smartest engineer on the team who refuses to ship features until they’re perfect and wants everything to be composable and perfect.
+Practical software is a tug of war between business demands and correct design. And, sure, there is some software that needs to be more perfect, and some can be much less.
+
+[50962368] depth=3 by raincole at 2026-12-19T06:57:13.000Z
+> it's the people driving the software development process have no idea what they actually want to build
+I think LLM is the only tech that ever solved this issue, at least partially. Many people can't describe what they want or don't want in words no matter how many meetings you have with them. But if you show a product in front of their face they know if it's what they want. LLM shortens the path from meetings to a product in their face dramatically.
+
+[50959788] depth=2 by Verdex at 2026-12-19T00:40:21.000Z
+Yeah, so in the computation sense the program problem is about the same as the math problem.  However, programs aren't just computing a result.  They also have to have some amount of IO that interacts with other programs.  And sometimes physical (!) processes.
+Computing the right value might still result in you being sad because you didn't get the keep alive signal sent at the right time.
+
+[50959941] depth=2 by pastel8739 at 2026-12-19T00:58:48.000Z
+I’ve sort of had this idea for the past couple of years as LLM-verification talk has been happening that in many cases, if it’s possible to write a spec that is shorter than the implementation, that’s a failure of the libraries and frameworks that we use.
+
+[50960884] depth=3 by dboreham at 2026-12-19T03:01:16.000Z
+Kolmogorov enters the chat..
+
+[50960013] depth=2 by skybrian at 2026-12-19T01:06:25.000Z
+These is research extending fuzzing that seems quite promising:
+https://www.anthropic.com/research/formal-verification
+If you can write a property test, it will prove it holds or find a counterexample.
+Though it will only help for properties that you think to write a test for, it seems like it will be pretty good if it works.
+
+[50960111] depth=2 by hellohello2 at 2026-12-19T01:17:59.000Z
+What is your personal experience on that topic if I might ask? (i.e. "have you been trying it" or are you guessing?) Thanks for the article BTW very interesting.
+
+[50960414] depth=2 by closetheloopdev at 2026-12-19T02:00:45.000Z
+> The disturbing reality is that the property of software correctness is a fuzzy property, not a formal property.
+While I agree that full-program correctness is hard to specify, some specific aspects of programs can be formally specified and verified.
+For example, let's say my program's input is a 64-bit integer (int64), and that number is run through a complex chain of 64-bit integer computations (+ - * / %) along with conditional statements in my program, you can formally verify that there is no overflow occurred in the intermediate or final results, or show an input and a computational path where the overflow happens. Similarly, if the input is a float instead of integer, you can formally verify that neither NaN nor +/- Inf can happen.
+If your program deals with string operations, you can specify some properties of the desired final string, like the minimum or maximum length. The min length can be used to detect empty strings, while the max length is useful if your database column is a VARCHAR(n) instead of TEXT.
+
+[50960844] depth=2 by nonethewiser at 2026-12-19T02:54:25.000Z
+> The disturbing reality is that the property of software correctness is a fuzzy property, not a formal property.
+Also why closed loop software factories don’t work. You can never completely split the planning/product work from the implementation.
+
+[50960871] depth=3 by dboreham at 2026-12-19T02:59:58.000Z
+Some things are unknowable until the software is used.
+
+[50960945] depth=4 by samosa_fan at 2026-12-19T03:08:16.000Z
+We also have Tarski's Undefinability Theorem.
+
+[50961064] depth=2 by oneshotcult at 2026-12-19T03:28:33.000Z
+How does formally verifying software programs that might have subtle race conditions or dead locks and such actually work? There are examples where such bugs never manifest untill one day a seemingly unrelated memory page load happens to be somewhat slower for unknown reasons or something like that. I'm sure there are many other even more subtle edge cases which I'm unaware of. How do they deal with the halting problem? Excuse my ignorance, I'm just curious how such problems can be completely eliminated by a formal verifier.
+
+[50961708] depth=3 by olaird25 at 2026-12-19T05:11:52.000Z
+Concurrency bugs are well-suited to formal verification. For example you could prove that dead locks never occur by proving that some thread always makes forward progress, no matter how they are interleaved.
+
+[50959575] depth=1 by jdw64 at 2026-12-19T00:20:16.000Z
+I heard it was an AI language, so I thought it would feel completely different from human language, but it’s almost similar—why is that?
+
+[50959616] depth=2 by nicce at 2026-12-19T00:24:23.000Z
+Because it was probably created mostly by AI, which is trained on human language. There is no similar human made effort to make something different as programming languages used to have.
+
+[50959742] depth=3 by skeledrew at 2026-12-19T00:36:06.000Z
+The human made effort to differentiate C#, Dart, Go, Java, JavaScript, PHP, etc from C/C++?
+
+[50959762] depth=4 by nicce at 2026-12-19T00:37:59.000Z
+The goal would be more like human made effort to differentiate C from Assembly. The purpose is similar here. New abstraction for new purpose.
+
+[50959874] depth=5 by skeledrew at 2026-12-19T00:51:13.000Z
+C is literally on another level from Assembly. Assembly is essentially raw machine code with mnemonics (hence it only needs to be "assembled", ie. map the instructions to their binary equivalents). C is basically macros which need to be expanded (aka "compiled") into assembly, which is then assembled into the final machine code. Of course nowadays the assembly step is an implicit part of the pipeline, and no need to even be aware of its existence. There want human effort made to differentiate them as much as it would've been very painful to attempt to use Assembly syntax for a higher level language.
+
+[50960482] depth=6 by catlifeonmars at 2026-12-19T02:07:22.000Z
+All the interesting things happen during optimization.
+
+[50959667] depth=2 by cerved at 2026-12-19T00:28:59.000Z
+Because it wasn't trained on assembly
+
+[50959760] depth=2 by dnautics at 2026-12-19T00:37:51.000Z
+AI's consume tokens, which are mostly human language constructs, and tokens used in PLs embed, after being applied through layer transformations, the "semantic meanings" of their programming language construct.  Conceptual slippage {/} <-> begin/end is possible, but if you don't want unnecessary friction for the LLM's understanding of the code content, you'd probably best not stray too far from what's expected.
+
+[50959817] depth=2 by Kuyawa at 2026-12-19T00:43:40.000Z
+That's exactly why, LLMs want to parse tokens, they don't need extra points of confusion that may cause hallucinations like Rust, they need simplicity, one way to do things and never doubt, less ambiguity and more conciseness
+
+[50959820] depth=2 by vikramkr at 2026-12-19T00:44:02.000Z
+It's specifically based on rust, they have an acknowledgements section in their readme: https://github.com/anthropics/rattle
+Claude models are really good at rewriting stuff to rust, probably those human engineers are familiar with and like rust, the design brief was probably just "make it like rust but let's do xyz." Maybe they were thinking about incremental adoption too idk
+Edit actually from the open qs:
+> Incremental adoption: How can we make it easy to incrementally adopt Rattle within an existing Rust crate graph as well as from other language ecosystems, like JavaScript, the JVM, and .NET?
+That tracks. If it's broadly incrementally adoptible that means you don't have to migrate everything all at once, which makes rewrites super parallelizable and amenable to swarming
+
+[50959655] depth=1 by chris_money202 at 2026-12-19T00:28:03.000Z
+Ah yes didn't do formal verification to their formal verification programming language, wonder why
+
+[50960655] depth=2 by q4y2u35uk at 2026-12-19T02:30:23.000Z
+Because Gödel’s second incompleteness theorem says you can't.
+
+[50960806] depth=3 by samosa_fan at 2026-12-19T02:48:21.000Z
+Tarski handily dismantles the booleans in the code, as well. Also Lean 4 != ZFC. An embarrassment of riches for the computing philosopher.
+
+[50962418] depth=2 by raincole at 2026-12-19T07:05:04.000Z
+They can and they did.
+And people telling you that a formal verification language can't verify its own parser (bonus point if they cite Godel incompleteness) don't know what they are talking about at all.
+
+[50959756] depth=1 by hadlock at 2026-12-19T00:37:19.000Z
+I wish it had been called Athena, since the point is the final product springs fully formed out of your head
+
+[50960453] depth=2 by catlifeonmars at 2026-12-19T02:04:53.000Z
+Too bad it also requires some head trauma to activate.
+
+[50959801] depth=1 by Havoc at 2026-12-19T00:41:49.000Z
+The trajectory here seems clear.
+Initially everyone did python because that was the LLM training data.
+The rust because it was the logical conclusion for agents (if it compiles its probably right).
+Then the math lean thing happened but there wasn't really a clean programming equivalent.
+Then rattle.
+Then people realized you're sorta just moving the question mark up to a higher level - this post - did the specs you're "lean'ing" against truly capture 100% of possible situations.
+
+[50959903] depth=2 by 20k at 2026-12-19T00:53:49.000Z
+We'll need a formal spec language with a well defined grammar at this rate, which can capture all the precise nuances of what the resulting code can express so there's no ambiguity or gaps in the mapping
+I vote we call it C
+
+[50960022] depth=3 by KerrAvon at 2026-12-19T01:07:02.000Z
+Personally, I think "RISC-V $alphabet_soup_variant assembly language" sounds better
+
+[50960268] depth=4 by winocm at 2026-12-19T01:40:19.000Z
+RISC-V Zefvr?
+Experimental but formally verified representation?
+
+[50960415] depth=2 by kccqzy at 2026-12-19T02:00:57.000Z
+Lean is a programming language. It’s even faster than other comparable functional languages due to FBIP. Rattle is clearly both syntactically and semantically similar to Lean.
+
+[50961106] depth=3 by cosmic_quanta at 2026-12-19T03:36:29.000Z
+Had to look it up : FBIP = functional but in-place
+
+[50961393] depth=2 by ece at 2026-12-19T04:25:57.000Z
+I am for whatever helps with robots that can actually help around the house.
+
+[50959895] depth=1 by pastel8739 at 2026-12-19T00:52:56.000Z
+From the Rattle README:
+> Because the surface language does not currently have defined semantics, the frontend's compilation of Rattle source to MIR is trusted.
+So in fact they do acknowledge that the frontend of their compiler (which generally includes the parser) may be incorrect. They even have a “Known bugs in the front end” section in the threat model README: https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md#known-bugs-in-the-front-end
+This is explicitly stating that their parser is _not_ verified. I don’t know why they chose to not formalize the syntax, perhaps just because it wasn’t the purpose of their demo, but I don’t think this is quite the gotcha that the title claims.
+
+[50960277] depth=2 by mbrubeck at 2026-12-19T01:41:25.000Z
+While they didn't formalize the entire front-end, they did formalize the parser (which is just one part of the front-end), as you can see here:
+https://github.com/anthropics/rattle/tree/main/rattle/compiler/syntax
+
+[50960348] depth=3 by pastel8739 at 2026-12-19T01:50:24.000Z
+Ah, missed that
+
+[50960147] depth=1 by skissane at 2026-12-19T01:22:17.000Z
+Looking at these bugs, they all involve orthogonality violations—constructs which are allowed individually, but cannot be combined, for no good reason.
+I wonder if it could be possible to catch these spec bugs, by adding some kind of orthogonality property to the spec?
+
+[50960355] depth=1 by mattdeboard at 2026-12-19T01:51:35.000Z
+"Beware of bugs in the above code. I have only proved it correct, not tried it."
+This quote is on repeat in my mind as the buzz grows around verification being the gateway to reading code being unnecessary. And of course, "no reading code" is the gateway to being able to sell AI as a total replacement for human labor in software.
+This has all happened before; it will happen again.
+
+[50960450] depth=1 by gavinray at 2026-12-19T02:04:41.000Z
+I spent +3hrs earlier today building the Rattle compiler
+Wasn't sure if I believed this, but it checks out when I try locally:
+  error: expected a pattern
+  --> /tmp/rattle_repro/bug1_fail.rt:3:9
+    |
+  3 |         #[allow(unreachable_patterns)]
+    |         ^
+
+  error: expected `{`
+  --> /tmp/rattle_repro/bug2_fail.rt:2:14
+    |
+  2 | trait Shown: spec {}
+    |              ^^^^
+
+  error: expected another token
+  --> /tmp/rattle_repro/bug3_fail.rt:3:5
+    |
+  3 |     for "x86-64-v3" {}
+    |     ^^^
+
+[50960757] depth=1 by wseqyrku at 2026-12-19T02:41:26.000Z
+No software is more verified than ChatGPT's web interface
+
+[50961065] depth=1 by juped at 2026-12-19T03:28:38.000Z
+My takeaway from this piece of the hype cycle is that people who have never heard of ACL2 are very easily impressed.
+
+[50961114] depth=1 by dymk at 2026-12-19T03:38:17.000Z
+The bugs are all incorrect rejections of  code that should be accepted - this seems like, if there are to be bugs in the parser, the correct side to err on.
+It’s still wrong, but it’s not the same sort of critical bug that accepting code which should have been rejected represents.
+
+[50961267] depth=1 by bitwize at 2026-12-19T04:05:11.000Z
+"Beware of bugs in the above code. I have only proven it correct; I have not tested it." —Donald E. Knuth
+
+[50961290] depth=1 by Creamsicle47 at 2026-12-19T04:10:00.000Z
+Who cares? I'm sure I can find 3 bugs in the Rust parser right now if I looked hard enough.
+
+[50961528] depth=1 by quuxplusone at 2026-12-19T04:45:03.000Z
+> The words always, canceled, panics_only_if, spec and total_if start contract clauses but are ordinary names elsewhere.
+This idea in C++ is called "contextual keywords," and it is widely known to be a terrible idea that we got forced into because backward compatibility. Why on earth would a new language, with no backward compatibility concerns at all, immediately introduce contextual keywords and all the problems they bring?
+
+[50962427] depth=1 by sujayakar at 2026-12-19T07:06:08.000Z
+hey, sujay, one of the rattle creators here (if a bit late)! happy to answer any questions.
+and yep, capturing the developer's intent (including what would surprise them) in a formal spec is still a big open design problem.
+reading through these three examples, I wonder if there's a good way to articulate higher level theorems about the parser that would help prevent these types of bugs in the spec. would appreciate pointers/papers!

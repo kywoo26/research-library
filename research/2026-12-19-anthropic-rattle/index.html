@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="ko" data-format="article">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>x86 실행 파일까지 증명하는 Anthropic Rattle이 AI 코딩에 뜻하는 것</title>
+<meta name="description" content="AI가 쓴 증명은 믿지 않고 작은 검사기만 믿는 Rattle의 구조, 계약에서 x86 실행 파일까지의 흐름, 명세를 읽는 사람의 몫, 증명 비용, 선례와 반응">
+<meta property="og:type" content="article">
+<meta property="og:title" content="x86 실행 파일까지 증명하는 Anthropic Rattle이 AI 코딩에 뜻하는 것">
+<meta property="og:description" content="AI가 쓴 증명은 믿지 않고 작은 검사기만 믿는 Rattle의 구조, 계약에서 x86 실행 파일까지의 흐름, 명세를 읽는 사람의 몫, 증명 비용, 선례와 반응">
+<meta property="og:url" content="https://kywoo26.github.io/research-library/research/2026-12-19-anthropic-rattle/">
+<meta name="twitter:card" content="summary">
+<style>
+/* ═══ article 셸: 설명 논문 지면 ═══════════════════════════════
+   값은 저장소 루트의 DESIGN.md가 원본이다. 아래 :root의 색 이름은 DESIGN.md의 colors와 같고,
+   어두운 화면 값은 그 이름에 -dark를 붙인 토큰이다. node scripts/check-harness.mjs가 둘을 견준다.
+   html의 data-format="article" 이 이 셸이라는 표시다. 게이트와 도구가 이것으로 옛 셸과 가른다.
+   그림 엔진(판, figure.plot, figure.chart)은 assets/deck-shell.html의 것을 옮겨 왔다. */
+
+/* ── 글꼴: assets/fonts (manifest.json). 축소판에 없는 글자는 기기 글꼴로 넘어간다 ── */
+@font-face { font-family:"Research Library Sans"; font-style:normal; font-weight:400 800; font-display:swap;
+  src:url("../../assets/fonts/research-library-sans-kr.woff2") format("woff2"); }
+@font-face { font-family:"Source Code Pro"; font-style:normal; font-weight:200 900; font-display:swap;
+  src:url("../../assets/fonts/SourceCodeVF-Upright.otf.woff2") format("woff2"); }
+
+/* ── 토큰 (DESIGN.md colors). 본문은 무채색이고, 색은 그림 안과 길찾기(청록 하나)에만 쓴다 ── */
+:root {
+  --paper:#ffffff; --ink:#1c1c1c; --ink-2:#444444; --muted:#666666; --hair:#e6e6e6; --tint:#f4f5f5; --band:#f5f6f6;
+  --card:#ffffff; --plate:#ffffff; --spot:#1d6e80; --spot-ink:#ffffff; --series-2:#d07a2c; --dim:#c4c7c9;
+  --key-fill:#e1f0f3; --key-ink:#0f4d5b;
+  --good-fill:#ecf5ef; --good-line:#4f9668; --good-ink:#245a38;
+  --warn-fill:#fbf3e7; --warn-line:#c08a3e; --warn-ink:#6e4a12;
+  --bad-fill:#fbeeeb; --bad-line:#c4685a; --bad-ink:#8a2f22;
+  --quiet-fill:#f2f2f2; --quiet-line:#d4d4d4;
+  --person-fill:#f7eff4; --person-line:#b9789c; --person-ink:#7a3360;
+  --react-fill:#f2f1fa; --react-line:#8c84c8; --react-ink:#4a4196;
+  --kr:"Research Library Sans","Pretendard GOV Variable","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --sans:var(--kr);
+  --mono:"Source Code Pro",ui-monospace,SFMono-Regular,Menlo,Consolas,var(--kr);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:#121416; --ink:#e7e7e7; --ink-2:#c2c2c2; --muted:#9a9a9a; --hair:#2c2f33; --tint:#1b1e21; --band:#1a1d20;
+    --card:#121416; --spot:#6cc3d4; --spot-ink:#121416; --series-2:#f0a463; --dim:#4a4f55;
+    --key-fill:#163a43; --key-ink:#b6e6ef;
+    --good-fill:#15261b; --good-line:#6fb98a; --good-ink:#a6d9b7;
+    --warn-fill:#2a2213; --warn-line:#d7a35c; --warn-ink:#ebc68f;
+    --bad-fill:#311b18; --bad-line:#e08b7e; --bad-ink:#f1b2a8;
+    --quiet-fill:#1c1f22; --quiet-line:#3c4045;
+    --person-fill:#2b1b26; --person-line:#cf8db1; --person-ink:#eab3d2;
+    --react-fill:#1e1c33; --react-line:#9d95e0; --react-ink:#cfc9f7;
+  }
+}
+/* 그림 엔진이 읽는 이름. 값은 위 토큰에서만 온다 */
+:root {
+  --rule:var(--hair); --wire:var(--muted); --s1:var(--spot); --s2:var(--series-2);
+  --n-bg:var(--card); --n-bd:var(--quiet-line); --n-ink:var(--ink);
+  --k-bg:var(--key-fill); --k-bd:var(--spot); --k-ink:var(--key-ink);
+  --g-bg:var(--good-fill); --g-bd:var(--good-line); --g-ink:var(--good-ink);
+  --w-bg:var(--warn-fill); --w-bd:var(--warn-line); --w-ink:var(--warn-ink);
+  --b-bg:var(--bad-fill); --b-bd:var(--bad-line); --b-ink:var(--bad-ink);
+  --q-bg:var(--quiet-fill); --q-bd:var(--quiet-line); --q-ink:var(--ink-2);
+  --p-bg:var(--person-fill); --p-bd:var(--person-line); --p-ink:var(--person-ink);
+  --r-bg:var(--react-fill); --r-bd:var(--react-line); --r-ink:var(--react-ink);
+  --col:760px; --rail:168px; --rail-gap:48px;
+}
+
+/* ── 쪽: 흰 종이, 무채색 본문 ── */
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; scrollbar-color:var(--hair) var(--paper); }
+body { margin:0; color:var(--ink-2); background:var(--paper); font-family:var(--sans); font-size:17px; line-height:1.8; letter-spacing:0;
+  word-break:keep-all; overflow-wrap:break-word; line-break:strict; font-synthesis:none; font-kerning:normal; }
+h1, h2, h3, .opening, .g-title { color:var(--ink); }
+em, strong { font-style:normal; font-weight:600; color:var(--ink); }
+::selection { background:color-mix(in srgb, var(--spot) 22%, transparent); }
+a { color:var(--spot); text-decoration-color:color-mix(in srgb, var(--spot) 35%, transparent); text-decoration-thickness:1px; text-underline-offset:3px; }
+a:hover { text-decoration-color:var(--spot); }
+:focus-visible { outline:2px solid var(--spot); outline-offset:3px; }
+code, pre { font-family:var(--mono); font-size:.88em; }
+:not(pre) > code { background:var(--tint); padding:.08em .3em; border-radius:4px; word-break:break-all; }
+
+/* ── 머리띠: 이름 한 줄. 폰에서는 아래에 읽은 만큼 차는 선 ── */
+.strip { position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--hair); }
+.strip-in { position:relative; max-width:calc(var(--col) + 48px); margin:0 auto; padding:0 24px; height:52px; display:flex; align-items:center; gap:24px; font-size:14px; line-height:1.3; }
+.strip .name { font-weight:500; color:var(--muted); text-decoration:none; }
+.strip .issue { display:none; }
+.strip .now { display:none; }
+/* 차례 단추: 읽는 도중 어느 폭에서나 다른 장으로 간다. 닫혀 있을 때는 지금 장 이름을 보인다. 셸이 장에서 만든다 */
+.strip .jump { margin-left:auto; min-width:0; }
+.strip .jump > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; min-width:0; max-width:min(62vw, 440px); color:var(--muted); }
+.strip .jump > summary::-webkit-details-marker { display:none; }
+.strip .jump > summary .j-now { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); }
+.strip .jump > summary::after { content:""; flex:none; width:6px; height:6px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-2px) rotate(45deg); transition:transform .2s ease; }
+.strip .jump[open] > summary::after { transform:translateY(2px) rotate(-135deg); }
+.strip .jump > ol { position:absolute; right:24px; top:calc(100% + 1px); width:min(360px, calc(100vw - 36px)); max-height:calc(100vh - 80px); overflow:auto;
+  margin:0; padding:6px 0; list-style:none; background:var(--paper); border:1px solid var(--hair); border-radius:8px; }
+.strip .jump li a { display:block; padding:8px 16px; font-size:15px; line-height:1.5; text-decoration:none; color:var(--ink-2); }
+.strip .jump li a:hover { color:var(--ink); }
+.strip .jump li[aria-current] a { color:var(--spot); font-weight:600; }
+.strip .read { position:absolute; left:0; bottom:0; height:2px; width:var(--read, 0%); background:var(--spot); }
+
+main { max-width:calc(var(--col) + 48px); margin:0 auto; padding:0 24px 96px; }
+
+/* ── 첫 화면: 크고 가벼운 제목 → 답 문단 → 앞붙이(이름표 달린 칸) → 차례 ── */
+header.lede { padding-top:72px; }
+header.lede h1 { margin:0; font-weight:400; font-size:clamp(34px, 5.4vw, 58px); line-height:1.2; letter-spacing:-.035em; text-wrap:balance; }
+.standfirst { margin:26px 0 0; max-width:36em; font-size:19.5px; line-height:1.75; color:var(--ink); text-wrap:pretty; }
+.byline { margin:30px 0 0; padding-top:14px; max-width:702px; border-top:1px solid var(--hair);
+  font-size:14px; line-height:1.6; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 36px; font-variant-numeric:tabular-nums; }
+.byline b { color:var(--ink); font-weight:600; }
+.byline > [data-k] { display:flex; flex-direction:column; flex:0 1 auto; min-width:0; }
+.byline > [data-k="자료"] { flex:1 1 16em; }
+.byline > [data-k]::before { content:attr(data-k); font-size:12.5px; font-weight:400; color:var(--muted); margin-bottom:2px; }
+details.contents { margin:22px 0 0; max-width:42em; }
+details.contents summary { list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:10px; font-weight:600; font-size:15px; color:var(--spot); }
+details.contents summary::-webkit-details-marker { display:none; }
+details.contents summary::after { content:""; width:7px; height:7px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-2px) rotate(45deg); transition:transform .2s ease; }
+details.contents[open] summary::after { transform:translateY(2px) rotate(-135deg); }
+details.contents summary .count { font-size:13.5px; font-weight:500; font-variant-numeric:tabular-nums; }
+details.contents ol { list-style:none; margin:14px 0 0; padding:0; border-top:1px solid var(--hair); }
+details.contents li { display:grid; grid-template-columns:7.5em 1fr; gap:0 16px; padding:9px 0; border-bottom:1px solid var(--hair); font-size:15px; line-height:1.55; }
+details.contents li > a { font-weight:600; }
+details.contents li .what { color:var(--ink-2); }
+
+/* ── 왼쪽 차례(넓은 화면): 지난 장은 채운 점, 지금 장은 청록. 셸이 장에서 만든다 ── */
+nav.route { display:none; }
+@media (min-width: 1200px) {
+  :root { --left:max(24px, calc((100vw - var(--rail) - var(--rail-gap) - 1120px - 48px) / 2)); --start:calc(var(--left) + var(--rail) + var(--rail-gap)); }
+  main, .strip-in, body > footer.colophon { margin-left:calc(var(--start) - 24px); margin-right:auto; }
+  .strip { position:static; border-bottom:0; }
+  .strip .jump { display:none; }
+  nav.route { display:block; position:fixed; z-index:15; top:100px; left:var(--left); width:calc(var(--rail) + 6px); max-height:calc(100vh - 130px); overflow:auto;
+    padding:0 6px 6px 0; font-size:14px; line-height:1.45; scrollbar-width:thin; scrollbar-color:var(--hair) transparent; }
+  nav.route a:focus-visible { outline-offset:2px; }
+  nav.route .r-head { font-size:13px; font-weight:600; color:var(--muted); margin:0 0 14px; }
+  nav.route ol { list-style:none; margin:0; padding:0; position:relative; }
+  nav.route ol::before, nav.route ol::after { content:""; position:absolute; left:5px; top:9px; width:2px; }
+  nav.route ol::before { bottom:12px; background:var(--hair); }
+  nav.route ol::after { height:var(--fill, 0px); background:var(--dim); }
+  nav.route li { position:relative; padding:0 0 14px 26px; }
+  nav.route li:last-child { padding-bottom:0; }
+  nav.route a { display:block; text-decoration:none; color:var(--muted); }
+  nav.route a:hover { color:var(--ink); }
+  nav.route .dot { position:absolute; left:0; top:4px; width:12px; height:12px; border-radius:50%; background:var(--paper); border:2px solid var(--hair); z-index:1; }
+  nav.route li.past .dot { background:var(--dim); border-color:var(--dim); }
+  nav.route li.past a { color:var(--ink-2); }
+  nav.route li[aria-current] .dot { background:var(--spot); border-color:var(--spot); }
+  nav.route li[aria-current] a { color:var(--ink); font-weight:600; }
+  .strip .read { display:none; }
+}
+
+/* ── 장: 선 없이 넓은 여백으로 가른다. 짧은 이름 h2, 주장은 첫 문장(p.opening) ── */
+section.chapter { margin-top:96px; scroll-margin-top:72px; }
+section.chapter > h2 { margin:0 0 16px; font-size:32px; line-height:1.3; font-weight:400; letter-spacing:-.025em; }
+section.chapter > h3 { margin:2em 0 .6em; font-size:19px; line-height:1.45; font-weight:600; }
+.opening { font-size:19px; line-height:1.7; font-weight:500; margin:0 0 1em; max-width:36em; }
+section.chapter > p, section.chapter > ul, section.chapter > ol, section.chapter > h3, section.chapter > blockquote { max-width:36em; }
+section.chapter > p { margin:0 0 1.1em; text-wrap:pretty; }
+section.chapter > ul, section.chapter > ol { margin:0 0 1.2em; padding-left:1.2em; }
+section.chapter > ul li::marker, section.chapter > ol li::marker { color:var(--muted); }
+section.chapter > ul li, section.chapter > ol li { margin:0 0 .35em; }
+
+/* ── 코드 ── */
+pre { margin:26px 0 30px; max-width:42em; padding:16px 18px; overflow-x:auto; background:var(--tint); border-radius:8px;
+  font-size:14.5px; line-height:1.65; tab-size:4; word-break:normal; }
+pre code { background:none; padding:0; word-break:normal; font-size:inherit; }
+figure.graphic pre { background:var(--card); border:1px solid var(--hair); }
+pre .c { color:var(--muted); } pre .k { color:var(--spot); } pre .r { color:var(--bad-line); font-weight:600; } pre b { color:var(--ink); font-weight:600; }
+
+/* ── 접힌 칸의 단추: 1.5px 꺾쇠 ── */
+details.orig > summary, section.chapter.appendix details > summary, figure.graphic details.vals > summary { list-style:none; }
+details.orig > summary::-webkit-details-marker, section.chapter.appendix details > summary::-webkit-details-marker,
+figure.graphic details.vals > summary::-webkit-details-marker { display:none; }
+details.orig > summary::before, section.chapter.appendix details > summary::before, figure.graphic details.vals > summary::before {
+  content:""; display:inline-block; width:6px; height:6px; margin:0 12px 0 2px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-2px) rotate(-45deg); transition:transform .2s ease; }
+details.orig[open] > summary::before, section.chapter.appendix details[open] > summary::before, figure.graphic details.vals[open] > summary::before { transform:translateY(-3px) rotate(45deg); }
+
+/* ── 원문 접힘 ── */
+details.orig { margin:8px 0 1.4em; max-width:42em; border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); }
+details.orig > summary { cursor:pointer; padding:10px 0; font-size:14.5px; font-weight:500; color:var(--ink-2); }
+details.orig > summary:hover { color:var(--ink); }
+details.orig p { font-size:14.5px; line-height:1.75; margin:0 0 .9em; color:var(--ink-2); }
+span.q, p.q { color:var(--ink); }
+
+/* ── 부록과 출처 ── */
+section.chapter.appendix details { margin:0 0 1.2em; max-width:42em; border-top:1px solid var(--hair); }
+section.chapter.appendix details > summary { cursor:pointer; padding:10px 0; font-weight:500; font-size:15px; color:var(--ink); }
+ul.src-list, section.chapter > ul.src-list { list-style:none; margin:0 0 1.4em; padding:0; max-width:42em; border-top:1px solid var(--hair); }
+ul.src-list li { padding:10px 0; border-bottom:1px solid var(--hair); font-size:15px; line-height:1.6; text-wrap:pretty; }
+ul.src-list li a { font-weight:600; overflow-wrap:anywhere; }
+ul.src-list li .t { display:block; color:var(--muted); font-size:14px; }
+footer.colophon { max-width:calc(var(--col) + 48px); margin:0 auto; padding:18px 24px 40px; font-size:13px; color:var(--muted); }
+
+/* ── 그림 틀: 본문보다 넓은 옅은 띠 위에 한 줄 제목, 그림, 캡션, 자료 줄 ── */
+figure.graphic { position:relative; isolation:isolate; margin:44px 0 48px; max-width:42em; padding:26px 0 22px; scroll-margin-top:72px; }
+figure.graphic::before { content:""; position:absolute; z-index:-1; inset:0 -32px; background:var(--band); border-radius:10px; }
+.g-title { margin:0; font-size:17px; line-height:1.45; font-weight:600; }
+.g-dek { margin:2px 0 0; font-size:15px; line-height:1.6; color:var(--ink-2); }
+.g-body { position:relative; margin:16px 0 0; }
+.g-body > svg { display:block; width:100%; max-width:640px; height:auto; margin:0 auto; font-family:var(--sans); }
+.g-body > img, .plate img { display:block; width:100%; height:auto; }
+.plate { background:var(--plate); border:1px solid var(--hair); border-radius:8px; padding:10px; overflow:hidden; }
+figure.graphic figcaption { margin:14px 0 0; font-size:14.5px; line-height:1.7; color:var(--ink-2); max-width:38em; }
+ul.g-notes { margin:10px 0 0; padding:0; list-style:none; font-size:13.5px; line-height:1.6; color:var(--ink-2); max-width:42em; }
+ul.g-notes li { margin:0 0 2px; }
+.g-src { margin:10px 0 0; font-size:13px; line-height:1.6; color:var(--muted); }
+.g-src b { font-weight:600; color:var(--ink-2); }
+/* 넓은 칸: 4칸 이상인 판, 넓은 표. 좁은 화면에서는 글 단으로 돌아온다 */
+/* 띠는 그림 양옆으로 32px 나가고, 화면 오른쪽에는 48px 이상 남긴다 */
+figure.graphic.wide { --wide:max(100%, min(1120px, calc(100vw - 128px))); max-width:none; width:var(--wide); margin-left:calc((100% - var(--wide)) / 2); }
+@media (min-width: 1200px) {
+  figure.graphic.wide { --wide:min(1120px, calc(100vw - var(--start) - 64px)); margin-left:0; }
+}
+/* 여백이 32px보다 좁은 폭에서는 판이 여백만큼만 나간다. 기준 폭에 스크롤 막대(최대 36px)만큼 여유를 둔다 */
+@media (max-width: 859px) { figure.graphic::before { inset:0 -24px; } }
+
+/* 손으로 그린 SVG의 잉크. 톤(.t-key 등)은 판과 같은 변수를 쓴다 */
+.d-box { fill:var(--n-bg); stroke:var(--n-bd); stroke-width:1; }
+rect.d-box:not([rx]) { rx:8px; }
+.d-group { fill:var(--q-bg); stroke:var(--q-bd); stroke-width:1; stroke-dasharray:4 3; }
+.d-label { fill:var(--n-ink, var(--ink)); font-size:15px; font-weight:600; }
+.d-sub { fill:var(--ink-2); font-size:13px; }
+.d-line { stroke:var(--wire); stroke-width:1.2; fill:none; }
+.d-dash { stroke-dasharray:5 4; }
+.d-fill-wire { fill:var(--wire); }
+
+/* 본문 표: 1px 괘선만으로 짠다 (table.plot-data는 그림의 데이터라 따로) */
+figure.graphic table:not(.plot-data) { width:100%; border-collapse:collapse; font-size:15px; line-height:1.6; font-variant-numeric:tabular-nums; }
+figure.graphic table:not(.plot-data) th { text-align:left; font-size:13.5px; font-weight:600; color:var(--ink); padding:0 12px 8px 0; border-bottom:1px solid var(--ink); vertical-align:bottom; }
+figure.graphic table:not(.plot-data) td { padding:10px 12px 10px 0; border-bottom:1px solid color-mix(in srgb, var(--ink) 12%, transparent); vertical-align:top; }
+figure.graphic table:not(.plot-data) .num { text-align:right; }
+figure.graphic table:not(.plot-data) tr.em td { font-weight:600; color:var(--ink); }
+figure.graphic table:not(.plot-data) .good { color:var(--good-ink); font-weight:600; }
+figure.graphic table:not(.plot-data) .bad { color:var(--bad-ink); font-weight:600; }
+/* 표 안에서만 옆으로 넘기는 표: 나란히 견줄 숫자표. 셸이 .t-scroll로 감싸 띠 폭을 채우고, 넘치면 그 안에서만 넘긴다 */
+figure.graphic table.scroll { display:block; overflow-x:auto; }
+figure.graphic .t-scroll { overflow-x:auto; }
+figure.graphic .t-scroll > table.scroll { display:table; width:100%; }
+figure.graphic .t-scroll > table.scroll td.num { white-space:nowrap; }
+
+/* ── 그림 번호 풀이: 청록 원판에 spot-ink 번호. 본문이 그림 속 한 곳을 가리킬 때만 ── */
+.pin { position:absolute; z-index:4; left:var(--x); top:var(--y); transform:translate(-50%, -50%); width:26px; height:26px; border-radius:50%;
+  background:var(--spot); color:var(--spot-ink); font:600 14px/26px var(--sans); text-align:center; }
+.board .card[data-pin] { padding-right:40px; }
+.card[data-pin]::after { content:attr(data-pin); position:absolute; z-index:4; top:9px; right:9px; width:24px; height:24px; border-radius:50%;
+  background:var(--spot); color:var(--spot-ink); font:600 13px/24px var(--sans); text-align:center; }
+svg .pin-dot { fill:var(--spot); stroke:none; }
+svg .pin-num { fill:var(--spot-ink); font:600 14px var(--sans); text-anchor:middle; dominant-baseline:central; }
+ol.callouts { list-style:none; margin:14px 0 0; padding:0; max-width:38em; }
+ol.callouts > li { position:relative; padding-left:36px; margin:0 0 8px; font-size:15px; line-height:1.65; }
+ol.callouts > li::before { content:attr(data-pin); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%;
+  background:var(--spot); color:var(--spot-ink); font:600 13px/24px var(--sans); text-align:center; }
+
+/* ═══ 그림 엔진의 CSS (assets/deck-shell.html에서) ═══ */
+/* ── board ── */
+.board { position:relative; display:grid; column-gap:40px; row-gap:20px; align-items:stretch;
+  background:none; border:0; border-radius:0; padding:6px 0 0; margin:0; }
+.board.dense { column-gap:18px; }
+.board > .edge { position:absolute; z-index:3; font-size:12px; line-height:1.3; color:var(--ink-2); background:var(--band);
+  padding:1px 5px; border-radius:4px; white-space:nowrap; }
+.board > .edge:empty { display:none; }
+svg.wires { position:absolute; left:0; top:0; pointer-events:none; z-index:0; overflow:visible; }
+svg.wires path { stroke:var(--wire); stroke-width:1.6; fill:none; }
+svg.wires path.head { fill:var(--wire); stroke:none; }
+svg.wires path.tether { stroke:var(--r-bd); stroke-dasharray:3 3; stroke-width:1.4; }
+.lane-label { font-size:13px; font-weight:700; color:var(--ink-2); align-self:center; }
+.lane-rule { align-self:start; height:0; border-top:1px dashed var(--rule); margin-top:-10px; }
+.axis-h { font:700 12.5px var(--sans); color:var(--ink-2); text-align:center; padding:0 0 6px; border-bottom:2px solid var(--rule); align-self:end; }
+.board[data-axis-arrow] .axis-h { border-bottom-color:transparent; }
+.axis-arrow { height:0; border-top:2px solid var(--muted); align-self:end; position:relative; margin-bottom:-1px; }
+.axis-arrow::after { content:""; position:absolute; right:-2px; top:-6px; border:5px solid transparent; border-left:8px solid var(--muted); }
+.axis-cap { font-size:12px; line-height:1.35; color:var(--muted); align-self:end; padding-bottom:4px; }
+
+/* ── card ── */
+.card { position:relative; z-index:1; display:block; background:var(--n-bg); border:1px solid var(--n-bd); border-radius:8px;
+  padding:11px 13px; font-size:13.5px; line-height:1.5; color:var(--ink); text-decoration:none; }
+.card > b { display:block; font-size:14.5px; line-height:1.4; color:var(--n-ink); margin:0 0 3px; }
+.card p { margin:0 0 2px; }
+.card .ev { color:var(--muted); font-size:12.5px; line-height:1.45; margin-top:6px; }
+/* 색 있는 상자 안의 흐린 글은 회색 대신 그 상자의 글 색을 옅게 쓴다(밝음·어두움 모두 대비 5:1 이상) */
+.card[class*="t-"] .ev, .card.react .ev { color:color-mix(in srgb, var(--n-ink) 85%, var(--n-bg)); }
+.card .big { display:block; font-size:26px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--n-ink); margin-top:2px; }
+.card .big small { font-size:14px; font-weight:600; color:var(--ink-2); }
+.card ul { margin:2px 0 0; padding-left:16px; } .card li { margin:1px 0; }
+.card a { color:var(--s1); }
+.chip { display:inline-block; font:600 12px/1.5 var(--sans); padding:0 6px; border-radius:4px; border:1px solid var(--n-bd); color:var(--ink-2); margin:0 4px 4px 0; background:var(--card); }
+.card .colchip, .card .to { display:none; }
+.card.slim { padding:7px 12px; }
+.card.slim > b { font-size:15px; margin:0; }
+.card.slim .ev { margin-top:0; }
+.t-key { --n-bg:var(--k-bg); --n-bd:var(--k-bd); --n-ink:var(--k-ink); }
+.t-good { --n-bg:var(--g-bg); --n-bd:var(--g-bd); --n-ink:var(--g-ink); }
+.t-warn { --n-bg:var(--w-bg); --n-bd:var(--w-bd); --n-ink:var(--w-ink); }
+.t-bad { --n-bg:var(--b-bg); --n-bd:var(--b-bd); --n-ink:var(--b-ink); }
+.t-person { --n-bg:var(--p-bg); --n-bd:var(--p-bd); --n-ink:var(--p-ink); }
+.t-quiet { --n-bg:var(--q-bg); --n-bd:var(--q-bd); --n-ink:var(--q-ink); }
+a.card[href]:hover { outline:2px solid var(--n-bd); outline-offset:1px; }
+a.inert { cursor:default; }
+/* 원문 밖의 반응. 바꾸는 주장(data-on) 바로 아래에 붙고 혼자 서지 않는다 */
+.card.react { --n-bg:var(--r-bg); --n-bd:var(--r-bd); --n-ink:var(--r-ink); border-style:dashed; border-width:1.5px; font-size:13px; }
+.card.react .who { display:block; font:600 12px/1.5 var(--sans); color:var(--r-ink); margin:0 0 4px; }
+.card.react .who::before { content:"외부 반응 · "; }
+.card.react .check { margin-top:6px; color:var(--ink-2); }
+.card.react .check::before { content:"원문 대조: "; font-weight:700; color:var(--ink); }
+.verdict { display:inline-block; font:700 12px/1.5 var(--sans); padding:0 6px; border-radius:4px; margin-right:4px; }
+.verdict.holds { background:var(--g-bg); color:var(--g-ink); border:1px solid var(--g-bd); }
+.verdict.contra { background:var(--b-bg); color:var(--b-ink); border:1px solid var(--b-bd); }
+.verdict.open { background:var(--q-bg); color:var(--q-ink); border:1px solid var(--q-bd); }
+
+/* ── split, panel, ladder ── */
+.split { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:18px; align-items:start; }
+.split.even { grid-template-columns:1fr 1fr; }
+.panel { background:var(--card); border:1px solid var(--rule); border-radius:8px; padding:18px 20px; }
+.panel > .block-title:first-child { margin-top:0; }
+.panel > .ev { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
+.ladder { display:grid; gap:16px; }
+.ladder > .card:not(:first-child)::before { content:""; position:absolute; left:22px; top:-16px; height:15px; border-left:1.6px solid var(--wire); }
+.meter { display:block; height:6px; border-radius:0; background:var(--rule); margin:6px 0 2px; overflow:hidden; }
+.meter i { display:block; height:100%; background:var(--n-bd); }
+
+/* ── plot: 표가 데이터이고 그림은 셸이 그린다 ── */
+figure.plot:not(.graphic) { margin:0; }
+.fig-title { font-size:14.5px; font-weight:700; margin:0 0 2px; }
+.fig-sub { font-size:12.5px; color:var(--muted); margin:0 0 10px; }
+.plot-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--ink-2); margin:0 0 4px; }
+.plot-legend i { display:inline-block; width:11px; height:11px; border-radius:0; margin-right:6px; vertical-align:-1px; }
+.plot-canvas svg { display:block; }
+.plot-canvas .grid { stroke:var(--rule); stroke-width:1; }
+.plot-canvas .tick { fill:var(--muted); font:12px var(--mono); }
+.plot-canvas .ln { fill:none; stroke-width:2.2; stroke-linejoin:round; }
+.plot-canvas .dot { stroke:var(--band); stroke-width:2; }
+.plot-canvas .lbl { font:12px var(--sans); fill:var(--ink-2); paint-order:stroke; stroke:var(--band); stroke-width:3px; stroke-linejoin:round; }
+.plot-canvas .lbl.strong { font-weight:700; fill:var(--ink); }
+.plot-canvas .mk { font:700 12px var(--mono); fill:var(--ink); }
+.plot-canvas .ref { stroke:var(--muted); stroke-dasharray:4 3; stroke-width:1.4; }
+ol.plot-marks { margin:4px 0 0; padding-left:0; list-style:none; font-size:12px; color:var(--ink-2); display:flex; flex-wrap:wrap; gap:4px 14px; }
+ol.plot-marks b { font-family:var(--mono); }
+.bars { display:grid; gap:9px; }
+.bar-row { display:grid; grid-template-columns:minmax(80px,140px) 1fr; gap:10px; align-items:center; }
+.bar-name { font-size:12.5px; color:var(--ink-2); text-align:right; }
+.bar-row.is-em .bar-name, .bar-row.is-em .bar-val { color:var(--ink); font-weight:700; }
+.bar-set { display:grid; gap:2px; }
+.bar-line { display:grid; grid-template-columns:1fr minmax(3.6em, max-content); gap:8px; align-items:center; }
+.bar-track { height:11px; background:repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--rule) calc(25% - 1px) 25%); border-radius:0; }
+.bar-fill { display:block; height:100%; border-radius:0; }
+.bar-val { font:12px var(--mono); color:var(--ink-2); text-align:right; }
+figure.plot:not(.graphic) figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
+/* figure.chart: 표를 읽어 Chart.js로 그린다(scripts/charts.mjs --help). canvas는 상자 높이를 따르므로 높이를 고정한다 */
+figure.chart:not(.graphic) { margin:18px 0; }
+.chart-box { position:relative; width:100%; height:320px; }
+.chart-box.chart-miss { height:auto; font-size:12.5px; color:var(--muted); padding:6px 0; }
+figure.chart:not(.graphic) figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
+details.vals { margin-top:6px; font-size:12.5px; }
+details.vals summary { cursor:pointer; color:var(--muted); }
+details.vals table { width:auto; font-size:12.5px; }
+details.vals td, details.vals th { padding:3px 10px 3px 0; }
+
+/* ── 좁은 화면 ── */
+@media (max-width: 760px) {
+  figure.graphic.wide { width:auto; margin-left:0; }
+  .board { display:flex; flex-direction:column; gap:8px; padding:14px; }
+  .board .lane-rule, .board .axis-h, .board .axis-arrow, .board .axis-cap, .board > .edge, .board > svg.wires { display:none; }
+  .board .lane-label { margin:10px 0 0; font-size:12.5px; color:var(--muted); }
+  .card .colchip { display:inline-block; }
+  .card .to { display:block; font-size:12.5px; color:var(--ink-2); margin-top:6px; }
+  .bar-row { grid-template-columns:1fr; gap:2px; } .bar-name { text-align:left; }
+}
+@media (max-width: 640px) {
+  .strip-in, main, footer.colophon { padding-left:18px; padding-right:18px; }
+  .strip-in { gap:16px; }
+  header.lede { padding-top:48px; }
+  .standfirst { font-size:18.5px; line-height:1.72; margin-top:20px; }
+  .byline { font-size:13.5px; gap:10px 28px; }
+  details.contents li { grid-template-columns:1fr; }
+  section.chapter { margin-top:72px; }
+  section.chapter > h2 { font-size:26px; }
+  figure.graphic::before, figure.graphic.wide::before { inset:0 -18px; border-radius:0; }
+  .opening { font-size:18px; }
+  pre { font-size:12.5px; padding:14px 12px; margin-left:-18px; margin-right:-18px; border-radius:0; }
+  figure.graphic pre { border-width:1px 0; }
+  .strip .jump > ol { right:18px; }
+  .byline > [data-k="자료"] { flex-basis:100%; }
+  /* 본문 표는 줄마다 한 덩어리로 쌓는다. 머리 칸 이름은 셸이 data-th로 붙인다 */
+  figure.graphic table:not(.plot-data):not(.scroll), figure.graphic table:not(.plot-data):not(.scroll) tbody,
+  figure.graphic table:not(.plot-data):not(.scroll) tr, figure.graphic table:not(.plot-data):not(.scroll) td { display:block; width:auto; }
+  figure.graphic table:not(.plot-data):not(.scroll) thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  figure.graphic table:not(.plot-data):not(.scroll) tr { padding:12px 0; border-bottom:1px solid var(--hair); }
+  figure.graphic table:not(.plot-data):not(.scroll) tr:first-child { border-top:1px solid var(--ink); }
+  figure.graphic table:not(.plot-data):not(.scroll) td { border:0; padding:0; }
+  figure.graphic table:not(.plot-data):not(.scroll) td:first-child { font-weight:600; }
+  figure.graphic table:not(.plot-data):not(.scroll) td:not(:first-child) { margin-top:3px; }
+  figure.graphic table:not(.plot-data):not(.scroll) td:not(:first-child)::before { content:attr(data-th); font-weight:500; color:var(--muted); font-size:13px; margin-right:8px; }
+  figure.graphic table:not(.plot-data):not(.scroll) .num { text-align:left; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+@media print { .strip { position:static; } .strip .read, .strip .jump, nav.route { display:none; }
+  figure.graphic.wide { width:auto; margin-left:0; } figure.graphic .t-scroll { overflow:visible; }
+  figure.graphic .t-scroll > table.scroll td.num { white-space:normal; overflow-wrap:anywhere; }
+  figure.graphic, .board, table { break-inside:avoid-page; } }
+</style>
+</head>
+<body>
+<header class="strip">
+  <div class="strip-in">
+    <a class="name" href="../../">research library</a>
+    <span class="issue">2026년 12월 19일</span>
+  </div>
+</header>
+<main>
+
+<header class="lede">
+  <h1>x86 실행 파일까지 증명하는 Anthropic Rattle이 AI 코딩에 뜻하는 것</h1>
+  <p class="standfirst">Rattle은 Anthropic이 연구용으로 공개한 Rust 비슷한 언어다. 함수에 붙인 조건을 증명하면 그 보장이 x86 실행 파일까지 이어진다. 증명은 AI가 써도 되도록 아예 믿지 않고, 작은 검사기만 믿는다. 그래서 사람의 일은 코드 리뷰에서 명세 읽기로 옮겨 간다. 증명은 여전히 코드보다 대개 2배 이상 길고, Rattle은 그 몫을 agent가 지도록 설계됐다. 명세가 의도와 맞는지, AI가 쓴 검사기를 믿어도 되는지는 저장소도 열린 문제로 남겼다. 저장소와 반응을 읽고 내린 판단이다.</p>
+  <p class="byline"><span data-k="작성"><b>2026년 12월 19일</b></span><span data-k="종류">오픈소스 분석</span><span data-k="자료">Anthropic의 anthropics/rattle 저장소(커밋 3237c14, 2026-12-17 공개한 연구 프리뷰)와 GeekNews, Hacker News 반응</span><span data-k="출처"><a href="#sources">출처 목록</a></span></p>
+  <details class="contents"><summary>이 글의 차례 <span class="count"></span></summary></details>
+</header>
+
+<section class="chapter">
+  <h2>zlib 정리 하나</h2>
+  <p class="opening">Rattle의 "검증된 zlib"은 압축을 푼 결과가 약 500줄짜리 기준 디코더의 답과 같다는 정리를, 실행 파일 수준까지 증명했다는 뜻이다.</p>
+  <p>Rattle은 문법과 타입 규칙을 Rust에서 가져온 새 언어다. 저장소 문서에 따르면 함수 위에 두 가지 조건을 단다. <code>requires</code>는 함수를 부르는 쪽이 지켜야 할 조건이고, <code>ensures</code>는 함수가 돌아올 때 보장하는 조건이다. 이 둘을 계약이라고 부른다. 계약은 실행되는 코드가 아니라 수학 문장이다. Anthropic이 새로 만든 증명 보조기 AnTT로 쓴다. 증명 보조기는 사람이나 AI가 쓴 증명을 기계가 한 단계씩 확인하는 언어다. Rattle의 빌드는 모든 계약이 증명돼야 끝난다.</p>
+  <p>zlib 예제는 이 구조를 가장 잘 보여 준다. 압축 프로그램이 맞다고 말하려면 무엇이 맞는 답인지부터 정해야 한다. Anthropic은 그 기준으로 느리지만 짧은 디코더를 RFC를 따라 짰다. 평범한 Rattle 코드로 약 500줄이다. <code>decompress</code>의 계약은 세 경우를 나눈다. 성공했다고 답하면 출력은 기준 디코더가 내는 바이트와 같다. 형식이 틀렸다고 답하면 기준 디코더도 그 입력을 거부한다. 버퍼가 작다고 답하는 것은 출력이 실제로 버퍼보다 클 때뿐이다(형식이 틀린 입력에도 이 답은 허용된다). 이 라이브러리(Rust에서는 crate라고 부른다)에는 <code>#![total]</code>이 붙어 있어서, 두 함수가 반드시 끝나고 panic하지 않는다는 것도 함께 증명된다.</p>
+  <p>계약은 아직 Rattle 함수를 직접 부를 수 없다. 그래서 기준 디코더를 AnTT로 한 번 더 옮겨 적은 사본(twin)을 계약에서 쓴다. twin을 따로 믿을 필요는 없다. 기준 디코더에 "twin과 같은 답을 낸다"는 계약이 붙어 있어서, 둘이 한 입력에서라도 어긋나면 증명이 실패한다. 아래 세 가지 구현은 모두 <code>compress</code>와 <code>decompress</code>의 계약을 증명한다.</p>
+  <figure class="graphic">
+    <p class="g-title">명세 하나, 정리 하나, 구현 셋</p>
+    <div class="g-body">
+    <svg viewBox="0 0 340 410" role="img" aria-labelledby="z-t z-d">
+      <title id="z-t">zlib 예제의 명세, 계약, twin, 세 구현</title>
+      <desc id="z-d">위쪽 묶음은 사람이 읽을 명세로, 약 500줄의 기준 디코더와 compress·decompress의 계약이 들어 있다. 오른쪽의 twin은 기준 디코더를 AnTT로 옮긴 사본으로, 묶음 밖에 있다. 계약과 기준 디코더가 둘 다 점선으로 twin을 인용한다. 아래 세 구현은 모두 같은 계약을 증명하고, 빌드 설정이 그중 하나를 고른다.</desc>
+      <defs><marker id="ar-z" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs>
+      <rect class="d-group" x="10" y="10" width="220" height="178"/>
+      <text class="d-sub" x="24" y="32">명세: 사람이 읽을 부분</text>
+      <rect class="d-box t-key" x="24" y="44" width="192" height="56"/>
+      <text class="d-label" x="120" y="67" text-anchor="middle">기준 디코더</text>
+      <text class="d-sub" x="120" y="88" text-anchor="middle">RFC를 따른 약 500줄</text>
+      <rect class="d-box t-key" x="24" y="114" width="192" height="60"/>
+      <text class="d-label" x="120" y="138" text-anchor="middle">두 함수의 계약</text>
+      <text class="d-sub" x="120" y="159" text-anchor="middle">답은 twin과 같다</text>
+      <rect class="d-box" x="246" y="114" width="84" height="60"/>
+      <text class="d-label" x="288" y="138" text-anchor="middle">twin</text>
+      <text class="d-sub" x="288" y="159" text-anchor="middle">AnTT 사본</text>
+      <line class="d-line d-dash" x1="216" y1="144" x2="246" y2="144"/>
+      <path class="d-line d-dash" d="M216,72 H288 V114" fill="none"/>
+      <rect class="d-group" x="10" y="230" width="320" height="170"/>
+      <text class="d-sub" x="24" y="252">구현: 바꿔 끼울 수 있는 부분</text>
+      <rect class="d-box" x="24" y="264" width="292" height="36"/>
+      <text class="d-label" x="170" y="288" text-anchor="middle">lean-zip 번역</text>
+      <rect class="d-box" x="24" y="308" width="292" height="36"/>
+      <text class="d-label" x="170" y="332" text-anchor="middle">더 빠른 알고리즘</text>
+      <rect class="d-box" x="24" y="352" width="292" height="36"/>
+      <text class="d-label" x="170" y="376" text-anchor="middle">빠른 알고리즘 + AVX-512</text>
+      <line class="d-line" x1="120" y1="230" x2="120" y2="180" marker-end="url(#ar-z)"/>
+      <text class="d-sub" x="132" y="210">셋 다 같은 계약을 증명</text>
+    </svg>
+    </div>
+    <figcaption>실선 화살표는 "이 계약을 증명한다", 점선은 "이 정의를 인용한다"이다. 세 구현 중 무엇을 쓸지는 빌드 설정에서 고르고, 바꿔도 계약 위의 증명은 그대로다.</figcaption>
+    <p class="g-src"><b>자료</b> rattle/examples/zlib/README.md를 읽고 직접 그렸다</p>
+  </figure>
+  <p>Anthropic이 직접 잰 예비 측정에서 증명된 구현은 큰 파일에서 빨랐다. 튜닝에 쓰지 않은 공개 파일 42개를 이미 데워진 프로세스로 풀었을 때, 빠른 변형은 검증되지 않은 라이브러리 중 가장 빠른 libdeflate의 1.51배였다. 저장소 최상위 README의 "약 1.5배"는 이 값으로 보인다. 같은 시험을 Intel 프로세서에서 돌리면 1.41배였다. 조건을 바꾸면 차이가 줄거나 뒤집힌다. 파일 하나만 새 프로세스로 풀면 1.28배로 줄고, 4 KiB 조각을 새 프로세스로 풀면 0.35배로, lean-zip을 뺀 다른 라이브러리 모두보다 느리다. 튜닝은 AMD Zen 5 한 종류에서 했고, 스트리밍과 preset dictionary는 지원하지 않는다. 그러니 큰 파일을 한꺼번에 푸는 경우의 수치로 읽어야 한다.</p>
+  <figure class="graphic plot">
+    <p class="g-title">압축 해제 속도, libdeflate를 1로 본 배수(Anthropic 자체 예비 측정)</p>
+    <table class="plot-data" data-kind="bars" data-cat="0" data-y="1" data-emph="AMD, 42개 파일|Intel, 42개 파일">
+      <thead><tr><th>조건</th><th>배</th></tr></thead>
+      <tbody>
+        <tr><td>AMD, 42개 파일</td><td>1.51배</td></tr>
+        <tr><td>Intel, 42개 파일</td><td>1.41배</td></tr>
+        <tr><td>AMD, 32 KiB 조각</td><td>1.42배</td></tr>
+        <tr><td>AMD, 42개 파일, 새 프로세스</td><td>1.28배</td></tr>
+        <tr><td>AMD, 4 KiB 조각</td><td>1.01배</td></tr>
+        <tr><td>AMD, 4 KiB 조각, 새 프로세스</td><td>0.35배</td></tr>
+      </tbody>
+    </table>
+    <figcaption>Rattle의 빠른 변형(어셈블리 없음)을 zlib 형식으로 잰 값이다. 1보다 크면 libdeflate보다 빠르다. 따로 적지 않은 행은 이미 데워진 프로세스에서 잰 값이다.</figcaption>
+    <p class="g-src"><b>자료</b> rattle/examples/zlib/benchmark/README.md 「Results (preliminary)」 표의 "Decoding, over libdeflate" 열</p>
+  </figure>
+  <p>사람이 읽어야 할 명세 하나에, 증명만 통과하면 누가 짜도 되는 구현 여럿이 붙는다. 구현을 agent에게 맡길 수 있게 하는 이 모양이 Rattle이 AI 코딩에 내놓는 답의 뼈대다. 아래 장들은 이 정리가 어떻게 기계어까지 내려가는지, 무엇을 믿어야 하는지, 누가 무엇을 쓰는지를 차례로 본다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>rattle/examples/zlib/README.md 「The Top-Level Theorem」: <span class="q">“We define the correctness of the encoder and decoder by implementing a compact and slow reference decoder, which is about 500 lines of ordinary Rattle code that follows the RFCs.”</span></p>
+    <p>같은 파일 「Connecting Rattle to AnTT」: <span class="q">“The twins do not need to be trusted. The contract of `decode` states that it returns `twin.decode`, so a twin that disagreed with the reference on any stream would fail to prove.”</span></p>
+    <p>같은 파일 「Three Implementations」: <span class="q">“A caller only sees these contracts, so swapping implementations is a choice in [`BUILD.bazel`](BUILD.bazel), and no proof above them changes.”</span></p>
+    <p>같은 파일 「Performance (preliminary)」: <span class="q">“It was tuned on a single processor (AMD Zen 5), and lacks some features for a full zlib implementation (streaming and preset dictionaries).”</span></p>
+    <p>rattle/examples/zlib/benchmark/README.md 「Results (preliminary)」 표의 행: <span class="q">“| Held out | 2.80, 4.67, 5.76 | 2.51, 4.63, 4.63 | 1.02, 1.69, 2.10 | 0.85, 1.51, 1.56 | 0.60, 1.08, 1.26 |”</span> 목록: <span class="q">“On fresh 4 KiB pieces, every codec but lean-zip is faster than all of ours.”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>계약에서 실행 파일까지</h2>
+  <p class="opening">계약은 컴파일러의 중간 표현인 MIR 위에서 증명할 목표가 되고, 증명된 백엔드가 그 보장을 x86 실행 파일까지 옮긴다.</p>
+  <p>컴파일러는 소스를 바로 기계어로 바꾸지 않고 더 단순한 중간 형태를 거친다. Rust 컴파일러가 쓰는 중간 형태가 MIR이고, Rattle도 같은 이름과 구조를 쓴다. 저장소 README에 따르면 Rattle은 MIR이 어떻게 실행되는지를 AnTT로 빠짐없이 정의해 두었다. 그래서 증명은 소스가 아니라 MIR에 대해 한다. 컴파일러는 함수마다 MIR을 보고 "이것이 참이어야 한다"는 목표(goal) 목록을 만든다.</p>
+  <p>연산 하나하나도 목표를 만든다. <code>a + b</code>는 넘치지 않는다는 목표를, <code>a / b</code>는 <code>b</code>가 0이 아니라는 목표를, <code>a[i]</code>는 <code>i</code>가 범위 안이라는 목표를 만든다. 기본 Rattle은 이런 것을 실행 중에 검사하지 않고 증명으로 미리 없앤다. Rattle에는 Rust 방언도 들어 있다. 확장자를 <code>.rs</code>로 하거나 모듈에 표시를 달면 켜지고, 평범한 Rust처럼 계약 없이 짠 코드를 받는다. 방언에서는 같은 경우를 실행 중에 검사하고, 어기면 프로그램을 멈춘다(panic).</p>
+  <p>경계 검사가 빠지는 원리는 <code>Vec</code>의 <code>at</code> 함수에서 가장 잘 보인다.</p>
+  <pre><code>pub fn at(&amp;self, index: usize) -&gt; &amp;T
+    requires { index &lt; length self.now }
+    ensures { specs.IsAt self.now index result.now }
+{
+    unsafe { &amp;*self.buffer.as_ptr().add(index) }
+}</code></pre>
+  <p>본문은 검사 없이 버퍼 시작 주소에 <code>index</code>만큼 더한 자리를 바로 읽는다. Rust에서 이런 포인터 읽기는 <code>unsafe</code> 블록 안에서만 쓸 수 있고, 안전은 프로그래머가 책임진다. Rattle은 이 <code>unsafe</code> 코드도 증명 대상에 넣는다. 대신 <code>requires</code>가 "<code>index</code>는 길이보다 작다"를 요구하므로, <code>at</code>을 부르는 모든 검증된 코드가 호출하는 자리에서 그 사실을 증명해야 한다. 증명이 끝나면 실행 중에 같은 검사를 되풀이할 이유가 없다. 검사가 실행할 때마다 치르는 비용에서 증명할 때 한 번 치르는 비용으로 옮겨 간 것이다. 대가도 있다. 원시 포인터를 쓰는 <code>at</code> 본문은 자동 증명이 닿지 않아, 한 줄짜리 본문에 약 55줄의 증명을 손으로 썼다.</p>
+  <figure class="graphic">
+    <p class="g-title">Rattle 계약이 x86 실행 파일까지 내려가는 길</p>
+    <div class="g-body">
+    <svg viewBox="0 0 340 690" role="img" aria-labelledby="p-t p-d">
+      <title id="p-t">Rattle의 검증 흐름</title>
+      <desc id="p-d">위에서 아래로, 소스와 계약이 프런트엔드를 거쳐 MIR과 목표가 되고, 목표는 생성기, tactic, 손 증명의 세 갈래로 답을 얻은 뒤 AnTT 커널의 검사를 받는다. 통과하면 판정이 나오고 증명된 백엔드가 x86 실행 파일을 만든다. 실행 파일의 정리는 x86과 Linux 모델을 기준으로 하며 점선으로 이어진다. 노란 상자는 믿는 부분, 초록 상자는 증명된 부분이다.</desc>
+      <defs><marker id="ar-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs>
+      <rect class="d-box" x="20" y="10" width="300" height="54"/>
+      <text class="d-label" x="170" y="33" text-anchor="middle">소스와 계약</text>
+      <text class="d-sub" x="170" y="53" text-anchor="middle">.rt 코드, 계약은 AnTT 문장</text>
+      <line class="d-line" x1="170" y1="64" x2="170" y2="82" marker-end="url(#ar-p)"/>
+      <rect class="d-box t-warn" x="20" y="84" width="300" height="54"/>
+      <text class="d-label" x="170" y="107" text-anchor="middle">프런트엔드</text>
+      <text class="d-sub" x="170" y="127" text-anchor="middle">소스를 MIR로. 정확성은 믿는다</text>
+      <line class="d-line" x1="170" y1="138" x2="170" y2="156" marker-end="url(#ar-p)"/>
+      <rect class="d-box" x="20" y="158" width="300" height="54"/>
+      <text class="d-label" x="170" y="181" text-anchor="middle">MIR과 목표</text>
+      <text class="d-sub" x="170" y="201" text-anchor="middle">함수마다 증명할 사실 목록</text>
+      <line class="d-line" x1="68" y1="212" x2="68" y2="234" marker-end="url(#ar-p)"/>
+      <line class="d-line" x1="170" y1="212" x2="170" y2="234" marker-end="url(#ar-p)"/>
+      <line class="d-line" x1="272" y1="212" x2="272" y2="234" marker-end="url(#ar-p)"/>
+      <rect class="d-box" x="20" y="236" width="96" height="60"/>
+      <text class="d-label" x="68" y="260" text-anchor="middle">생성기</text>
+      <text class="d-sub" x="68" y="281" text-anchor="middle">빌림 검사기</text>
+      <rect class="d-box" x="122" y="236" width="96" height="60"/>
+      <text class="d-label" x="170" y="260" text-anchor="middle">tactic</text>
+      <text class="d-sub" x="170" y="281" text-anchor="middle">등식, 산술</text>
+      <rect class="d-box" x="224" y="236" width="96" height="60"/>
+      <text class="d-label" x="272" y="260" text-anchor="middle">손 증명</text>
+      <text class="d-sub" x="272" y="281" text-anchor="middle">agent, 사람</text>
+      <line class="d-line" x1="68" y1="296" x2="68" y2="318" marker-end="url(#ar-p)"/>
+      <line class="d-line" x1="170" y1="296" x2="170" y2="318" marker-end="url(#ar-p)"/>
+      <line class="d-line" x1="272" y1="296" x2="272" y2="318" marker-end="url(#ar-p)"/>
+      <rect class="d-box t-warn" x="20" y="320" width="300" height="54"/>
+      <text class="d-label" x="170" y="343" text-anchor="middle">AnTT 커널</text>
+      <text class="d-sub" x="170" y="363" text-anchor="middle">모든 증명 항을 다시 검사</text>
+      <line class="d-line" x1="170" y1="374" x2="170" y2="392" marker-end="url(#ar-p)"/>
+      <rect class="d-box" x="20" y="394" width="300" height="54"/>
+      <text class="d-label" x="170" y="417" text-anchor="middle">판정</text>
+      <text class="d-sub" x="170" y="437" text-anchor="middle">통과한 MIR과 쓴 공리 목록</text>
+      <line class="d-line" x1="170" y1="448" x2="170" y2="466" marker-end="url(#ar-p)"/>
+      <rect class="d-box t-good" x="20" y="468" width="300" height="54"/>
+      <text class="d-label" x="170" y="491" text-anchor="middle">증명된 백엔드</text>
+      <text class="d-sub" x="170" y="511" text-anchor="middle">dev와 O3. 의미 보존 정리</text>
+      <line class="d-line" x1="170" y1="522" x2="170" y2="540" marker-end="url(#ar-p)"/>
+      <rect class="d-box" x="20" y="542" width="300" height="54"/>
+      <text class="d-label" x="170" y="565" text-anchor="middle">x86 실행 파일</text>
+      <text class="d-sub" x="170" y="585" text-anchor="middle">x86-64 Linux 프로세스 하나</text>
+      <line class="d-line d-dash" x1="170" y1="596" x2="170" y2="624"/>
+      <rect class="d-box t-warn" x="20" y="624" width="300" height="56"/>
+      <text class="d-label" x="170" y="647" text-anchor="middle">x86과 Linux 모델</text>
+      <text class="d-sub" x="170" y="668" text-anchor="middle">정리의 기준. 실제와는 시험만</text>
+    </svg>
+    </div>
+    <figcaption>실선 화살표는 코드와 증명이 지나가는 길이고, 점선은 정리가 기준으로 삼는 모델이다. 노란 상자는 맞다고 믿어야 하는 부분, 초록 상자는 증명된 부분이다. 생성기, tactic, 손 증명은 틀려도 커널이 거르므로 믿지 않아도 된다.</figcaption>
+    <p class="g-src"><b>자료</b> README.md 「Overview」, rattle/README.md 「How it works」, rattle/docs/THREAT_MODEL.md를 읽고 직접 그렸다. 저장소에는 이 흐름의 그림이 없다</p>
+  </figure>
+  <p>목표가 답을 얻는 길은 셋이다.</p>
+  <ul>
+    <li>소유권과 빌림에 관한 목표는 생성기가 증명을 만들어 준다. 빌림 검사기는 참조가 살아 있는 동안 원래 값이 바뀌거나 사라지지 않게 막는 Rust의 컴파일 단계인데, 생성기는 이 검사기의 답을 증명으로 바꾼다.</li>
+    <li>값에 관한 목표는 기본 tactic이 등식과 산술로 풀 수 있는 만큼 푼다. tactic은 증명을 자동으로 찾아 주는 명령이다.</li>
+    <li>남은 목표는 사람이나 agent가 AnTT로 직접 답한다. 원시 포인터를 쓰는 코드는 함수 전체의 증명을 손으로 써야 하고, 일이 훨씬 많다.</li>
+  </ul>
+  <p>세 길 모두 마지막에 AnTT 커널을 지난다. 커널은 증명을 이루는 항(term)을 하나씩 다시 검사하는 작은 프로그램이다. 생성기나 tactic이 틀린 증명을 만들어도 커널이 거부하므로, 생성기와 빌림 검사기는 맞다고 믿을 필요가 없다. 커널을 통과하면 판정(verdict)이 나온다. 판정은 프로그램이 정의되지 않은 동작(undefined behavior) 없이 <code>main</code>의 계약을 지킨다는 정리다. 판정은 증명 없이 받아들인 전제, 곧 공리(axiom)를 모두 찍어 보여 준다.</p>
+  <p>판정이 난 MIR은 백엔드가 x86 실행 파일로 바꾼다. 개발용 dev와 최적화용 O3 백엔드가 모두 Rattle로 짜여 있고, 각자 원래 프로그램의 의미를 지킨다는 것을 증명했다. 그 정리를 풀면 이렇다. 어떤 스레드도 끝없이 밀려나지 않는 실행(fair run)이라면, 실행 파일의 실행마다 MIR의 실행 하나가 짝을 이룬다. 짝지은 두 실행은 같은 시스템 콜을 같은 순서로 하고 같은 방식으로 끝난다. 다만 기준은 실제 칩과 커널이 아니라 저장소에 함께 든 x86 프로세서와 Linux 프로세스의 정형 모델이다. 컴파일러도 Rattle로 짜였다. 자기 자신을 여러 번 다시 빌드해서, 마지막 두 O3 빌드가 바이트 단위로 같아야 부트스트랩이 끝난다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>README.md 「Overview」: <span class="q">“Rattle has fully defined formal semantics on its MIR, the compiler's intermediate representation, and a function's contracts are lifted into proof obligations over its MIR.”</span> <span class="q">“The compiler then lowers MIR into an x86 Linux executable via its verified backends, and each backend has to prove that it preserves the original program's semantics.”</span></p>
+    <p>rattle/docs/GUIDE.md 「Operators need proofs」: <span class="q">“Rattle doesn't check for overflows or out of bounds indices at run time. Instead, each of these operators creates a proof obligation.”</span> 표의 한 줄: <span class="q">“| `requires { P }` | Each verified caller must prove `P`. Nothing checks it at run time. |”</span></p>
+    <p>rattle/README.md 「How it works」: <span class="q">“The compiler turns each function into proof obligations, discharges the routine ones from the borrow checker, and leaves the rest to a tactic or [handwritten proof](docs/BY_HAND.md).”</span></p>
+    <p>rattle/compiler/backend/refinement/README.md 「The theorem」: <span class="q">“Every fair run of the executable corresponds to a fair run of its MIR, unless the process is killed.”</span></p>
+    <p><code>at</code>의 손 증명은 rattle/tests/programs/vec/vec/proofs/Methods.antt 187–240행의 <code>impl-Vec-T-at-by_hand</code>다.</p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>믿는 것과 믿지 않는 것</h2>
+  <p class="opening">Rattle은 증명을 쓰는 쪽을 적대자로 놓고 믿지 않는다. 대신 검사기, 프런트엔드, 기계 모델, 그리고 계약 자체는 맞다고 믿어야 한다.</p>
+  <p>증명이 통과했다는 사실을 받아들이려면 맞다고 가정할 수밖에 없는 부분이 있다. 이 부분을 신뢰 기반(trusted base)이라고 부른다. 작을수록 좋고, 무엇이 들어 있는지 밝혀져 있어야 한다. Rattle의 위협 모델 문서는 적대자를 <code>proofs/</code>를 쓰는 사람으로 정한다. 그 사람은 틀리거나 게으르거나 지름길을 찾을 수 있다. 그래서 증명에는 빈칸(hole)을 남길 수 없고, 빌드가 허락하지 않은 공리를 쓸 수 없으며, 명세는 <code>proofs/</code>를 참조할 수 없다. 저자들은 신뢰 기반이 맞다면 증명을 읽지 않고도 프로그램을 믿을 수 있게 설계했다고 밝힌다. AI가 쓴 증명이 이 구조에서 문제가 되지 않는 이유가 여기 있다. 증명은 애초에 아무도 믿지 않는다.</p>
+  <figure class="graphic wide">
+    <p class="g-title">Rattle의 각 부분은 증명됐나, 믿는가, 시험만 했나</p>
+    <div class="g-body">
+      <table>
+        <thead><tr><th>부분</th><th>상태</th><th>여기에 버그가 있으면</th></tr></thead>
+        <tbody>
+          <tr><td>증명, 증명 생성기, 빌림 검사기</td><td class="good">믿지 않는다</td><td>AnTT 커널이 거부한다</td></tr>
+          <tr><td>백엔드(MIR에서 x86으로)</td><td class="good">증명됐다</td><td>정리의 문장 자체가 틀렸을 때만 문제가 된다</td></tr>
+          <tr><td>파서</td><td>문법 명세와 같다는 것이 증명됐다</td><td>문법 명세가 의도와 다르면 그대로 따라간다(다음 장)</td></tr>
+          <tr><td>나머지 프런트엔드(소스에서 MIR로)</td><td class="bad">믿는다</td><td>내가 쓴 것과 다른 프로그램이 증명된다</td></tr>
+          <tr><td>AnTT 커널, elaborator, 캐시</td><td class="bad">믿는다</td><td>거짓 증명이 통과하거나 다른 문장이 증명된다</td></tr>
+          <tr><td>x86과 Linux 모델</td><td class="bad">믿는다, 실제와는 시험만</td><td>실제 기계와 다른 것이 증명된다</td></tr>
+          <tr><td>계약과 명세</td><td class="bad">사람이 읽어야 한다</td><td>약한 계약은 약한 것만 증명한다</td></tr>
+          <tr><td>rattle 실행 파일 자체</td><td class="bad">증명되지 않았다</td><td>소스와 다르게 동작하는 컴파일러가 증명을 통과시킬 수 있다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="g-notes"><li>프런트엔드는 메모리 안전만 증명됐고, 올바르게 옮기는지는 증명되지 않았다.</li><li>파서는 프런트엔드에 속하지만 따로 문법 명세와 대조해 증명됐다.</li><li>백엔드의 소스는 증명됐지만, 실제로 돌리는 rattle 실행 파일은 AnTT와 C 표준 라이브러리(musl)를 링크하고 증명 검사 없이 빌드한다.</li></ul>
+    <p class="g-src"><b>자료</b> rattle/docs/THREAT_MODEL.md 「What is trusted」, THREAT_MODEL_DETAILS.md 「What is trusted」, rattle/compiler/syntax/README.md</p>
+  </figure>
+  <p>표에서 가장 무거운 줄은 AnTT 커널이다. 커널과 elaborator(사람이 쓴 증명 문장을 커널이 읽는 항으로 바꾸는 부분)는 새로 만든 것이고, 커널은 사람이 한 줄씩 읽은 적이 없다. 외부 감사도 받지 않았다. 중요한 판정은 느린 두 번째 커널로 다시 확인할 수 있고, 이 커널은 Aeneas라는 Rust 검증 도구로 증명했다고 한다. 다만 그 증명은 공개하지 않았고, 증명한 정리도 좁다. 공리 없이 받아들인 정의로는 거짓(⊥)을 증명할 수 없다는 것이 전부이고, 저장소에 따르면 이것으로 AnTT 자체 규칙의 무모순성이 따라 나오지는 않는다. 또 두 번째 커널은 주 커널의 코드를 바탕으로 짠 것이라, 정리가 다루지 않는 부분에서는 독립적인 판정자가 아니라고 저장소 스스로 밝힌다. 알려진 구멍도 적혀 있다. 오래된 캐시 때문에 AnTT가 거짓 문장을 받아들인 적이 있고, Anthropic은 그 결함을 이용해 거짓 계약을 검증해 보이기도 했다. 지금 Rattle에서 "커널을 믿는다"는 말은 12월에 새로 쓰여 공개 시점에 며칠 된 커널을 믿는다는 뜻이다.</p>
+  <p>판정이 보장하지 않는 것도 분명히 해 둘 필요가 있다.</p>
+  <ul>
+    <li>스택이나 힙이 바닥나면 멈출 수 있고, 백엔드 정리는 어떤 호출에서든 스택 넘침을 허용한다. 그래서 늘 메모리가 바닥나는 본문은 어떤 계약이든 만족한다. 프로그램이 실제로 일을 하는지는 돌려 봐야 안다.</li>
+    <li>실행 시간, 메모리 사용량, 타이밍 같은 부채널(side channel)은 보장하지 않는다.</li>
+    <li>C 함수를 부르면 그 계약을 공리로 받아들인다. 거짓 공리 하나면 메모리 안전까지 보장 전체가 무너지고, 그 프로그램은 MIR 수준까지만 검증된다.</li>
+    <li>x86-64 Linux, glibc 없는 사용자 프로세스 하나만 대상이다.</li>
+  </ul>
+  <p>Anthropic은 이 구조를 AI agent로 공격하고 감사했다. 2026년 12월에 agent들이 AnTT와 x86 모델을 뺀 거의 모든 트리를 읽었다. 외부 코드가 없는 프로그램에서 MIR에 대해 거짓 판정이나 증명된 백엔드의 잘못된 컴파일은 찾지 못했다. 대신 프런트엔드 버그 약 40개, 외부 코드 지원의 버그 약 10개, 계약이 보이는 것보다 덜 말하게 되는 방법 십여 개를 찾았다. 저장소는 "모든 탐색이 무언가를 찾았으니 더 있을 것으로 예상하라"고 경고한다. 이 감사는 가장 무거운 신뢰 기반인 AnTT와 x86 모델을 보지 않았다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>rattle/docs/THREAT_MODEL_DETAILS.md 「The adversary」: <span class="q">“The adversary is the author of `proofs/`, who may be wrong, lazy or looking for a shortcut within the language.”</span></p>
+    <p>rattle/docs/THREAT_MODEL.md 첫 문단: <span class="q">“Given a correct trusted base, Rattle is designed so that you can trust a program without reading its proofs, even if their author is careless or looking for a shortcut.”</span> 「What is trusted」: <span class="q">“- **AnTT**: We trust AnTT's kernel, elaborator and cache, along with our interface to them. Its kernel and elaborator are new, and no person has read the kernel line by line.”</span></p>
+    <p>THREAT_MODEL_DETAILS.md 첫 문단: <span class="q">“Rattle defends against a wrong proof. It doesn't defend against a wrong specification, a bug in its own trusted parts, or an attacker on the build machine.”</span></p>
+    <p>THREAT_MODEL_DETAILS.md 「How it has been tested」: <span class="q">“They did find about 40 bugs in the front end, about ten in our support for foreign code, and over a dozen more ways for a contract to mislead.”</span></p>
+    <p>THREAT_MODEL.md 「Testing」: <span class="q">“Some are still open and unlisted, and since every search has found something, you should expect more.”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>명세를 읽는 사람</h2>
+  <p class="opening">Rattle의 agent용 스킬은 명세와 계약까지 agent에게 쓰게 한다. 그래서 사람에게 남는 일은 약 1,000줄의 계약과 기준 코드를 읽고, 그것이 원하던 것인지 판단하는 일이다.</p>
+  <p>저장소의 <code>rattle</code> 스킬이 agent에게 주는 작업 순서의 첫 단계는 "명세, 코드, 계약을 쓴다"이다. 증명이 보장하는 것은 "코드가 계약대로 동작한다"까지다. 계약이 틀렸거나 약하면 증명은 그 틀린 것을 충실히 증명한다. crate가 무엇을 약속하는지 알려면 계약, 명세 폴더, 그것들이 가져오는 정의, 빌드 파일만 읽으면 된다. 증명은 AnTT가 확인하기 때문이다.</p>
+  <p>zlib 예제에서 정리를 믿기 위해 읽을 파일은 README가 직접 꼽는다.</p>
+  <figure class="graphic">
+    <p class="g-title">zlib 정리를 믿기 위해 사람이 읽을 파일</p>
+    <div class="g-body">
+      <table>
+        <thead><tr><th>파일</th><th>무엇인가</th><th class="num">줄</th></tr></thead>
+        <tbody>
+          <tr><td>format/src</td><td>기준 디코더(명세)</td><td class="num">555</td></tr>
+          <tr><td>zip/src/lib.rt</td><td>compress, decompress의 계약</td><td class="num">90</td></tr>
+          <tr><td>compress, decompress의 main</td><td>명령행 프로그램의 계약</td><td class="num">101</td></tr>
+          <tr><td>compress/specs, cli/specs/Filter.antt</td><td>입출력 조건의 정의</td><td class="num">68</td></tr>
+          <tr><td>표준 라이브러리 Io.antt</td><td>시스템 콜 기록의 정의</td><td class="num">194</td></tr>
+          <tr class="em"><td>합</td><td></td><td class="num">1,008</td></tr>
+          <tr><td>zlib 예제 전체의 .rt와 .antt</td><td>코드, 명세, 증명</td><td class="num">27,469</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="g-notes"><li>빈 줄과 주석을 포함한 줄 수를 직접 셌다. 읽을 파일의 목록은 zlib README 「What is Trusted」를 따랐다.</li></ul>
+    <p class="g-src"><b>자료</b> 커밋 3237c14의 rattle/examples/zlib와 rattle/library/std/specs/System/Io.antt</p>
+  </figure>
+  <p>읽을 양은 전체의 4% 정도로 준다. 그러나 읽는 일의 성격이 다르다. 기준 디코더는 평범한 코드라 읽기 어렵지 않다. 다만 그 안에 판단이 들어 있다. 파일 머리말은 RFC와 zlib이 다를 때 zlib을 따른다고 밝히고, RFC가 거리 코드 32개를 허용하는데도 30개를 넘으면 거부한다고 쓴다. 이 선택이 내가 원하는 형식인지는 사람이 정한다. 기준 디코더가 실제로 쓰이는 형식과 맞는지는 증명할 수 없어서, Anthropic은 실제 zlib과 맞대어 시험했다.</p>
+  <p>계약 쪽은 AnTT 표기법을 알아야 읽힌다. <code>decompress</code>의 계약은 이렇게 생겼다.</p>
+  <pre><code>ensures {
+    elim result [
+      | Ok n ↦ (n ≤ length out.new) × (twin.decode stream.now ≡ Some (take n out.new))
+      | Err Error.Invalid ↦ twin.decode stream.now ≡ None
+      | Err Error.TooSmall ↦ (all : List ℕ) → twin.decode stream.now ≡ Some all → length out.new &lt; length all
+    ]
+}</code></pre>
+  <p><code>elim</code>은 결과의 경우를 나누는 <code>match</code>이고, <code>×</code>는 "그리고", <code>≡</code>는 같다는 뜻이다. 첫 줄은 "성공해서 <code>n</code>바이트를 썼다면, 버퍼의 앞 <code>n</code>바이트가 기준 디코더의 답과 같다"로 읽힌다. 이 정도는 익히면 읽을 수 있다. 문제는 겉보기와 다르게 읽히는 함정이다. 예를 들어 계약의 패턴에 상수 이름을 써서 <code>Some LIMIT</code>이라고 적으면, AnTT는 그것을 상수가 아니라 새 변수로 받아서 어떤 <code>Some</code>이든 맞는다고 본다. 컴파일러는 경고 없이 받아들인다. 저장소는 이런 경우를 긴 목록으로 정리해 두었고, AnTT를 모르는 사람이 계약을 읽게 하는 방법을 열린 문제로 꼽는다.</p>
+  <p>명세가 어긋난 실제 사례가 공개 하루 만에 나왔다. 파서 도구를 만드는 Modestas Valauskas는 2026년 12월 19일, 정상적인 Rattle 프로그램 세 가지를 Rattle이 거부한다고 보고했다. 그중 하나는 <code>match</code> 갈래 앞에 <code>#[allow(..)]</code>를 붙이고 바로 뒤에 문자 리터럴을 쓰면 파일 전체가 실패하는 경우다. Rattle의 파서는 문법 명세와 같다는 것이 증명돼 있으니, 증명은 맞다. 문법 명세가 만든 사람의 의도와 조금 다르게 적혀 있었을 뿐이다. Hacker News에서 직접 빌드해 세 버그를 재현한 사람도 있었고, 세 버그 모두 받아야 할 코드를 거부하는 쪽이라 위험이 작은 방향이라는 지적도 있었다. 컴파일러 안의 문법 명세에서 난 일이지만, 사용자가 쓰는 계약도 같은 이유로 빗나갈 수 있다. 증명은 적힌 대로를 보장할 뿐이다. Rattle을 만든 Sujay Jayakar는 개발자의 의도, 무엇이 놀라울지까지 명세에 담는 것은 "여전히 큰 열린 설계 문제"라고 답했다.</p>
+  <p>저장소는 명세를 시험하는 방법도 함께 보여 준다.</p>
+  <ul>
+    <li>계약을 쓴 사람을 믿지 않는다면, 원하는 주장을 AnTT로 직접 쓰고 프로그램의 주장과 같다는 것을 증명한다. 다르면 오류가 두 주장이 어디서 갈리는지 보여 준다.</li>
+    <li>명세에 대한 정리를 증명한다. 레이 트레이서 예제는 광선과 구의 교차가 교과서의 근의 공식과 같다는 것, 벽이 충분히 두꺼운 닫힌 방에는 바깥 빛이 새어 들지 않는다는 것을 명세에 대해 증명했다.</li>
+    <li>본문을 일부러 망가뜨리고 빌드가 거부하는지 본다. 스킬은 agent에게 "게으르거나 적대적인 프로그램이 이 주장을 어떻게 만족할 수 있는지"를 먼저 물으라고 시킨다.</li>
+  </ul>
+  <p>증명 과정이 명세의 빈틈을 드러내기도 한다. 레이 트레이서의 명세가 렌더링 방정식으로 수렴한다는 것을 증명하려면, 해가 하나로 정해지지 않는 장면을 정확히 정의해 빼야 했다. 그 조건 중 하나가 그래픽스에서 흔한 버그인 z-fighting(겹친 면이 번갈아 보이는 현상)을 막았고, 조건을 검사하자 데모 장면에서도 실제 결함이 나왔다. town 장면에는 색이 다른 도형이 면을 나누는 곳이 64군데 있었다. 사람이 할 일은 줄 수보다 무엇을 정해야 하느냐로 정해진다. 읽을 줄은 1,000줄로 줄지만, RFC와 zlib 중 무엇을 따를지, 어떤 장면을 정상으로 볼지는 그 분야를 아는 사람이 정한다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>skills/rattle/SKILL.md 「The loop」 1: <span class="q">“1. Write the spec, the code and its contracts. Put the default tactic's line in `proofs/Lib.antt`.”</span></p>
+    <p>rattle/docs/GUIDE.md 「Setting up a crate」: <span class="q">“To learn what a crate promises, you only need to read its contracts, its `specs/`, the definitions that they import, and its Bazel file, since AnTT checks the proofs for you.”</span></p>
+    <p>rattle/examples/zlib/format/src/deflate.rt 머리말: <span class="q">“//! It follows zlib where that differs from the RFC.”</span> <span class="q">“//!   - It refuses over 30 distance codes, where the RFC allows 32.”</span></p>
+    <p>rattle/docs/THREAT_MODEL_DETAILS.md 「Contracts that mislead」: <span class="q">“- A constant's or a parameter's name in a pattern binds a variable, so `Some LIMIT` matches any `Some`. Write `result ≡ Some types.LIMIT`.”</span></p>
+    <p>README.md 「Open questions」: <span class="q">“**Contract legibility**: How can we make contracts legible to human readers that aren't familiar with AnTT?”</span></p>
+    <p>Modestas Valauskas, 「Three bugs in Anthropic's verified Rattle parser」 Conclusion: <span class="q">“Formal verification proves that a parser does what its specification says. It can't prove that the specification says what its authors meant.”</span></p>
+    <p>Hacker News 50962427, sujayakar: <span class="q">“and yep, capturing the developer's intent (including what would surprise them) in a formal spec is still a big open design problem.”</span></p>
+    <p>rattle/examples/ray_tracer/README.md 「Checking the Specification」: <span class="q">“To build trust in the specification, we prove a collection of [theorems](theorems/specs/Lib.antt) about the specification itself (`bazel build //examples/ray_tracer/tests`).”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>AI가 맡은 몫</h2>
+  <p class="opening">Rattle은 증명을 쓰는 일과 검사기를 공격하는 일을 AI agent가 맡도록 만들어졌고, 저장소는 검사기의 핵심부도 AI agent가 썼다고 밝힌다.</p>
+  <p>README는 AI 모델과 일하려면 저장소의 스킬 두 개를 주라고 안내한다. Agent Skills 형식이라 쓰는 도구의 스킬 폴더에 복사하면 된다. 하나는 Rattle 코드와 계약, 증명을 쓰는 법이고, 다른 하나는 AnTT 증명을 쓰는 법이다. <code>rattle</code> 스킬이 agent에게 시키는 작업 순서는 다음과 같다.</p>
+  <figure class="graphic wide">
+    <p class="g-title">rattle 스킬이 agent에게 시키는 증명 루프</p>
+    <div class="g-body">
+    <div class="board" data-cols="1|2|3|4" aria-label="agent는 명세와 코드와 계약을 쓰고, 증분 검사를 돌려 남은 목표를 읽고, 불변식과 보조 정리로 목표를 하나씩 닫는다. 목표가 남으면 다시 검사로 돌아가고, 빌드가 오류 없이 끝나면 마친다">
+      <div class="card" id="k1" data-col="1"><b>① 명세, 코드, 계약</b><p>자동 증명(기본 tactic)도 켜 둔다</p></div>
+      <div class="card" id="k2" data-col="2"><b>② 증분 검사</b><p>작은 crate는 몇 초 걸린다. 고칠 때마다 돌린다</p></div>
+      <div class="card t-key" id="k3" data-col="3"><b>③ 남은 목표 읽기</b><p>참인가? 아니면 불변식이나 호출 대상의 ensures를 강화한다. 참이면 보조 정리를 더한다</p></div>
+      <div class="card t-good" id="k4" data-col="4"><b>④ 빌드가 오류 없이 끝난다</b><p>증분 검사는 판정을 내지 않으므로 마지막에 전체 빌드</p></div>
+      <span class="edge" data-from="k1" data-to="k2"></span>
+      <span class="edge" data-from="k2" data-to="k3"></span>
+      <span class="edge" data-from="k3" data-to="k4"></span>
+      <span class="edge" data-from="k3" data-to="k2">목표가 남으면, 스무 번 넘게</span>
+    </div>
+    </div>
+    <ul class="g-notes"><li>스킬의 여섯 단계를 넷으로 묶었다. 불변식을 먼저 주는 단계는 ③에 넣었다.</li></ul>
+    <p class="g-src"><b>자료</b> skills/rattle/SKILL.md 「The loop」</p>
+  </figure>
+  <p>스킬에는 agent가 지름길로 빠지지 않게 하는 규칙이 박혀 있다. 시키지 않았으면 계약을 약하게 만들거나 <code>requires</code>를 강하게 만들거나 증명을 끄는 설정을 넣어 통과시키지 말라고 한다. 증명할 수 없으면 어느 목표가 왜 열려 있는지 말하라고 한다. 큰 프로그램용 안내는 증명하기 전에 돌리고 시험하고 시간을 재라고 하고, 탐색 휴리스틱은 증명 밖에 두라고 하며, 마지막에 버그를 심어서 증명이 실패하는지 보라고 한다. AnTT도 agent를 사용자로 놓고 설계했다. AnTT는 주로 agent가 쓴 코드로 이뤄진 대규모 검증을 위해 설계됐다. 그래서 추론을 예측 가능하게 두고, 그 대신 사용자가 표시를 더 달아야 할 때가 있다. 빌드는 남은 목표의 이름과 붙여 넣을 문장까지 찍어 주는데, AnTT 도구 문서가 상정한 사용자가 바로 그 출력을 자기 글에 붙여 넣는 agent다.</p>
+  <p>Rattle을 누가 만들었는지는 저장소가 밝힌 것과 밝히지 않은 것을 나눠 봐야 한다.</p>
+  <ul>
+    <li>밝힌 것: AnTT의 커널과 elaborator는 2026년 12월에 AI agent가 썼다. AnTT 전체는 한 계열의 모델이 쓰고 공격했으며 외부 사람이 감사하지 않았다. AnTT가 거짓을 증명하게 만드는 결함(건전성 결함)의 기록은 거의 전부 AI agent가 찾았다. Rattle 트리는 AI agent가 감사했고, x86 모델은 Claude가 red-team했다.</li>
+    <li>밝히지 않은 것: Rattle 컴파일러, 표준 라이브러리, 예제 증명을 누가 썼는지. 공개 저장소의 커밋은 "Initial release" 하나뿐이라 이력으로 확인할 수도 없다.</li>
+    <li>사람: Hacker News에서 Sujay Jayakar, Ben Driscoll, Rohan Yadav 세 사람이 만들었다고 밝혔다. Driscoll은 박사 과정에서 의존 타입 이론을 연구했다고 소개했다.</li>
+  </ul>
+  <p>규모를 보면 짐작은 간다. 컴파일러 폴더만 해도 빈 줄과 주석을 빼고 Rattle 코드가 약 89만 줄, AnTT 증명이 약 171만 줄이다. AnTT는 Rust 코드 약 50만 줄이고, 만든 지 석 달 됐다. 세 사람이 손으로 쓸 수 있는 양으로 보기는 어렵다. 그래서 코드와 증명의 대부분을 agent가 쓰고 작은 전문가 팀이 이끌었다고 보는 것이 자연스럽다. 다만 이것은 규모에서 나온 추정이고, 저장소가 직접 말하는 범위는 AnTT까지다.</p>
+  <p>검사기를 AI에게 쓰게 한 선택은 반응이 갈렸다. 한 Hacker News 사용자는 증명 보조기와 명세 언어야말로 다른 모든 소프트웨어가 기대는 뿌리라 바이브 코딩하면 안 된다고 썼다. Driscoll은 지난 몇 달 동안 agent red-team이 사람의 리뷰보다 훨씬 많은 Lean 커널 버그를 찾았다며, 커널을 바르게 짜기는 숙련된 사람에게도 어렵고 agent의 공격이 소프트웨어를 단단하게 만드는 데 효과가 크다고 답했다. Lean 쪽 기록이 이 말을 받친다. Lean FRO의 공동 창립자이자 수석 설계자인 Leonardo de Moura는 2026년 8월, OpenAI 내부 모델로 공식 Lean 커널의 새 건전성 버그를 찾아 False를 증명해 보인 일을 공개했다. 10월에는 Lean으로 짜고 일관성을 증명한 첫 Lean 커널을 Claude가 Lean FRO 연구자의 엄격한 감독 아래 만들었다고 발표했다. 반대쪽에서 수학자 Thomas Hales는 2026년 10월, 지난 한 해 수학 기반의 신뢰성에 관한 일이 AI에게 맡겨졌고 사람이 꼼꼼히 감사하지 않으면 위험하다고 경고했다. AnTT는 사람이 감독한 Lean의 경우와 달리 외부 감사가 없다는 점에서 Hales의 경고에 더 가깝다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>README.md 「Getting Started」: <span class="q">“To work with an AI model, give it [the two skills](skills). They follow the Agent Skills format, so you can copy them into your tool's folder of skills.”</span></p>
+    <p>skills/rattle/SKILL.md 「The loop」: <span class="q">“Never get a pass by weakening a contract, strengthening a `requires`, or adding `proved = False`, `unproved` or `axioms`, unless you were asked to.”</span> <span class="q">“Open goals are normal, and most proofs come to a few short lemmas by induction. A missing library lemma is no dead end: state it and prove it. Close goals one at a time, and expect twenty runs or more.”</span></p>
+    <p>antt/README.md: <span class="q">“AnTT is designed for large-scale verification projects consisting primarily of agent-authored code.”</span></p>
+    <p>rattle/docs/THREAT_MODEL_DETAILS.md 「How it has been tested」: <span class="q">“AnTT reports that AI agents wrote it in December 2026, that it accepted about a million items that the previous kernel accepts, that its tests caught 4,710 of 7,081 faults planted in it, most of the rest being argued harmless, and that its own attackers found eleven wrong answers, since fixed.”</span></p>
+    <p>antt/docs/overview.md 「How it has been attacked」: <span class="q">“**Against:** AnTT is three months old, both kernels and the elaborator's core are days old, no checker here was written apart from the main kernel, and there are few users; it was written and attacked by one family of models, and no outside person has audited it;”</span></p>
+    <p>Hacker News 50958337, bdrisc: <span class="q">“In the past few months, a plethora of Lean kernel bugs have been found by agent red teaming, a much greater volume than was found when only humans reviewed the code.”</span></p>
+    <p>Leonardo de Moura, 「Lean Now Ships with Verified Kernels」(2026-10-15): <span class="q">“It was implemented and proven consistent by Claude (Fable and Opus), under heavy supervision by Joachim Breitner at the Lean FRO.”</span></p>
+    <p>Thomas Hales, Terence Tao 블로그 기고(2026-10-09): <span class="q">“During the past year, much foundational work on the type-theoretic foundations of math and its reliability has been relegated to AI, and this is dangerous unless carefully audited by humans.”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>증명 비용</h2>
+  <p class="opening">Rattle 예제에서 증명은 코드보다 약 2배에서 17.5배 길다. 줄 수의 부담은 기존 Rust 검증 도구인 Verus와 비슷하고, Rattle은 그 줄을 agent가 쓰도록 설계했다.</p>
+  <p>저장소는 증명 대 코드 비율을 내지 않는다. 그래서 고정한 커밋에서 직접 셌다. 분모는 <code>src/</code> 아래 Rattle 코드 줄이고 계약을 포함한다. 분자는 증명, 보조 정리, 증명용 AnTT 라이브러리 줄이고 명세 정의는 뺐다. 빈 줄과 주석은 세지 않았다. 비교 대상인 seL4와 Verus는 각자의 논문이 정한 방식으로 잰 값이라 같은 잣대는 아니다.</p>
+  <figure class="graphic plot">
+    <p class="g-title">증명 줄 수 ÷ 코드 줄 수</p>
+    <table class="plot-data" data-kind="bars" data-cat="0" data-y="1" data-emph="Rattle zlib|Rattle 레이 트레이서|Rattle 식 컴파일러|Rattle Vec(원시 포인터)|Rattle 컴파일러 전체">
+      <thead><tr><th>대상</th><th>배</th></tr></thead>
+      <tbody>
+        <tr><td>seL4 커널(2009)</td><td>23배</td></tr>
+        <tr><td>Rattle Vec(원시 포인터)</td><td>17.5배</td></tr>
+        <tr><td>Verus 페이지 테이블</td><td>13.3배</td></tr>
+        <tr><td>Rattle 식 컴파일러</td><td>8.5배</td></tr>
+        <tr><td>Verus 할당자</td><td>4.3배</td></tr>
+        <tr><td>Verus 로그</td><td>3.9배</td></tr>
+        <tr><td>Rattle 레이 트레이서</td><td>3.4배</td></tr>
+        <tr><td>Rattle zlib</td><td>2.4배</td></tr>
+        <tr><td>Rattle 컴파일러 전체</td><td>1.9배</td></tr>
+      </tbody>
+    </table>
+    <figcaption>강조한 막대가 직접 센 Rattle 값이고, 나머지는 논문 값이다. 저장소에는 이 비교가 없다.</figcaption>
+    <ul class="g-notes">
+      <li>Rattle zlib: 증명 14,779줄 ÷ 코드 6,258줄. 레이 트레이서: 18,216 ÷ 5,325(Rust 방언 .rs 3,346줄은 뺐다). 식 컴파일러: x86 실행에 관한 증명 라이브러리를 포함해 6,028 ÷ 713. Vec: Vec crate만 1,788 ÷ 102. 컴파일러 전체: 1,710,365 ÷ 888,846. 다른 폴더를 가리키는 링크는 따라가서 한 번씩 셌다.</li>
+      <li>seL4: C 8,700줄에 Isabelle 증명 200,000줄(Klein 외, SOSP 2009). Verus: Lattuada 외, SOSP 2024의 Figure 9.</li>
+    </ul>
+    <p class="g-src"><b>자료</b> 커밋 3237c14를 직접 셌다(빈 줄과 주석 제외). seL4와 Verus는 각 논문</p>
+  </figure>
+  <p>함수가 맞는 값을 낸다는 것을 증명한 알고리즘 코드(zlib, 레이 트레이서)는 2.4~3.4배다. 원시 포인터를 다루는 <code>Vec</code>는 17.5배로, Verus의 페이지 테이블(13.3배)보다도 높다. 앞에서 본 <code>at</code>처럼 포인터 코드는 손 증명이 필요하기 때문이다. seL4의 23배와 20인년(person-year)에 견주면 낮지만, 증명이 코드보다 짧아지지는 않았다. 바뀐 것은 규모다. 컴파일러 하나에 증명이 약 171만 줄 붙어 있다.</p>
+  <p>자동으로 풀리는 몫이 얼마인지는 저장소에 숫자가 없다. 알 수 있는 것은 이 정도다. Rust 방언으로 쓴 평범한 코드는 계약 없이, 많은 경우 손 증명도 없이 메모리 안전이 증명된다. 다만 그것은 안전만 보이는 것이라, 그 코드는 여전히 panic하거나 끝나지 않거나 틀린 답을 낼 수 있다. 안전한 코드 대부분은 컴파일러가 메모리 추론을 처리하고 값에 관한 목표 목록만 남긴다. 원시 포인터는 손 증명이다. 스킬은 agent에게 증명 하나에 스무 번 넘게 검사를 돌릴 것을 예상하라고 한다.</p>
+  <p>시간은 몇 가지만 공개돼 있다. 처음 빌드할 때 논리와 표준 라이브러리를 검사하는 데 12코어로 약 5분, 작은 crate의 증분 검사는 몇 초 걸린다. 컴파일러를 소스에서 부트스트랩하는 데는 12코어와 32 GiB 메모리로 4~6시간이 든다. 저자들의 증명은 12스레드에서 메모리를 최대 약 14 GiB 쓴다. 시험과 논리·표준 라이브러리·예제의 증명을 돌리는 데는 12코어로 약 90분, 컴파일러 자체의 증명에 약 45분이 든다. 예제마다 검증에 걸린 시간과 사람이 들인 시간은 공개하지 않았다. 그래서 "증명을 쓰는 비용이 얼마나 내려갔나"는 줄 수로만 답할 수 있다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>rattle/docs/GUIDE.md 「Starting without proofs」: <span class="q">“For example, Rattle proves [this function](../tests/first_programs/word_frequency/src/main.rt) safe without any contracts or handwritten proofs.”</span> <span class="q">“This only shows that the program is safe, so it may still panic, run forever or print the wrong answer.”</span></p>
+    <p>rattle/README.md 「Getting started」: <span class="q">“The first build checks the logic and standard library, which takes about 5 minutes on 12 cores.”</span> 「Building from source」: <span class="q">“Bootstrapping the compiler takes four to six hours on 12 cores with 32 GiB of memory.”</span></p>
+    <p>Klein 외, SOSP 2009: <span class="q">“The overall size of the proof, including framework, libraries, and generated proofs (not shown in the table) is 200,000 lines of Isabelle script.”</span> <span class="q">“The cost of the proof is higher, in total about 20 py.”</span></p>
+    <p>Lattuada 외, SOSP 2024 §4.2.3: <span class="q">“As shown in Figure 9, our page table consists of 400 lines of executable code, which required 5329 lines of proof, resulting in a relatively high 13.3:1 proof-to-code ratio.”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>선례와 새로운 점</h2>
+  <p class="opening">기계로 확인한 증명으로 시스템 소프트웨어를 보장하려는 시도는 seL4와 CompCert 이후 15년 넘게 이어졌다. Rattle의 새로움은 Rust 비슷한 언어에서 O3 기계어까지를 한 번에 잇고, 그 일을 AI가 하도록 설계했다는 데 있다.</p>
+  <figure class="graphic wide">
+    <p class="g-title">Rattle과 앞선 검증 프로젝트</p>
+    <div class="g-body">
+      <table>
+        <thead><tr><th>프로젝트</th><th>무엇을 증명하나</th><th>어디까지</th><th>증명은 누가</th></tr></thead>
+        <tbody>
+          <tr><td>seL4(2009)</td><td>OS 커널이 명세대로 동작</td><td>C 코드, 일부 구성은 기계어</td><td>사람, 약 20인년</td></tr>
+          <tr><td>CompCert</td><td>C 컴파일러가 프로그램의 의미를 지킨다</td><td>생성된 실행 코드</td><td>사람</td></tr>
+          <tr><td>Verus(2024)</td><td>Rust 코드가 명세대로 동작</td><td>Rust 소스(rustc는 믿는다)</td><td>사람</td></tr>
+          <tr><td>lean-zip(2026)</td><td>압축 후 해제하면 원래 데이터</td><td>Lean 코드(Lean 런타임과 C 함수 일부는 믿는다)</td><td>느슨하게 감독받은 AI</td></tr>
+          <tr><td>Anneal(Google, 2026)</td><td>Rust 코드가 Lean 명세대로 동작</td><td>Rust MIR</td><td>사용자가 쓴다(알파 버전)</td></tr>
+          <tr class="em"><td>Rattle(2026)</td><td>unsafe와 인라인 어셈블리를 포함한 Rust 비슷한 코드가 계약대로 동작</td><td>O3 x86 기계어(모델 기준)</td><td>agent를 전제로 설계</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="g-notes"><li>"어디까지"는 증명이 닿는 가장 낮은 층이다. 그 아래는 각자 믿거나 시험한다.</li><li>Rattle의 증명을 agent가 썼다는 것은 저장소가 AnTT에 대해서만 밝혔고, 나머지는 「AI가 맡은 몫」에서 규모로 한 추정이다.</li></ul>
+    <p class="g-src"><b>자료</b> seL4 Foundation, CompCert 공식 사이트, Verus 논문(SOSP 2024), kim-em/lean-zip README, google/anneal README, Rattle 저장소. 저장소에는 이 비교가 없다</p>
+  </figure>
+  <p>앞선 프로젝트에서 배울 점은 버그가 어디 모이느냐다. 2011년 Csmith라는 무작위 C 프로그램 생성기로 여러 컴파일러를 시험한 Utah 대학 연구진은, 다른 컴파일러에서 흔했던 중간 단계 버그가 CompCert에서는 없었다고 보고했다. 그들이 CompCert에서 찾은 잘못된 코드 생성 버그는 증명되지 않은 부분에 있었고, 여섯 개는 프런트엔드였다. seL4 재단도 2009년 증명이 끝난 뒤 15년 넘게 검증된 코드에서 기능 결함이 나오지 않았다고 밝힌다. 대신 하드웨어 가정, 컴파일러 가정, 검증하지 않은 부트 코드에서는 결함이 나왔다. Rattle의 AI 감사 결과도 같은 모양이다. 증명된 백엔드에서는 잘못된 컴파일이 나오지 않았고, 버그는 믿는 프런트엔드에 몰렸다. 다만 그 감사는 AnTT와 x86 모델을 보지 않았다.</p>
+  <p>Rattle의 zlib은 lean-zip 실험을 다시 한 것이다. lean-zip은 Lean으로 짠 검증된 DEFLATE 구현이고, README에 따르면 구현과 검증 모두 느슨하게 감독받은 AI가 썼다. coding agent가 각자 worktree에서 일하고, 왕복 증명이 통과하지 않으면 PR을 합칠 수 없게 했다. Rattle은 lean-zip의 알고리즘을 Rattle로 옮긴 변형도 증명했는데, 같은 측정에서 Lean 원본(초당 369 MiB)보다 빨랐다(1,014 MiB). 믿는 범위도 다르다. lean-zip은 README가 밝히듯 Lean 런타임과 C로 짠 함수 몇 개를 믿고, Rattle은 그 아래 기계어까지 증명한다.</p>
+  <p>계약 문법 자체는 새롭지 않다. Rattle을 만든 Jayakar는 Verus와 RefinedRust에 크게 영향을 받았고 결국 모두 Hoare triple(사전조건, 코드, 사후조건의 짝)이라고 말했다. 정리하면 새로운 것은 셋이다.</p>
+  <ul>
+    <li>Rust 비슷한 언어로 쓴 프로그램이면 <code>unsafe</code> 코드와 인라인 어셈블리까지 포함해 O3 기계어까지 증명이 이어진다. CompCert는 C 컴파일러가 만든 코드까지, seL4는 커널 하나를 일부 구성에서 기계어까지 증명했고, Verus와 Anneal은 Rust 소스나 MIR에서 멈춘다.</li>
+    <li>증명 검사기와 도구를 처음부터 agent를 사용자로 놓고 만들었다.</li>
+    <li>증명을 쓰는 쪽을 적대자로 명시하고, 지름길을 막는 규칙을 agent용 스킬에 넣었다.</li>
+  </ul>
+  <details class="orig"><summary>원문</summary>
+    <p>seL4 Foundation, 「How Strong are the Proofs?」: <span class="q">“In all this time, there have been no functional correctness defects in verified code since the functional correctness proof completed in 2009 — more than 15 years of tests, use, and deployment.”</span> <span class="q">“even in verified configurations we have detected small defects in every class of unverified code in the kernel in that time — hardware assumptions, compiler assumptions, unverified boot code.”</span></p>
+    <p>Yang, Chen, Eide, Regehr, PLDI 2011 「Testing CompCert」: <span class="q">“This bug and five others like it were in CompCert’s unverified front-end code.”</span> <span class="q">“As of early 2011, the under-development version of CompCert is the only compiler we have tested for which Csmith cannot find wrong-code errors.”</span></p>
+    <p>kim-em/lean-zip README 「Verification enables performance」: <span class="q">“Astonishingly, both the implementation, and the verification, are written entirely by loosely supervised AIs: coding agents claimed issues, worked in their own git worktrees, and opened pull requests that could not merge unless the round-trip proof still went through.”</span></p>
+    <p>Hacker News 50955638, sujayakar: <span class="q">“we were very influenced by the excellent work from verus and refinedrust, but at the end of the day it's all just hoare triples.”</span></p>
+  </details>
+</section>
+
+<section class="chapter">
+  <h2>agent 시대의 코딩</h2>
+  <p class="opening">Rattle이 가리키는 방향은 사람이 구현 대신 주장을 소유하고, agent가 그 주장을 만족하는 구현과 증명을 만드는 분업이다.</p>
+  <p>Anthropic은 README에서 LLM이 코드 대부분을 쓰게 되면 프로그램의 정형 검증이 바르고 안전한 소프트웨어 개발에 핵심 기술이 된다고 주장한다. 더 똑똑한 모델이 점점 복잡한 구현의 증명을 맡도록 설계했다고도 한다. Ben Driscoll은 Hacker News에서 이 관계를 이렇게 설명했다. Rattle은 AnTT 코드의 목표 언어이고, agent는 컴파일러다. 다만 보통 컴파일러와 달리 agent는 자료 구조를 통째로 바꿀 수도 있다. 「zlib 정리 하나」의 그림이 이 말을 그대로 보여 준다. 기준 디코더와 계약은 그대로 두고 그 아래에서 알고리즘을 바꾸고 AVX-512 어셈블리를 넣어도, 위의 증명은 하나도 바뀌지 않는다. 신뢰 기반이 맞다면, 사람이 다시 읽지 않고 agent에게 맡겨도 되는 자리가 이 아래쪽이다. lean-zip의 README는 같은 구조를 "증명은 래칫(ratchet)"이라고 표현했다. 증명이 통과하지 않는 변경은 합쳐지지 않으니, 최적화를 기계에 맡겨도 뒤로 물러서지 않는다.</p>
+  <p>지금 쓰는 도구와 견주면 증명이 맡는 자리가 보인다.</p>
+  <ul>
+    <li>테스트는 고른 입력에서만 확인한다. agent가 테스트에 맞춘 지름길을 찾으면 통과한다. 증명은 모든 입력에 대한 주장이라, de Moura의 말대로 커널은 agent가 속일 수 없는 하나다.</li>
+    <li>타입 검사는 값의 모양만 본다. Rattle의 계약은 값 자체에 대해 말한다.</li>
+    <li>코드 리뷰는 사람이 구현을 읽는다. Rattle에서는 신뢰 기반이 맞다면 구현과 증명을 읽지 않아도 되고, 사람은 계약과 명세를 읽는다.</li>
+  </ul>
+  <p>증명이 대신하지 못하는 것도 같은 목록에서 나온다. 주장이 원하던 것인지는 여전히 사람이 판단한다. 프로그램이 실제로 일을 하는지, 얼마나 빠른지는 돌려 봐야 안다. 그리고 검사기와 프런트엔드와 모델을 믿어야 한다.</p>
+  <p>어려움은 사라지지 않고 자리를 옮긴다. 낙관하는 쪽과 비판하는 쪽이 이 점에서는 같은 말을 한다. AI가 정형 검증을 주류로 만들 것이라고 예측한 Martin Kleppmann(Cambridge 대학)도, 검증이 자동화되면 문제는 명세를 바르게 정의하는 일로 옮겨 간다고 봤다. 비판하는 쪽은 바로 그 명세에서 막힌다고 본다. 정형기법 컨설턴트 Hillel Wayne은 명세를 쉽게 쓸 수 있어도 그 명세가 실제로 아무것도 검증하지 않으면 소용없다고 반박했고, 그가 살펴본 프로젝트에서 AI는 당연한 성질만 적었다. Ben Livshits는 현실의 복잡한 애플리케이션에서는 명세를 쓰는 일이 애플리케이션을 쓰는 일보다 어렵고 길 때가 많다고 지적했다. Galois의 Santiago Cuéllar는 다른 빈칸을 짚었다. AI가 증명을 흔하게 만들었으니, 이제 증명 도구와 언어와 컴파일러를 가로질러 신뢰를 이어 붙일 기반을 만들어야 한다는 것이다. Rattle은 이 논쟁의 양쪽 근거를 함께 준다. 컴파일러 하나에 증명 171만 줄이 붙은 스택이 실제로 돌아가고, 그 줄을 agent가 쓰도록 설계했다. 동시에 명세가 빗나간 사례(파서 버그 셋)가 나왔고, AI가 쓴 검사기는 아직 아무도 외부에서 감사하지 않았다.</p>
+  <p>Rattle을 지금 쓸 수 있는 범위는 좁다. 연구 프리뷰이고 유지보수와 외부 기여를 받지 않으며, 저장소는 운영 환경이나 신뢰할 수 없는 코드 검증에 쓰지 말라고 경고한다. 그 안에서 가장 현실적인 가치는 Rust 방언이다. 계약 없이 평범하게 짠 코드에서, 많은 경우 손 증명 없이 메모리 안전 증명을 얻는다. Jayakar도 메모리 안전은 기능 명세를 고민하지 않아도 얻는 좋은 기본 정리라고 말했다. 기능의 정확성을 명세하는 일, 원시 포인터의 손 증명, 함정을 알고 계약을 읽는 일은 아직 전문가의 일이다.</p>
+  <figure class="graphic wide">
+    <p class="g-title">Rattle에 걸린 기대가 어디까지 실체인가</p>
+    <div class="g-body">
+      <table>
+        <thead><tr><th>주장 또는 기대</th><th>지금 상태</th><th>근거</th></tr></thead>
+        <tbody>
+          <tr><td>Rust 비슷한 코드의 보장이 O3 기계어까지 이어진다</td><td class="good">보였다</td><td>증명된 백엔드와 자체 빌드. 기준은 x86과 Linux 모델이고 실제 기계와는 시험만 했다</td></tr>
+          <tr><td>agent가 대규모 증명을 쓸 수 있다</td><td>일부</td><td>lean-zip은 AI가 증명까지 썼다고 밝혔다. Rattle 컴파일러 폴더의 증명 약 171만 줄은 작성자를 밝히지 않았다. AI 작성을 밝힌 것은 AnTT의 코드와, AnTT 규칙 대부분을 옮겨 적은 판본이 무모순이라는 agent의 Agda·Lean 증명(비공개)이다. 저장소가 AnTT로 옮겨 검사한 GRH의 Lean 증명도 원래 저장소에서 Claude가 썼다고 밝힌 것이다</td></tr>
+          <tr><td>증명된 코드도 빠르다</td><td>일부</td><td>zlib는 큰 파일에서 libdeflate의 1.4~1.5배지만 자체 측정이고, 작은 조각을 새 프로세스로 풀면 더 느리다. "LLVM O3와 경쟁"에는 공개된 수치가 없다</td></tr>
+          <tr><td>사람은 증명을 읽지 않아도 된다</td><td>설계상 그렇다</td><td>신뢰 기반이 맞다는 조건에서만</td></tr>
+          <tr><td>사람은 명세만 읽으면 된다</td><td class="bad">아직 기대</td><td>계약 가독성은 저장소가 꼽은 열린 문제이고, 공개 하루 만에 명세가 빗나간 사례가 나왔다</td></tr>
+          <tr><td>AI가 쓴 검사기를 믿을 수 있다</td><td class="bad">아직 기대</td><td>외부 감사가 없다</td></tr>
+          <tr><td>일상 개발에 쓴다</td><td class="bad">아직 아니다</td><td>연구 프리뷰이고 유지보수하지 않는다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="g-notes"><li>"지금 상태"는 저장소와 반응을 읽고 내린 판단이다.</li></ul>
+    <p class="g-src"><b>자료</b> Rattle 저장소 README와 위협 모델, AnTT 개요(antt/docs/overview.md)와 Mathlib README, zlib README, Hacker News 50953345와 50958822, Modestas Valauskas의 글</p>
+  </figure>
+  <p>정리하면 Rattle의 실체는 "Rust 비슷한 언어로 쓴 프로그램의 증명이 O3 기계어까지 이어지는 스택이 실제로 돌아간다"는 데까지다. 기대가 실체가 되는지는 몇 가지로 가늠할 수 있다. 저장소가 열린 문제로 꼽은 것들이 그 목록이다. AnTT를 모르는 사람도 계약을 읽게 하는 방법, 기존 Rust crate 사이에 Rattle crate를 조금씩 섞어 쓰는 길, x86-64 Linux 밖의 대상, 프로세스 하나를 넘는 시스템의 검증이다. 여기에 AnTT 커널의 외부 감사가 더해져야 한다. 두 번째 커널의 증명은 아직 공개되지 않았고, 저장소는 빠른 커널을 Rattle로 다시 짜서 증명하는 일을 해 볼 만한 과제로 꼽았다. 표에서 "일부"인 두 줄 가운데 대규모 증명은 저장소가 Rattle 증명도 agent가 썼다고 밝히면 "보였다"로 바뀐다. 속도는 다른 사람이 zlib 측정을 다시 하고, LLVM O3 비교에 처음으로 수치가 나와야 판가름 난다.</p>
+  <p>agent로 코딩하는 개발자가 Rattle 없이도 지금 가져갈 수 있는 것도 있다. Rattle의 스킬은 agent에게 세 가지를 시킨다. 먼저 게으르거나 적대적인 프로그램이 주장을 어떻게 통과할 수 있는지 묻는다. 통과하려고 계약을 약하게 고치지 않는다. 끝으로 일부러 버그를 심어 증명이 실제로 실패하는지 본다. 이 규칙은 테스트로 일하는 agent에게도 그대로 옮겨 쓸 수 있다. 다만 테스트는 고른 입력만 확인하므로, 같은 규칙을 지켜도 통과가 "모든 입력에서 맞다"는 뜻은 되지 않는다. Rattle은 같은 규칙 아래에서 검사를 테스트에서 증명으로 바꾸면 어디까지 갈 수 있는지 보여 준다.</p>
+  <details class="orig"><summary>원문</summary>
+    <p>README.md: <span class="q">“We believe formal verification of programs is a critical technology for enabling the correct and secure development of software when LLMs write most code.”</span> <span class="q">“Our design of Rattle is intended to scale to large codebases and with increasing model intelligence, where smarter models can assist with mechanizing the proofs for increasingly complex implementations.”</span></p>
+    <p>Hacker News 50958749, bdrisc: <span class="q">“One of several lenses I find useful for thinking about the relationship between the Rattle and the AnTT is that Rattle is a target language for AnTT code, and the agent is a compiler.”</span> <span class="q">“Unlike a traditional compiler it is free to, e.g., completely swap out the implementation of a data structure.”</span></p>
+    <p>Leonardo de Moura, ETAPS 2026 슬라이드: <span class="q">“RL agents will find every shortcut. The kernel is the one thing they can't fake.”</span></p>
+    <p>Martin Kleppmann(2025-12-08): <span class="q">“As the verification process itself becomes automated, the challenge will move to correctly defining the specification: that is, how do you know that the properties that were proved are actually the properties that you cared about?”</span></p>
+    <p>Hillel Wayne(2026-03-10): <span class="q">“argue that LLMs will make formal methods go mainstream, but being easily able to write specifications doesn't help with correctness if the specs don't actually verify anything.”</span></p>
+    <p>Ben Livshits(2026-06-18): <span class="q">“For a chaotic, real-world application, writing that formal specification is often significantly harder and longer than writing the application itself.”</span></p>
+    <p>Santiago Cuéllar, Galois(2026-06-15): <span class="q">“AI makes proof abundant; formal methods must make trust abundant.”</span></p>
+    <p>Hacker News 50955803, sujayakar: <span class="q">“it's already very useful to prove programs memory safe, even if the programmer doesn't spend any time thinking about how to formalize their functional correctness specification.”</span></p>
+    <p>README.md 첫 줄과 경고: <span class="q">“Research preview. Not maintained and not accepting contributions.”</span></p>
+  </details>
+</section>
+
+<section class="chapter sources" id="sources">
+  <h2>출처</h2>
+  <p>1차 원천은 Anthropic의 anthropics/rattle 저장소 커밋 3237c14다. 59,151개 파일 중 최상위 README와 AGENTS.md, rattle/README.md, rattle/docs의 안내서와 위협 모델 두 편, 스킬 두 개와 참고 문서, zlib, exprc, 레이 트레이서 예제의 README와 zlib의 기준 디코더, Vec 예제의 코드와 증명, 백엔드 정리와 파서와 증명 생성기의 README, AnTT의 README와 개요, x86 모델 README를 읽었다. 줄 수는 같은 커밋에서 직접 셌다. 컴파일러와 라이브러리의 증명 본문, AnTT 내부, Mathlib 번역(약 590만 줄), x86 명령어 정의는 열지 않았다. 그래서 증명 생성과 백엔드 정리의 설명은 그 부분의 README가 적은 내용이다. Rattle을 빌드해 돌려 보지는 않았다. 컴파일러를 소스에서 부트스트랩하는 데 12코어에서 4~6시간과 32 GiB 메모리가 든다. 그래서 동작에 관한 문장은 모두 저장소의 코드와 문서가 적은 내용이다. 공개 저장소에는 커밋이 하나뿐이라 개발 이력은 볼 수 없었다.</p>
+  <ul class="src-list">
+    <li><a href="https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56">r1 · anthropics/rattle</a><span class="t">Anthropic, 2026-12-17 공개 연구 프리뷰, 커밋 3237c14</span></li>
+    <li><a href="https://news.hada.io/topic?id=39251">w1 · Anthropic의 Rattle - x86 실행 파일까지 정형 검증하는 Rust 스타일 언어</a><span class="t">GeekNews, neo, 2026-12-19</span></li>
+    <li><a href="https://news.ycombinator.com/item?id=50953345">w2 · Anthropic's Rattle Language</a><span class="t">Hacker News 토론, 만든 사람들의 답 포함, 2026-12-18</span></li>
+    <li><a href="https://modulovalue.com/blog/bugs-in-a-verified-parser/">w3 · Three bugs in Anthropic's verified Rattle parser</a><span class="t">Modestas Valauskas, 2026-12-19</span></li>
+    <li><a href="https://news.ycombinator.com/item?id=50958822">w4 · 위 글의 Hacker News 토론</a><span class="t">Hacker News, 2026-12-18~19</span></li>
+    <li><a href="https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html">w10 · Prediction: AI will make formal verification go mainstream</a><span class="t">Martin Kleppmann, 2025-12-08</span></li>
+    <li><a href="https://github.com/google/anneal">w12 · google/anneal README</a><span class="t">Google, 2026-12-19에 읽음</span></li>
+    <li><a href="https://sel4.systems/Verification/proofs.html">w14 · seL4: How Strong are the Proofs?</a><span class="t">seL4 Foundation, 2026-12-19에 읽음</span></li>
+    <li><a href="https://www.sigops.org/s/conferences/sosp/2009/papers/klein-sosp09.pdf">w15 · seL4: Formal Verification of an OS Kernel</a><span class="t">Klein 외, SOSP 2009</span></li>
+    <li><a href="https://compcert.org/">w16 · CompCert</a><span class="t">Inria, AbsInt, 2026-12-19에 읽음</span></li>
+    <li><a href="https://users.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf">w17 · Finding and Understanding Bugs in C Compilers</a><span class="t">Yang, Chen, Eide, Regehr, PLDI 2011</span></li>
+    <li><a href="https://par.nsf.gov//servlets/purl/10630619">w18 · Verus: A Practical Foundation for Systems Verification</a><span class="t">Lattuada 외, SOSP 2024</span></li>
+    <li><a href="https://leodemoura.github.io/blog/2026-8-24-postmortem-for-the-kernel-soundness-bug-hunt/">w19 · Postmortem for the Kernel Soundness Bug Hunt</a><span class="t">Leonardo de Moura, 2026-08-24</span></li>
+    <li><a href="https://leodemoura.github.io/blog/2026-10-15-lean-now-ships-with-verified-kernels/">w20 · Lean Now Ships with Verified Kernels</a><span class="t">Leonardo de Moura, 2026-10-15</span></li>
+    <li><a href="https://leodemoura.github.io/static/etaps2026/">w21 · The Lean Programming Language and Theorem Prover</a><span class="t">Leonardo de Moura, ETAPS 2026 슬라이드</span></li>
+    <li><a href="https://github.com/kim-em/lean-zip">w22 · kim-em/lean-zip README</a><span class="t">Kim Morrison 계정 저장소, 2026-12-19에 읽음</span></li>
+    <li><a href="https://terrytao.wordpress.com/2026/10/09/what-mathematicians-should-know-about-the-lean-theorem-proverquestions-of-reliability-and-ai/">w23 · What mathematicians should know about the Lean theorem prover</a><span class="t">Thomas Hales 기고, Terence Tao 블로그, 2026-10-09</span></li>
+    <li><a href="https://buttondown.com/hillelwayne/archive/llms-are-bad-at-vibing-specifications">w24 · LLMs are bad at vibing specifications</a><span class="t">Hillel Wayne, 2026-03-10</span></li>
+    <li><a href="https://www.ben-livshits.org/blog/underspecified">w25 · The Specification Spectrum</a><span class="t">Ben Livshits, 2026-06-18</span></li>
+    <li><a href="https://www.galois.com/articles/formal-verification-has-become-essential">w26 · Formal Verification Has Become Essential</a><span class="t">Santiago Cuéllar, Galois, 2026-06-15</span></li>
+  </ul>
+</section>
+
+</main>
+<footer class="colophon">research library · 2026년 12월 19일</footer>
+<script>
+/* article 셸 스크립트
+   board : data-cols/data-lanes와 상자의 data-col/data-lane → CSS grid. .edge → 꺾은선 화살표
+   plot  : table.plot-data → 그 자리 너비로 그린 SVG(선) 또는 막대. 표는 데이터로 남는다
+   chart : figure.chart의 표 → script[data-charts]의 builder가 만든 Chart.js 설정. 라이브러리는 문서 안의 script[data-vendor]
+   좁은 화면(≤760px): 판은 읽는 순서대로 한 줄, 화살표는 상자 안의 글줄
+   차례  : section.chapter의 h2와 장 첫 문장(p.opening)으로 details.contents를 채운다
+   표    : figure.graphic의 본문 표 칸에 머리 이름(data-th)을 붙인다. 폰에서 줄마다 쌓을 때 쓴다
+   길찾기: 넓은 화면은 장에서 만든 왼쪽 차례(nav.route), 좁은 화면은 머리띠의 차례 단추(지금 장 이름)와 읽은 만큼 차는 선.
+   인쇄  : 접힌 칸을 펼쳐 찍고 되돌린다
+   스스로 검사: 상자를 지나는 화살표, 겹친 글, 넘친 글, 없는 칸 → window.__layout.warnings
+   render.mjs는 window.__layout.done이 true가 된 뒤 warnings를 읽는다 */
+(function () {
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var list = function (s) { return (s || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean); };
+  var narrow = function () { return window.matchMedia('(max-width: 760px)').matches; };
+  var NS = 'http://www.w3.org/2000/svg';
+  var svgN = 0;
+  function svgLabel(svg, title, desc) {
+    var id = 'g-svg' + (++svgN);
+    [['desc', desc, id + '-d'], ['title', title, id + '-t']].forEach(function (x) {
+      var e = document.createElementNS(NS, x[0]); e.id = x[2]; e.textContent = x[1]; svg.insertBefore(e, svg.firstChild);
+    });
+    svg.setAttribute('aria-labelledby', id + '-t ' + id + '-d');
+  }
+  var warnings = [];
+  window.__layout = { warnings: warnings, done: false };
+  var warn = function (where, msg) { var w = where + ': ' + msg; if (warnings.indexOf(w) < 0) warnings.push(w); };
+  var titleOf = function (el) { return ((el.querySelector(':scope > b') || el).textContent || '').replace(/\s+/g, ' ').trim(); };
+  // 그림의 값: [약|~] [+|-] [$] 숫자(쉼표 가능) [k|M|B] [단위]. 단위 목록은 check-doc.mjs의 plot-data와 같다
+  var NUM = /^([+-]?)\$?(\d+(?:\.\d+)?)([kMB]?)(%p|%|pt|ms|s|초|분|시간|일|건|개|번|회|명|배|x|×|원|달러)?$/;
+  var num = function (t) {
+    var m = NUM.exec(String(t).replace(/약|~|,|\s/g, ''));
+    if (!m) return NaN;
+    return (m[1] === '-' ? -1 : 1) * parseFloat(m[2]) * ({ k: 1e3, M: 1e6, B: 1e9 }[m[3]] || 1);
+  };
+
+
+  /* ── 차례: 장 이름(h2)과 장 첫 문장 ── */
+  var chapters = $$('main > section.chapter');
+  chapters.forEach(function (s, k) { if (!s.id) s.id = 'c' + (k + 1); });
+  var contents = document.querySelector('details.contents');
+  if (contents && chapters.length && !contents.querySelector('ol')) {
+    var ol = document.createElement('ol');
+    chapters.forEach(function (s) {
+      var h = s.querySelector(':scope > h2'); if (!h) return;
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = '#' + s.id; a.textContent = h.textContent.replace(/\s+/g, ' ').trim(); li.appendChild(a);
+      var op = s.querySelector(':scope > p.opening');
+      if (op) {
+        var t = op.textContent.replace(/\s+/g, ' ').trim(), m = /^.*?[다요]\.(?=\s|$)/.exec(t);
+        var w = document.createElement('span'); w.className = 'what'; w.textContent = m ? m[0] : t; li.appendChild(w);
+      }
+      ol.appendChild(li);
+    });
+    var cnt = contents.querySelector('summary .count'); if (cnt) cnt.textContent = ol.children.length + '개 장';
+    contents.appendChild(ol);
+  }
+
+  /* ── 손 SVG: viewBox 폭의 1.25배까지만 키운다. 폰에 맞춰 좁게 그린 그림이 넓은 화면에서 본문보다 큰 글자가 되지 않게 ── */
+  $$('figure.graphic .g-body > svg[viewBox]').forEach(function (s) {
+    var w = s.viewBox && s.viewBox.baseVal && s.viewBox.baseVal.width; if (w) s.style.maxWidth = Math.min(640, Math.round(w * 1.25)) + 'px';
+  });
+
+  /* ── 본문 표: 칸마다 머리 이름 ── */
+  $$('figure.graphic table:not(.plot-data)').forEach(function (t) {
+    var hr = t.tHead && t.tHead.rows[0]; if (!hr) return;
+    var heads = Array.prototype.slice.call(hr.cells).map(function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); });
+    Array.prototype.slice.call(t.tBodies).forEach(function (tb) {
+      Array.prototype.slice.call(tb.rows).forEach(function (tr) {
+        Array.prototype.slice.call(tr.cells).forEach(function (td, i) { if (!td.hasAttribute('data-th')) td.setAttribute('data-th', heads[i] || ''); });
+      });
+    });
+  });
+
+  /* ── 넘기는 숫자표: 감싸서 띠 폭을 채운다 ── */
+  $$('figure.graphic table.scroll').forEach(function (t) {
+    if (t.parentElement && t.parentElement.classList.contains('t-scroll')) return;
+    var w = document.createElement('div'); w.className = 't-scroll'; t.parentNode.insertBefore(w, t); w.appendChild(t);
+  });
+
+  /* ── 길찾기: 넓은 화면은 왼쪽 차례(nav.route), 좁은 화면은 머리띠의 차례 단추(.jump)와 읽은 만큼 차는 선(.read).
+        지금 장은 머리띠 아래 30% 선을 지난 마지막 장이고, 쪽 끝까지 내리면 마지막 장이다 ── */
+  var strip = document.querySelector('.strip'), stripIn = document.querySelector('.strip-in');
+  var route = null, readEl = null, jump = null, jumpNow = null;
+  var nameOf = function (s) { var h = s.querySelector(':scope > h2'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : s.id; };
+  function chapterList(withDot) {
+    var o = document.createElement('ol');
+    chapters.forEach(function (s) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      if (withDot) { var dot = document.createElement('span'); dot.className = 'dot'; dot.setAttribute('aria-hidden', 'true'); li.appendChild(dot); }
+      a.href = '#' + s.id; a.textContent = nameOf(s); li.appendChild(a); o.appendChild(li);
+    });
+    return o;
+  }
+  try { if (chapters.length) {
+    route = document.createElement('nav'); route.className = 'route'; route.setAttribute('aria-label', '차례');
+    var rh = document.createElement('div'); rh.className = 'r-head'; rh.textContent = '차례'; route.appendChild(rh);
+    route.appendChild(chapterList(true));
+    var mainEl = document.querySelector('main');
+    if (mainEl && mainEl.parentNode) mainEl.parentNode.insertBefore(route, mainEl); else document.body.appendChild(route);
+    if (stripIn) {
+      jump = document.createElement('details'); jump.className = 'jump';
+      var sm = document.createElement('summary'), jk = document.createElement('span');
+      jk.textContent = '차례'; jumpNow = document.createElement('span'); jumpNow.className = 'j-now';
+      sm.appendChild(jk); sm.appendChild(jumpNow); jump.appendChild(sm);
+      var jol = chapterList(false); jol.setAttribute('aria-label', '차례'); jump.appendChild(jol);
+      stripIn.appendChild(jump);
+      jol.addEventListener('click', function (e) { if (e.target.closest('a')) jump.open = false; });
+      document.addEventListener('click', function (e) { if (jump.open && !jump.contains(e.target)) jump.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && jump.open) { jump.open = false; sm.focus(); } });
+    }
+  } } catch (e) { warn('차례', String(e && e.message || e)); route = jump = jumpNow = null; }
+  if (strip) { readEl = document.createElement('div'); readEl.className = 'read'; readEl.setAttribute('aria-hidden', 'true'); strip.appendChild(readEl); }
+  var lastCur = -2, railDirty = true;
+  function nowChapter() {
+    var line = Math.max(window.innerHeight * 0.3, 96), cur = -1, de = document.documentElement;
+    chapters.forEach(function (s, k) { if (s.getBoundingClientRect().top <= line) cur = k; });
+    if (chapters.length && window.scrollY > 0 && window.scrollY + window.innerHeight >= de.scrollHeight - 2) cur = chapters.length - 1;
+    [route, jump].forEach(function (box) {
+      if (!box) return;
+      var lis = box.querySelectorAll('li');
+      for (var k = 0; k < lis.length; k++) {
+        lis[k].classList.toggle('past', k < cur);
+        if (k === cur) lis[k].setAttribute('aria-current', 'location'); else lis[k].removeAttribute('aria-current');
+      }
+    });
+    if (route) {
+      var rl = route.querySelectorAll('li');
+      route.querySelector('ol').style.setProperty('--fill', (cur >= 0 ? rl[cur].offsetTop + 9 : 0) + 'px');
+      // 창이 낮아 차례가 잘리면 지금 장이 보이게 차례만 넘긴다
+      if (cur >= 0 && (cur !== lastCur || railDirty) && route.scrollHeight > route.clientHeight) {
+        var rr = route.getBoundingClientRect(), lr = rl[cur].getBoundingClientRect();
+        if (lr.top < rr.top) route.scrollTop += lr.top - rr.top - 8;
+        else if (lr.bottom > rr.bottom) route.scrollTop += lr.bottom - rr.bottom + 8;
+      }
+      railDirty = false;
+    }
+    if (jumpNow) jumpNow.textContent = cur >= 0 ? nameOf(chapters[cur]) : '';
+    lastCur = cur;
+    if (readEl) {
+      var docH = de.scrollHeight - window.innerHeight;
+      readEl.style.setProperty('--read', Math.min(100, window.scrollY / Math.max(1, docH) * 100) + '%');
+    }
+  }
+  var nowRaf = 0;
+  var onMove = function () { if (!nowRaf) nowRaf = requestAnimationFrame(function () { nowRaf = 0; nowChapter(); }); };
+  window.addEventListener('scroll', onMove, { passive: true });
+  window.addEventListener('resize', function () { railDirty = true; onMove(); });
+
+  /* ── 인쇄: 접힌 칸을 펼쳐 찍고, 찍은 뒤 닫혀 있던 칸만 되돌린다 ── */
+  var closedForPrint = [];
+  window.addEventListener('beforeprint', function () {
+    closedForPrint = $$('details:not([open])').filter(function (d) { return !d.classList.contains('jump'); });
+    closedForPrint.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () { closedForPrint.forEach(function (d) { d.open = false; }); closedForPrint = []; });
+
+  /* ── board: 칸 배치 ── */
+  function idx(spec, names) {
+    var one = function (v) { var n = names.indexOf(v); if (n >= 0) return n; var k = parseInt(v, 10); return isNaN(k) || String(k) !== v ? -1 : k - 1; };
+    if (!spec) return [0, 0];
+    if (spec === 'all') return [0, names.length - 1];
+    var ab = spec.split('..'), i = one(ab[0].trim()), j = ab[1] ? one(ab[1].trim()) : i;
+    if (i >= names.length || j >= names.length || j < i) return [-1, -1];
+    return [i, j];
+  }
+  function buildBoard(board, bi) {
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    var cols = list(board.dataset.cols), lanes = list(board.dataset.lanes);
+    var ncol = Math.max(cols.length, 1), nl = Math.max(lanes.length, 1);
+    var colNames = cols.length ? cols : ['1'], laneNames = lanes.length ? lanes : ['1'];
+    // 칸과 줄의 이름은 화면에 보인다. 숫자만 쓴 이름(1|2|3)은 이름 없는 칸·줄이라 보이지 않는다.
+    var named = function (ns) { return ns.length > 0 && !ns.every(function (c) { return /^\d+$/.test(c); }); };
+    var laneLabels = named(lanes);
+    var axis = named(cols);
+    // 좁은 화면의 읽는 순서: 이름 있는 줄이 있으면 줄마다, 없으면 칸마다. data-read가 정하면 그것을 따른다
+    var byCols = board.dataset.read ? board.dataset.read === 'cols' : !laneLabels;
+    var widths = (board.dataset.widths || '').split(/\s+/).filter(Boolean);
+    var cards = $$(':scope > .card', board);
+    cards.filter(function (c) { return c.classList.contains('react'); }).forEach(function (r) {
+      var t = document.getElementById(r.dataset.on);
+      if (!t || t.parentElement !== board) { warn(name, 'reaction points at missing card "' + r.dataset.on + '"'); return; }
+      if (!r.dataset.col) r.dataset.col = t.dataset.col || '1';
+      if (!r.dataset.lane) r.dataset.lane = t.dataset.lane || '1';
+    });
+    var occ = {}, laneRows = []; for (var q = 0; q < nl; q++) laneRows.push(1);
+    var pl = cards.map(function (c) {
+      var cc = idx(c.dataset.col, colNames), ll = idx(c.dataset.lane, laneNames);
+      if (cc[0] < 0 || ll[0] < 0) { warn(name, 'unknown lane/col on "' + titleOf(c).slice(0, 24) + '"'); cc = [0, 0]; ll = [0, 0]; }
+      return { c: c, c0: cc[0], c1: cc[1], l0: ll[0], l1: ll[1], s: 0 };
+    });
+    pl.forEach(function (p) {
+      if (p.l0 !== p.l1) return;
+      var s = 0;
+      for (;; s++) { var free = true; for (var k = p.c0; k <= p.c1; k++) if (occ[p.l0 + ':' + k + ':' + s]) free = false; if (free) break; }
+      for (var k2 = p.c0; k2 <= p.c1; k2++) occ[p.l0 + ':' + k2 + ':' + s] = 1;
+      p.s = s; laneRows[p.l0] = Math.max(laneRows[p.l0], s + 1);
+    });
+    var head = axis ? 1 : 0, lc = laneLabels ? 1 : 0, start = [], r = 1 + head;
+    for (var i = 0; i < nl; i++) { start[i] = r; r += laneRows[i]; }
+    board.style.gridTemplateColumns = (laneLabels ? 'minmax(72px, 104px) ' : '') +
+      colNames.map(function (_, i2) { return 'minmax(0, ' + (widths[i2] || 1) + 'fr)'; }).join(' ');
+    pl.forEach(function (p) {
+      p.c.style.gridColumn = (p.c0 + 1 + lc) + ' / ' + (p.c1 + 2 + lc);
+      p.c.style.gridRow = p.l0 === p.l1 ? String(start[p.l0] + p.s) : start[p.l0] + ' / ' + (start[p.l1] + laneRows[p.l1]);
+      p.order = byCols ? p.c0 * 1000 + p.l0 * 100 + p.s : p.l0 * 1000 + p.s * 100 + p.c0;
+    });
+    pl.forEach(function (p) {
+      if (p.c.classList.contains('react')) { var tp = pl.filter(function (x) { return x.c.id === p.c.dataset.on; })[0]; if (tp) p.order = tp.order + 0.5; }
+      p.c.style.order = String(Math.round(p.order * 2));
+      if (axis && cols.length) {
+        var chip = document.createElement('span'); chip.className = 'chip colchip'; chip.setAttribute('aria-hidden', 'true');
+        chip.textContent = p.c0 === p.c1 ? cols[p.c0] : (p.c0 === 0 && p.c1 === ncol - 1) ? '모든 칸' : cols[p.c0] + '–' + cols[p.c1];
+        p.c.insertBefore(chip, p.c.firstChild);
+      }
+    });
+    var add = function (cls, col, row, text, order) {
+      var d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true');
+      if (text != null) d.textContent = text; d.style.gridColumn = col; d.style.gridRow = row;
+      if (order != null) d.style.order = String(order);
+      board.insertBefore(d, board.firstChild); return d;
+    };
+    if (axis) cols.forEach(function (t, i3) { add('axis-h', String(i3 + 1 + lc), '1', t); });
+    if (axis && board.dataset.axisArrow) {
+      add('axis-arrow', (1 + lc) + ' / ' + (ncol + 1 + lc), '1');
+      add('axis-cap', laneLabels ? '1' : String(ncol + lc), laneLabels ? '1' : '2', board.dataset.axisArrow);
+    }
+    lanes.forEach(function (t, i4) {
+      if (laneLabels) {
+        var l = add('lane-label', '1', start[i4] + ' / ' + (start[i4] + laneRows[i4]), t, byCols ? -1 : i4 * 2000 - 1);
+        l.removeAttribute('aria-hidden');
+        if (i4 > 0) add('lane-rule', '1 / -1', String(start[i4]));
+      }
+    });
+    var order = pl.slice().sort(function (a, b) { return a.order - b.order; }).map(function (p) { return p.c; });
+    board._edges = [];
+    $$(':scope > .edge', board).forEach(function (e) {
+      var s = document.getElementById(e.dataset.from), t = document.getElementById(e.dataset.to);
+      if (!s || !t || s.parentElement !== board || t.parentElement !== board) { warn(name, 'edge ' + e.dataset.from + '→' + e.dataset.to + ' has no card'); return; }
+      board._edges.push(e);
+      var label = e.textContent.trim(), back = order.indexOf(t) < order.indexOf(s);
+      if (label || back) { var d = document.createElement('p'); d.className = 'to'; d.textContent = (back ? '↺ ' : '→ ') + (label ? label + ': ' : '') + titleOf(t); s.appendChild(d); }
+    });
+  }
+
+  /* ── board: 화살표. 상자의 실제 위치에서 계산한다 ── */
+  function wire(board, bi) {
+    var old = board.querySelector(':scope > svg.wires'); if (old) old.remove();
+    board.style.paddingBottom = '';
+    var reacts = $$(':scope > .card.react[data-on]', board);
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    if (board.scrollWidth > board.clientWidth + 2) warn(name, 'board is wider than the page');
+    if (narrow() || (!(board._edges || []).length && !reacts.length)) return;
+    var B = board.getBoundingClientRect();
+    var rect = function (el) { var q = el.getBoundingClientRect(); return { l: q.left - B.left, t: q.top - B.top, r: q.right - B.left, b: q.bottom - B.top, el: el }; };
+    var cards = $$(':scope > .card', board).map(rect);
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'wires');
+    svg.setAttribute('width', B.width); svg.setAttribute('height', B.height + 60); svg.setAttribute('role', 'img');
+    var said = [], needBottom = 0, segs = [], labels = [];
+    var cx = function (q) { return (q.l + q.r) / 2; }, cy = function (q) { return (q.t + q.b) / 2; };
+    board._edges.forEach(function (e) {
+      var S = document.getElementById(e.dataset.from), T = document.getElementById(e.dataset.to);
+      var s = rect(S), t = rect(T), pts, lo, hi;
+      if (t.l >= s.r - 2) {
+        lo = Math.max(s.t, t.t); hi = Math.min(s.b, t.b);
+        if (hi - lo >= 24) { var sm = (s.b - s.t) < (t.b - t.t) ? s : t; var y = Math.min(Math.max(cy(sm), lo + 12), hi - 12); pts = [[s.r, y], [t.l, y]]; }
+        else { var mx = (s.r + t.l) / 2; pts = [[s.r, cy(s)], [mx, cy(s)], [mx, cy(t)], [t.l, cy(t)]]; }
+      } else if (t.r <= s.l + 2) {
+        var yb = Math.max(s.b, t.b) + 26; needBottom = Math.max(needBottom, yb + 26);
+        pts = [[cx(s), s.b], [cx(s), yb], [cx(t), yb], [cx(t), t.b]];
+      } else if (t.t >= s.b - 2) {
+        lo = Math.max(s.l, t.l); hi = Math.min(s.r, t.r);
+        if (hi - lo >= 24) pts = [[(lo + hi) / 2, s.b], [(lo + hi) / 2, t.t]];
+        else { var my = (s.b + t.t) / 2; pts = [[cx(s), s.b], [cx(s), my], [cx(t), my], [cx(t), t.t]]; }
+      } else {
+        var x = (Math.max(s.l, t.l) + Math.min(s.r, t.r)) / 2; pts = [[x, s.t], [x, t.b]];
+      }
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M' + pts.map(function (q) { return q.join(' '); }).join(' L')); svg.appendChild(p);
+      var a = pts[pts.length - 2], b = pts[pts.length - 1], dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
+      var h = document.createElementNS(NS, 'path'); h.setAttribute('class', 'head');
+      h.setAttribute('d', dx ? 'M' + b[0] + ' ' + b[1] + ' L' + (b[0] - 8 * dx) + ' ' + (b[1] - 4.5) + ' L' + (b[0] - 8 * dx) + ' ' + (b[1] + 4.5) + ' Z'
+                             : 'M' + b[0] + ' ' + b[1] + ' L' + (b[0] - 4.5) + ' ' + (b[1] - 8 * dy) + ' L' + (b[0] + 4.5) + ' ' + (b[1] - 8 * dy) + ' Z');
+      svg.appendChild(h);
+      for (var i = 0; i < pts.length - 1; i++) segs.push({ a: pts[i], b: pts[i + 1], s: S, t: T });
+      var label = e.textContent.trim();
+      said.push(titleOf(S) + ' → ' + titleOf(T) + (label ? ' (' + label + ')' : ''));
+      if (label) {
+        var best = 0, bl = -1;
+        for (var k = 0; k < pts.length - 1; k++) { var L = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); if (L > bl) { bl = L; best = k; } }
+        var p0 = pts[best], p1 = pts[best + 1], mxl = (p0[0] + p1[0]) / 2, myl = (p0[1] + p1[1]) / 2;
+        e.style.left = '0px'; e.style.top = '0px';
+        var w = e.offsetWidth, hh = e.offsetHeight;
+        e.style.left = (p0[1] === p1[1] ? mxl - w / 2 : mxl + 6) + 'px'; e.style.top = (myl - hh / 2) + 'px';
+        labels.push(e);
+      }
+    });
+    reacts.forEach(function (r) {
+      var T = document.getElementById(r.dataset.on); if (!T) return;
+      var a = rect(r), t = rect(T), x = Math.max(a.l, t.l) + 18;
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'tether');
+      p.setAttribute('d', a.t >= t.b ? 'M' + x + ' ' + t.b + ' L' + x + ' ' + a.t : 'M' + a.l + ' ' + cy(a) + ' L' + t.r + ' ' + cy(t));
+      svg.appendChild(p);
+      said.push(titleOf(T) + ' 에 붙은 외부 반응');
+    });
+    svg.setAttribute('aria-label', '연결: ' + said.join('; '));
+    svgLabel(svg, name, '연결: ' + said.join('; '));
+    board.insertBefore(svg, board.firstChild);
+    if (needBottom > B.height) board.style.paddingBottom = (24 + needBottom - B.height) + 'px';
+    var hit = function (sg, c) { var l = Math.min(sg.a[0], sg.b[0]), r2 = Math.max(sg.a[0], sg.b[0]), t2 = Math.min(sg.a[1], sg.b[1]), b2 = Math.max(sg.a[1], sg.b[1]); return r2 > c.l + 3 && l < c.r - 3 && b2 > c.t + 3 && t2 < c.b - 3; };
+    segs.forEach(function (sg) { cards.forEach(function (c) { if (c.el !== sg.s && c.el !== sg.t && hit(sg, c)) warn(name, 'wire ' + sg.s.id + '→' + sg.t.id + ' crosses "' + titleOf(c.el).slice(0, 20) + '"'); }); });
+    var lr = labels.map(rect);
+    lr.forEach(function (L, i) {
+      cards.forEach(function (c) { if (L.r > c.l && L.l < c.r && L.b > c.t && L.t < c.b) warn(name, 'label "' + L.el.textContent.trim() + '" overlaps a card'); });
+      for (var j = i + 1; j < lr.length; j++) { var M = lr[j]; if (L.r > M.l && L.l < M.r && L.b > M.t && L.t < M.b) warn(name, 'two labels overlap'); }
+    });
+  }
+  function overflowCheck(board, bi) {
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    $$(':scope > .card', board).forEach(function (c) { if (c.scrollWidth > c.clientWidth + 2) warn(name, 'text spills out of "' + titleOf(c).slice(0, 20) + '"'); });
+  }
+
+  /* ── plot ── */
+  function buildPlot(fig, fi) {
+    var table = fig.querySelector('table.plot-data'); if (!table) return;
+    var lg = document.createElement('div'); lg.className = 'plot-legend';
+    var cv = document.createElement('div'); cv.className = 'plot-canvas';
+    var mk = document.createElement('ol'); mk.className = 'plot-marks';
+    table.parentNode.insertBefore(lg, table); table.parentNode.insertBefore(cv, table); table.parentNode.insertBefore(mk, table);
+    var det = document.createElement('details'); det.className = 'vals'; det.innerHTML = '<summary>값 표 보기</summary>';
+    table.parentNode.insertBefore(det, table); det.appendChild(table);
+    fig._t = table; fig._cv = cv; fig._lg = lg; fig._mk = mk; fig._name = 'plot ' + (fi + 1) + ' "' + ((fig.querySelector('.g-title, .fig-title') || {}).textContent || '').trim().slice(0, 24) + '"';
+  }
+  function colorFor(emph, s) { var i = emph.indexOf(s); return i === 0 ? 'var(--s1)' : i === 1 ? 'var(--s2)' : 'var(--dim)'; }
+  function drawBars(fig) {
+    var table = fig._t, cv = fig._cv, lg = fig._lg;
+    var ci = +table.dataset.cat || 0, ys = (table.dataset.y || '').split(/\s+/).filter(Boolean).map(Number);
+    var heads = Array.prototype.slice.call(table.tHead.rows[0].cells).map(function (c) { return c.textContent.trim(); });
+    var colors = ys.length === 1 ? ['var(--s1)'] : ys.map(function (_, i) { return i === ys.length - 1 ? 'var(--s1)' : i === ys.length - 2 ? 'var(--dim)' : 'var(--s2)'; });
+    lg.innerHTML = ys.length > 1 ? ys.map(function (y, i) { return '<span><i style="background:' + colors[i] + '"></i>' + heads[y] + '</span>'; }).join('') : '';
+    var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+    var emph = list(table.dataset.emph);
+    var bad = rows.filter(function (tr) { return ys.some(function (y) { return !isFinite(num(tr.cells[y].textContent)); }); });
+    if (bad.length) warn(fig._name, bad.length + ' rows are not numbers and were left out');
+    rows = rows.filter(function (tr) { return bad.indexOf(tr) < 0; });
+    var max = +table.dataset.max || Math.max.apply(null, rows.map(function (tr) { return Math.max.apply(null, ys.map(function (y) { return num(tr.cells[y].textContent); })); }));
+    var html = '<div class="bars">';
+    rows.forEach(function (tr) {
+      var em = emph.indexOf(tr.cells[ci].textContent.trim()) >= 0;
+      html += '<div class="bar-row' + (em ? ' is-em' : '') + '"><span class="bar-name">' + tr.cells[ci].innerHTML + '</span><span class="bar-set">';
+      ys.forEach(function (y, i) {
+        var v = num(tr.cells[y].textContent);
+        // 값 열이 하나일 때 강조한 행만 색을 쓰고 나머지는 회색이다. 지는 행도 지우지 않는다
+        var col = ys.length === 1 && emph.length && !em ? 'var(--dim)' : colors[i];
+        html += '<span class="bar-line"><span class="bar-track"><span class="bar-fill" style="width:' + Math.max(0, Math.min(100, v / max * 100)) + '%;background:' + col + '"></span></span><span class="bar-val">' + tr.cells[y].textContent.trim() + '</span></span>';
+      });
+      html += '</span></div>';
+    });
+    cv.innerHTML = html + '</div>';
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', ((fig.querySelector('.g-title, .fig-title') || {}).textContent || '') + '. ' + rows.map(function (tr) { return tr.cells[ci].textContent.trim() + ': ' + ys.map(function (y) { return heads[y] + ' ' + tr.cells[y].textContent.trim(); }).join(', '); }).join('. '));
+  }
+  function drawLine(fig) {
+    var table = fig._t, cv = fig._cv, lg = fig._lg, mkl = fig._mk, name = fig._name;
+    var si = +table.dataset.series, xi = +table.dataset.x, yi = +table.dataset.y, xlog = table.hasAttribute('data-xlog');
+    var emph = list(table.dataset.emph);
+    var rows = Array.prototype.slice.call(table.tBodies[0].rows).map(function (tr) {
+      return { tr: tr, s: tr.cells[si].textContent.trim(), x: num(tr.cells[xi].textContent), y: num(tr.cells[yi].textContent), label: tr.dataset.label, id: tr.id };
+    });
+    var bad = rows.filter(function (r) { return !isFinite(r.x) || !isFinite(r.y); });
+    if (bad.length) warn(name, bad.length + ' rows are not numbers and were left out');
+    rows = rows.filter(function (r) { return isFinite(r.x) && isFinite(r.y) && (!xlog || r.x > 0); });
+    if (rows.length < 2) { cv.innerHTML = ''; lg.innerHTML = ''; mkl.innerHTML = ''; warn(name, 'fewer than two rows to draw'); return; }
+    var series = rows.map(function (r) { return r.s; }).filter(function (s, i, a) { return a.indexOf(s) === i; });
+    var others = series.filter(function (s) { return emph.indexOf(s) < 0; });
+    lg.innerHTML = emph.map(function (s) { return '<span><i style="background:' + colorFor(emph, s) + '"></i>' + s + '</span>'; }).join('') +
+      (others.length ? '<span><i style="background:var(--dim)"></i>' + others.join(', ') + '</span>' : '');
+    var W = Math.max(cv.clientWidth, 260), small = W < 520, H = small ? 340 : 360;
+    var m = { l: 40, r: 12, t: 14, b: 30 };
+    var f = xlog ? Math.log10 : function (v) { return v; };
+    var xv = rows.map(function (r) { return r.x; }), yv = rows.map(function (r) { return r.y; });
+    var x0 = f(Math.min.apply(null, xv) / (xlog ? 1.15 : 1)), x1 = f(Math.max.apply(null, xv) * (xlog ? 1.12 : 1));
+    if (!xlog) { var pad = (x1 - x0) * 0.06 || 1; x0 -= pad; x1 += pad; }
+    var step = +table.dataset.ystep || 10;
+    var y0 = table.dataset.ymin != null ? +table.dataset.ymin : Math.floor((Math.min.apply(null, yv) - step / 5) / step) * step;
+    var y1 = table.dataset.ymax != null ? +table.dataset.ymax : Math.ceil((Math.max.apply(null, yv) + step / 5) / step) * step;
+    var X = function (v) { return m.l + (f(v) - x0) / (x1 - x0) * (W - m.l - m.r); };
+    var Y = function (v) { return m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b); };
+    var yUnit = /%/.test(rows[0] ? rows[0].tr.cells[yi].textContent : '') ? '%' : '';
+    cv.innerHTML = ''; mkl.innerHTML = '';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img');
+    cv.appendChild(svg);
+    var el = function (tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+    var placed = [];
+    for (var v = y0; v <= y1 + 1e-9; v += step) {
+      el('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) });
+      var tk = el('text', { class: 'tick', x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v + yUnit);
+      var bb = tk.getBBox(); placed.push({ x: bb.x, y: bb.y, width: bb.width + 4, height: bb.height });
+    }
+    var cand = xlog ? [1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 3e5, 5e5, 1e6, 2e6, 5e6] : [];
+    if (!xlog) { var xs = (x1 - x0) / 5; var mag = Math.pow(10, Math.floor(Math.log10(xs))); var st = [1, 2, 5, 10].map(function (k) { return k * mag; }).filter(function (k) { return k >= xs; })[0] || xs; for (var c = Math.ceil(x0 / st) * st; c <= x1; c += st) cand.push(c); }
+    var xPre = /^\s*(약\s*|~\s*)?\$/.test(rows[0].tr.cells[xi].textContent) ? '$' : '';
+    var kfmt = function (n) { return xPre + (n >= 1e6 ? n / 1e6 + 'M' : n >= 1e3 ? n / 1e3 + 'k' : String(+n.toFixed(3))); };
+    cand.forEach(function (c) { if (f(c) >= x0 && f(c) <= x1) el('text', { class: 'tick', x: X(c), y: H - 8, 'text-anchor': 'middle' }, kfmt(c)); });
+    var segs = [], pts = [];
+    var drawOrder = others.concat(emph.slice().reverse()).filter(function (s) { return series.indexOf(s) >= 0; });
+    drawOrder.forEach(function (s) {
+      var rs = rows.filter(function (r) { return r.s === s; });
+      el('polyline', { class: 'ln', stroke: colorFor(emph, s), points: rs.map(function (r) { return X(r.x) + ',' + Y(r.y); }).join(' ') });
+      rs.forEach(function (r, i) { pts.push([X(r.x), Y(r.y)]); if (i) segs.push([[X(rs[i - 1].x), Y(rs[i - 1].y)], [X(r.x), Y(r.y)]]); });
+      rs.forEach(function (r) { el('circle', { class: 'dot', cx: X(r.x), cy: Y(r.y), r: emph.indexOf(s) >= 0 ? 5 : 4, fill: colorFor(emph, s) }); });
+    });
+    var refIds = (table.dataset.ref || '').split(/\s+/).filter(Boolean);
+    var ra = rows.filter(function (r) { return r.id === refIds[0]; })[0], rb = rows.filter(function (r) { return r.id === refIds[1]; })[0];
+    // 기준선은 점선이고 글에 테두리가 있어 글이 지나가도 읽힌다. 글 자리를 고를 때 장애물로 세지 않는다
+    if (ra && rb) el('line', { class: 'ref', x1: X(ra.x) + 6, y1: Y(ra.y), x2: X(rb.x) - 6, y2: Y(rb.y) });
+    var score = function (b, withMarks) {
+      var n = 0;
+      if (b.x < 0 || b.x + b.width > W || b.y < 0 || b.y + b.height > H - m.b + 4) n += 5;
+      placed.forEach(function (q) { if (b.x < q.x + q.width && b.x + b.width > q.x && b.y < q.y + q.height && b.y + b.height > q.y) n += 3; });
+      pts.forEach(function (p) { if (p[0] > b.x - 5 && p[0] < b.x + b.width + 5 && p[1] > b.y - 5 && p[1] < b.y + b.height + 5) n += 2; });
+      if (!withMarks) segs.forEach(function (sg) { for (var k = 0; k <= 10; k++) { var sx = sg[0][0] + (sg[1][0] - sg[0][0]) * k / 10, sy = sg[0][1] + (sg[1][1] - sg[0][1]) * k / 10; if (sx > b.x && sx < b.x + b.width && sy > b.y && sy < b.y + b.height) { n += 1; break; } } });
+      return n;
+    };
+    var fit = function (t, x, y, offs, loose) {
+      var best = null;
+      for (var i = 0; i < offs.length; i++) {
+        var o = offs[i]; t.setAttribute('x', x + o[0]); t.setAttribute('y', y + o[1]); t.setAttribute('text-anchor', o[2]);
+        var b = t.getBBox(), box = { x: b.x - 2, y: b.y - 1, width: b.width + 4, height: b.height + 2 }, sc = score(box, loose);
+        if (!best || sc < best.sc) best = { sc: sc, o: o, box: box };
+        if (sc === 0) break;
+      }
+      t.setAttribute('x', x + best.o[0]); t.setAttribute('y', y + best.o[1]); t.setAttribute('text-anchor', best.o[2]);
+      return best;
+    };
+    var OFF = [[9, 4, 'start'], [0, -11, 'middle'], [-9, 4, 'end'], [0, 19, 'middle'], [7, -9, 'start'], [-7, -9, 'end'], [7, 17, 'start'], [-7, 17, 'end'],
+      [14, -14, 'start'], [-14, -14, 'end'], [14, 24, 'start'], [-14, 24, 'end'], [0, -22, 'middle'], [0, 30, 'middle']];
+    var MK = [[6, -6, 'start'], [-6, -6, 'end'], [6, 14, 'start'], [-6, 14, 'end'], [9, 4, 'start'], [-9, 4, 'end'], [0, -10, 'middle'], [0, 18, 'middle']];
+    var marks = 0;
+    // 글을 둘 자리가 없으면 점 옆에 번호만 두고 글은 그림 아래 목록으로 보낸다. 선택 글은 범례가 대신한다.
+    var place = function (x, y, text, cls, fill, offs, optional) {
+      var t = el('text', { class: cls, fill: fill || '' }, text), best = fit(t, x, y, offs, false);
+      if (best.sc === 0) { placed.push(best.box); return; }
+      t.remove(); if (optional) return;
+      var n = String(++marks), k = el('text', { class: 'mk' }, n), bm = fit(k, x, y, MK, true);
+      placed.push(bm.box);
+      if (bm.sc >= 3) warn(name, 'marker for "' + text + '" overlaps');
+      var li = document.createElement('li'); li.innerHTML = '<b>' + n + '</b> '; li.appendChild(document.createTextNode(text)); mkl.appendChild(li);
+    };
+    rows.filter(function (r) { return r.label; }).forEach(function (r) { place(X(r.x), Y(r.y), r.label, emph.indexOf(r.s) === 0 ? 'lbl strong' : 'lbl', '', OFF, false); });
+    if (ra && rb && table.dataset.refLabel) place((X(ra.x) + X(rb.x)) / 2, (Y(ra.y) + Y(rb.y)) / 2, table.dataset.refLabel, 'lbl', 'var(--muted)', [[0, 16, 'middle'], [0, -8, 'middle'], [0, 30, 'middle']], true);
+    series.filter(function (s) { return !rows.some(function (r) { return r.s === s && r.label; }); }).forEach(function (s) {
+      var rs = rows.filter(function (r) { return r.s === s; }), r = rs[rs.length - 1]; place(X(r.x), Y(r.y), s, 'lbl', 'var(--muted)', OFF, true);
+    });
+    var ptitle = ((fig.querySelector('.g-title, .fig-title') || {}).textContent || '').trim(), pdesc = series.map(function (s) {
+      return s + ': ' + rows.filter(function (r) { return r.s === s; }).map(function (r) { return r.tr.cells[xi].textContent.trim() + ', ' + r.tr.cells[yi].textContent.trim(); }).join('; ');
+    }).join('. ');
+    svg.setAttribute('aria-label', ptitle + '. ' + pdesc);
+    svgLabel(svg, ptitle, pdesc);
+  }
+  function drawPlot(fig) {
+    if (!fig._t) return;
+    if (fig._t.dataset.kind === 'bars') drawBars(fig); else drawLine(fig);
+  }
+
+  /* ── chart: 표가 데이터이고 builder는 Chart.js 설정만 돌려준다 ──
+     표가 원천이라 게이트와 인용 검사가 읽는 값과 그림이 다를 수 없게, 그림이 그리는 수가 모두 표에 있는지 잰다.
+     경고는 chartWarn에 모아 두고 layout이 다시 그릴 때마다 되살린다(layout은 warnings를 비우고 시작한다). */
+  var chartFigs = $$('figure.chart'), chartWarn = [], drawn = [];
+  var cwarn = function (where, msg) { var w = where + ': ' + msg; if (chartWarn.indexOf(w) < 0) chartWarn.push(w); if (warnings.indexOf(w) < 0) warnings.push(w); };
+  var BANNED = ['pie', 'doughnut', 'polarArea', 'radar'];
+  var chartTheme = function () {
+    var css = getComputedStyle(document.documentElement), v = function (n) { return css.getPropertyValue(n).trim(); };
+    return { ink: v('--ink'), muted: v('--muted'), rule: v('--rule'), card: v('--card'), s1: v('--s1'), s2: v('--s2'), dim: v('--dim'),
+      good: v('--g-bd'), warn: v('--w-bd'), bad: v('--b-bd'), sans: v('--sans') };
+  };
+  // 그림이 그리는 수. 수 그대로, 배열 안의 수(떠 있는 막대, 상자 그림의 원값), 점 객체의 x y v flow r, 상자 객체의 다섯 값,
+  // 데이터셋에 key가 있으면(treemap) 객체의 그 칸, annotation의 자리 값. 시간 축의 값은 표의 글과 견줄 수 없어 재지 않는다.
+  // 수로 읽지 못한 값(NaN)은 Chart.js가 말없이 빼고 그리므로 nan으로 센다
+  var drawnNumbers = function (cfg) {
+    var out = [], nan = 0, opt = cfg.options || {}, scales = opt.scales || {}, skip = {};
+    Object.keys(scales).forEach(function (id) { var sc = scales[id] || {}; if (sc.type === 'time' || sc.type === 'timeseries') skip[sc.axis || id.charAt(0)] = true; });
+    var FIELDS = ['x', 'y', 'v', 'flow', 'r', 'min', 'q1', 'median', 'q3', 'max'];
+    var fields = FIELDS;
+    var push = function (n) { if (isFinite(n)) out.push(n); else if (n !== n) nan++; };
+    var take = function (d) {
+      if (typeof d === 'number') { push(d); return; }
+      if (Array.isArray(d)) { d.forEach(take); return; }
+      if (d && typeof d === 'object') fields.forEach(function (k) { if (!skip[k] && typeof d[k] === 'number') push(d[k]); });
+    };
+    var blind = 0;
+    ((cfg.data && cfg.data.datasets) || []).forEach(function (ds) {
+      // parsing으로 칸 이름을 바꾼 점 객체는 그 칸을 잰다
+      var ps = [opt.parsing, ds.parsing], extra = typeof ds.key === 'string' ? [ds.key] : [];
+      ps.forEach(function (p) { if (p && typeof p === 'object') ['xAxisKey', 'yAxisKey', 'key'].forEach(function (k) { if (typeof p[k] === 'string') extra.push(p[k]); }); });
+      fields = FIELDS.concat(extra);
+      var before = out.length + nan, data = Array.isArray(ds.data) ? ds.data : [];
+      // 맨 수는 값 축(y)의 값이다. 값 축이 시간이면 재지 않는다
+      data.forEach(function (d) { if (!(skip.y && typeof d === 'number')) take(d); });
+      // 점 객체가 있는데 잰 수가 하나도 없으면, 모르는 칸 이름을 쓴 것이라 표와 견주지 못한 채 그려진다
+      if (out.length + nan === before && data.some(function (d) { return d && typeof d === 'object' && !Array.isArray(d); })) blind++;
+    });
+    var ann = opt.plugins && opt.plugins.annotation && opt.plugins.annotation.annotations;
+    if (ann && typeof ann === 'object') Object.keys(ann).forEach(function (k) {
+      var a = ann[k] || {};
+      ['xMin', 'xMax', 'xValue', 'yMin', 'yMax', 'yValue', 'value'].forEach(function (f) { if (!skip[f.charAt(0)] && typeof a[f] === 'number') push(a[f]); });
+    });
+    return { values: out, nan: nan, blind: blind };
+  };
+  function buildChart(fig) {
+    var name = 'chart "' + (fig.id || '?') + '"';
+    var table = fig.querySelector('table.plot-data');
+    if (!table || !table.tBodies[0]) { cwarn(name, 'table.plot-data가 없다'); return; }
+    fig._rows = Array.prototype.slice.call(table.tBodies[0].rows).map(function (tr) {
+      return Array.prototype.slice.call(tr.cells).map(function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); });
+    });
+    var box = document.createElement('div'); box.className = 'chart-box';
+    var h = parseInt(fig.getAttribute('data-height'), 10); if (h > 0) box.style.height = h + 'px';
+    table.parentNode.insertBefore(box, table);
+    var det = document.createElement('details'); det.className = 'vals'; det.innerHTML = '<summary>값 표 보기</summary>';
+    table.parentNode.insertBefore(det, table); det.appendChild(table);
+    fig._name = name;
+    // 문서 파일만 따로 열면 ../../assets/vendor가 없다. 빈 상자 대신 표를 펼쳐 값을 읽게 한다
+    if (!window.Chart) { box.className = 'chart-box chart-miss'; box.style.height = ''; box.textContent = '그림은 저장소의 assets와 함께 열어야 그려진다. 값은 아래 표에 있다.'; det.open = true; return; }
+    var cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', fig.getAttribute('aria-label') || '');
+    box.appendChild(cv); fig._cv = cv;
+  }
+  function drawCharts() {
+    drawn.forEach(function (c) { c.destroy(); }); drawn = [];
+    chartWarn.forEach(function (w) { var i = warnings.indexOf(w); if (i >= 0) warnings.splice(i, 1); }); chartWarn = [];
+    if (!chartFigs.length) return;
+    if (!window.Chart) { cwarn('chart', 'figure.chart가 있는데 Chart.js가 없다. node scripts/charts.mjs로 태그를 넣고, 문서를 저장소 안에서 연다'); return; }
+    var builders = window.charts || {}, t = chartTheme(), D = window.Chart.defaults;
+    // 문서는 대시보드가 아니다. 등장 애니메이션이 있으면 render.mjs가 반쯤 그린 그림을 찍는다
+    D.animation = false; D.responsive = true; D.maintainAspectRatio = false;
+    D.font.family = t.sans; D.font.size = 12; D.color = t.muted;
+    // borderColor를 바꾸면 Chart.js가 계열 기본 색을 끄므로 축과 격자 색만 바꾼다
+    D.scale.grid.color = t.rule; D.scale.border.color = t.rule;
+    // datalabels는 스스로 등록하지 않는다. 등록하면 모든 그림에 값이 붙으므로 꺼 두고 그림마다 켠다
+    if (window.ChartDataLabels && !window.Chart.registry.plugins.get('datalabels')) { window.Chart.register(window.ChartDataLabels); D.plugins.datalabels.display = false; }
+    if (D.plugins.datalabels) D.plugins.datalabels.color = t.ink;
+    Object.keys(builders).forEach(function (id) {
+      var f = document.getElementById(id);
+      if (!f || !f.matches('figure.chart')) cwarn('chart "' + id + '"', 'builder에 맞는 figure.chart가 없다');
+    });
+    chartFigs.forEach(function (fig) {
+      if (!fig._cv) return;
+      var b = builders[fig.id], cfg;
+      if (typeof b !== 'function') { cwarn(fig._name, 'window.charts에 이 id의 builder가 없다'); return; }
+      try { cfg = b(t, fig._rows, num); } catch (e) { cwarn(fig._name, 'builder가 오류를 냈다: ' + e.message); return; }
+      if (!cfg || typeof cfg !== 'object') { cwarn(fig._name, 'builder가 Chart.js 설정을 돌려주지 않았다'); return; }
+      var types = [cfg.type].concat(((cfg.data && cfg.data.datasets) || []).map(function (ds) { return ds.type; }));
+      var bad = types.filter(function (x) { return BANNED.indexOf(x) >= 0; });
+      if (bad.length) { cwarn(fig._name, bad[0] + ' 차트는 쓰지 않는다. 비율은 막대로, 여러 속성의 비교는 묶은 막대나 표로 그린다'); return; }
+      // 표에 없는 수를 그리면 표와 그림이 다른 말을 한다. 표의 칸을 num()으로 읽은 값과 견준다
+      var have = []; fig._rows.forEach(function (r) { r.forEach(function (c) { var n = num(c); if (isFinite(n)) have.push(n); }); });
+      var dn = drawnNumbers(cfg);
+      if (dn.nan) cwarn(fig._name, '수로 읽지 못한 값 ' + dn.nan + '개를 그린다. Chart.js는 그 점을 말없이 뺀다. 표의 칸과 num()에 넘긴 열을 확인한다');
+      if (dn.blind) cwarn(fig._name, '계열 ' + dn.blind + '개의 값을 표와 견주지 못했다. 점 객체는 x y v flow r나 parsing에 적은 칸 이름을 쓴다');
+      var missing = dn.values.filter(function (x) {
+        return !have.some(function (y) { return Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y)); });
+      });
+      if (missing.length) cwarn(fig._name, '표에 없는 수를 그린다: ' + missing.slice(0, 5).join(', ') + (missing.length > 5 ? ' 외 ' + (missing.length - 5) + '개' : '') + '. 값은 표에 먼저 쓴다');
+      try { drawn.push(new window.Chart(fig._cv, cfg)); } catch (e) { cwarn(fig._name, 'Chart.js가 그리지 못했다: ' + e.message); }
+    });
+  }
+  chartFigs.forEach(buildChart);
+  drawCharts();
+  // 셸에는 테마 단추가 없다. 시스템 테마가 바뀌면 색을 다시 읽어 새로 그린다
+  var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (chartFigs.length) { if (darkMq.addEventListener) darkMq.addEventListener('change', drawCharts); else if (darkMq.addListener) darkMq.addListener(drawCharts); }
+
+  /* ── ladder: 막대 길이는 상자에 적힌 숫자에서 잰다. 같은 수를 두 번 쓰지 않는다 ── */
+  $$('.ladder[data-meter]').forEach(function (lad) {
+    var bigs = $$(':scope > .card .big', lad), vals = bigs.map(function (b) { return Math.abs(num(b.textContent.replace(/[+p]/g, ''))); });
+    var mx = Math.max.apply(null, vals);
+    bigs.forEach(function (b, i) { var m = document.createElement('span'); m.className = 'meter'; m.setAttribute('aria-hidden', 'true'); m.innerHTML = '<i style="width:' + (mx ? vals[i] / mx * 100 : 0) + '%"></i>'; b.parentNode.insertBefore(m, b.nextSibling); });
+  });
+
+  var boards = $$('.board'); boards.forEach(buildBoard);
+  var buildWarn = warnings.filter(function (w) { return chartWarn.indexOf(w) < 0; });
+  var plots = $$('figure.plot'); plots.forEach(buildPlot);
+  var layout = function () {
+    warnings.length = 0; buildWarn.concat(chartWarn).forEach(function (w) { warnings.push(w); });
+    plots.forEach(drawPlot); boards.forEach(wire); boards.forEach(overflowCheck);
+  };
+  var tm; window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(layout, 120); });
+  layout();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { layout(); nowChapter(); window.__layout.done = true; });
+})();
+</script>
+</body>
+</html>
