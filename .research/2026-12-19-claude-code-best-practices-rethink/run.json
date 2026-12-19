@@ -1,0 +1,259 @@
+{
+ "request": "https://claude.dev/blog/rethinking-claude-code-best-practices/\n\n에 대해 심층 파악하고 리서치로 작성해보고싶어\n\n[brief 를 정하며 오너가 한 답, 원문 그대로]\n1. (무엇을 얻고 싶은가: 주장과 근거 / 내 셋업에 적용 / 예전 조언과 비교 중) \"1,3 안. 어떤 흐름의 변화가 있는지. agent 시대에서 마치 정답처럼 가이드되고 여겨지는게 계속 바뀌는 흐름이 또 보임 마치 이것처럼. 그래서 지금은 어떤지? 그리고 도식들이 뭘 말하고 설명하는지 등.\"\n2. (예전 공식 가이드 연표 추가 제안에) \"근데 또 그내용이 주류는 아니고 이 글을 숙독하며 자연스럽게 다뤄달라는거\"\n3. (제안한 brief 에) \"추가로, 그래서 지금 시점엔 무엇을 해야하는가?\"\n\n[수락된 brief]\n- 질문[오너]: 이 글을 숙독하고, agent 시대에 '정답'처럼 여겨진 가이드가 어떻게 바뀌어 왔고 지금 무엇을 권하는지 설명한다.\n- 중심[오너]: 글의 주장과 근거, 글의 도식·그림 각각이 무엇을 말하고 설명하는지.\n- 예전 가이드[오너]: 따로 장을 세우지 않고 해당 대목에서 '예전엔 X였다'로 자연스럽게. 이 글이 주인공.\n- 행동[오너]: 그래서 지금 시점엔 무엇을 해야 하는가에 답한다.\n- 범위 밖[오너가 고르지 않음]: 오너 셋업·이 저장소 감사, 다른 벤더 도구 비교, 비용 분석.\n- 독자[추정]: Claude Code 를 매일 쓰고 자기 harness 를 만드는 사람. CLAUDE.md·hook·permission 기본 개념은 설명 불필요.\n- 근거 표시[추정]: 권고마다 데이터·공식 문서에 기댄 것인지, 주장일 뿐인지 독자가 알 수 있게.\n- 만족 기준[추정]: 읽고 나서 무엇이 왜 바뀌었는지, 지금 기준이 무엇인지, 그것이 어떤 전제 위에 있어 다시 바뀔 수 있는지를 한 줄기로 설명할 수 있다.\n- 장 구성과 길이[맡김].",
+ "asks": [
+  {
+   "id": "a1",
+   "text": "글의 주장과 그 근거: 사람이 빠진 자리를 모델·harness·환경이 채운다는 논지, 권고마다 데이터·공식 문서·팀 경험·단순 주장 중 무엇에 기대는지",
+   "chapters": [
+    "사람이 빠진 자리",
+    "지시 덜어 내기",
+    "승인은 classifier가",
+    "되돌릴 수 없는 것 막기",
+    "완료를 검사로",
+    "PR에서 거르기",
+    "세션이 세션을"
+   ]
+  },
+  {
+   "id": "a2",
+   "text": "흐름의 변화: '정답'처럼 여겨진 가이드(IMPORTANT, think 단계어, allowlist, context 관리, CLAUDE.md 에 구조 설명 등)가 무엇에서 무엇으로 왜 바뀌었는지, 예전 공식 가이드를 해당 대목에서 자연스럽게 엮어서",
+   "chapters": [
+    "지시 덜어 내기",
+    "승인은 classifier가",
+    "되돌릴 수 없는 것 막기",
+    "완료를 검사로",
+    "PR에서 거르기",
+    "세션이 세션을",
+    "지금의 기준과 다시 바뀔 전제"
+   ]
+  },
+  {
+   "id": "a3",
+   "text": "글의 도식과 그림 12개가 각각 무엇을 말하고 설명하는지",
+   "chapters": [
+    "사람이 빠진 자리",
+    "지시 덜어 내기",
+    "승인은 classifier가",
+    "되돌릴 수 없는 것 막기",
+    "완료를 검사로",
+    "PR에서 거르기",
+    "세션이 세션을"
+   ]
+  },
+  {
+   "id": "a4",
+   "text": "지금 기준은 무엇이고, 어떤 전제 위에 서 있어 다시 바뀔 수 있는지",
+   "chapters": [
+    "지금의 기준과 다시 바뀔 전제"
+   ]
+  },
+  {
+   "id": "a5",
+   "text": "그래서 지금 시점에 무엇을 해야 하는가",
+   "chapters": [
+    "지금 할 일"
+   ]
+  }
+ ],
+ "decided": [
+  {
+   "what": "원문 고정",
+   "choice": "w1 은 서버가 준 HTML 을 텍스트로 옮긴 것을 고정 사본으로 쓰고, 같은 서버의 .md 판은 대조용으로만 받았다",
+   "why": ".md 에는 링크 문법이 섞여 인용 대조가 깨진다. HTML 판은 그림 alt 문구까지 담는다"
+  },
+  {
+   "what": "그림 읽기",
+   "choice": "그림 12개는 mp4 애니메이션이라 2초 간격 프레임을 뽑아 화면 자막과 상태 변화를 notes/figures.md 에 옮겼다",
+   "why": "오너가 도식이 무엇을 말하는지를 중심으로 꼽았고, poster 한 장은 마지막 프레임만 보여 준다"
+  },
+  {
+   "what": "예전 가이드의 범위",
+   "choice": "2025-04 엔지니어링 글(Wayback), 2026-02 공식 문서(Wayback), 글이 링크한 2025-11 프롬프트 글과 2026-06 steering 글, 2026-08 auto mode 기본값 글, 2026-03 auto mode 설계 글, 2026-11 검증 글, 2026-12 현재 공식 문서",
+   "why": "글이 직접 링크했거나 '올해 초 best practices'로 가리키는 것. 바깥 커뮤니티 반응은 오너가 묻지 않아 넣지 않았다"
+  },
+  {
+   "what": "plan-review",
+   "choice": "고친 뒤 진행: 검사 장을 둘로 나누고, 흐름을 시기별로 구분하고, 방어선 전체 그림을 새로 그리고, 근거 표시를 모든 장에 달고, 할 일 장을 글 끝 설정 프롬프트가 말하지 않는 것에 쓰기로 했다. 2026-02 공식 문서가 IMPORTANT를 권하지 않는다는 지적은 고정 사본 402행에 그 문장이 있어 받지 않았다",
+   "why": "plan-review 판정과 고정 사본 대조"
+  },
+  {
+   "what": "lens-numbers 지적",
+   "choice": "일곱 건 모두 고쳤다: 17%의 기준(52건, 2026-03), 2026-02 문서의 cloud VM, 지우기 기준의 예전 조언, 프롬프트 글의 날짜 귀속 삭제, 컨테이너 권고가 선택지로 남음, 판의 세션 시작 카드, 8월 14일은 예고",
+   "why": "고정 사본과 대조해 맞았다"
+  },
+  {
+   "what": "lens-reader 지적",
+   "choice": "고쳐야 넷(표의 모바일 스크롤, 다섯째 전제 표시, Projects thread 첫 풀이, 판 칠하기)과 판단 가운데 문서를 늘리지 않는 것(원칙 문구, 층 그림을 갈림길로, 프롬프트 링크, 표 일관성, 반복 줄이기, 캡션, 첫 화면 용어)을 받았다. 근거 열 추가와 모바일 장면 확대는 받지 않았다",
+   "why": "근거는 장마다 첫 주장에 이미 표시돼 있고, 그림 장면의 내용은 본문과 캡션이 전한다"
+  },
+  {
+   "what": "recheck 1",
+   "choice": "수정이 낳은 어긋남 여섯을 고쳤다: 지우기 기준의 극성, 판 아래 문단과 세션 시작 카드, 컨테이너가 뒤집혔다는 문장, 그림에서 사라진 17% 주석, 전제 2의 '공격', Hallie 권고를 사실처럼 쓴 문장",
+   "why": "recheck 판정"
+  },
+  {
+   "what": "recheck 2",
+   "choice": "첫째 종류 목록을 표와 맞추고, 2월 문서에 이미 있던 skill/hook 구분을 반영해 시기 문장을 고치고, Hallie의 근거로 production 문장을 잇고, 전제 4의 beta 범위를 Projects로 좁혔다",
+   "why": "recheck 판정"
+  },
+  {
+   "what": "recheck 3 이후",
+   "choice": "Projects 등장 시점을 8월과 떼어 썼다. 이 한 문장은 작성자만 읽었다",
+   "why": "세 번째 recheck가 근거 없는 시점이라고 지적, 차단 아님"
+  }
+ ],
+ "needs_owner": [],
+ "rendered": true,
+ "unfixed": [
+  {
+   "item": "권고와 근거 종류를 한데 모은 열이나 목록을 두지 않았다",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "390px에서 원본 애니메이션 장면 속 영어 라벨이 작아 읽기 어렵다. 본문과 캡션이 내용을 전한다",
+   "meaning": false,
+   "impact": "wording"
+  }
+ ],
+ "unverified": [
+  {
+   "item": "글이 설명하는 Claude Code 동작(deny rule 순서, Bash rule 글자 맞춤, sandbox 범위, hook exit code, thread가 읽는 설정)",
+   "why": "Claude Code를 직접 돌려 확인하지 않았다. Hallie의 글과 공식 문서의 설명에 기댔다"
+  },
+  {
+   "item": "IMPORTANT 강조가 실제로 규칙을 지나치게 적용하게 만드는지",
+   "why": "Anthropic이 측정을 공개하지 않았다"
+  }
+ ],
+ "commitSubject": "Claude Code best practices가 프롬프트에서 setup으로 옮겨 간 흐름을 정리하다",
+ "commitBody": "독자: Claude Code를 매일 쓰고 자기 harness를 만드는 사람.\n메시지: Anthropic의 Claude Code 조언은 1년 사이 모델을 프롬프트로 설득하는 법에서 사람이 빠진 자리마다 모델, Claude Code, 실행 환경을 세우는 법으로 옮겨 갔다. 뒤집힌 조언(IMPORTANT, think 문구, allowlist, context 관리)은 모델이나 제품의 빈자리를 메우던 것이었고, 되돌릴 수 없는 일을 모델 밖에서 막는 것과 완료를 검사로 정하는 것은 계속 강해졌다.\n장: 사람이 빠진 자리 / 지시 덜어 내기 / 승인은 classifier가 / 되돌릴 수 없는 것 막기 / 완료를 검사로 / PR에서 거르기 / 세션이 세션을 / 지금의 기준과 다시 바뀔 전제 / 지금 할 일.\n뺀 것: 오너 셋업과 이 저장소 감사, 다른 벤더 도구 비교, 비용 분석, Claude Ship 세부.\n\n출처: Lydia Hallie 「Rethinking Claude Code best practices」(claude.dev, 2026-12-16, 그림 12개는 mp4 프레임으로 확인), Anthropic 엔지니어링 2025-04 best practices 글(Wayback), Claude Code 공식 best practices 2026-02-01 판(Wayback)과 2026-12-19 판, claude.com 프롬프트 엔지니어링 글과 2026-06 steering 글, 2026-08 auto mode 기본값 발표, 2026-03 auto mode 설계 글, 2026-11 Addy Osmani 검증 글.",
+ "shippedAt": "2026-12-19T08:14:54.484Z",
+ "usage": {
+  "tokens": 28921657,
+  "usd": 14.02,
+  "roles": {
+   "researcher": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 220,
+    "cache_write": 356231,
+    "cache_read": 21885381,
+    "output": 127057,
+    "usd": 8.7
+   },
+   "recheck": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 114,
+    "cache_write": 171205,
+    "cache_read": 2503368,
+    "output": 39947,
+    "usd": 2.16
+   },
+   "lens-numbers": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 58,
+    "cache_write": 131365,
+    "cache_read": 2588806,
+    "output": 26371,
+    "usd": 1.7
+   },
+   "lens-reader": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 26,
+    "cache_write": 81630,
+    "cache_read": 607790,
+    "output": 17096,
+    "usd": 0.87
+   },
+   "plan-review": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "input": 18,
+    "cache_write": 63162,
+    "cache_read": 311285,
+    "output": 10527,
+    "usd": 0.59
+   }
+  }
+ },
+ "ship": {
+  "branch": "doc/2026-12-19-claude-code-best-practices-rethink",
+  "draft": false,
+  "draftReasons": [],
+  "authorOnly": [
+   "lens-numbers 가 읽은 판본(문서나 원장)이 지금과 다른데, 지금 판본을 recheck 가 끝까지 읽은 기록이 없다",
+   "lens-reader 가 읽은 판본(문서나 원장)이 지금과 다른데, 지금 판본을 recheck 가 끝까지 읽은 기록이 없다",
+   "마지막 검토가 끝난 뒤 문서나 원장이 바뀌었다"
+  ],
+  "gates": {
+   "check-doc": true,
+   "check-prose": true,
+   "check-claims": true
+  },
+  "docSha": "9c7e44462a4068afd6819db125fab1b062f9c12d68c92385a44c736023f08f16",
+  "unreviewed": true,
+  "harness": "claude",
+  "modelCheck": "관찰된 전환 없음, 행위자 7개 모두 확인(agent 기록에 남은 응답 모델)",
+  "runId": "2026-12-19-ca8647"
+ },
+ "planRun": {
+  "runId": "2026-12-19-ca8647",
+  "reviewed": true
+ },
+ "gateHits": [
+  {
+   "runId": "2026-12-19-ca8647",
+   "hits": [
+    {
+     "tool": "check-doc",
+     "rule": "board-size",
+     "msg": "판 「방향 잡기는 모델이, 승인은 auto mode가, 거절은 deny rul」 에 t-key 상자가 2개다. 장이 주장하는 상자 하나만 t-key 로 둔다",
+     "first": "2026-12-19T07:58:16.529Z",
+     "blocked": 1,
+     "allowed": 0
+    },
+    {
+     "tool": "check-doc",
+     "rule": "cover-length",
+     "msg": "답 문단(p.standfirst)이 공백을 뺀 290자다 (상한 280). 무엇인지, 찾은 것 하나, 소유자에게 갖는 뜻만 두고 나머지는 장으로 보낸다",
+     "first": "2026-12-19T07:58:16.529Z",
+     "blocked": 1,
+     "allowed": 0
+    },
+    {
+     "tool": "check-prose",
+     "rule": "monologue",
+     "msg": "독백 (여기서 잠깐, 다시 말해, 헷갈릴 수 있는데) — 1건. 슬라이드 2. 예: \"…일하고 멈춰서 사람이 이라고 다시 말해 주고, 고쳐 주고, CLA…\"",
+     "first": "2026-12-19T07:58:16.559Z",
+     "blocked": 1,
+     "allowed": 0
+    },
+    {
+     "tool": "check-doc",
+     "rule": "cover-length",
+     "msg": "답 문단(p.standfirst)이 공백을 뺀 286자다 (상한 280). 무엇인지, 찾은 것 하나, 소유자에게 갖는 뜻만 두고 나머지는 장으로 보낸다",
+     "first": "2026-12-19T07:58:23.349Z",
+     "blocked": 1,
+     "allowed": 0
+    },
+    {
+     "tool": "check-doc",
+     "rule": "cover-length",
+     "msg": "답 문단(p.standfirst)이 공백을 뺀 284자다 (상한 280). 무엇인지, 찾은 것 하나, 소유자에게 갖는 뜻만 두고 나머지는 장으로 보낸다",
+     "first": "2026-12-19T07:58:27.645Z",
+     "blocked": 2,
+     "allowed": 0
+    }
+   ]
+  }
+ ]
+}
