@@ -1,0 +1,9 @@
+{
+  "title": "Testing for coding agents로 보는 결제 코드의 위임 범위",
+  "date": "2026-12-20",
+  "seq": 54,
+  "summary": "할인 계산과 주문 이력, 중복 청구를 따라가며 Claude Code에 맡길 일을 정하고 CI 검사와 사람의 리뷰를 나눈다.",
+  "category": "note",
+  "format": "article",
+  "purpose": "report"
+}
