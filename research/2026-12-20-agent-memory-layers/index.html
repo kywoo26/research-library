@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Agent Memory에 원본 로그와 위키를 함께 쓰는 이유</title>
-<meta name="description" content="Hatchery가 위키로 얻은 효과는 모델마다 달랐다. Sleep-time Compute와 Freehand, Claude의 실험을 비교해 언제 기억을 미리 정리할지 판단한다.">
+<title>Agent Memory의 쓰라린 교훈을 실험으로 읽다</title>
+<meta name="description" content="Hatchery는 에이전트가 질문을 받은 뒤 원본 기록을 직접 찾게 했다. 공개 채점 결과를 다시 세어 모델이 좋아지면 검색의 이득도 커지는지 따져 봤다.">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Agent Memory에 원본 로그와 위키를 함께 쓰는 이유">
-<meta property="og:description" content="Hatchery가 위키로 얻은 효과는 모델마다 달랐다. Sleep-time Compute와 Freehand, Claude의 실험을 비교해 언제 기억을 미리 정리할지 판단한다.">
+<meta property="og:title" content="Agent Memory의 쓰라린 교훈을 실험으로 읽다">
+<meta property="og:description" content="Hatchery는 에이전트가 질문을 받은 뒤 원본 기록을 직접 찾게 했다. 공개 채점 결과를 다시 세어 모델이 좋아지면 검색의 이득도 커지는지 따져 봤다.">
 <meta property="og:url" content="https://kywoo26.github.io/research-library/research/2026-12-20-agent-memory-layers/">
 <meta name="twitter:card" content="summary">
 <style>
@@ -412,19 +412,98 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
   </div>
 </header>
 <main>
-<header class="lede"><h1>Agent Memory에 원본 로그와 위키를 함께 쓰는 이유</h1>
-<p class="standfirst">에이전트가 과거 기록을 직접 검색할 수 있어도 위키를 둘 이유가 있다. 같은 자료를 매번 종합하거나 변경 사항을 자주 놓칠 때다. 나는 원문으로 돌아갈 길을 남겨 두고, 위키 덕에 줄어든 오류와 대기 시간을 관리 비용에 견줘 보길 권한다. 로그 검색의 강점을 보인 Hatchery도 그 위에 캐시와 색인을 두자고 제안했다. 이 설계의 성능은 아직 그 실험으로 알 수 없다.</p>
-<p class="byline"><span data-k="작성"><b>2026년 12월 20일</b></span><span data-k="종류">실험 분석</span><span data-k="자료">Hatchery의 Arjun Kumar가 12월 2일 발표한 보고서와 공개 코드 69d7a69, 《Sleep-time Compute》 v1, 《Freehand》 v2</span><span data-k="출처"><a href="#sources">출처 목록</a></span></p>
+<header class="lede"><h1>Agent Memory의 쓰라린 교훈을 실험으로 읽다</h1>
+<p class="standfirst">Hatchery의 Arjun Kumar는 에이전트가 질문을 받은 뒤 원본 로그에서 필요한 대목을 직접 찾게 했다. 과거의 선호를 행동에 옮기는 DolphinBench에서는 대화 전체를 읽힐 때보다 더 싸고 정확했다. 여러 대화에서 옛일을 찾아내는 LongMemEval V1-S에서는 같은 모델끼리 비교하자 검색 비용은 낮았지만 정답 수도 줄었다. 나는 새 기억 시스템을 평가할 때 로그 검색부터 시험하겠다. 그래야 미리 정리한 기억이 오답을 줄였는지, 매번 같은 기록을 찾는 비용을 아꼈는지 구분할 수 있다.</p>
+<p class="byline"><span data-k="작성"><b>2026년 12월 20일</b></span><span data-k="종류">실험 분석</span><span data-k="자료">Hatchery의 Arjun Kumar가 12월 2일 발표한 <a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory">The bitter lesson for agent memory</a>와 공개 코드 69d7a69, 《Sleep-time Compute》 v1, 《Freehand》 v2</span><span data-k="출처"><a href="#sources">출처 목록</a></span></p>
 <details class="contents"><summary>이 글의 차례 <span class="count"></span></summary></details></header>
-<section class="chapter"><h2>로그에서 가격 열을 찾는 법</h2><p class="opening">Hatchery의 에이전트는 질문을 받은 뒤 과거 기록을 읽고 어떤 가격을 계산에 쓸지 정했다.</p>
-<p><a href="https://news.hada.io/topic?id=38448">GeekNews</a>는 <a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory">Hatchery 보고서</a>를 ‘에이전트 메모리의 쓰라린 교훈’이라는 제목으로 소개했다. 저자 Arjun Kumar는 미래의 질문을 짐작해 기록을 미리 추리면 결정적인 단서를 버릴 수 있다고 봤다. 질문이 들어온 뒤에야 모델이 검색 결과를 보며 필요한 대목을 추리게 하자는 제안이다. 매장 전자제품 가격이 평균에서 얼마나 벗어나는지 구하는 과제를 보자. 데이터베이스 구조가 바뀐 뒤 가격 후보는 <code>prc</code>, <code>prc_usd</code>, <code>prc_v2</code>였다. 예전에 잘 돌아간 SQL을 그대로 쓰면 어떨까? 실행은 성공해도 다른 가격을 집계할 수 있다.</p>
-<figure class="graphic"><p class="g-title">Opus 5.5가 가격 열을 확인한 과정</p><div class="g-body"><svg viewBox="0 0 326 215" role="img" aria-labelledby="lookupt lookupd"><title id="lookupt">Opus 5.5가 가격 열을 확인한 과정</title><desc id="lookupd">전자제품 가격으로 로그를 검색하고 발견한 열 이름으로 변경 이후의 기록을 더 읽은 뒤 실제 매장 DB를 조회했다.</desc><defs><marker id="lookupar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs><rect class="d-box" x="10" y="4" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="26">기록에서 가격을 찾는다</text><text class="d-sub" text-anchor="middle" x="151" y="46">검색어는 electronics price</text><path class="d-line" d="M151 59v20" marker-end="url(#lookupar)"/><rect class="d-box t-key" x="10" y="80" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="102">새 이름으로 기록을 더 읽는다</text><text class="d-sub" text-anchor="middle" x="151" y="122">items_g2와 prc_v2가 나온 시점을 확인</text><path class="d-line" d="M151 135v20" marker-end="url(#lookupar)"/><rect class="d-box" x="10" y="156" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="178">매장 데이터베이스를 조회한다</text><text class="d-sub" text-anchor="middle" x="151" y="198">prc_v2로 평균과 평균 절대 편차를 계산</text></svg></div><figcaption>위 두 단계는 과거 작업을 조사하는 과정이다. 매장 DB에 실제로 질의한 횟수는 한 번이다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 가격 사례를 바탕으로 그렸다. 원문의 검색 도구 그림에 두 종류의 조회를 구분해 넣었다.</p></figure>
+<section class="chapter"><h2>왜 쓰라린 교훈인가</h2><p class="opening">다음 질문을 모른 채 과거를 요약하면 나중에 답을 가를 단서가 빠질 수 있다.</p>
+<p><a href="https://news.hada.io/topic?id=38448">GeekNews가 소개한 이 글</a>의 제목은 Richard Sutton의 《The Bitter Lesson》에서 왔다. 사람이 분야별 지식을 공들여 심어 놓아도 계산 자원이 늘면 검색과 학습 같은 범용 방법이 앞서곤 한다는 관찰이다. 에이전트가 무엇을 기억할지도 사람이 미리 정해 줘야 할까? Kumar는 주요 평가에서 에이전트가 로그를 직접 검색해 전용 메모리 시스템과 대등하거나 더 나은 성적을 냈다고 보고했다.</p>
+<h3>가격 열이 바뀐 날</h3>
+<p>매장 전자제품 가격이 평균에서 얼마나 벗어나는지 구하는 과제를 보자. 데이터베이스 구조가 바뀐 뒤 가격 후보는 <code>prc</code>, <code>prc_usd</code>, <code>prc_v2</code>였다. 예전에 잘 돌아간 SQL을 그대로 쓰면 어떨까? 실행은 성공해도 다른 가격을 집계할 수 있다.</p>
+<figure class="graphic"><p class="g-title">로그만 쓴 Opus 5.5가 가격 열을 확인한 과정</p><div class="g-body"><svg viewBox="0 0 326 215" role="img" aria-labelledby="lookupt lookupd"><title id="lookupt">로그만 쓴 Opus 5.5가 가격 열을 확인한 과정</title><desc id="lookupd">전자제품 가격으로 로그를 검색하고 발견한 열 이름으로 변경 이후의 기록을 더 읽은 뒤 실제 매장 DB를 조회했다.</desc><defs><marker id="lookupar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs><rect class="d-box" x="10" y="4" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="26">기록에서 가격을 찾는다</text><text class="d-sub" text-anchor="middle" x="151" y="46">검색어는 electronics price</text><path class="d-line" d="M151 59v20" marker-end="url(#lookupar)"/><rect class="d-box t-key" x="10" y="80" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="102">새 이름으로 기록을 더 읽는다</text><text class="d-sub" text-anchor="middle" x="151" y="122">items_g2와 prc_v2가 나온 시점을 확인</text><path class="d-line" d="M151 135v20" marker-end="url(#lookupar)"/><rect class="d-box" x="10" y="156" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="178">매장 데이터베이스를 조회한다</text><text class="d-sub" text-anchor="middle" x="151" y="198">prc_v2로 평균과 평균 절대 편차를 계산</text></svg></div><figcaption>위 두 단계는 과거 작업을 조사하는 과정이다. 매장 DB에 실제로 질의한 횟수는 한 번이다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 가격 사례를 바탕으로 그렸다. 원문의 검색 도구 그림에 두 종류의 조회를 구분해 넣었다.</p></figure>
 <p>위키도 쓸 수 있었던 Sonnet 5.5는 해당 열을 노트에서 찾지 못했다. 매장 DB에 네 번 질의하고도 틀렸다. 여기서는 모델까지 달라졌다. <strong>이 일화는 누락된 단서를 되찾는 방법을 보여 준다.</strong> 위키가 Sonnet의 오답을 유발했는지는 같은 모델끼리 비교해야 판단할 수 있다.</p>
-<p>여기서 로그란 에이전트가 받은 요청과 실행한 행동, 관측 결과, 마지막 피드백을 남긴 기록이다. 여러 세션을 다루는 공개 코드에는 SQLite의 전문 검색 기능인 FTS5가 있다. 검색어와 맞는 대목을 순위순으로 보여 주고, 에이전트는 세션 번호와 위치를 이용해 앞뒤 원문을 열거나 SQL로 범위를 바꿀 수 있다. 검색 결과를 보고 다음 검색을 정하는 능력도 실험에 들어간다.</p>
-<p>공개 코드의 검색 SQL을 가상 기록에 직접 실행해 봤다. ‘electronics price’라는 구문을 찾자 옛 가격 열과 새 구조를 확인하라는 메모만 나왔다. 변경 공지에는 가격이라는 말이 없었다. ‘prc_v2’로 다시 찾으니 공지가 나왔다. 새 이름조차 모른다면 변경 전후의 기록을 넓게 읽거나 옛 이름과 새 이름을 잇는 색인이 필요하다.</p>
-<details class="orig"><summary>검색 코드와 가상 기록</summary><p><code>lib/sessions.ts:244</code>에서 색인을 만들고 <code>lib/sessions.ts:398</code>에서 BM25 점수와 발췌문을 뽑는다. <a href="#appendix">부록</a>에 입력과 출력을 실었다.</p></details>
+<p>첫 검색을 하기 전에 모델은 새 열 이름을 몰라도 된다. ‘전자제품 가격’이라는 말로 과거 작업을 찾으면 거기서 본 열 이름이 다음 검색어가 된다. 반대로 예전에 성공한 SQL만 요약해 뒀다면, 그 뒤에 구조가 바뀌었다는 증거를 어디서 찾을까?</p>
+<h3>무엇을 언제 고르는가</h3>
+<p>Kumar의 정의에 따르면 기억은 과거의 정보로 미래의 불확실성을 줄이는 일이다. 여기서는 가격 열 후보를 하나로 좁히는 데 도움이 됐을 때 그 기록이 쓸모가 있다. 저자는 경험을 기록하고 정리하고 다시 찾는 각 단계에서 결과를 보고 방법을 고칠 수 있는지 따졌다.</p>
+<figure class="graphic"><p class="g-title">기억을 만드는 과정에 피드백이 들어가는 곳</p><div class="g-body"><table><thead><tr><th>단계</th><th>정해 둔 절차를 따를 때</th><th>결과를 보고 조정할 때</th></tr></thead><tbody>
+<tr><td>기록</td><td>새 대화에서 사실을 뽑아 저장한다.</td><td>작업 중 오류를 발견한 에이전트가 직접 정정 내용을 쓴다.</td></tr>
+<tr><td>정리</td><td>쉬는 동안 쌓인 노트를 합친다.</td><td>여러 판의 노트로 과거 과제를 다시 풀어 보고 오류가 적은 판을 고른다.</td></tr>
+<tr><td>검색</td><td>질문과 비슷한 기록을 골라 문맥에 넣는다.</td><td>첫 결과에서 단서를 얻어 다른 검색어로 다시 찾는다.</td></tr>
+</tbody></table></div><figcaption>과거 과제를 다시 풀어 노트를 고르는 방법은 저자가 든 예시다. Hatchery가 시험한 로그 검색은 검색 결과를 보고 다음 검색을 바꾸는 방식이다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 기억 시스템 분류표를 단계별로 재구성했다.</p></figure>
+<p>한 시스템에서도 단계마다 방식이 다를 수 있다. 가령 Kumar의 설명에 따르면 Codex는 과거 세션을 미리 요약해 두면서도 에이전트가 필요할 때 직접 원문을 찾아 읽게 한다.</p>
+<p>Hatchery는 로그만 쓰는 조건에서 나중에 쓸 사실을 따로 추출하거나 노트를 정리하는 일을 생략했다. 사람은 지나간 순간을 되감을 수 없지만 컴퓨터라면 그때그때의 사건을 싼값에 저장할 수 있다고 봤기 때문이다.</p>
+<p>가격 과제에서 로그란 에이전트가 받은 요청과 실행한 행동, 관측 결과, 마지막 피드백을 남긴 기록이다. 여러 세션을 다루는 공개 코드에는 SQLite의 전문 검색 기능인 FTS5가 있다. 검색어와 맞는 대목을 순위순으로 보여 주고, 에이전트는 세션 번호와 위치를 이용해 앞뒤 원문을 열거나 SQL로 범위를 바꿀 수 있다. 검색 결과를 보고 다음 검색을 정하는 능력도 실험에 들어간다.</p>
+<p>대화 하나가 길게 이어지는 실험에서는 에이전트가 사건의 종류와 필드를 살펴보고 전문 검색과 읽기 전용 SQL로 기록을 좁힐 수 있다. <strong>어느 대목을 골라 읽을지는 질문을 받은 뒤에 정한다.</strong></p>
+<details class="orig"><summary>로그를 읽는 도구와 구현</summary><p>보고서의 Experimental setup에서 단일 세션 도구는 describe, search, query다. 여러 세션에서는 sessions_list로 목록을 보고 sessions_search, sessions_read, sessions_query로 찾고 읽는다. <code>lib/sessions.ts:244</code>와 <code>lib/sessions.ts:398</code>의 검색 SQL을 가상 기록에 적용한 결과는 <a href="#appendix">부록</a>에 있다.</p></details>
 </section>
-<section class="chapter"><h2>위키를 더한 실험</h2><p class="opening">같은 모델에 위키까지 주자 Sonnet은 크게 나아졌고 Opus는 로그만 읽을 때와 비슷했다.</p>
+<section class="chapter"><h2>로그 검색이 앞선 조건</h2><p class="opening">DolphinBench에서 모델이 필요한 기록을 찾아 읽자 과거 대화를 통째로 줄 때보다 적은 비용으로 더 많은 과제를 통과했다.</p>
+<p>가령 사용자가 식당을 골라 주문해 달라고 했다. 몇 년 전 무심코 한 말에서 선호를 찾아내는 게 회상이다. 그 선호를 이번 주문에 적용하는 능력을 전이라고 한다. Hatchery가 고른 평가 가운데는 대화가 길어져도 단서를 되찾는지에 집중한 것도 있고, 다음 행동을 채점하는 것도 있다.</p>
+<figure class="graphic"><p class="g-title">과거의 어떤 정보가 답을 바꾸나</p><div class="g-body"><table><thead><tr><th>평가</th><th>주어진 기록</th><th>시험한 능력</th></tr></thead><tbody>
+<tr><td>DolphinBench</td><td>약 50만 토큰의 대화</td><td>선호를 기억해 앱에서 행동하기</td></tr>
+<tr><td>LongMemEval V1</td><td>여러 세션에 걸친 대화</td><td>과거에 겪은 일을 다시 찾기</td></tr>
+<tr><td>LongMemEval V2</td><td>화면을 포함한 웹과 사내 업무 기록</td><td>업무 지식과 절차를 떠올리기</td></tr>
+<tr><td>BEAM</td><td>길게 이어진 대화</td><td>멀리 떨어진 단서를 찾기</td></tr>
+<tr><td>Continual Learning Bench</td><td>연속된 SQL 작업</td><td>구조가 바뀐 DB에 이전 경험을 적용하기</td></tr>
+</tbody></table></div><figcaption>작업 사이에 위키를 정리하는 조건은 마지막 평가에만 있다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 Benchmarks 표에서 이력과 평가 대상을 추렸다.</p></figure>
+<h3>전용 메모리와 비교하면</h3>
+<p>DolphinBench에서는 GPT-5.6 Luna가 로그를 검색해 600개 과제에서 정확도 85.7%를 기록했다. 보고된 비용은 4.73달러다. Graphon의 자체 보고치는 84.0%와 11.84달러였다. 같은 비교표에서 Mem0는 70.7%에 96.21달러였다. Hatchery는 기록을 적재하는 비용을 0달러로 잡았다. 운영비를 추산하려면 저장과 색인 비용도 따져야 한다.</p>
+<p>제품마다 실행하고 비용을 집계한 주체가 다르면 가격 차이를 기억 방식 하나로 설명하기 어렵다. 그래서 나는 연구팀이 같은 모델에 같은 과제를 준 비교를 더 중요하게 본다.</p>
+<h3>원문을 전부 읽을 수 있다면</h3>
+<p>한쪽은 약 50만 토큰의 대화를 처음부터 문맥에 넣었다. 다른 쪽은 행동하기 전에 로그를 검색하고 나중에 바뀐 사항도 확인하라고 지시했다. 전체 이력을 받은 쪽에도 최신 선호와 규칙을 쓰라고 했다. 양쪽 다 원문을 볼 수 있으므로, 여기서 벌어진 차이를 요약하다가 정보를 잃은 탓으로 돌릴 수는 없다.</p>
+<figure class="graphic"><p class="g-title">같은 600개 과제에서 통과 건수와 총비용</p><div class="g-body"><table><thead><tr><th>모델</th><th>전체 이력</th><th>로그 검색</th></tr></thead><tbody>
+<tr><td>GPT-6 Luna</td><td>444건 · $23.66</td><td>523건 · $2.47</td></tr>
+<tr><td>GPT-6.1 Terra</td><td>497건 · $152.22</td><td>543건 · $20.32</td></tr>
+<tr><td>GPT-6.1 Sol</td><td>550건 · $309.15</td><td>563건 · $36.38</td></tr>
+</tbody></table></div><figcaption>추론 강도는 모두 high다. 비용은 과제 전체에 든 달러 금액을 소수점 둘째 자리로 반올림했다.</figcaption><p class="g-src"><b>자료</b> Clavia Labs가 공개한 DolphinBench 실행별 summary.json</p></figure>
+<p>로그를 검색하는 모델을 Luna에서 Sol로 바꾸면 비용은 2.47달러에서 36.38달러로 뛴다. 반대로 모델을 Sol로 고정하고 전체 이력 대신 로그 검색을 쓰면 309.15달러에서 36.38달러로 내려간다.</p>
+<p>그렇다면 통째로 읽을 때 풀던 문제를 검색으로도 다 풀었을까? 공개 채점 파일에서 과제 이름을 하나씩 맞춰 양쪽의 통과 여부가 달랐던 경우를 직접 세었다.</p>
+<figure class="graphic"><p class="g-title">한쪽에서만 통과한 과제 수</p><div class="g-body"><table><thead><tr><th>모델</th><th>검색만 통과</th><th>전체 이력만 통과</th><th>순증</th></tr></thead><tbody>
+<tr><td>GPT-6 Luna</td><td>112</td><td>33</td><td>79</td></tr>
+<tr><td>GPT-6.1 Terra</td><td>61</td><td>15</td><td>46</td></tr>
+<tr><td>GPT-6.1 Sol</td><td>24</td><td>11</td><td>13</td></tr>
+</tbody></table></div><figcaption>각 모델에서 양쪽이 모두 통과하거나 모두 실패한 과제는 뺐다. 마지막 열은 검색만 통과한 건수에서 전체 이력만 통과한 건수를 뺀 값이다.</figcaption><p class="g-src"><b>자료</b> 공개된 DolphinBench의 grades 파일을 과제별로 재집계했다.</p></figure>
+<p>Sol에서는 검색으로 24건을 새로 풀고 11건을 놓쳐 13건이 늘었다. 이 11건 가운데 프로젝트 출범 당시의 역할을 문서로 남기는 과제가 있었다. 로그를 검색한 Sol은 인프라와 아키텍처를 맡은 공동 책임자를 ‘당신’이라고 썼다. 채점 모델은 Alex라는 이름을 명시해야 한다며 탈락시켰다. 전체 이력을 읽은 쪽은 Alex라고 적어 통과했다.</p>
+<p>이 판정만으로는 모델이 이름을 찾지 못했는지, 알고도 대명사를 썼는지 알 수 없다. <strong>과제를 끝까지 해낸 비율과 필요한 기록을 찾아낸 비율은 구분해야 한다.</strong></p>
+<details class="orig"><summary>입력 조건과 채점 파일</summary><p><code>benchmarks/dolphinbench/icl.ts:287</code>과 <code>benchmarks/dolphinbench/log.ts:71</code>의 지시문을 대조했다. 두 문서의 판정 사유는 각각의 <code>grades/alex_057.json</code>에 있다. 모델마다 양쪽의 <code>grades/*.json</code> 파일 이름이 일치하고 각 조건의 passed 합이 summary.json과 같은지 확인했다. <a href="#appendix">부록에 집계 방법</a>이 있다.</p></details>
+</section>
+<section class="chapter"><h2>모델이 좋아지면 격차도 커질까</h2><p class="opening">BEAM에서 로그를 검색한 Sol과 Luna의 점수 차이는 대화가 길어지면서 한 차례 줄었다가 가장 긴 대화에서 가장 크게 벌어졌다.</p>
+<p>Kumar는 에이전트가 검색 방법을 스스로 정하면 모델이 발전할수록 긴 대화에서 더 큰 이득을 본다고 해석했다. 먼저 <strong>검색 도구는 그대로 두고 모델을 바꾼 결과</strong>를 보자.</p>
+<figure class="graphic"><p class="g-title">BEAM에서 로그를 검색한 모델별 점수와 Sol이 Luna보다 앞선 폭</p><div class="g-body"><table class="scroll"><thead><tr><th>평가</th><th>Luna</th><th>Terra</th><th>Sol</th><th>원문 격차</th><th>다른 요약의 격차</th></tr></thead><tbody>
+<tr><td>100K</td><td>67.8%</td><td>65.8%</td><td>74.2%</td><td>6.4%p</td><td>7.8%p</td></tr>
+<tr><td>500K</td><td>70.2%</td><td>70.4%</td><td>75.1%</td><td>4.9%p</td><td>6.8%p</td></tr>
+<tr><td>1M</td><td>65.4%</td><td>70.1%</td><td>75.3%</td><td>9.9%p</td><td>9.9%p</td></tr>
+<tr><td>10M</td><td>53.2%</td><td>63.0%</td><td>67.0%</td><td>13.8%p</td><td>13.8%p</td></tr>
+</tbody></table></div><figcaption>마지막 열은 100K와 500K에서 Luna의 다른 채점 요약에 나온 66.5%와 68.4%를 썼다. 마지막 열의 격차는 반올림 전 점수로 계산했다. K는 천 토큰, M은 백만 토큰 단위다. 모델별 점수는 각 문항에서 받은 부분점수를 평균한 값이다.</figcaption><p class="g-src"><b>자료</b> 모델별 점수와 원문 격차는 Hatchery의 두 그림에서 옮겼다. 마지막 열은 Clavia Labs의 공개 채점 기록으로 계산했다.</p></figure>
+<p>저자가 본문에서 건너뛴 500K를 그림에서 찾아보면 격차가 6.4%p에서 4.9%p로 줄어든다. Sol도 조금 나아졌지만 Luna의 점수가 더 많이 올랐다. 반대로 1M에서 10M으로 갈 때는 두 모델의 점수가 모두 떨어졌다. 이때 격차가 커진 건 Sol의 점수가 덜 떨어졌기 때문이다.</p>
+<p>100K와 500K에서는 Luna의 같은 실행에 채점 요약이 두 개씩 남아 있다. 두 파일의 점수가 왜 다른지는 확인하지 못했다. 어느 쪽을 쓰든 Sol과의 격차는 처음에 좁아졌다가 다시 벌어진다.</p>
+<details class="orig"><summary>BEAM 채점 파일과 계산 방법</summary><p>100K와 500K의 Luna 로그 실행에서 그림과 일치하는 파일은 <code>amb_grade_summary.json</code>이다. 마지막 열에는 모든 모델과 길이에 <code>official_grade_summary.json</code>을 썼다. 두 파일의 채점 모델과 채점 방식 표기는 같다. <code>benchmarks/beam/grader.py</code>의 141행과 172행에서 문항별 평균과 전체 평균을 확인했다. Sol의 accuracy에서 Luna의 accuracy를 빼고 100을 곱한 뒤 소수점 둘째 자리에서 반올림했다.</p></details>
+<p>저자는 강한 모델이 SQL을 더 잘 써서 생긴 차이로 해석했다. 다만 이 비교에서는 질문 이해와 결과 해석도 같은 모델이 맡았다. 게다가 가장 짧은 대화와 가장 긴 대화는 문항 수와 지시문도 달랐다. BEAM의 100K는 400문항, 10M은 200문항이다.</p>
+<p>연구팀은 100K에서 뽑은 20문항으로 100K와 500K, 1M용 지시문을 다듬었다. 공개 코드의 이 버전은 선호를 찾을 때 쓸 검색어를 예로 들고, 사용자가 내린 결정과 비서가 든 예시를 구별하라고 일러 준다. 10M에는 더 짧은 지시문을 썼다. 길이만 늘려서 격차가 이만큼 벌어졌다고 보기는 어렵다.</p>
+<details class="orig"><summary>BEAM 지시문을 대조한 위치</summary><p>공개 데이터 설명의 Contents에서 길이별 log 버전을 확인했다. <code>benchmarks/beam/log.ts:83</code>과 92행에서 두 지시문을 정의하고 374행에서 하나를 선택한다.</p></details>
+<h3>같은 모델에 대화 전체를 읽히면</h3>
+<p>검색을 도입할지 정할 때는 <strong>모델을 그대로 두고 읽는 방법을 바꿔야</strong> 한다. BEAM에서 Sol은 전체 이력을 읽을 때보다 검색할 때 100K와 500K 모두 점수가 높았다. 100K에서는 검색을 쓰자 비용이 12.61달러에서 23.74달러로 올랐다. 500K에서는 74.47달러에서 54.75달러로 내렸다. 1M과 10M에는 전체 이력을 읽힌 결과가 없어 이런 비교를 할 수 없다.</p>
+<p>여러 세션의 대화를 다룬 LongMemEval V1에서도 긴 쪽에서 모델 간 격차가 더 컸다. 약 11만 5천 토큰인 V1-S에서 Sol은 Luna를 8.8%p 앞섰다. 약 150만 토큰인 V1-M에서는 Luna가 81.4%, Sol이 92.2%로 10.8%p 차이가 났다. Kumar는 두 평가 모두 로그 검색이 선두였다고 보고했다. 이 중 전체 이력과 직접 비교할 수 있는 쪽은 V1-S다.</p>
+<figure class="graphic"><p class="g-title">LongMemEval V1-S에서 500문항을 푼 정확도와 비용</p><div class="g-body"><table><thead><tr><th>모델</th><th>로그 검색</th><th>전체 이력</th></tr></thead><tbody>
+<tr><td>GPT-6 Luna</td><td>85.8% · $0.54</td><td>90.8% · $5.22</td></tr>
+<tr><td>GPT-6.1 Terra</td><td>93.4% · $5.83</td><td>93.8% · $52.08</td></tr>
+<tr><td>GPT-6.1 Sol</td><td>94.6% · $8.72</td><td>공개 결과 없음</td></tr>
+</tbody></table></div><figcaption>로그 검색은 원문의 Raw logs, 전체 이력은 Bare ICL이다. 정확도는 공개 채점 결과와 대조했고 비용은 도표의 달러 표시를 옮겼다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 V1-S 모델별 성적과 Clavia Labs의 실행별 채점 요약</p></figure>
+<p>Kumar가 그림 설명에서 강조한 대로 최고점끼리 비교하면 로그 검색이 더 싸고 정확하다. 다만 검색 최고점은 Sol이, 전체 이력 최고점은 Terra가 냈다. 같은 모델끼리 비교하니 검색을 쓴 Luna는 25개, Terra는 2개 덜 맞혔다. DolphinBench의 전이 과제에서는 검색이 비용과 정확도 양쪽에서 유리했다. V1-S의 회상 과제에서 확인한 이점은 비용이었다.</p>
+<h3>근거를 찾고도 틀린 답</h3>
+<p>모델 성능이 좋아지면 모든 평가에서 점수가 오른다는 Kumar의 설명에는 예외가 있다. Hatchery의 로그 검색 점수는 BEAM 100K에서 Terra가 Luna보다 낮았고, 화면까지 담은 LongMemEval V2에서 Sol이 Terra보다 낮았다. V2에서는 검색을 맡은 모델이 근거를 모아 주면 별도의 모델인 Qwen3.5-9B가 답을 썼다.</p>
+<figure class="graphic"><p class="g-title">LongMemEval V2 Small Vision에서 맞힌 문항 수와 전체 정확도</p><div class="g-body"><table><thead><tr><th>시스템과 검색 모델</th><th>웹 240문항</th><th>사내 업무 211문항</th><th>전체 451문항</th></tr></thead><tbody>
+<tr><td>Hatchery · Luna</td><td>182</td><td>152</td><td>74.1%</td></tr>
+<tr><td>Hatchery · Terra</td><td>192</td><td>168</td><td>79.8%</td></tr>
+<tr><td>Hatchery · Sol</td><td>194</td><td>163</td><td>79.2%</td></tr>
+<tr><td>AgentRunbook-C · Sol</td><td>203</td><td>163</td><td>81.2%</td></tr>
+</tbody></table></div><figcaption>문항별 정답을 직접 세고 두 영역의 합으로 정확도를 구했다. AgentRunbook-C는 Hatchery가 다시 실행했다.</figcaption><p class="g-src"><b>자료</b> Clavia Labs의 V2 Small Vision과 비교 실험 기록을 Hatchery의 V2 도표와 대조했다.</p></figure>
+<p>검색 모델을 Sol로 맞춰 보자. 파일을 grep으로 찾은 AgentRunbook-C와 이벤트 로그에 SQL을 쓸 수 있는 Hatchery는 사내 업무에서 정답 수가 같았다. 웹에서는 AgentRunbook-C가 9개 더 맞혔다. 이 중 7개는 질문의 잘못된 전제를 짚어야 하는 문제에서 벌어진 차이다. 이런 문제 72개 중 AgentRunbook-C는 55개, Hatchery는 48개를 맞혔다.</p>
+<p>가령 쇼핑몰 관리 화면에서 두 번째 필수 입력란의 이름을 물은 문제가 있다. 공개 기록을 열어 보니 두 시스템 모두 수량만 필수라고 찾아냈다. Hatchery 쪽 답변 모델은 풀이에 두 번째 필수 입력란이 없다고 쓰고도 최종 답란에 모른다고 적어 틀렸다. AgentRunbook-C 쪽은 두 번째 항목이 없다고 답해 맞혔다. 최종 점수만으로 grep과 SQL의 검색 성능을 가리기 어려운 이유다.</p>
+<details class="orig"><summary>두 시스템의 풀이와 판정 위치</summary><p>V2의 웹 실행 두 건에서 <code>per_question.jsonl</code>의 문항 <code>7376c10d</code>를 맞춰 봤다. 검색 결과는 memory_context, 풀이와 마지막 답은 response_raw, 채점에 쓰인 답과 판정은 response_parsed_boxed와 score_bool에서 확인했다.</p></details>
+<h3>노트를 쓰는 모델도 좋아진다면</h3>
+<p>Hacker News에서 12월 6일 <a href="https://news.ycombinator.com/item?id=50785391">BenoitEssiambre</a>는 사람이 만든 위키와도 비교해 보자고 했다. <a href="https://news.ycombinator.com/item?id=50789082">Kumar</a>도 좋은 노트를 쓰는 능력을 학습시킬 수 있다고 인정했다. 검색이 더 많은 문제에 통할 것이라는 말은 저자의 전망이다. <a href="https://news.ycombinator.com/item?id=50782371">에이전트가 쉬는 동안 경험을 모델 가중치에 반영하자는 저자의 제안</a> 역시 이 보고서에서 비교한 조건 밖이다.</p>
+</section>
+<section class="chapter"><h2>과제 사이에 기억을 정리한 효과</h2><p class="opening">Kumar는 Opus와 Terra가 로그에서 필요한 정보를 직접 재구성할 수 있어 작업 사이에 위키를 정리해도 얻는 게 거의 없었다고 봤다.</p>
 <p>Hatchery가 작업 사이에 위키를 정리하는 효과를 잰 곳은 Continual Learning Bench의 데이터베이스 탐색 과제다. 에이전트가 SQL 과제 40개를 차례로 푸는 도중 데이터베이스 구조가 바뀐다. 앞에서 배운 규칙을 다음 과제에 적용하되 낡은 규칙은 버려야 한다. 로그를 쓰는 두 조건에서는 에이전트가 같은 실행의 앞선 과제에서 취한 행동과 받은 피드백을 찾아볼 수 있다.</p>
 <figure class="graphic chart" id="reward" data-height="430" aria-label="SQL 과제의 평균 보상. 위키를 더하면 Sonnet은 크게 오르고 Opus와 Terra는 거의 그대로다."><p class="g-title">같은 모델에서 이전 기록과 위키가 평균 보상을 얼마나 바꿨나</p>
 <table class="plot-data"><thead><tr><th>모델</th><th>기록 없음</th><th>로그</th><th>로그와 위키</th></tr></thead><tbody>
@@ -435,16 +514,23 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
 <tr><td>Sonnet 5.5</td><td>0.350</td><td>0.407</td><td>0.634</td></tr>
 <tr><td>Haiku 5.5</td><td>0.216</td><td>0.293</td><td>0.427</td></tr>
 </tbody></table><figcaption>SQL 과제에서 얻은 보상의 평균으로 높을수록 좋다. 추론 강도는 medium이며 조건별로 5회 실행했다. Sonnet 5.5의 로그 단독 조건은 3회다. 원 그림의 최솟값과 최댓값은 생략했다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 CL-Bench database_exploration 차트에 명시된 평균값</p></figure>
-<p>Opus 5.5의 평균 보상은 이전 기록이 없을 때 0.422에서 로그를 주자 0.768로 올랐다. 위키를 더하면 0.757이다. 반면 Sonnet 5.5는 로그만 썼을 때 0.407에서 위키를 더하자 0.634로 올랐다. GPT-6.1 Sol도 0.039 올랐지만 저자는 실행마다 달라지는 범위 안이라고 봤다. 이 정도 반복으로 작은 차이까지 확정하거나 두 방법이 동등하다고 말하긴 어렵다.</p>
+<p>Opus 5.5의 평균 보상은 이전 기록이 없을 때 0.422에서 로그를 주자 0.768로 올랐다. 위키를 더하면 0.757이다. 가격 열을 잘못 고른 Sonnet 5.5는 전체 과제에서 로그만 썼을 때 평균 0.407을 받았고 위키까지 쓰자 0.634로 올랐다. GPT-6.1 Sol도 0.039 올랐지만 저자는 실행마다 달라지는 범위 안이라고 봤다. 이 정도 반복으로 작은 차이까지 확정하거나 두 방법이 동등하다고 말하긴 어렵다.</p>
 <h3>위키를 켜면 함께 달라지는 것</h3>
 <p>공개 코드를 보면 양쪽 에이전트 모두 과거 기록을 찾아보라는 지시를 받는다. 위키를 켜면 이미 끝난 과제의 기록에 검토할 내용을 표시할 수 있다. 진행 중인 과제의 번호로는 표시를 저장할 수 없다. 작업을 마치면 별도 에이전트가 피드백과 기록을 검토해 위키를 고친다. Hatchery는 이 작업을 dreaming이라고 불렀다.</p>
 <figure class="graphic"><p class="g-title">두 조건에서 과거 기록을 쓰는 방식</p><div class="g-body"><table><thead><tr><th>시점</th><th>로그만 사용</th><th>위키도 사용</th></tr></thead><tbody><tr><td>SQL을 쓰기 전</td><td>이전 기록에서 규칙과 오류를 확인한다.</td><td>목차에 요약이 보인다. 관련 페이지부터 열라는 지시를 받는다.</td></tr><tr><td>작업 도중</td><td>기록을 검색하고 앞뒤를 읽는다.</td><td>이전 과제의 기록에 다음에 검토할 함정을 표시할 수 있다.</td></tr><tr><td>다음 과제가 있을 때</td><td>방금 끝낸 작업을 기록에 남긴다.</td><td>기록도 남기고 오답이나 변경 공지를 검토해 위키를 갱신한다.</td></tr></tbody></table></div><figcaption>위키 조건에서도 원문을 다시 읽을 수 있다. 마지막 작업 뒤에는 위키 정리를 건너뛴다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 로그와 위키 도식에 공개 코드의 지시문과 실행 조건을 더했다.</p></figure>
 <p>Hacker News에서 <a href="https://news.ycombinator.com/item?id=50779980">btown</a>은 12월 6일, 기억을 먼저 확인하라는 신호 자체가 도움이 됐을 가능성을 짚었다. 양쪽에 검색 지시가 있으니 한쪽만 기억의 존재를 알았다고 보기는 어렵다. 다만 위키 조건에서는 목차까지 눈앞에 보인다. 이 비교만으로는 <strong>잘 쓴 노트의 효과와 노트를 알아서 펼쳐 준 효과</strong>를 나눌 수 없다.</p>
 <details class="orig"><summary>조건별 코드를 읽을 위치</summary><p><code>benchmarks/cl-bench/sessions_sidecar.ts:36</code>과 45행의 지시문, 184행의 도구 선택, 243행의 변경 검토, 282행의 목차 삽입, 332행의 실행 분기를 비교했다. <code>benchmarks/cl-bench/tardigrade_sessions/system.py:268</code>에서 다음 과제가 있는지 확인한다. <code>lib/bun-wiki.ts:141</code>에서 표시할 번호를 검사한다. 허용 범위는 앞의 실행 코드 175행과 331행에 있다.</p></details>
-<h3>다른 벤치마크가 보여 준 검색의 경쟁력</h3>
-<p>대화에서 선호를 떠올려 행동에 옮기는 DolphinBench에서는 GPT-5.6 Luna가 로그를 검색해 600개 과제에서 정확도 85.7%를 기록했다. 보고된 비용은 4.73달러다. Graphon의 자체 보고치는 84.0%와 11.84달러였다. Hatchery는 기록을 적재하는 비용을 0달러로 잡았다. 운영비를 추산하려면 저장과 색인 비용도 따져야 한다.</p>
-<p>로그를 그대로 두고 모델을 바꿔도 대가가 따른다. 같은 벤치마크에서 GPT-6 Luna는 87.2%에 2.47달러, GPT-6.1 Sol은 93.8%에 36.38달러였다. 더 잘 찾아내는 모델이 더 싸지는 않았다.</p>
-<p>Kumar는 모델의 능력이 커질수록 범용 검색이 더 유리해질 것으로 본다. 긴 대화에서 과거 정보를 찾는 BEAM에서 그 전망과 맞는 결과가 나왔다. 위 두 모델의 정확도 차이는 이력이 10만 토큰일 때 6.4%p에서 1천만 토큰일 때 13.8%p로 커졌다. 다만 연구팀은 일부 길이 조건에서 BEAM 문항으로 지시문을 조정했다. LongMemEval V2에서는 파일을 grep으로 검색한 AgentRunbook-C가 81.2%로 Hatchery의 79.8%보다 높았다. 이 결과들을 보면 새 기억 시스템을 평가할 때 먼저 이겨야 할 상대는 원문을 능동적으로 검색하는 에이전트다.</p>
+<p>첫 사례에서 Sonnet은 노트에 빠진 열 이름을 원본에서 찾을 수도 있었다. 따라서 이 실험은 미리 요약한 것만 남겼을 때 정보가 얼마나 사라지는지 알려 주지 않는다. 로그를 이미 검색할 수 있는 에이전트가 일을 마칠 때마다 따로 정리해 두면 다음 작업에서 얼마나 더 잘하는지 보여 준다.</p>
+</section>
+<section class="chapter"><h2>검색 비용을 줄이는 계층</h2><p class="opening">Kumar는 자주 쓰는 답은 바로 보여 주고, 드문 질문에는 원본으로 가는 단서를 주자고 제안했다.</p>
+<p>이 설계에서는 새 사건을 기록할 때마다 로그 끝에 덧붙인다. 바뀐 규칙을 반영할 때도 지난 기록은 그대로 두고, 그 기록에서 만든 캐시와 색인을 고친다.</p>
+<p>매번 모든 기록을 뒤지는 데 시간을 쓸 수는 없다. 회의 시간을 잡을 때마다 사용자가 사는 곳을 찾아볼 필요가 있을까? 거주지를 근거와 함께 문맥에 넣어 두고, 이사했다는 말이 나오면 예전 값을 무효로 돌리면 된다. 이게 저자가 말한 캐시다.</p>
+<p>드물게 받는 질문은 답을 미리 준비하기 어렵다. 그래도 검색 결과에서 표 이름이 보이면 다음에 어디를 읽어야 할지 알 수 있다. 한 사건을 요약한 글에 그날의 대화를 연결해 둬도 된다. 이런 색인은 엉뚱한 곳을 헤매다 검색을 포기할 가능성을 줄인다.</p>
+<p>Kumar는 한 번 더 검색하면 지금 내릴 결정이 얼마나 분명해질지를 따지자고 했다. 가격 열 후보를 모두 나열한 메모보다 어떤 버전부터 단위가 바뀌었는지 적힌 공지가 더 유용할 수 있다. 아래는 <strong>아직 성능을 측정하지 않은 저자의 설계</strong>를 주간 가격 보고서에 적용한 예다.</p>
+<figure class="graphic"><p class="g-title">가격 열이 또 바뀌면 어디까지 내려가 볼까</p><div class="g-body"><svg viewBox="0 0 326 215" role="img" aria-labelledby="memt memd"><title id="memt">가격 열이 또 바뀌면 어디까지 내려가 볼까</title><desc id="memd">평소에는 현재 열을 사용하고, 의심이 들면 색인에서 적용 시점과 공지를 찾아 원문을 검증한다. 검증한 정보만 캐시에 돌려놓는다.</desc><defs><marker id="memar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs><rect class="d-box" x="10" y="4" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="26">L0 · 바로 보여 줄 규칙</text><text class="d-sub" text-anchor="middle" x="151" y="46">현재 보고서의 가격 열과 적용 버전</text><path class="d-line" d="M151 59v20" marker-end="url(#memar)"/><rect class="d-box t-key" x="10" y="80" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="102">L1 · 원문을 가리키는 색인</text><text class="d-sub" text-anchor="middle" x="151" y="122">이전 열과 새 열, 변경 공지로 가는 링크</text><path class="d-line" d="M151 135v20" marker-end="url(#memar)"/><rect class="d-box" x="10" y="156" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="178">L2 · 원본 기록</text><text class="d-sub" text-anchor="middle" x="151" y="198">당시 공지와 실제로 통과한 조회 기록</text><path class="d-line d-dash" d="M292 183 H314 V31 H293" marker-end="url(#memar)"/></svg></div><figcaption>실선은 적용 시점이 의심스러울 때 근거를 따라가는 길이다. 점선은 검증한 규칙을 다시 올리는 길이다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 계층 제안에 가격표 사례와 갱신 경로를 더했다.</p></figure>
+<p>사용자가 이번 주 통계를 물으면 검증된 열을 쓴다. 새 공지가 오면 예전 규칙을 자동으로 보여 주는 일을 멈춘다. 적용일과 단위를 확인하고 테스트가 통과하면 새 규칙을 올린다. 지난 분기 통계를 다시 만들 때는 해당 분기에 유효하던 규칙으로 돌아간다. 최신이라는 이유만으로 과거 계산까지 바꿔서는 안 된다.</p>
+<p>원문에도 추측과 오류는 남는다. 누가 언제 제안했고 언제 승인했는지까지 링크로 확인할 수 있어야 한다. 보존 기한이 끝나거나 사용자가 원문을 지우면 캐시와 색인에 복제된 내용도 함께 검토한다. 근거를 다시 볼 수 없는 규칙은 확인이 필요한 상태로 내린다.</p>
+<p>이 설계에서 요약은 원문을 찾는 데에도 쓰인다. 당장 문맥이 꽉 차서 앞선 대화를 압축하는 compaction을 하더라도, 나중에 답을 의심할 때 그 대목을 다시 열 수 있는지가 중요하다. 그렇다면 질문을 받기 전에 어디까지 계산해 두는 게 이득일까?</p>
 </section>
 <section class="chapter"><h2>질문이 오기 전의 계산</h2><p class="opening">다음 질문을 짐작할 수 있고 같은 준비를 여러 답에 쓸 수 있다면, 사용자가 기다리는 동안 할 계산을 미리 끝낼 수 있다.</p>
 <p>Hatchery가 인용한 <a href="https://arxiv.org/abs/2504.13171v1">《Sleep-time Compute》</a>에서 Letta와 UC Berkeley의 Kevin Lin 등은 수학 문제에서 마지막 질문을 떼어 냈다. 포도밭의 넓이와 면적당 수확량, 수확 주기만 보여 줘도 한 번에 수확할 양은 계산해 둘 만하다. 나중에 몇 년 치를 묻든 쓸 수 있다. 반면 산책 경로와 소요 시간을 알려 주고 나중에 커피를 사느라 지체했다는 조건을 추가하면 미리 계산한 도착 시간만으로는 부족하다.</p>
@@ -453,7 +539,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
 <h3>응답할 때 아낀 계산과 전체 비용</h3>
 <p>연구진은 Stateful GSM-Symbolic에서 GPT-4o와 4o-mini에 짧게 답하거나 풀이를 다시 점검하라고 지시해 생성 길이를 달리했다. Stateful AIME에서는 추론 모델마다 설정할 수 있는 추론량을 바꿨다. 두 과제에서 논문이 강조한 성과는 비슷한 정확도에 이르는 데 필요한 <strong>질문 이후의 계산량이 약 5분의 1로 줄어든 경우</strong>다. 준비하는 동안 쓴 토큰은 이 비교에서 빠진다.</p>
 <p>응답 예산이 작을 때 이점이 뚜렷했다. GSM-Symbolic에서는 예산을 늘리자 원래 문제를 받은 쪽이 약간 앞섰고, AIME에서 o1의 이득은 제한적이었다. 질문을 끝까지 숨기고 답을 추측하게 한 대조군도 사전 계산 뒤 실제 질문을 받은 쪽보다 낮았다. 예상한 답 하나를 저장하는 것만으로 성과를 설명하기는 어렵다.</p>
-<p>미리 더 많이 계산하면 어떨까? 이번에는 질문 뒤의 계산량을 줄이는 대신 비슷한 응답 예산에서 정확도가 얼마나 더 오르는지 봤다. GSM-Symbolic에서는 여러 풀이를 병렬로 준비해 한데 붙여 주자 정확도가 최대 13% 올랐다. 대체로 5개를 준비한 쪽이 10개보다 나았다. AIME에서는 질문 전에 쓰는 추론량을 늘렸을 때 최대 18% 올랐다고 저자들이 보고했다. 같은 질문에 대비해 노트를 계속 늘려도 효과가 꾸준히 커지지 않은 셈이다.</p>
+<p>비슷한 응답 예산에서 미리 더 계산하면 얼마나 나아질까? 개선 폭은 논문이 보고한 백분율로 옮겼다. GSM-Symbolic에서는 여러 풀이를 병렬로 준비해 한데 붙여 주자 정확도가 최대 13% 올랐다. 대체로 5개를 준비한 쪽이 10개보다 나았다. AIME에서는 질문 전에 쓰는 추론량을 늘렸을 때 최대 18% 올랐다고 저자들이 보고했다. 같은 질문에 대비해 노트를 계속 늘려도 효과가 꾸준히 커지지 않은 셈이다.</p>
 <h3>준비 비용을 나눠 내는 조건</h3>
 <p>가령 가격 열의 변천사를 만드는 데 든 비용은 한 번 내고, 그 뒤 매주 보고서를 만들 때마다 검색 비용을 아낀다고 해 보자. 열이 다시 바뀌기 전에 아낀 금액의 합이 작성비와 검토비를 넘어야 이득이다. 응답이 빨라지는 가치는 이 계산과 별도로 판단할 수 있다.</p>
 <p>논문의 그림 9도 이 구분을 보여 준다. 연구진은 o3-mini로 같은 문맥에 딸린 질문과 답을 추가해 Multi-Query GSM-Symbolic을 만들었다. 질문을 받은 뒤 생성하는 토큰이 사전 계산 토큰보다 10배 비싸다고 가정했다. 가장 유리한 조건에서는 한 문맥에 질문 10개를 붙였을 때 질문당 평균 비용이 단일 질문 기준의 40%까지 내려갔다. 논문이 보고한 2.5배의 비용 차이를 비율로 환산한 값이다. 반복이 드물거나 두 시점의 단가가 비슷한 서비스에는 이 배수를 그대로 쓸 수 없다.</p>
@@ -464,24 +550,26 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
 </section>
 <section class="chapter"><h2>기억이 먼저 나서야 할 때</h2><p class="opening">Hacker News에서 가장 설득력 있었던 반론은 사용자가 묻지 않은 순간에도 기억이 행동을 바꿔야 한다는 지적이다.</p>
 <h3>검색을 시작할 단서는 누가 주나</h3>
-<p>12월 6일 <a href="https://news.ycombinator.com/item?id=50784486">mlapeter</a>는 자신이 만드는 counterparts가 글을 읽는 도중 관련된 옛 조사 결과를 먼저 꺼냈다고 했다. 원래 대화는 이미 삭제된 뒤였다. 설치법이 바뀌었을 때도 로그에는 두 버전이 다 남아 매번 어느 쪽이 최신인지 풀어야 한다고 지적했다. 첫 사례는 언제 과거를 떠올릴지, 둘째는 어떤 규칙이 아직 유효한지 묻는다.</p>
+<p>DolphinBench에서는 행동에 앞서 기록을 확인하라는 지시부터 줬다. 실제 비서에게는 지금이 바로 예전 일을 꺼내야 할 순간임을 알아채는 일도 맡긴다. 12월 6일과 7일에 올라온 댓글을 보면 이 차이가 분명해진다.</p>
+<p><a href="https://news.ycombinator.com/item?id=50784486">mlapeter</a>는 자신이 만드는 counterparts가 글을 읽는 도중 관련된 옛 조사 결과를 먼저 꺼냈다고 했다. 원래 대화는 이미 삭제된 뒤였다. 설치법이 바뀌었을 때도 로그에는 두 버전이 다 남아 매번 어느 쪽이 최신인지 풀어야 한다고 지적했다. 첫 사례는 언제 과거를 떠올릴지, 둘째는 어떤 규칙이 아직 유효한지 묻는다.</p>
 <p>글쓴이인 <a href="https://news.ycombinator.com/item?id=50789114">gradienthiker</a>는 관련 기록을 자동으로 골라 보여 주거나 새 사건이 생기면 기존 값을 무효화하는 캐시를 제안했다. 이 답은 설치법 문제에는 잘 맞는다. 반면 사용자가 묻지 않은 사실을 꺼내려면 무엇이 지금 관련 있는지 먼저 판단해야 한다. 검색 도구를 열어 둔 것만으로는 그 판단을 시험할 수 없다.</p>
 <h3>추측을 합의로 기억하는 비용</h3>
-<p>같은 날 <a href="https://news.ycombinator.com/item?id=50785113">noctuid</a>는 Honcho와 Hindsight를 예로 들었다. 사용자가 어떤 설명을 어려워하는지 여러 대화에서 추론하면 다음 설명 방식을 바꿀 수 있다는 주장이다. 개별 사실은 추론의 근거가 된다. 이런 일반화의 가치는 새 과제에서 사용자가 같은 설명을 다시 요구하는 횟수로 평가해 볼 만하다.</p>
-<p>반대로 12월 7일 <a href="https://news.ycombinator.com/item?id=50792161">academia_hack</a>은 에이전트가 한때 던져 본 설계 아이디어를 합의 사항으로 들이밀고 옛 실행법을 따른 경험을 적었다. 이 경우 과거 발언을 정확히 검색해도 실패할 수 있다. 제안과 승인, 프로젝트와 적용 기간을 구분해야 한다. 두 댓글 모두 경험담이어서 특정 제품이 이 문제를 해결했다는 증거로 쓰기는 어렵다.</p>
-<h3>위키를 쓰는 능력도 발전한다면</h3>
-<p>12월 6일 <a href="https://news.ycombinator.com/item?id=50785391">BenoitEssiambre</a>는 사람이 만든 위키와도 비교해 보자고 했다. <a href="https://news.ycombinator.com/item?id=50789082">저자</a>도 좋은 노트를 쓰는 능력을 학습시킬 수 있다고 인정했다. 검색이 더 많은 문제에 통할 것이라는 말은 저자의 전망이다. <a href="https://news.ycombinator.com/item?id=50782371">가중치에 경험을 반영하는 구상</a> 역시 이 보고서에서 비교한 조건 밖이다.</p>
-<p>이튿날 <a href="https://news.ycombinator.com/item?id=50796991">BenoitEssiambre</a>는 실험 기록에는 나중에 기각한 가설까지 섞여 있다고 덧붙였다. 잘 쓴 위키라면 어떤 가설을 왜 버렸는지와 아직 불확실한 부분까지 함께 설명할 수 있다. 그래서 위키가 별 도움이 없었다면 먼저 중요한 사실이 제대로 적혔는지, 적혔는데도 모델이 쓰지 않았는지를 나눠 볼 필요가 있다.</p>
+<p><a href="https://news.ycombinator.com/item?id=50785113">noctuid</a>는 Honcho와 Hindsight를 예로 들었다. 사용자가 어떤 설명을 어려워하는지 여러 대화에서 추론하면 다음 설명 방식을 바꿀 수 있다는 주장이다. 개별 사실은 추론의 근거가 된다. 이런 일반화의 가치는 새 과제에서 사용자가 같은 설명을 다시 요구하는 횟수로 평가해 볼 만하다.</p>
+<p>반대로 <a href="https://news.ycombinator.com/item?id=50792161">academia_hack</a>은 에이전트가 한때 던져 본 설계 아이디어를 합의 사항으로 들이밀고 옛 실행법을 따른 경험을 적었다. 이 경우 과거 발언을 정확히 검색해도 실패할 수 있다. 제안과 승인, 프로젝트와 적용 기간을 구분해야 한다. 두 댓글 모두 경험담이어서 특정 제품이 이 문제를 해결했다는 증거로 쓰기는 어렵다.</p>
+<p><a href="https://news.ycombinator.com/item?id=50796991">BenoitEssiambre</a>는 실험 기록에는 나중에 기각한 가설까지 섞여 있다고 지적했다. 잘 쓴 위키라면 어떤 가설을 왜 버렸는지와 아직 불확실한 부분까지 함께 설명할 수 있다. 그래서 위키가 별 도움이 없었다면 먼저 중요한 사실이 제대로 적혔는지, 적혔는데도 모델이 쓰지 않았는지를 나눠 볼 필요가 있다.</p>
 <h3>기다릴 수 있는 시간도 다르다</h3>
-<p>12월 6일 <a href="https://news.ycombinator.com/item?id=50786952">nfw2</a>는 오랜 세월 기록한 일상에서 줄거리와 대사 일부만으로 연극을 찾아보라고 했다. 공연별로 묶어 뒀다면 검색 범위를 줄일 수 있다. 다만 그 댓글의 비용 차이는 사고실험이다. 공연 색인을 만들고 유지하는 비용과 실제로 다시 찾는 횟수까지 세야 두 방법을 비교할 수 있다.</p>
-<p>12월 7일 <a href="https://news.ycombinator.com/item?id=50797471">nicoloboschi</a>는 즉답이 필요한 상담, 시간을 들여 검증할 수 있는 코딩, 피드백을 쌓는 반복 작업을 구분했다. <a href="https://news.ycombinator.com/item?id=50789694">저자 역시</a> 검색 비용이 목표의 가치보다 커지면 사용자에게 묻는 편이 낫다고 했다. 예컨대 긴급 주문에는 지금 쓸 가격표를 먼저 주고, 과거 정산을 다툴 때는 변경 기록까지 따라가는 편이 합리적이다.</p>
-<p>실제로 12월 6일 <a href="https://news.ycombinator.com/item?id=50782156">visarga</a>는 사용자 발화를 계속 저장하고 별도 작업 안내서를 <a href="https://news.ycombinator.com/item?id=50782361">주기적으로 다시 쓴다</a>고 했다. 반복된 불편을 발견하면 도구나 테스트 방법까지 고칠 수 있다는 설명이다. 가격 단위를 자꾸 틀린다면 다음 모델에게 더 긴 주의 사항을 주기 전에, 잘못된 단위를 걸러 내는 테스트를 추가할 수 있다.</p>
+<p><a href="https://news.ycombinator.com/item?id=50786952">nfw2</a>는 오랜 세월 기록한 일상에서 줄거리와 대사 일부만으로 연극을 찾아보라고 했다. 공연별로 묶어 뒀다면 검색 범위를 줄일 수 있다. 다만 그 댓글의 비용 차이는 사고실험이다. 공연 색인을 만들고 유지하는 비용과 실제로 다시 찾는 횟수까지 세야 두 방법을 비교할 수 있다.</p>
+<p><a href="https://news.ycombinator.com/item?id=50797471">nicoloboschi</a>는 즉답이 필요한 상담, 시간을 들여 검증할 수 있는 코딩, 피드백을 쌓는 반복 작업을 구분했다. <a href="https://news.ycombinator.com/item?id=50789694">저자 역시</a> 검색 비용이 목표의 가치보다 커지면 사용자에게 묻는 편이 낫다고 했다. 예컨대 긴급 주문에는 지금 쓸 가격표를 먼저 주고, 과거 정산을 다툴 때는 변경 기록까지 따라가는 편이 합리적이다.</p>
+<p>실제로 <a href="https://news.ycombinator.com/item?id=50782156">visarga</a>는 사용자 발화를 계속 저장하고 별도 작업 안내서를 <a href="https://news.ycombinator.com/item?id=50782361">주기적으로 다시 쓴다</a>고 했다. 반복된 불편을 발견하면 도구나 테스트 방법까지 고칠 수 있다는 설명이다. 가격 단위를 자꾸 틀린다면 다음 모델에게 더 긴 주의 사항을 주기 전에, 잘못된 단위를 걸러 내는 테스트를 추가할 수 있다.</p>
 </section>
 <section class="chapter"><h2>Freehand가 모델에 맡긴 일</h2><p class="opening">Freehand의 문맥 관리 방식을 자동 압축으로 바꾸자 연구·공학 과제인 Agents’ Last Exam에서 점수는 비슷했지만 비용이 올랐다.</p>
 <p>12월 6일 <a href="https://news.ycombinator.com/item?id=50786120">gmkiv</a>는 Microsoft 등이 발표한 <a href="https://arxiv.org/abs/2612.02442v2">Freehand</a>와 NVIDIA의 연구를 함께 들었다. Hatchery는 과거 기록에서 무엇을 찾을지, Freehand는 지금 대화에서 무엇을 남길지 모델에 맡겼다.</p>
-<p>모델을 호출하고 도구를 실행한 뒤 결과를 돌려주는 프로그램을 harness라고 한다. Freehand 연구진은 짧은 지시문과 bash를 주고 명령별 대기 시간을 모델이 정하게 했다. 대화 기록도 모델이 파일로 열어 고칠 수 있다. 예컨대 긴 조회 결과에서 열 이름만 남기면 이후 호출에는 그만큼 적게 보낼 수 있다.</p>
+<p>Freehand는 모델을 호출하고 도구를 실행한 뒤 결과를 돌려주는 프로그램이다. 연구진은 짧은 지시문과 bash를 주고 명령별 대기 시간을 모델이 정하게 했다. 대화 기록도 모델이 파일로 열어 고칠 수 있다. 예컨대 긴 조회 결과에서 열 이름만 남기면 이후 호출에는 그만큼 적게 보낼 수 있다.</p>
 <figure class="graphic"><p class="g-title">Freehand에서 다음 호출의 입력이 정해지는 과정</p><div class="g-body"><svg viewBox="0 0 326 215" role="img" aria-labelledby="editt editd"><title id="editt">Freehand에서 다음 호출의 입력이 정해지는 과정</title><desc id="editd">모델이 bash로 작업하며 대화 파일을 고칠 수 있다. 실행기는 편집을 반영하고 실행 결과와 사용량을 덧붙여 다시 모델에 보낸다.</desc><defs><marker id="editar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs><rect class="d-box" x="10" y="4" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="26">모델이 명령과 대기 시간을 정한다</text><text class="d-sub" text-anchor="middle" x="151" y="46">도구를 쓰지 않고 답하면 작업 종료</text><path class="d-line" d="M151 59v20" marker-end="url(#editar)"/><rect class="d-box t-key" x="10" y="80" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="102">bash 실행 뒤 대화 파일을 확인한다</text><text class="d-sub" text-anchor="middle" x="151" y="122">수정했다면 유효한 편집본을 채택</text><path class="d-line" d="M151 135v20" marker-end="url(#editar)"/><rect class="d-box" x="10" y="156" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="178">실행 결과와 사용량을 붙인다</text><text class="d-sub" text-anchor="middle" x="151" y="198">문맥 크기와 누적 비용, 경과 시간 등</text><path class="d-line d-dash" d="M292 183 H314 V31 H293" marker-end="url(#editar)"/></svg></div><figcaption>점선은 다음 호출로 돌아가는 경로다. 모델은 작업 중에 무엇을 계속 읽을지 정한다.</figcaption><p class="g-src"><b>자료</b> Freehand 논문 부록 B와 공개 코드를 바탕으로 그렸다. 논문 그림 2에서 현재 대화를 편집하는 부분을 풀었다.</p></figure>
-<details class="orig"><summary>공개 구현에서 확인한 범위</summary><p><code>src/freehand/prompt.md:5</code>가 편집 방법을 안내하고 <code>src/freehand/runtime/agent.py:2060</code>이 실행 중 편집을 반영한다. <code>src/freehand/runtime/compaction.py:13</code>의 자동 압축 기본값은 꺼져 있다. 복사한 설정 함수에 빈 설정을 주어 이 값만 직접 확인했다.</p></details>
+<details class="orig"><summary>공개 구현에서 확인한 범위</summary><p><code>src/freehand/prompt.md:5</code>가 편집 방법을 안내하고 <code>src/freehand/runtime/agent.py:2060</code>이 실행 중 편집을 반영한다. <code>src/freehand/runtime/compaction.py:13</code>의 자동 압축 기본값은 꺼져 있다. <code>compaction.py</code>를 복사한 폴더에서 빈 설정을 주어 기본값을 확인했다.</p><pre>import compaction
+print(compaction.settings({}))
+
+{&#x27;enabled&#x27;: False, &#x27;threshold_tokens&#x27;: None, &#x27;reserve_tokens&#x27;: 16384, &#x27;keep_recent_tokens&#x27;: 20000}</pre></details>
 <h3>문맥 관리 방식을 바꾼 효과</h3>
 <p>논문은 GPT-6-astra와 Opus 5.5를 각각 다섯 벤치마크에서, Gemini 4 Carbon은 Terminal-Bench 4에서 평가했다. 모델별 기본 프로그램인 Codex, Claude Code, Gemini CLI와 비교한 11개 조건에서 Freehand의 평균 점수는 모두 높았다. 각 조건에 같은 가중치를 주면 평균 5.1%p 앞섰고 API 정가로 계산한 비용은 45.4% 낮았다. 반면 Terminal-Bench 4에서 별도로 평가한 하위 모델 셋은 모두 기본 프로그램의 점수가 높았다.</p>
 <p>전체 비교에서는 프롬프트와 도구, 기록 관리가 동시에 달라진다. 연구진은 GPT-6-astra에서 Freehand를 그대로 두고 일부 기능만 교체하는 실험도 했다.</p>
@@ -510,20 +598,41 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
 <p>별도의 합병 관련 평가에서도 여러 문서를 종합하거나 판단과 계산이 필요한 항목에서 위키를 참조한 점수는 87%, 검색만 했을 때는 73%였다. 반면 주로 한 문서 안에서 답을 찾을 수 있던 Harvey LAB 과제에서는 위키의 이득이 뚜렷하지 않았다. 파일이 많더라도 매번 한 파일만 열면 끝나는 일에는 정리할 이유가 약하다.</p>
 <p>작성 방식이 결과를 바꾼 사례도 있다. 계약 조건을 여러 에이전트가 한 표에 요약하면서 서로의 내용을 덮어썼다. 그 위키로 쓴 문서에 채점 대상 사실 57개 중 41개만 들어갔다. 계약별로 페이지와 작성자를 나누고 조항을 그대로 인용하자 57개가 모두 들어갔다. 동시 편집과 요약 방식을 함께 고쳤으니 어느 한 가지의 효과로 돌릴 수는 없다. 그래도 사실이 빠졌다면 검색기를 바꾸기 전에 작성 과정을 살필 이유는 충분하다.</p>
 </section>
-<section class="chapter"><h2>가격표에 남길 기억</h2><p class="opening">내가 가격 보고서를 자동화한다면 검증된 현재 규칙은 짧게 보여 주고, 규칙이 바뀐 경위는 필요할 때 따라가게 하겠다.</p>
-<p>아래는 Hatchery가 제안한 계층을 주간 가격 보고서에 적용한 가상 설계다. 가격 열을 또 바꿨다는 공지가 들어왔을 때 무엇을 지우고 무엇을 다시 확인할지가 핵심이다.</p>
-<figure class="graphic"><p class="g-title">가격 열이 또 바뀌면 어디까지 내려가 볼까</p><div class="g-body"><svg viewBox="0 0 326 215" role="img" aria-labelledby="memt memd"><title id="memt">가격 열이 또 바뀌면 어디까지 내려가 볼까</title><desc id="memd">평소에는 현재 열을 사용하고, 의심이 들면 색인에서 적용 시점과 공지를 찾아 원문을 검증한다. 검증한 정보만 캐시에 돌려놓는다.</desc><defs><marker id="memar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs><rect class="d-box" x="10" y="4" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="26">L0 · 바로 보여 줄 규칙</text><text class="d-sub" text-anchor="middle" x="151" y="46">현재 보고서의 가격 열과 적용 버전</text><path class="d-line" d="M151 59v20" marker-end="url(#memar)"/><rect class="d-box t-key" x="10" y="80" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="102">L1 · 위키와 색인</text><text class="d-sub" text-anchor="middle" x="151" y="122">이전 열과 새 열, 변경 공지로 가는 링크</text><path class="d-line" d="M151 135v20" marker-end="url(#memar)"/><rect class="d-box" x="10" y="156" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="178">L2 · 원본 기록</text><text class="d-sub" text-anchor="middle" x="151" y="198">당시 공지와 실제로 통과한 조회 기록</text><path class="d-line d-dash" d="M292 183 H314 V31 H293" marker-end="url(#memar)"/></svg></div><figcaption>실선은 적용 시점이 의심스러울 때 근거를 따라가는 길이다. 점선은 검증한 규칙을 다시 올리는 길이다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 계층 제안에 가격표 사례와 갱신 경로를 더했다.</p></figure>
-<p>사용자가 이번 주 통계를 물으면 검증된 열을 쓴다. 새 공지가 오면 예전 규칙을 자동으로 보여 주는 일을 멈춘다. 적용일과 단위를 확인하고 테스트가 통과하면 새 규칙을 올린다. 지난 분기 통계를 다시 만들 때는 해당 분기에 유효하던 규칙으로 돌아간다. 최신이라는 이유만으로 과거 계산까지 바꿔서는 안 된다.</p>
-<p>원문에도 추측과 오류는 남는다. 누가 언제 제안했고 언제 승인했는지까지 링크로 확인할 수 있어야 한다. 보존 기한이 끝나거나 사용자가 원문을 지우면 색인과 위키에 복제된 내용도 함께 검토한다. 근거를 다시 볼 수 없는 규칙은 확인이 필요한 상태로 내린다.</p>
-<h3>위키를 계속 유지할지 결정하는 실험</h3>
-<ol><li><b>먼저 검색만으로 풀어 본다.</b> 과거 업무를 시간순으로 재생한다. 그 시점까지의 자료만 주고 평소 질문, 규칙 변경 직후 질문, 예외적인 과거 질문을 따로 채점한다.</li>
-<li><b>위키 열람과 자동 노출을 분리한다.</b> 같은 모델과 응답 예산에서 검색에 위키 열람만 추가한 다음, 시작할 때 목차까지 보여 주는 조건을 따로 둔다. 필요한 사실이 위키에 있었는지, 실제로 읽었는지, 정답에 썼는지 추적한다.</li>
+<section class="chapter"><h2>로그 검색을 기준으로 삼는 법</h2><p class="opening">내가 에이전트의 기억을 평가한다면 같은 모델이 원본을 직접 찾아 읽을 때 어디서 실패하고 얼마나 기다려야 하는지부터 재겠다.</p>
+<p>가격표를 바꾼 뒤 첫 주에 보고서가 틀렸다고 하자. 검색을 시작조차 안 했다면 작업 전에 변경 공지를 확인하라는 지시가 도움이 될 수 있다. 검색은 했지만 예전 열만 찾았다면 새 열로 이어지는 색인을 시험할 차례다. 공지를 찾고도 옛 단위를 썼다면 계산 결과를 검사하는 편이 낫다.</p>
+<ol><li><b>먼저 검색만으로 풀어 본다.</b> 가격표를 다루던 과거 업무를 시간순으로 재생한다. 그 시점까지의 자료만 주고 평소 질문, 규칙 변경 직후 질문, 예외적인 과거 질문을 따로 채점한다. 기록 전체가 문맥에 들어가면 같은 모델에 통째로 읽혀 두 방식의 정답 수와 비용을 비교한다.</li>
+<li><b>기록을 정리한 효과와 먼저 보여 준 효과를 나눈다.</b> 같은 모델과 응답 예산에서 검색에 위키 열람만 추가한 다음, 시작할 때 목차까지 보여 주는 조건을 따로 둔다. 필요한 사실이 위키에 있었는지, 실제로 읽었는지, 정답에 썼는지 추적한다.</li>
 <li><b>정리 비용과 오류를 함께 센다.</b> 미리 쓰고 검토하는 비용까지 합친 질문당 비용과 느린 응답의 대기 시간을 본다. 묻기 전에 알려야 했던 변경을 놓친 횟수와 무관한 기억을 끼워 넣은 횟수도 따로 센다.</li></ol>
-<p>검색만으로 자주 틀리던 예외가 줄거나, 매번 같은 종합을 되풀이하는 시간이 줄면 위키를 유지할 이유가 있다. 노트는 맞는데 읽지 않는다면 목차를 손본다. 오래된 규칙을 자꾸 따른다면 자동 노출부터 줄인다. <strong>위키 한 페이지의 가치는 다음번에 어떤 실수를 막고 어떤 일을 덜어 주는지로 판단하면 된다.</strong></p>
-</section><section class="chapter appendix" id="appendix"><h2>부록</h2><p class="opening">가상 기록으로 확인한 범위는 검색어에 따른 결과 차이와 Freehand의 기본 설정까지다.</p>
+<p>모델을 교체할 때도 이 비교를 반복해야 한다. 전에는 꼭 필요하던 안내가 새 모델에서는 별 도움이 안 될 수 있고, 새 모델이 더 좋은 안내를 쓸 수도 있다. 내가 읽은 쓰라린 교훈은 <strong>지금 모델이 중요하게 여기지 않은 단서도 다음 모델이 다시 살펴볼 수 있게 남겨 두자</strong>는 것이다.</p>
+</section><section class="chapter appendix" id="appendix"><h2>부록</h2><p class="opening">DolphinBench의 공개 채점 결과를 다시 세고, 가상 기록으로 검색어에 따른 결과 차이를 확인했다.</p>
+<h3>과제별 통과 여부를 맞춰 보는 법</h3>
+<p>공개 자료의 DolphinBench 압축 파일에서 모델별로 로그 검색과 전체 이력 조건을 짝지었다. 두 조건의 같은 이름 파일에서 통과 여부를 읽어 한쪽만 성공한 과제를 셌다. 공개 채점을 그대로 썼고, 모델에게 다시 풀게 하거나 답을 직접 재채점하지 않았다.</p>
+<details><summary>집계 코드와 출력 전체 보기</summary><pre>import json,tarfile,hashlib,collections
+assert hashlib.sha256(open(&#x27;dolphinbench.tar.gz&#x27;,&#x27;rb&#x27;).read()).hexdigest()==&#x27;7c58c0810ea70b55fb6d7992cf088d153be0f97f567afde90be6a368e97aa7f8&#x27;
+g=collections.defaultdict(dict)
+s={}
+with tarfile.open(&#x27;dolphinbench.tar.gz&#x27;) as t:
+ for m in t:
+  a=m.name.split(&#x27;/&#x27;)
+  k=tuple(a[1].split(&#x27;_&#x27;)[1:3])
+  if a[-1]==&#x27;summary.json&#x27;:s[k]=json.load(t.extractfile(m))
+  if a[2]==&#x27;grades&#x27; and a[-1].endswith(&#x27;.json&#x27;):
+   assert a[-1] not in g[k]
+   g[k][a[-1]]=json.load(t.extractfile(m))[&#x27;passed&#x27;]
+for k,v in g.items():assert len(v)==600 and sum(v.values())==s[k][&#x27;passed&#x27;]
+for model in [&#x27;gpt-6-luna&#x27;,&#x27;gpt-6.1-terra&#x27;,&#x27;gpt-6.1-sol&#x27;]:
+ a,b=g[&#x27;log&#x27;,model],g[&#x27;icl&#x27;,model]
+ assert a.keys()==b.keys()
+ print(model,collections.Counter((a[i],b[i]) for i in a))
+
+gpt-6-luna Counter({(True, True): 411, (True, False): 112, (False, False): 44, (False, True): 33})
+gpt-6.1-terra Counter({(True, True): 482, (True, False): 61, (False, False): 42, (False, True): 15})
+gpt-6.1-sol Counter({(True, True): 539, (False, False): 26, (True, False): 24, (False, True): 11})
+</pre></details>
+<h3>검색어를 바꿔야 보이는 공지</h3>
 <p>Hatchery의 여러 세션용 SQL에서 표와 전문 색인을 만드는 부분, 검색문을 가져와 Python의 SQLite에서 실행했다. 세 행을 저장한 뒤 색인을 다시 만들고 검색어 일치 조건만 적용했다. 명칭을 모르는 모델이 스스로 다음 검색어를 찾는지까지는 시험하지 않았다.</p>
-<details><summary>입력과 출력 전체 보기</summary><pre>import sqlite3, pathlib, compaction
-print(compaction.settings({}))
+<p>‘electronics price’라는 구문을 찾자 옛 가격 열과 새 구조를 확인하라는 메모만 나왔다. 변경 공지에는 가격이라는 말이 없었다. ‘prc_v2’로 다시 찾으니 공지가 나왔다. 새 이름조차 모른다면 변경 전후의 기록을 넓게 읽거나 옛 이름과 새 이름을 잇는 색인이 필요하다.</p>
+<details><summary>입력과 출력 전체 보기</summary><p>Hatchery 코드의 <code>lib/sessions.ts</code>를 작업 폴더에 <code>sessions.ts</code>로 복사한 뒤 그 폴더에서 Python으로 실행한다.</p><pre>import sqlite3, pathlib
 s=pathlib.Path(&quot;sessions.ts&quot;).read_text().splitlines()
 db=sqlite3.connect(&#x27;:memory:&#x27;)
 for a,b in [(232,241),(244,249)]:db.execute(&#x27;\n&#x27;.join(s[a-1:b]))
@@ -533,16 +642,16 @@ db.execute(&quot;INSERT INTO turns_fts(turns_fts) VALUES(&#x27;rebuild&#x27;)&qu
 q=&#x27;\n&#x27;.join(s[397:410]).replace(&#x27;${policy.maxSnippetTokens}&#x27;,&#x27;20&#x27;).replace(&#x27;${where.join(&quot; AND &quot;)}&#x27;,&#x27;turns_fts MATCH ?&#x27;)
 for term in [&#x27;&quot;electronics price&quot;&#x27;,&#x27;&quot;prc_v2&quot;&#x27;]:print(term,db.execute(q,(term,10)).fetchall())
 
-{&#x27;enabled&#x27;: False, &#x27;threshold_tokens&#x27;: None, &#x27;reserve_tokens&#x27;: 16384, &#x27;keep_recent_tokens&#x27;: 20000}
 &quot;electronics price&quot; [(&#x27;demo&#x27;, 1, &#x27;&#x27;, 1, &#x27;user&#x27;, -1.0620689655172414e-06, &#x27;[electronics price]: prc_usd&#x27;), (&#x27;demo&#x27;, 1, &#x27;&#x27;, 3, &#x27;user&#x27;, -9.71608832807571e-07, &#x27;[electronics price]: check new schema&#x27;)]
 &quot;prc_v2&quot; [(&#x27;demo&#x27;, 1, &#x27;&#x27;, 2, &#x27;user&#x27;, -0.4963226880754737, &#x27;migration: items_g2.[prc_v2]&#x27;)]
 </pre></details></section>
 <section class="chapter sources" id="sources"><h2>출처</h2>
-<p>GeekNews의 소개와 Hatchery 보고서, 논문과 공개 구현을 대조했다. Hacker News는 기억 설계에 관한 논쟁과 Freehand에 관한 별도 토론에서 본문과 관련 있는 원댓글을 골랐다. 각 작성자 이름이 해당 댓글로 연결된다. 벤치마크 수치는 발표자가 보고한 값이며 모델이나 유료 서비스를 호출해 재현하지 않았다.</p>
+<p>GeekNews의 소개와 Hatchery 보고서, 논문과 공개 구현을 대조했다. Hacker News는 기억 설계에 관한 논쟁과 Freehand에 관한 별도 토론에서 본문과 관련 있는 원댓글을 골랐다. 각 작성자 이름이 해당 댓글로 연결된다. DolphinBench의 과제별 비교는 공개 채점 파일로 직접 계산했다. BEAM과 LongMemEval은 원문 도표와 공개 채점 기록을 대조했다. 모델이나 유료 서비스를 다시 호출하지 않았다.</p>
 <ul class="src-list">
 <li><a href="https://news.hada.io/topic?id=38448">에이전트 메모리의 쓰라린 교훈</a><span class="t">GeekNews GN⁺ · 2026년 12월 6일. 요약과 댓글 소개를 읽었다.</span></li>
-<li><a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory">The bitter lesson for agent memory</a><span class="t">Arjun Kumar · Hatchery · 2026년 12월 2일. 실험과 설계 제안을 읽었다. 연결된 제품별 순위표 전체는 검증하지 않았다.</span></li>
-<li><a href="https://github.com/clavia-labs/agent-memory-benchmarks/tree/69d7a69018ba955dbdb06103ea4edf31445393f8">agent-memory-benchmarks</a><span class="t">Clavia Labs · 69d7a69. README와 세션 검색, 위키 저장부 일부, CL-Bench 실행 경로와 테스트 일부를 읽었다. 외부 채점기까지 추적하지 않았다.</span></li>
+<li><a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory">The bitter lesson for agent memory</a><span class="t">Arjun Kumar · Hatchery · 2026년 12월 2일. 실험과 설계 제안을 읽고 원본 SVG와 <a href="https://hatchery.build/assets/list-C3wXH5XB.js">도표 데이터</a>를 확인했다. 연결된 제품별 순위표 전체는 검증하지 않았다.</span></li>
+<li><a href="https://github.com/clavia-labs/agent-memory-benchmarks/tree/69d7a69018ba955dbdb06103ea4edf31445393f8">agent-memory-benchmarks</a><span class="t">Clavia Labs · 69d7a69. README와 세션 검색, 위키 저장부 일부, DolphinBench와 BEAM의 지시문, BEAM의 채점 코드, LongMemEval V2의 검색 지시문, CL-Bench 실행 경로와 테스트 일부를 읽었다. 외부 채점기까지 추적하지 않았다.</span></li>
+<li><a href="https://huggingface.co/datasets/clavia-labs/agent-memory-benchmarks/tree/560efcf30a39b87dbbcbe9a32c0e45468984f6f7">Agent Memory Benchmarks 평가 기록</a><span class="t">Clavia Labs · 560efcf. DolphinBench와 BEAM 네 길이, LongMemEval V1-S와 V1-M, V2 Small Vision과 AgentRunbook-C의 채점 요약과 문항별 기록을 확인했다. 도구 호출 기록 전체는 검토하지 않았다.</span></li>
 <li><a href="https://arxiv.org/abs/2504.13171v1">Sleep-time Compute</a><span class="t">Kevin Lin 외 · arXiv 2504.13171v1. 본문과 질문 생성, 예시, 대조군, 구현 부록을 읽었다. 연도별 모든 곡선을 옮기지는 않았다.</span></li>
 <li><a href="https://gist.githubusercontent.com/karpathy/442a6bf555914893e9891c11519de94f/raw/6b0cef32d73931fcab7498a7e82208e3ea41ee6f/llm-wiki.md">LLM Wiki</a><span class="t">Andrej Karpathy · gist 6b0cef3. 원안의 구조와 운영 방식이 대상이다. 개별 구현은 평가하지 않았다.</span></li>
 <li><a href="https://www.anthropic.com/research/components-of-agent-memory">The components of agent memory</a><span class="t">Anthropic Engineering · 2026년 11월 6일. CL-Bench, 게임 사례, 문서 위키 실험을 읽었다. 비공개 사내 자료는 확인하지 못했다.</span></li>

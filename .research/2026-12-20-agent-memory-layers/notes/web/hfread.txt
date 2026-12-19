@@ -1,0 +1,33 @@
+---
+license: mit
+task_categories:
+  - question-answering
+tags:
+  - agent-memory
+  - benchmarks
+  - trajectories
+  - tardigrade
+---
+
+# Agent Memory Benchmarks (Trajectories and Evaluation Artifacts)
+
+Evaluation predictions, official grades, token/cost logs, and agent tool-call trajectories for [The bitter lesson for agent memory](https://tardigrade.sh/notes/bitter-lesson-agent-memory).
+
+Benchmark code and custom `sessions` / `wiki` libraries: [clavia-labs/agent-memory-benchmarks](https://github.com/clavia-labs/agent-memory-benchmarks).
+
+## Contents
+
+Each `.tar.gz` archive contains only run outputs, official grades, usage logs, and trajectories (upstream datasets, SQLite `base_journals/`, `memory_workspace/`, and raw reader prompt dumps are excluded).
+
+| Archive | Runs | Contents |
+| :--- | :---: | :--- |
+| `dolphinbench.tar.gz` | 7 | `log` (4 models) + `icl` (3 models), 600 tasks: full tool-call `audit/` + `icl_audit/` transcripts and `grades/` |
+| `longmemeval-v1-s.tar.gz` | 5 | `sessions` (3 models) + `icl` (2 models), 500 Qs: `runs/`, `grades/`, and usage logs |
+| `longmemeval-v1-m.tar.gz` | 3 | `sessions` (3 models), 500 Qs: `runs/`, `grades/`, and usage logs |
+| `longmemeval-v2-small-vision.tar.gz` | 6 | Fresh `20261128` Small Vision (web 240 + enterprise 211 = 451 Qs, 3 models): `per_question.jsonl`, `aggregated_metrics.json`, and full tool-call trajectories in `query_traces/` |
+| `longmemeval-v2-compare.tar.gz` | 10 | LongMemEval V2 competitor runs: Mem0 single-shot (`mem0_{web,enterprise}`), Mem0 with agent-directed search (`mem0agent_*` across Luna/Terra/Sol), and AgentRunbook-C (`arc_61sol_*`) |
+| `beam-100k.tar.gz` | 6 | `log_v2` (3 models) + `icl` (3 models), 400 Qs: `runs/` and `official_grades/` |
+| `beam-500k.tar.gz` | 6 | `log_v2` (3 models) + `icl` (3 models), 700 Qs: `runs/` and `official_grades/` |
+| `beam-1m.tar.gz` | 3 | `log_v2` (3 models), 700 Qs: `runs/` and `official_grades/` |
+| `beam-10m.tar.gz` | 3 | `log` v1 (3 models), 200 Qs: `runs/` and `official_grades/` |
+| `cl-bench.tar.gz` | 6 | Continual Learning Bench `database_exploration` (`tardigrade_sessions` + `icl`, 3 models): step trajectories and outcomes |
