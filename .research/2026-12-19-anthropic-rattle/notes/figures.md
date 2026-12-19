@@ -4,3 +4,4 @@
 - F2 zlib 압축 곡선. r1 `rattle/examples/zlib/plots/compression.svg`. 축: "Compressed size, % of the original"(23–38), "MiB/s, logarithmic"(2–1000). 범례만 텍스트로 있고 점 좌표는 path 라 숫자로 읽지 않았다. 쓰지 않는다.
 - F3 레이 트레이서 장면 room.jpg. r1 `rattle/examples/ray_tracer/room.jpg`. 쓰지 않는다(요점과 무관).
 - F4 zlib 벤치마크 결과표. r1 `rattle/examples/zlib/benchmark/README.md` 「Results (preliminary)」. 각 칸은 rattle-lean-zip, rattle-faster, rattle-assembly 의 배수. "Decoding, over libdeflate" 열(zlib 형식): Held out 0.85, 1.51, 1.56; Held out fresh 0.84, 1.28, 1.31; 32 KiB 0.84, 1.42, 1.45; 4 KiB 0.75, 1.01, 1.01; 4 KiB fresh 0.23, 0.35, 0.36; Intel held out 0.82, 1.41, 1.45. 문서는 rattle-faster 열을 쓴다.
+- F5 p1 Verus-SpecGym v1 LaTeX paper_sections/tables/00_main_table label tab:main (캐시 5025–5045). gpt5.3-codex Pass@1 0.578, Pass@1-Comp. 0.766. 비율을 백분율로 환산했다.
