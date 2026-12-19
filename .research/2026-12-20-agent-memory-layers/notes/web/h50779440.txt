@@ -1,0 +1,2 @@
+pointlessone 2026-12-06T00:08:11
+They seem to calculate cost per task at API token prices. I suppose it makes it easier but first-party harnesses come with highly discounted tokens. E.g, Claude Pro defo gets you more than $17 over API. It would be interesting to see how cost compares with this taken into account.

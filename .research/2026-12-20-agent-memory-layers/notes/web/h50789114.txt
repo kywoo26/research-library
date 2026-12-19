@@ -1,0 +1,4 @@
+gradienthiker 2026-12-06T23:40:15
+I think these are very interesting questions for which weight space programming might have some answers! A relatively manual way to do the same:
+1. automatically inject relevant events from log using contextual similarity (for example, imagine another model that searches for relevant events from the log to inject into context)
+2. use a model maintained context cache that has to be linked to and invalidated by new events

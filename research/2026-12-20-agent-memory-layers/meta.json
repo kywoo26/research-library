@@ -1,0 +1,19 @@
+{
+  "title": "Agent Memory에 원본 로그와 위키를 함께 쓰는 이유",
+  "date": "2026-12-20",
+  "seq": 54,
+  "summary": "Hatchery가 위키로 얻은 효과는 모델마다 달랐다. Sleep-time Compute와 Freehand, Claude의 실험을 비교해 언제 기억을 미리 정리할지 판단한다.",
+  "category": "topic",
+  "format": "article",
+  "purpose": "report",
+  "tags": [
+    "Agent Memory",
+    "LLM Wiki",
+    "Dreaming",
+    "Freehand"
+  ],
+  "source": {
+    "label": "Hatchery",
+    "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory"
+  }
+}

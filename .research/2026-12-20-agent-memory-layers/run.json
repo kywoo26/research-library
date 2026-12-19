@@ -1,0 +1,154 @@
+{
+ "request": "https://news.hada.io/topic?id=38448\n\n이거 읽고 관점좀 드러내주고 (해커스뉴스 코멘트까지도) 원문 논문 분석도 해줘야하며, 충실해야해. 그리고 읽기 좋도록 잘 설명될수 있어야함.\n\nAnswers to your questions:\n\nGeekNews가 연결한 원문은 Hatchery의 실험 보고서입니다. 보고서와 공개 코드, 인용 논문 《Sleep-time Compute》, Hacker News 원댓글을 함께 읽겠습니다. 어디에 쓰실지, 특히 어떤 관점이 궁금하신지 알려주시면 반영하겠습니다.\n그래서 이게 시사하는바? llmwiki라는건 그럼 어떻게? claude 측에서 발표한 agent memory의 dreaming이나 그럼 이런 layering하는건 의미가없는건지? 어떻게 해석해야할까?\n\n댓글에 Microsoft Freehand를 비롯한 내용들 나오는데 이것도 같이 세세히 분석되어 비춰질 필요 있ㅇ어보임",
+ "asks": [
+  {
+   "id": "a1",
+   "text": "GeekNews가 전한 Hatchery 실험에서 공개 코드와 결과가 뒷받침하는 결론은 어디까지인가?",
+   "chapters": [
+    "로그에서 가격 열을 찾는 법",
+    "위키를 더한 실험"
+   ]
+  },
+  {
+   "id": "a2",
+   "text": "《Sleep-time Compute》 원 논문의 방법과 근거는 무엇이며 Hatchery와 어떻게 연결되는가?",
+   "chapters": [
+    "질문이 오기 전의 계산"
+   ]
+  },
+  {
+   "id": "a3",
+   "text": "Hacker News 원댓글의 이견과 Microsoft Freehand 등 사례를 확인하면 해석이 어떻게 달라지는가?",
+   "chapters": [
+    "기억이 먼저 나서야 할 때",
+    "Freehand가 모델에 맡긴 일"
+   ]
+  },
+  {
+   "id": "a4",
+   "text": "LLM Wiki와 Claude dreaming 등 기억을 여러 층으로 쌓는 설계는 언제 의미가 있고 무엇을 바꿔야 할까?",
+   "chapters": [
+    "위키를 더한 실험",
+    "LLM Wiki와 Claude의 dreaming",
+    "가격표에 남길 기억"
+   ]
+  }
+ ],
+ "decided": [
+  "LLM Wiki는 Karpathy의 원안, Claude는 Managed Agents Dreams와 Anthropic 자체 실험으로 구분했다.",
+  "gmkiv가 함께 언급한 NVIDIA 연구와 dang이 연결한 Freehand 토론의 반대 사례를 포함했다.",
+  "로그 조건에 한해 다음 과제에서 이전 행동과 피드백을 검색할 수 있다고 한정했다. 논문의 병렬 생성 방법과 Stainless 자료 출처도 원장에 보완했다.",
+  "저자가 제안한 캐시·색인 구조와 직접 측정한 위키 조건을 분리했다. 위키를 쓸 때도 로그를 읽을 수 있는지 실험별로 표시했다.",
+  "코드 검토에 따라 위키 표시 대상과 조건별 이력을 바로잡았다. Freehand 부록 E와 G를 반영해 자동 압축과 함께 달라진 도구 및 동등성 기준을 명시했다.",
+  "응답 예산과 정확도 조건을 구분하고 Stainless 문서 실험임을 밝혔다. 휴대폰에서 표를 열지 않아도 비교할 수 있게 Opus와 Sonnet 수치도 본문에 남겼다.",
+  "Strebkov의 총비용은 저자가 보고한 총액을 사용했다. 개별 실행의 센트 단위 표시값 합과 1센트 차이가 난다.",
+  "LaTeX에서 정수 백분율의 퍼센트 앞에 역슬래시가 붙어, 해당 주장은 원문 표기를 그대로 대조하고 읽는 문장도 rendered_text에 함께 저장했다."
+ ],
+ "needs_owner": [],
+ "commitBody": "에이전트 메모리를 설계하는 개발자를 위해 원본 로그 검색으로 자주 틀리거나 여러 자료를 반복해 종합할 때 위키를 더해 검증하자는 관점을 정리했다. 가격 열이 바뀐 사례를 따라 로그 검색과 위키의 효과, 질문 전 계산, Hacker News의 반론과 Freehand, Claude dreaming과 LLM Wiki의 적용 조건을 설명했다. 제품 전체 순위와 댓글 전수 번역은 제외했다.\n\nGeekNews가 소개한 Hatchery의 보고서와 공개 구현, Sleep-time Compute v1과 Freehand v2, NVIDIA의 문맥 압축 연구, Karpathy의 LLM Wiki 원안, Anthropic의 실험과 Managed Agents 문서, Hacker News 원댓글 및 Strebkov의 실행 보고를 대조했다.",
+ "runs": [
+  {
+   "command": "cd .research/2026-12-20-agent-memory-layers/notes/run && python test.py",
+   "result": "sessions.ts 232–249, 398–410의 SQL에 길이 20, MATCH 필터와 limit 10 사용. 가상 데이터에서 \"electronics price\" → 1,3, \"prc_v2\" → 2. compaction.settings({}) enabled=False. 모델 미호출."
+  }
+ ],
+ "commitSubject": "에이전트 메모리에서 원본 로그와 위키가 각각 유용한 조건을 분석했다",
+ "rendered": "Chrome으로 1280px와 390px의 밝은 화면과 어두운 화면을 렌더링했다. 수정 후 첫 화면과 본문 그림, 비교표를 직접 확인했다.",
+ "unfixed": [],
+ "unverified": [
+  "모델 벤치마크 수치와 유료 제품 동작은 독립 재현하지 않았다. 공개 코드에서 추린 검색 SQL과 Freehand 기본 설정은 로컬에서 실행했다."
+ ],
+ "shippedAt": "2026-12-19T21:59:24.874Z",
+ "usage": {
+  "tokens": 14593813,
+  "usd": null,
+  "roles": {
+   "researcher": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 211197,
+    "cache_write": 0,
+    "cache_read": 11146044,
+    "output": 39831,
+    "usd": null
+   },
+   "plan-review": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 42613,
+    "cache_write": 0,
+    "cache_read": 254960,
+    "output": 1156,
+    "usd": null
+   },
+   "lens-reader": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 66889,
+    "cache_write": 0,
+    "cache_read": 760643,
+    "output": 3798,
+    "usd": null
+   },
+   "lens-numbers": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 100085,
+    "cache_write": 0,
+    "cache_read": 1319985,
+    "output": 5013,
+    "usd": null
+   },
+   "recheck": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 76915,
+    "cache_write": 0,
+    "cache_read": 561466,
+    "output": 3218,
+    "usd": null
+   }
+  }
+ },
+ "ship": {
+  "branch": "doc/2026-12-20-agent-memory-layers",
+  "draft": false,
+  "draftReasons": [],
+  "authorOnly": [],
+  "gates": {
+   "check-doc": true,
+   "check-prose": true,
+   "check-claims": true,
+   "render": true
+  },
+  "docSha": "83b2abdaa78417d8ed947b956878f205a655f40961e9f359e6db1e7e88285ddd",
+  "unreviewed": false,
+  "harness": "codex",
+  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 0/6, lens 일부 없음(Codex 로그의 서버 모델 보고). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다",
+  "runId": "2026-12-19-09d3de"
+ },
+ "planRun": {
+  "runId": "2026-12-19-09d3de",
+  "reviewed": true
+ },
+ "gateHits": [
+  {
+   "runId": "2026-12-19-09d3de",
+   "hits": [
+    {
+     "tool": "check-doc",
+     "rule": "title-subject",
+     "msg": "title 에 대상 이름이 없다: \"에이전트 메모리에서 원본 로그와 위키를 함께 쓰는 이유\". slug 의 agent, memory, layers 중 하나는 들어가야 한다",
+     "first": "2026-12-19T21:51:46.896Z",
+     "blocked": 1,
+     "allowed": 0
+    }
+   ]
+  }
+ ]
+}
