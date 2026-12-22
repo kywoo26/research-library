@@ -1,0 +1,59 @@
+{"id": "c1", "kind": "doc", "text": "Hallie는 사람이 빠지는 자리마다 모델, harness, 환경이 그 일을 맡아야 한다고 본다", "verdict": "confirmed", "scope": "w1 도입부", "evidence": ["e4"]}
+{"id": "c2", "kind": "doc", "text": "올해 초 Opus 4.5는 짧게 일하고 멈춰 keep going과 IMPORTANT가 필요했다", "verdict": "confirmed", "scope": "w1 도입부", "evidence": ["e3", "e112"]}
+{"id": "c3", "kind": "doc", "text": "글 끝 표는 방향 잡기→모델, 승인→auto mode, 거절→deny rule과 환경, 확인→테스트·hook·CI·리뷰어, 시작→사람 또는 main session으로 짝짓는다", "verdict": "confirmed", "scope": "w1 §Give Claude a bigger task 표", "evidence": ["e42"]}
+{"id": "c4", "kind": "doc", "text": "12월 공식 문서는 deterministic과 non-deterministic 지시를 나눈다", "verdict": "confirmed", "scope": "w4 §Deterministic and non-deterministic instructions", "evidence": ["e61", "e62"]}
+{"id": "c5", "kind": "doc", "text": "IMPORTANT: always use the auth helper 줄이 helper를 원치 않는 곳에 쓰게 만든다고 저자는 말하고, /doctor prompt-audit는 지금 모델 기준으로 CLAUDE.md와 skill을 보고 승인 전에는 바꾸지 않는다", "verdict": "confirmed", "scope": "w1 §Remove unnecessary instructions", "evidence": ["e6", "e7"]}
+{"id": "c6", "kind": "history", "text": "2025-04 엔지니어링 글은 IMPORTANT, YOU MUST 강조로 지시 준수를 높인다고 적었다", "verdict": "confirmed", "scope": "w10 §Tune your CLAUDE.md files", "evidence": ["e46"]}
+{"id": "c7", "kind": "history", "text": "2026-02 공식 문서도 같은 강조 권고를 담았다", "verdict": "confirmed", "scope": "w9 §Write an effective CLAUDE.md", "evidence": ["e50"]}
+{"id": "c8", "kind": "doc", "text": "2026-12 공식 문서는 강조가 규칙을 지나치게 적용하게 만든다며 버릴 목록에 올렸다", "verdict": "confirmed", "scope": "w4 §What you can stop doing", "evidence": ["e64", "e63"]}
+{"id": "c9", "kind": "absence", "text": "강조가 역효과라는 주장에 Hallie 글과 공식 문서 모두 측정을 내놓지 않는다", "verdict": "confirmed", "scope": "w1, w4 전문", "evidence": [], "search": "grep -n -i 'measur\\|percent\\|%' notes/web/w1.txt notes/web/w4.txt | grep -i 'IMPORTANT\\|emphasis'"}
+{"id": "c10", "kind": "history", "text": "2025-04 글은 think부터 ultrathink까지 문구가 thinking budget에 대응한다고 했다", "verdict": "confirmed", "scope": "w10 §Explore, plan, code, commit", "evidence": ["e47"]}
+{"id": "c11", "kind": "history", "text": "2026-06 steering 글은 디렉터리 구조와 monorepo 구조를 CLAUDE.md에 두라고 했다", "verdict": "confirmed", "scope": "w3 §CLAUDE.md files", "evidence": ["e57"]}
+{"id": "c12", "kind": "history", "text": "2026-02 문서는 줄마다 지워도 실수하지 않는지 묻고 지우라, 가끔 쓰는 workflow는 skill로, 예외 없는 일은 hook으로 하라고 했다", "verdict": "confirmed", "scope": "w9 §Write an effective CLAUDE.md, §Set up hooks", "evidence": ["e85", "e86", "e87"]}
+{"id": "c13", "kind": "doc", "text": "never나 always는 모델이 정하므로 깨면 안 되는 규칙은 deny rule, hook, CI로 옮기라고 한다", "verdict": "confirmed", "scope": "w1 §Remove unnecessary instructions", "evidence": ["e9"]}
+{"id": "c14", "kind": "history", "text": "2026-06 steering 글은 반드시 일어나면 안 되는 일에 지시는 맞지 않는 도구라고 했다", "verdict": "confirmed", "scope": "w3 §When to use each method", "evidence": ["e90"]}
+{"id": "c15", "kind": "doc", "text": "프롬프트 엔지니어링 글은 NEVER use bullet points 대신 이유를 설명하라고 권한다", "verdict": "confirmed", "scope": "w2 §Provide context and motivation", "evidence": ["e59", "e95"]}
+{"id": "c16", "kind": "doc", "text": "auto mode는 프로젝트 안 읽기·편집 밖의 거의 모든 호출을 두 번째 모델인 classifier에 보이고, 세 번 연속 또는 스무 번 막히면 사람에게 묻는다", "verdict": "confirmed", "scope": "w1 §Let auto mode approve commands", "evidence": ["e11", "e12"]}
+{"id": "c17", "kind": "doc", "text": "8월 발표는 8월 14일부터 Pro, Max, Team 새 세션을 auto mode로 시작한다고 예고하고 10월에 넓힌다고 갱신했다", "verdict": "confirmed", "scope": "w6 도입부", "evidence": ["e83", "e84"]}
+{"id": "c18", "kind": "numeric", "text": "1,053명 실험에서 사람은 13.6%(143), auto mode는 89%(937)를 막았다", "verdict": "confirmed", "scope": "w6 §Auto mode outperforms manual permissions on safety", "evidence": ["e70", "e71"]}
+{"id": "c19", "kind": "numeric", "text": "사람은 세션 초반 약 17%에서 승인 창 50개 이상 뒤 약 5%로 떨어졌다", "verdict": "confirmed", "scope": "w6 §Auto mode outperforms", "evidence": ["e72"]}
+{"id": "c20", "kind": "numeric", "text": "사용자는 승인 창의 97%를 통과시킨다", "verdict": "confirmed", "scope": "w6 §Comparing manual review", "evidence": ["e69"]}
+{"id": "c21", "kind": "doc", "text": "Hallie는 이 숫자가 보통 세션의 빈도를 말해 주지 않는다고 스스로 적는다", "verdict": "confirmed", "scope": "w1 §Know the limits of auto mode", "evidence": ["e14", "e13"]}
+{"id": "c22", "kind": "numeric", "text": "2026-03 글에서 실제 과잉 행동 52건 중 17%를 classifier가 통과시켰고 Anthropic은 honest number라 불렀다", "verdict": "confirmed", "scope": "w8 §Results", "evidence": ["e75", "e79"]}
+{"id": "c23", "kind": "doc", "text": "꼼꼼히 승인하던 사람에게 auto mode는 후퇴일 수 있다", "verdict": "confirmed", "scope": "w8 §Results", "evidence": ["e76"]}
+{"id": "c24", "kind": "history", "text": "2025-04 글과 2026-02 문서는 allowlist로 승인 창을 줄이라고 했다", "verdict": "confirmed", "scope": "w10 §Curate allowed tools, w9 §Configure permissions", "evidence": ["e48", "e52"]}
+{"id": "c25", "kind": "numeric", "text": "2026년 6월 CLI 활성 사용자의 49.5%가 Bash allow rule을 만들었다", "verdict": "confirmed", "scope": "w6 §Comparing manual review", "evidence": ["e73"]}
+{"id": "c26", "kind": "doc", "text": "Bash(git push *)는 git push --force에도 맞아 classifier를 거치지 않는다", "verdict": "confirmed", "scope": "w1 §Remove your old allow rules", "evidence": ["e15"]}
+{"id": "c27", "kind": "doc", "text": "autoMode 목록에 $defaults를 남기지 않으면 기본 규칙이 대체된다", "verdict": "confirmed", "scope": "w1 §Tell auto mode what you trust", "evidence": ["e16"]}
+{"id": "c28", "kind": "doc", "text": "결정적 규칙의 기준은 한 번 틀렸을 때 되돌릴 수 있는가이다", "verdict": "confirmed", "scope": "w1 §Decide what needs a rule", "evidence": ["e19"]}
+{"id": "c29", "kind": "doc", "text": "deny rule은 classifier보다 먼저 보이고, 대화 속 지시는 compaction 뒤 사라질 수 있다", "verdict": "confirmed", "scope": "w1 §Set deny rules", "evidence": ["e17", "e18"]}
+{"id": "c30", "kind": "doc", "text": "Bash rule은 글자만 보고, Read rule은 파일 이름을 적은 명령만 덮으며, 루트에서 시작해야 규칙이 적용된다", "verdict": "confirmed", "scope": "w1 §Set deny rules", "evidence": ["e20", "e108", "e107"]}
+{"id": "c31", "kind": "doc", "text": "sandbox는 운영체제가 명령과 그 자식 프로세스 전부에 적용하고, 보안 경계는 아니며 기본값에서 기계 대부분을 읽을 수 있다", "verdict": "confirmed", "scope": "w1 §Limit what a command can reach", "evidence": ["e21", "e22", "e23", "e106"]}
+{"id": "c32", "kind": "doc", "text": "sandbox 밖에서 Claude 파일 도구, MCP 서버, hook이 돈다", "verdict": "confirmed", "scope": "w1 §Run long sessions in the cloud", "evidence": ["e24"]}
+{"id": "c33", "kind": "doc", "text": "cloud 기계는 버려도 되지만 push한 커밋과 connector 메시지는 남고, 기본 브랜치를 보호해야 한다", "verdict": "confirmed", "scope": "w1 §Limit what can leave the machine", "evidence": ["e25", "e100"]}
+{"id": "c34", "kind": "history", "text": "2025-04 글과 2026-02 문서는 skip-permissions를 인터넷 없는 컨테이너에서만 쓰라고 했고 2026-02 문서에는 sandbox와 cloud VM도 있었다", "verdict": "confirmed", "scope": "w10 §Safe YOLO mode, w9", "evidence": ["e49", "e88", "e80"]}
+{"id": "c35", "kind": "doc", "text": "12월에도 컨테이너나 자기 VM은 선택지로 남는다", "verdict": "confirmed", "scope": "w1 §Run long sessions in the cloud, w4", "evidence": ["e82", "e81"]}
+{"id": "c36", "kind": "doc", "text": "같은 프롬프트가 옛 API를 남기거나 새 로그인만 옮기거나 모두 로그아웃시키는 결말에 닿는다", "verdict": "confirmed", "scope": "w1 §Add checks Claude has to pass", "evidence": ["e26"]}
+{"id": "c37", "kind": "doc", "text": "acceptance test 검토는 변경 전체보다 짧고, 커밋 후 Edit deny로 잠근다", "verdict": "confirmed", "scope": "w1 §Write the tests first", "evidence": ["e27", "e96"]}
+{"id": "c38", "kind": "doc", "text": "verify도 지시라 건너뛸 수 있다", "verdict": "confirmed", "scope": "w1 §Let Claude run your app", "evidence": ["e29"]}
+{"id": "c39", "kind": "doc", "text": "Stop hook exit 1은 hook 고장으로 읽혀 Claude가 그냥 끝난다", "verdict": "confirmed", "scope": "w1 §Run your checks in a hook", "evidence": ["e31"]}
+{"id": "c40", "kind": "doc", "text": "hook 예제는 hook이 sandbox 밖에서 돌기 때문에 cloud에서만 검사하고, 세 번 상한 때문에 merge 전에 다시 돌려야 한다", "verdict": "confirmed", "scope": "w1 §Run your checks in a hook", "evidence": ["e97", "e32"]}
+{"id": "c41", "kind": "doc", "text": "Addy Osmani 글은 세 번째에도 실패하면 사람을 부른다", "verdict": "confirmed", "scope": "w7 §Failing tests require human attention", "evidence": ["e78"]}
+{"id": "c42", "kind": "history", "text": "2025-04 글은 테스트 먼저 흐름을 아끼는 방식으로 소개했고 2026-02 문서는 검증을 가장 효과가 큰 일이라 했다", "verdict": "confirmed", "scope": "w10 §Write tests, commit, w9", "evidence": ["e91", "e51"]}
+{"id": "c43", "kind": "doc", "text": "CI는 세션 설정과 상관없이 같은 검사를 돌리고, CODEOWNERS는 branch rule이 요구할 때만 merge를 막으며 관리자에게도 걸려야 한다", "verdict": "confirmed", "scope": "w1 §Run the same CI, §Protect your checks", "evidence": ["e33", "e34", "e110"]}
+{"id": "c44", "kind": "doc", "text": "리뷰는 다른 세션의 새 맥락이고 별도 agent 무리가 다시 확인한다", "verdict": "confirmed", "scope": "w1 §Let Claude review every PR first", "evidence": ["e35"]}
+{"id": "c45", "kind": "numeric", "text": "팀 PR 하나가 밤새 리뷰와 수정을 쉰 번 넘게 오갔다", "verdict": "confirmed", "scope": "w1 §Tell the reviewer what matters", "evidence": ["e36"]}
+{"id": "c46", "kind": "doc", "text": "작은 변경은 사람 없이, 보통은 한 명, 위험한 것은 두 명이 본다", "verdict": "confirmed", "scope": "w1 §Decide what you review", "evidence": ["e99"]}
+{"id": "c47", "kind": "history", "text": "2025-04 글은 한 Claude가 쓰고 다른 Claude가 검증하게 했고 2026-02 문서는 새 맥락 리뷰를 권했다", "verdict": "confirmed", "scope": "w10 §6a, w9", "evidence": ["e92", "e56"]}
+{"id": "c48", "kind": "doc", "text": "main session 하나와 이야기하고 compact나 clear를 고민할 필요가 없다고 한다", "verdict": "confirmed", "scope": "w1 §Let one session start the others", "evidence": ["e38", "e39"]}
+{"id": "c49", "kind": "history", "text": "2026-02 문서는 context를 근본 제약이라 했고 12월 문서는 1M과 자동 compaction을 이유로 뒤집었지만 /clear는 여전히 권한다", "verdict": "confirmed", "scope": "w9, w4", "evidence": ["e54", "e65", "e114"]}
+{"id": "c50", "kind": "doc", "text": "cloud thread는 저장소의 settings.json을 읽지 않고, thread 수 셋은 요청일 뿐이며, thread를 내 기계에서 돌릴 수 있다", "verdict": "confirmed", "scope": "w1 §Check what a thread gets, Good to know", "evidence": ["e40", "e41", "e109", "e103"]}
+{"id": "c51", "kind": "doc", "text": "설정 프롬프트는 문서와 다르면 문서를 따르라 한다", "verdict": "confirmed", "scope": "w1 설정 프롬프트", "evidence": ["e44"]}
+{"id": "c52", "kind": "doc", "text": "같은 달 공식 문서는 첫 1분을 지켜보라고 한다", "verdict": "confirmed", "scope": "w4 §Steer the session", "evidence": ["e67", "e113"]}
+{"id": "c53", "kind": "doc", "text": "설정 프롬프트는 deny rule을 마지막에 한 번에 넣고, 작은 setup이 낫다고 한다", "verdict": "confirmed", "scope": "w1 설정 프롬프트 §How to work", "evidence": ["e105", "e45"]}
+{"id": "c54", "kind": "doc", "text": "모델을 바꿀 때마다 prompt-audit를 다시 돌린다", "verdict": "confirmed", "scope": "w1 §Remove unnecessary instructions", "evidence": ["e104"]}
+{"id": "c55", "kind": "doc", "text": "cloud 세션은 Pro, Max, Ultra, Team, Enterprise에서만 되고 API key로는 안 되며, 비공개 저장소의 branch rule은 GitHub 유료 요금제가 필요하다", "verdict": "confirmed", "scope": "w1 Good to know", "evidence": ["e101", "e102"]}
+{"id": "c56", "kind": "doc", "text": "12월 문서는 버린 조언이 대부분 모델이 못하던 일을 우회한 것이었다고 설명한다", "verdict": "confirmed", "scope": "w4 §What you can stop doing", "evidence": ["e63"]}
+{"id": "c57", "kind": "absence", "text": "2026-06 steering 글은 강조어, 승인 방식, 사람 없이 돌리기를 다루지 않는다", "verdict": "confirmed", "scope": "w3 전문", "evidence": [], "search": "grep -n -i 'IMPORTANT\\|emphasis\\|auto mode\\|allowlist\\|skip-permissions\\|sandbox' notes/web/w3.txt"}
+{"id": "c58", "kind": "absence", "text": "2026-02 문서는 think 단계어를 다루지 않는다", "verdict": "confirmed", "scope": "w9 전문", "evidence": [], "search": "grep -n -i 'ultrathink\\|think hard' notes/web/w9.txt"}
+{"id": "c59", "kind": "absence", "text": "2025-04 글은 꼭 지킬 규칙을 hook으로 옮기라는 조언이 없다", "verdict": "confirmed", "scope": "w10 전문", "evidence": [], "search": "grep -n -i 'hook' notes/web/w10.txt"}
