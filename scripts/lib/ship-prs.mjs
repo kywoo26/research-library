@@ -16,13 +16,21 @@ export function repoUrl(remote) {
   return `https://${(match[1] || match[2]).toLowerCase()}/${match[3].replace(/\.git$/, '')}`;
 }
 
-export function docPrLinks({ remote, head, slug, ogUrl, publicUrl }) {
+// 이 저장소의 GitHub Pages 프로젝트 경로. PR 번호는 생성 직후에야 정해진다.
+export function previewUrl(repo, number) {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !Number.isSafeInteger(number) || number < 1) return null;
+  const [owner, project] = repo.split('/');
+  return `https://${owner.toLowerCase()}.github.io/${project}/preview/${number}/`;
+}
+
+export function docPrLinks({ remote, head, slug, ogUrl, publicUrl, number }) {
   const url = repoUrl(remote);
   const lines = [];
   if (url) {
     const blob = `${url}/blob/${head}/research/${slug}/index.html`;
     if (url.startsWith('https://github.com/') && publicUrl === url && /^[a-f0-9]{40}$/.test(head)) {
-      lines.push(`📖 **[머지 전 미리보기](https://htmlpreview.github.io/?${blob})** · 외부 HTML Preview`);
+      const preview = previewUrl(url.slice('https://github.com/'.length), number);
+      if (preview) lines.push(`📖 **[머지 전 미리보기](${preview})** · GitHub Pages`);
     }
     lines.push(`📄 [원본 HTML](${blob})`);
   }

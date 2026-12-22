@@ -1,0 +1,70 @@
+name: pages
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+# 대기 중인 이벤트가 합쳐져도 매번 최신 main과 열린 문서 전체를 읽는다.
+concurrency:
+  group: pages-${{ github.event_name != 'pull_request_target' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && startsWith(github.head_ref, 'doc/')) }}
+  cancel-in-progress: false
+
+permissions: {}
+jobs:
+  build:
+    if: >-
+      github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public' &&
+      (github.event_name != 'pull_request_target' ||
+       (github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        startsWith(github.head_ref, 'doc/')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      pages: read
+    outputs:
+      deploy: ${{ steps.source.outputs.deploy }}
+    steps:
+      # 전환 전에는 빌드까지 검증하고, Pages 설정이 Actions일 때만 배포한다.
+      - name: Check publishing source
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/pages" --jq '"deploy=" + (.build_type == "workflow" | tostring)' >> "$GITHUB_OUTPUT"
+      # PR 브랜치 코드를 checkout하거나 실행하지 않는다. build-pages는 정적 본문만 가져온다.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Build the published index
+        run: node scripts/build-index.mjs
+      - name: Assemble site and previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/build-pages.mjs
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _scratch/pages
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

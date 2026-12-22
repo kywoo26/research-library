@@ -40,6 +40,7 @@ const HELP = `사용법: node scripts/ship.mjs research/<slug>
 .research/active.json (begin.mjs 가 쓴다): harness 로 커밋 trailer 와 PR 꼬리말을 정하고, 끝나면 run 을 닫는다.
 
 README.md 와 index.html 은 PR 에 넣지 않는다. merge 뒤 main 에서 Action 이 다시 만든다.
+공개 GitHub 저장소의 PR 본문에 번호별 GitHub Pages 미리보기를 연결한다. 배포 조건은 docs/pages.md 에 있다.
 
 새 문서는 doc/<slug>, 이미 main 에 있는 문서를 고치면 doc/<slug>-fix-<날짜시각> 브랜치로 연다.
 같은 브랜치에서 다시 부르면 그 커밋을 고쳐 쓴다(문서 하나에 커밋 하나).
@@ -150,7 +151,7 @@ const remote = sh('git', ['remote', 'get-url', 'origin']).stdout.trim();
 const url = repoUrl(remote);
 const repo = (url || remote.replace(/\.git$/, '')).split('/').slice(-2).join('/');
 const openDocPrs = () => {
-  const result = sh('gh', ['pr', 'list', '-R', repo, '--state', 'open', '--limit', '1000', '--json', 'headRefName,url']);
+  const result = sh('gh', ['pr', 'list', '-R', repo, '--state', 'open', '--limit', '1000', '--json', 'headRefName,url,number']);
   if (result.status !== 0) die(`열린 PR 을 확인하지 못했다: ${tail(result.stdout + result.stderr, 3)}`);
   let prs;
   try { prs = JSON.parse(result.stdout); } catch { die('열린 PR 목록이 JSON 이 아니다'); }
@@ -192,7 +193,7 @@ step('git', ['push', '-q', ...(amend ? ['--force-with-lease'] : []), '-u', 'orig
 const head = sh('git', ['rev-parse', 'HEAD']).stdout.trim();
 const ogUrl = (readFileSync(docPath, 'utf8').match(/property="og:url" content="([^"]+)"/) || [])[1] || '';
 const list = (xs) => (xs.length ? xs.map((x) => `- ${x}`).join('\n') : '- (없음)');
-// 공개 여부를 확인하지 못해도 PR 은 올린다. push 대상이 다른 경우에도 외부 미리보기는 뺀다.
+// 공개 여부를 확인하지 못해도 PR 은 올린다. push 대상이 다른 경우에도 미리보기는 뺀다.
 function publicRepoUrl() {
   if (!url?.startsWith('https://github.com/')) return;
   const push = sh('git', ['remote', 'get-url', '--push', '--all', 'origin']);
@@ -200,9 +201,8 @@ function publicRepoUrl() {
   const view = sh('gh', ['repo', 'view', url, '--json', 'visibility,url', '--jq', 'select(.visibility == "PUBLIC") | .url']);
   if (view.status === 0) return view.stdout.trim();
 }
-const body = `${docPrLinks({ remote, head, slug, ogUrl, publicUrl: publicRepoUrl() })}
-
-${run.commitBody.replace(/\n*Co-Authored-By:.*$/gim, '')}
+const publicUrl = publicRepoUrl();
+const details = `${run.commitBody.replace(/\n*Co-Authored-By:.*$/gim, '')}
 
 ## researcher 가 대신 정한 것
 ${list(asList(run.decided))}
@@ -230,14 +230,20 @@ ${v.notes.length ? `\n## 세 번째 다시 읽기 뒤 저자만 읽은 수정\n�
 ${usageTable(run.usage)}
 ${isDraft ? `\n## draft 로 연 이유\n${list(v.reasons)}\n` : ''}
 ${ATTRIBUTION.footer}`;
+const bodyFor = (number) => `${docPrLinks({ remote, head, slug, ogUrl, publicUrl, number })}\n\n${details}`;
 const existingPr = openDocPrs();
 if (existingPr) {
-  step('gh', ['pr', 'edit', branch, '-R', repo, '--body', body]);
+  step('gh', ['pr', 'edit', branch, '-R', repo, '--body', bodyFor(existingPr.number)]);
   sh('gh', ['pr', 'ready', branch, '-R', repo, ...(isDraft ? ['--undo'] : [])]);
   console.log(`PR 갱신: ${existingPr.url}`);
 } else {
+  const body = bodyFor();
   const pr = step('gh', ['pr', 'create', '-R', repo, '--base', 'main', '--head', branch, '--title', run.commitSubject, '--body', body, ...(isDraft ? ['--draft'] : [])]);
-  console.log(`PR: ${pr.stdout.trim().split('\n').pop()}${isDraft ? ' (draft)' : ''}`);
+  const prUrl = pr.stdout.trim().split('\n').pop();
+  const number = Number(prUrl.match(/\/pull\/(\d+)\/?$/)?.[1]);
+  const updated = bodyFor(number);
+  if (updated !== body) step('gh', ['pr', 'edit', String(number), '-R', repo, '--body', updated]);
+  console.log(`PR: ${prUrl}${isDraft ? ' (draft)' : ''}`);
 }
 
 // 끝난 실행의 worktree 가 브랜치를 쥐고 있으면, 같은 PR 을 고치는 다음 실행이 그 브랜치로 바꾸지 못한다.
