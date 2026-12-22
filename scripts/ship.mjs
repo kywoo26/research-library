@@ -11,7 +11,7 @@ import { join, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import { docFormat, articleChapters } from './lib/doc-format.mjs';
 import { verdict, publicationBlockers, requestCoverage, needsPlanReview, planRun } from './lib/ship-verdict.mjs';
-import { classifyDocPrs, isDocBranch } from './lib/ship-prs.mjs';
+import { classifyDocPrs, docPrLinks, isDocBranch, repoUrl } from './lib/ship-prs.mjs';
 import { protectedSha } from './hooks/docs.mjs';
 import { gateHits } from './lib/gate-log.mjs';
 
@@ -146,8 +146,9 @@ const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
 const reattach = !current && sh('git', ['branch', '-r', '--points-at', 'HEAD']).stdout.split('\n').map((r) => r.trim().replace(/^origin\//, ''))
   .find((r) => isDocBranch(r, slug));
 const branch = isDocBranch(current, slug) ? current : reattach || (existing ? `doc/${slug}-fix-${stamp}` : `doc/${slug}`);
-const remote = sh('git', ['remote', 'get-url', 'origin']).stdout.trim().replace(/\.git$/, '').replace(/^git@github\.com:/, 'https://github.com/');
-const repo = remote.split('/').slice(-2).join('/');
+const remote = sh('git', ['remote', 'get-url', 'origin']).stdout.trim();
+const url = repoUrl(remote);
+const repo = (url || remote.replace(/\.git$/, '')).split('/').slice(-2).join('/');
 const openDocPrs = () => {
   const result = sh('gh', ['pr', 'list', '-R', repo, '--state', 'open', '--limit', '1000', '--json', 'headRefName,url']);
   if (result.status !== 0) die(`열린 PR 을 확인하지 못했다: ${tail(result.stdout + result.stderr, 3)}`);
@@ -191,9 +192,15 @@ step('git', ['push', '-q', ...(amend ? ['--force-with-lease'] : []), '-u', 'orig
 const head = sh('git', ['rev-parse', 'HEAD']).stdout.trim();
 const ogUrl = (readFileSync(docPath, 'utf8').match(/property="og:url" content="([^"]+)"/) || [])[1] || '';
 const list = (xs) => (xs.length ? xs.map((x) => `- ${x}`).join('\n') : '- (없음)');
-const body = `문서: ${remote}/blob/${head}/research/${slug}/index.html
-
-merge 뒤 주소: ${ogUrl}
+// 공개 여부를 확인하지 못해도 PR 은 올린다. push 대상이 다른 경우에도 외부 미리보기는 뺀다.
+function publicRepoUrl() {
+  if (!url?.startsWith('https://github.com/')) return;
+  const push = sh('git', ['remote', 'get-url', '--push', '--all', 'origin']);
+  if (push.status !== 0 || repoUrl(push.stdout.trim()) !== url) return;
+  const view = sh('gh', ['repo', 'view', url, '--json', 'visibility,url', '--jq', 'select(.visibility == "PUBLIC") | .url']);
+  if (view.status === 0) return view.stdout.trim();
+}
+const body = `${docPrLinks({ remote, head, slug, ogUrl, publicUrl: publicRepoUrl() })}
 
 ${run.commitBody.replace(/\n*Co-Authored-By:.*$/gim, '')}
 

@@ -5,12 +5,31 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { classifyDocPrs, isDocBranch } from '../lib/ship-prs.mjs';
+import { classifyDocPrs, docPrLinks, isDocBranch } from '../lib/ship-prs.mjs';
 import { protectedSha } from '../hooks/docs.mjs';
 
 const slug = '2026-09-15-open-code-review';
 const first = { headRefName: `doc/${slug}-fix-202610290936`, url: 'https://example.test/pr/44' };
 const second = { headRefName: `doc/${slug}-fix-202610291911`, url: 'https://example.test/pr/45' };
+
+const publicUrl = 'https://github.com/fixture/research';
+const ogUrl = `https://example.test/research/${slug}/`;
+
+test('document links pin both URLs to the full head and omit credentials', () => {
+  const head = 'a'.repeat(40);
+  const blob = `${publicUrl}/blob/${head}/research/${slug}/index.html`;
+  const source = `📄 [원본 HTML](${blob})  \n🌐 [머지 후 정식 주소](${ogUrl})`;
+  for (const remote of ['https://user:secret@github.com/fixture/research.git', 'git@github.com:fixture/research.git', 'ssh://git@github.com/fixture/research']) {
+    const links = { remote, head, slug, ogUrl };
+    assert.equal(docPrLinks({ ...links, publicUrl }), `📖 **[머지 전 미리보기](https://htmlpreview.github.io/?${blob})** · 외부 HTML Preview  \n${source}`);
+    assert.equal(docPrLinks(links), source);
+    assert.equal(docPrLinks({ ...links, ogUrl: '' }), `📄 [원본 HTML](${blob})`);
+    assert.doesNotMatch(docPrLinks({ ...links, head: head.slice(0, 7), publicUrl }), /htmlpreview/);
+    assert.equal(docPrLinks({ ...links, publicUrl: publicUrl + '-other' }), source);
+  }
+  const remote = 'https://github.com.example/fixture/research';
+  assert.equal(docPrLinks({ remote, head, slug, ogUrl, publicUrl: remote }), source.replace(publicUrl, remote));
+});
 
 test('a second worktree sees the first document PR before it creates another', () => {
   const found = classifyDocPrs([first], slug, second.headRefName);
@@ -76,7 +95,7 @@ test('ship carries old wording records and new understanding blockers into PR ar
     mkdirSync(bin);
     mkdirSync(pub, { recursive: true });
     mkdirSync(join(evidence, 'notes'), { recursive: true });
-    const html = '<html><body><section class="slide" data-role="mechanism">설명</section></body></html>';
+    const html = `<html><head><meta property="og:url" content="${ogUrl}"></head><body><section class="slide" data-role="mechanism">설명</section></body></html>`;
     const sha = createHash('sha256').update(html).digest('hex');
     writeFileSync(join(pub, 'index.html'), html);
     writeFileSync(join(evidence, 'claims.jsonl'), '{}\n');
@@ -90,9 +109,13 @@ const args = process.argv.slice(2), tool = ${JSON.stringify(tool)};
 appendFileSync(process.env.TEST_CALLS, JSON.stringify({ tool, args }) + '\\n');
 if (tool === 'bunx') process.exit(1);
 if (tool === 'git' && args[0] === 'branch') console.log(${JSON.stringify(`doc/${slug}`)});
-if (tool === 'git' && args[0] === 'remote') console.log('https://example.test/fixture/research.git');
-if (tool === 'git' && args[0] === 'rev-parse') console.log('fixture-sha');
-if (tool === 'gh' && args[1] === 'list') console.log('[]');
+if (tool === 'git' && args[0] === 'remote') console.log('git@github.com:fixture/research.git');
+if (tool === 'git' && args[0] === 'rev-parse') console.log(process.env.TEST_HEAD);
+if (tool === 'gh' && args[1] === 'list') console.log(process.env.TEST_PRS);
+if (tool === 'gh' && args[0] === 'repo') {
+  if (process.env.TEST_VIEW === 'error') process.exit(1);
+  if (process.env.TEST_VIEW === 'public') console.log('${publicUrl}');
+}
 if (tool === 'gh' && args[1] === 'create') console.log('https://example.test/pr/1');
 `;
       writeFileSync(join(bin, tool), stub, { mode: 0o755 });
@@ -115,17 +138,24 @@ if (tool === 'gh' && args[1] === 'create') console.log('https://example.test/pr/
         review('lens-numbers', 'done'), review('lens-reader', 'done'),
       ] }));
       writeFileSync(join(evidence, 'run.json'), JSON.stringify({ commitSubject: '설명 수정', commitBody: '고정 출처', unfixed: [c.item] }));
+      const edit = c.label === 'wording';
+      const head = (edit ? 'b' : 'a').repeat(40);
+      const view = c.label === 'fact' ? 'error' : c.draft ? 'private' : 'public';
       const result = spawnSync(process.execPath, [resolve('scripts/ship.mjs'), `research/${slug}`], {
         cwd: dir, encoding: 'utf8',
-        env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, TEST_CALLS: calls },
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, TEST_CALLS: calls,
+          TEST_HEAD: head, TEST_VIEW: view, TEST_PRS: JSON.stringify(edit ? [{ headRefName: `doc/${slug}` }] : []) },
       });
       assert.equal(result.status, 0, `${harness}/${c.label}: ${result.stderr}`);
       const run = JSON.parse(readFileSync(join(evidence, 'run.json'), 'utf8'));
       assert.equal(run.ship.draft, c.draft, `${harness}/${c.label}`);
       if (c.psha) assert.ok(run.ship.draftReasons.some((r) => /원장/.test(r)), JSON.stringify(run.ship.draftReasons));
       const commands = readFileSync(calls, 'utf8').trim().split('\n').map((s) => JSON.parse(s));
-      const pr = commands.find((x) => x.tool === 'gh' && x.args[1] === 'create');
+      const pr = commands.find((x) => x.tool === 'gh' && x.args[1] === (edit ? 'edit' : 'create'));
       assert.ok(pr);
+      const body = pr.args[pr.args.indexOf('--body') + 1];
+      const links = docPrLinks({ remote: publicUrl, head, slug, ogUrl, publicUrl: view === 'public' ? publicUrl : undefined });
+      assert.ok(body.startsWith(`${links}\n\n고정 출처\n\n## researcher`), body);
       assert.equal(pr.args.includes('--draft'), c.draft, `${harness}/${c.label}`);
       if (c.label === 'understanding') {
         assert.match(pr.args[pr.args.indexOf('--body') + 1], /\(독자 이해\) 조건 경로를 따라갈 수 없다/);
