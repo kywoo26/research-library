@@ -1,0 +1,68 @@
+{"id": "c1", "kind": "web", "text": "Osmani는 Opus 5.6에 문제 전체와 스스로 결과를 확인할 방법을 함께 주라고 권한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a42", "a107"]}
+{"id": "c2", "kind": "web", "text": "Opus 5.6은 5.5보다 자료를 깊이 읽고 검사를 더 하므로 일부 작업은 오래 걸린다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["l26", "a37", "a364"]}
+{"id": "c3", "kind": "web", "text": "이번 일의 합격 기준은 요청에, 평소 검사량과 멈출 조건은 CLAUDE.md에 둔다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a372", "m46", "a402", "b67"]}
+{"id": "c4", "kind": "web", "text": "5.5의 실패작에 이미지와 확인법을 보태 한 시간쯤 시도하고 후속 지시를 준다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t145", "t18", "a451"]}
+{"id": "c5", "kind": "web", "text": "도입 글은 같은 지시로 Opus 5.5와 5.6을 비교한 Osmani 글을 소개한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t6", "a3", "a51", "a415"]}
+{"id": "c6", "kind": "web", "text": "@aicoffeechat의 마지막 글이 Osmani의 글로 연결된다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t145"]}
+{"id": "c7", "kind": "web", "text": "문제 전체와 검사법, 이미지 원본, 후속 요청과 검사량을 정하고 Pro는 화면 한 장에 작업 하나로 시작한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t18", "a42"]}
+{"id": "c8", "kind": "web", "text": "체스 엔진의 규칙과 시한을 주자 5.6은 자기 대국으로 작은 신경망을 훈련했다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t33", "a51", "a78"]}
+{"id": "c9", "kind": "web", "text": "기존 코드에서는 증상과 측정법, 보존할 동작을 알린다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t33", "a155", "a141"]}
+{"id": "c10", "kind": "web", "text": "여러 자료에서 모순을 찾게 한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t45", "a184"]}
+{"id": "c11", "kind": "numeric", "text": "건물 수리 도면에서 5.5는 25피트를 15피트로 읽었다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t45", "a170"]}
+{"id": "c12", "kind": "web", "text": "두 모델 모두 같은 후속 지시를 두 번 더 받았다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a168"]}
+{"id": "c13", "kind": "web", "text": "현재 화면에 수정할 곳을 표시하고 이전 검사 목록을 유지하며 별도 폴더에 결과를 받는다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t57", "a230"]}
+{"id": "c14", "kind": "web", "text": "퍼즐 조립 초반에 조각을 돌리며 계획하는 시간이 있었다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t70", "a261"]}
+{"id": "c15", "kind": "web", "text": "클릭과 스크롤 기능, 결합 조건과 테두리부터 맞추는 순서도 지정했다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t70", "a263", "a259"]}
+{"id": "c16", "kind": "web", "text": "실시간과 오프라인 영상 중 용도를 지정한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t81", "a280", "a269"]}
+{"id": "c17", "kind": "web", "text": "애니메이션의 움직임은 사람이 본다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t81", "a287"]}
+{"id": "c18", "kind": "web", "text": "작은 수정은 검사량을 줄이고 외부에 보일 결과에는 구체적인 후속 요청을 준다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t94", "a291", "a302"]}
+{"id": "c19", "kind": "web", "text": "모델 추천은 출발점이며 잘되는 작업은 옮기기 전 시간과 비용을 비교한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t106", "a415", "a423"]}
+{"id": "c20", "kind": "behavioral", "text": "Claude Code에서 안전장치가 작동하면 대개 다른 모델로 이어 가고 오탐은 /feedback으로 신고한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t121", "a429", "l320"], "limits": "공식 문서 기준이며 실제 세션 동작은 별도로 시험하지 않았다."}
+{"id": "c21", "kind": "behavioral", "text": "Claude Code는 10번에서 설명한 API 설정을 처리한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t131", "a433"], "limits": "공식 문서 기준이며 실제 세션 동작은 별도로 시험하지 않았다."}
+{"id": "c22", "kind": "web", "text": "4번 글은 검사 기준의 변경을 짚었다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t57", "a210b"]}
+{"id": "c23", "kind": "web", "text": "모터 기판 실험은 시뮬레이션이다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["l256", "a208"]}
+{"id": "c24", "kind": "numeric", "text": "Opus 5.6이 max로 설계를 바꾼 뒤 모든 검사를 통과한 횟수는 5회 중 3회다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t57", "l251", "a210"]}
+{"id": "c25", "kind": "web", "text": "두 모델에 같은 검토 의견과 각자의 검사 결과를 주고 한 번 더 고치게 했다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a210"]}
+{"id": "c26", "kind": "web", "text": "일부 검사를 바로잡고 양쪽의 마지막 작업을 다시 돌렸다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a210b"]}
+{"id": "c27", "kind": "numeric", "text": "수정한 기준에서 Opus 5.6은 최종 5회 중 4회, 원래 기준으로는 최종 5회 중 2회 통과했다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["t57", "a210", "a210b"]}
+{"id": "c28", "kind": "web", "text": "Opus 5.5는 두 기준 모두 전 항목을 통과한 적이 없다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a210", "a210b", "t57"]}
+{"id": "c29", "kind": "web", "text": "기판 중앙 구멍을 넓히는 과제를 골랐고 실험팀은 Opus 5.5가 중앙을 어려워하는 것을 알고 있었다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a205", "a212"]}
+{"id": "c30", "kind": "web", "text": "우리 팀의 성공률로 일반화하지 않고 같은 기준을 저장해 비교한다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a212", "a210b"]}
+{"id": "c31", "kind": "web", "text": "회의록과 일정표에서 근거가 다른 부분을 찾아 보류하고 확정된 변경만 반영한다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a184", "a230", "q178"]}
+{"id": "c32", "kind": "web", "text": "모바일 수정은 재현 조건과 유지할 동작, 검사 결과 및 캡처를 요청한다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a230", "a141", "b67", "b166"]}
+{"id": "c33", "kind": "web", "text": "사람이 화면을 확인하고 후속 요청에 변경 위치와 이전 조건을 적는다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a302", "a287", "a230"]}
+{"id": "c34", "kind": "behavioral", "text": "매번 필요한 지시는 팀 CLAUDE.md에, 특정 경로용 규칙은 .claude/rules/의 paths로 설정한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["m54", "m46", "b118"], "limits": "공식 문서 기준이며 실제 세션 동작은 별도로 시험하지 않았다."}
+{"id": "c35", "kind": "web", "text": "팀의 여러 단계 절차는 skill로 분리한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["b128", "m46"]}
+{"id": "c36", "kind": "web", "text": "작은 수정은 관련 검사와 마지막 전체 검사로 제한한다. 실패한 검사는 수정 후, 통과한 검사는 관련 코드가 바뀌면 다시 한다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a372", "a364", "b158", "b152"]}
+{"id": "c37", "kind": "web", "text": "어려운 버그나 데이터 이전은 예외로 두고 검사 범위를 넓힌다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a372"]}
+{"id": "c38", "kind": "web", "text": "느린 검사의 진행과 마지막 실행 명령, 결과, 실패, 미확인 항목을 알린다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a390", "b166", "q178"]}
+{"id": "c39", "kind": "web", "text": "낡은 축약 규칙이 Opus 5.6 답을 읽기 어렵게 만들 수 있다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a404", "p133"]}
+{"id": "c40", "kind": "behavioral", "text": "/doctor prompt-audit은 낡거나 충돌하는 지시를 찾아 수정을 제안한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["m73", "a404"], "limits": "공식 문서 기준이며 실제 세션 동작은 별도로 시험하지 않았다."}
+{"id": "c41", "kind": "numeric", "text": "v2.1.283 이상에서 bundled claude-api skill이 활성화돼야 한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["m75"]}
+{"id": "c42", "kind": "web", "text": "검색과 도구 출력을 좁히는 지시로 문서와 조사 비용은 줄었지만 웹 조사와 업무 절차 평가 점수도 약간 하락했다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["p66", "p71", "a448"]}
+{"id": "c43", "kind": "web", "text": "Osmani는 조사용 제한 지시를 코딩 agent에 넣지 말라고 권한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a442", "p71"]}
+{"id": "c44", "kind": "web", "text": "Opus 5.6은 다른 agent의 잘못된 지적에도 작업을 멈출 때가 있다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a392"]}
+{"id": "c45", "kind": "web", "text": "독립 검토를 맡기고 다른 agent의 판단을 직접 확인한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a358", "a392", "a398"]}
+{"id": "c46", "kind": "web", "text": "상품 카드 재검사는 한 번 더 하고 결함이 남거나 미승인이라면 배포를 보류한다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a360", "b170", "p95"]}
+{"id": "c47", "kind": "behavioral", "text": "subagent는 별도 문맥에서 일하고 Explore와 Plan은 시작 시 CLAUDE.md를 받지 않는다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["u20", "u32"], "limits": "공식 문서 기준이며 실제 세션 동작은 별도로 시험하지 않았다."}
+{"id": "c48", "kind": "web", "text": "근거가 약한 이견은 확인을 계속하고 필수 승인은 기다리는지 시험한다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["p88", "p97", "p95"]}
+{"id": "c49", "kind": "web", "text": "Sonnet 5.6 실험에서 질문을 줄이는 지시는 추측과 요청 범위 밖의 수정도 늘렸다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["q114"]}
+{"id": "c50", "kind": "behavioral", "text": "CLAUDE.md는 강제 수단이 아니다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["m37"], "limits": "공식 문서 기준이며 실제 세션 동작은 별도로 시험하지 않았다."}
+{"id": "c51", "kind": "behavioral", "text": "검토자에게 Read, Grep, Glob만 허용할 수 있다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["b304"], "limits": "공식 문서 기준이며 실제 세션 동작은 별도로 시험하지 않았다."}
+{"id": "c52", "kind": "web", "text": "필수 검사는 CI에 두고 승인 전에는 권한 또는 PreToolUse hook으로 배포를 막는다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["m37", "b45", "p95"]}
+{"id": "c53", "kind": "behavioral", "text": "별도 agent도 사용량을 쓴다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["b299", "u20"], "limits": "공식 문서 기준이며 실제 세션 동작은 별도로 시험하지 않았다."}
+{"id": "c54", "kind": "web", "text": "Anthropic은 Opus 5.6의 시각 및 공간 인식이 나아졌다고 밝혔다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["l26"]}
+{"id": "c55", "kind": "numeric", "text": "가상의 발표 자료에서 Sonnet 5.6은 1,048개를 모두 반영했고 Sonnet 5.5는 44개를 놓쳤다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["l288"]}
+{"id": "c56", "kind": "web", "text": "모델별로 같은 effort에서 생각하는 양이 달라질 수 있다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a406", "p60", "o277"]}
+{"id": "c57", "kind": "web", "text": "시각 작업과 점수가 있는 문제는 Opus 5.6 medium으로 시작해 본다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a418", "a419", "a406"]}
+{"id": "c58", "kind": "web", "text": "일반 기능과 버그 수정은 Opus 5.6 medium을 권한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a420", "t106"]}
+{"id": "c59", "kind": "web", "text": "여러 장에 표시된 편집은 Sonnet 5.6 medium부터 시험한다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["l288", "q61", "s335"]}
+{"id": "c60", "kind": "web", "text": "빠르게 주고받는 일은 Sonnet 5.6 또는 Opus 5.6 low를 시도한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a421", "t106"]}
+{"id": "c61", "kind": "web", "text": "여러 agent를 지휘하거나 며칠씩 무인으로 일할 때 Osmani 팀은 Fable 5.2를 선호한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a422", "t106"]}
+{"id": "c62", "kind": "web", "text": "Opus와 Sonnet의 토큰 단가는 각각 전작과 같다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["l409"]}
+{"id": "c63", "kind": "numeric", "text": "Claude Code 기본 설정에서 Sonnet 5.6이 5.5보다 도구를 더 많이 불러 작업 비용이 약 10% 늘었다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["l205"]}
+{"id": "c64", "kind": "behavioral", "text": "Claude Code의 /effort로 간헐적 실패나 데이터 형식 변경은 high, 직접 확인하는 이름 변경은 low를 시험한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["b282", "b283", "b284"], "limits": "공식 문서 기준이며 실제 세션 동작은 별도로 시험하지 않았다."}
+{"id": "c65", "kind": "web", "text": "비용이 중요하면 low도 시험하되 자체 검사가 줄어드는 점을 살핀다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["q61", "q65"]}
+{"id": "c66", "kind": "web", "text": "실패작 재시도와 모델 이전 평가를 구분하고 입력과 검사를 고정해 모델, 요청, 강도를 각각 비교한다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a451", "a423", "a406", "o277"]}
+{"id": "c67", "kind": "web", "text": "통과한 결과끼리 시간과 수정 횟수를 비교하고 재시도까지 비용에 넣는다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a423", "o277"]}
+{"id": "c68", "kind": "web", "text": "Osmani 사용기와 Anthropic 출시 글은 2026년 12월 21일 발행했다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a3", "l16"]}
