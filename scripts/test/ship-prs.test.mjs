@@ -15,20 +15,21 @@ const second = { headRefName: `doc/${slug}-fix-202610291911`, url: 'https://exam
 const publicUrl = 'https://github.com/fixture/research';
 const ogUrl = `https://example.test/research/${slug}/`;
 
-test('document links pin both URLs to the full head and omit credentials', () => {
+test('document links use the PR number for Pages and the full commit for source links', () => {
   const head = 'a'.repeat(40);
   const blob = `${publicUrl}/blob/${head}/research/${slug}/index.html`;
   const source = `📄 [원본 HTML](${blob})  \n🌐 [머지 후 정식 주소](${ogUrl})`;
   for (const remote of ['https://user:secret@github.com/fixture/research.git', 'git@github.com:fixture/research.git', 'ssh://git@github.com/fixture/research']) {
-    const links = { remote, head, slug, ogUrl };
-    assert.equal(docPrLinks({ ...links, publicUrl }), `📖 **[머지 전 미리보기](https://htmlpreview.github.io/?${blob})** · 외부 HTML Preview  \n${source}`);
+    const links = { remote, head, slug, ogUrl, number: 88 };
+    assert.equal(docPrLinks({ ...links, publicUrl }), `📖 **[머지 전 미리보기](https://fixture.github.io/research/preview/88/)** · GitHub Pages  \n${source}`);
     assert.equal(docPrLinks(links), source);
     assert.equal(docPrLinks({ ...links, ogUrl: '' }), `📄 [원본 HTML](${blob})`);
-    assert.doesNotMatch(docPrLinks({ ...links, head: head.slice(0, 7), publicUrl }), /htmlpreview/);
+    assert.doesNotMatch(docPrLinks({ ...links, head: head.slice(0, 7), publicUrl }), /미리보기/);
+    for (const number of [0, undefined, -3, 1.5, '88']) assert.equal(docPrLinks({ ...links, number, publicUrl }), source);
     assert.equal(docPrLinks({ ...links, publicUrl: publicUrl + '-other' }), source);
   }
   const remote = 'https://github.com.example/fixture/research';
-  assert.equal(docPrLinks({ remote, head, slug, ogUrl, publicUrl: remote }), source.replace(publicUrl, remote));
+  assert.equal(docPrLinks({ remote, head, slug, ogUrl, number: 88, publicUrl: remote }), source.replace(publicUrl, remote));
 });
 
 test('a second worktree sees the first document PR before it creates another', () => {
@@ -116,7 +117,7 @@ if (tool === 'gh' && args[0] === 'repo') {
   if (process.env.TEST_VIEW === 'error') process.exit(1);
   if (process.env.TEST_VIEW === 'public') console.log('${publicUrl}');
 }
-if (tool === 'gh' && args[1] === 'create') console.log('https://example.test/pr/1');
+if (tool === 'gh' && args[1] === 'create') console.log('https://github.com/fixture/research/pull/41');
 `;
       writeFileSync(join(bin, tool), stub, { mode: 0o755 });
     }
@@ -144,7 +145,7 @@ if (tool === 'gh' && args[1] === 'create') console.log('https://example.test/pr/
       const result = spawnSync(process.execPath, [resolve('scripts/ship.mjs'), `research/${slug}`], {
         cwd: dir, encoding: 'utf8',
         env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, TEST_CALLS: calls,
-          TEST_HEAD: head, TEST_VIEW: view, TEST_PRS: JSON.stringify(edit ? [{ headRefName: `doc/${slug}` }] : []) },
+          TEST_HEAD: head, TEST_VIEW: view, TEST_PRS: JSON.stringify(edit ? [{ headRefName: `doc/${slug}`, number: 42 }] : []) },
       });
       assert.equal(result.status, 0, `${harness}/${c.label}: ${result.stderr}`);
       const run = JSON.parse(readFileSync(join(evidence, 'run.json'), 'utf8'));
@@ -153,8 +154,17 @@ if (tool === 'gh' && args[1] === 'create') console.log('https://example.test/pr/
       const commands = readFileSync(calls, 'utf8').trim().split('\n').map((s) => JSON.parse(s));
       const pr = commands.find((x) => x.tool === 'gh' && x.args[1] === (edit ? 'edit' : 'create'));
       assert.ok(pr);
-      const body = pr.args[pr.args.indexOf('--body') + 1];
-      const links = docPrLinks({ remote: publicUrl, head, slug, ogUrl, publicUrl: view === 'public' ? publicUrl : undefined });
+      const edits = commands.filter((x) => x.tool === 'gh' && x.args[1] === 'edit');
+      assert.equal(edits.length, view === 'public' ? 1 : 0);
+      if (!edit && edits.length) {
+        assert.equal(edits[0].args[2], '41');
+        assert.doesNotMatch(pr.args[pr.args.indexOf('--body') + 1], /미리보기/);
+      }
+      const final = edits[0] ?? pr;
+      const body = final.args[final.args.indexOf('--body') + 1];
+      const links = docPrLinks({ remote: publicUrl, head, slug, ogUrl, number: edit ? 42 : 41, publicUrl: view === 'public' ? publicUrl : undefined });
+      assert.doesNotMatch(body, /htmlpreview\.github\.io/);
+      if (view === 'public') assert.ok(body.includes('/preview/' + (edit ? 42 : 41) + '/'));
       assert.ok(body.startsWith(`${links}\n\n고정 출처\n\n## researcher`), body);
       assert.equal(pr.args.includes('--draft'), c.draft, `${harness}/${c.label}`);
       if (c.label === 'understanding') {
