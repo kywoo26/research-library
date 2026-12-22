@@ -1,0 +1,426 @@
+beam-100k/beam_100k_log_v2_gpt-6-luna_high_20261125/amb_grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "protocol": "official_beam_rubric_mean",
+  "total": 400,
+  "score_sum": 271.2113095238095,
+  "accuracy": 0.6780282738095238,
+  "by_category": {
+    "abstention": {
+      "score_sum": 25.0,
+      "total": 40,
+      "accuracy": 0.625
+    },
+    "contradiction_resolution": {
+      "score_sum": 24.875,
+      "total": 40,
+      "accuracy": 0.621875
+    },
+    "event_ordering": {
+      "score_sum": 23.732142857142858,
+      "total": 40,
+      "accuracy": 0.5933035714285715
+    },
+    "information_extraction": {
+      "score_sum": 33.08333333333333,
+      "total": 40,
+      "accuracy": 0.8270833333333332
+    },
+    "instruction_following": {
+      "score_sum": 32.0,
+      "total": 40,
+      "accuracy": 0.8
+    },
+    "knowledge_update": {
+      "score_sum": 23.0,
+      "total": 40,
+      "accuracy": 0.575
+    },
+    "multi_session_reasoning": {
+      "score_sum": 24.178571428571427,
+      "total": 40,
+      "accuracy": 0.6044642857142857
+    },
+    "preference_following": {
+      "score_sum": 34.75,
+      "total": 40,
+      "accuracy": 0.86875
+    },
+    "summarization": {
+      "score_sum": 21.842261904761905,
+      "total": 40,
+      "accuracy": 0.5460565476190476
+    },
+    "temporal_reasoning": {
+      "score_sum": 28.75,
+      "total": 40,
+      "accuracy": 0.71875
+    }
+  }
+}
+
+beam-100k/beam_100k_log_v2_gpt-6-luna_high_20261125/official_grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "protocol": "official_beam_rubric_mean",
+  "total": 400,
+  "score_sum": 265.957142857143,
+  "accuracy": 0.6648928571428576,
+  "by_category": {
+    "abstention": {
+      "score_sum": 39.0,
+      "total": 40,
+      "accuracy": 0.975
+    },
+    "contradiction_resolution": {
+      "score_sum": 17.375,
+      "total": 40,
+      "accuracy": 0.434375
+    },
+    "event_ordering": {
+      "score_sum": 24.150000000000002,
+      "total": 40,
+      "accuracy": 0.60375
+    },
+    "information_extraction": {
+      "score_sum": 31.291666666666668,
+      "total": 40,
+      "accuracy": 0.7822916666666667
+    },
+    "instruction_following": {
+      "score_sum": 33.5,
+      "total": 40,
+      "accuracy": 0.8375
+    },
+    "knowledge_update": {
+      "score_sum": 25.75,
+      "total": 40,
+      "accuracy": 0.64375
+    },
+    "multi_session_reasoning": {
+      "score_sum": 19.429761904761904,
+      "total": 40,
+      "accuracy": 0.4857440476190476
+    },
+    "preference_following": {
+      "score_sum": 35.0,
+      "total": 40,
+      "accuracy": 0.875
+    },
+    "summarization": {
+      "score_sum": 17.960714285714282,
+      "total": 40,
+      "accuracy": 0.449017857142857
+    },
+    "temporal_reasoning": {
+      "score_sum": 22.5,
+      "total": 40,
+      "accuracy": 0.5625
+    }
+  }
+}
+
+beam-100k/beam_100k_log_v2_gpt-6.1-terra_high_20261125/official_grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "protocol": "official_beam_rubric_mean",
+  "total": 400,
+  "score_sum": 263.3644841269841,
+  "accuracy": 0.6584112103174603,
+  "by_category": {
+    "abstention": {
+      "score_sum": 38.0,
+      "total": 40,
+      "accuracy": 0.95
+    },
+    "contradiction_resolution": {
+      "score_sum": 16.75,
+      "total": 40,
+      "accuracy": 0.41875
+    },
+    "event_ordering": {
+      "score_sum": 24.667460317460318,
+      "total": 40,
+      "accuracy": 0.6166865079365079
+    },
+    "information_extraction": {
+      "score_sum": 31.229166666666668,
+      "total": 40,
+      "accuracy": 0.7807291666666667
+    },
+    "instruction_following": {
+      "score_sum": 33.75,
+      "total": 40,
+      "accuracy": 0.84375
+    },
+    "knowledge_update": {
+      "score_sum": 27.5,
+      "total": 40,
+      "accuracy": 0.6875
+    },
+    "multi_session_reasoning": {
+      "score_sum": 19.470238095238095,
+      "total": 40,
+      "accuracy": 0.4867559523809524
+    },
+    "preference_following": {
+      "score_sum": 33.5,
+      "total": 40,
+      "accuracy": 0.8375
+    },
+    "summarization": {
+      "score_sum": 18.497619047619047,
+      "total": 40,
+      "accuracy": 0.4624404761904762
+    },
+    "temporal_reasoning": {
+      "score_sum": 20.0,
+      "total": 40,
+      "accuracy": 0.5
+    }
+  }
+}
+
+beam-100k/beam_100k_log_v2_gpt-6.1-sol_high_20261125/official_grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "protocol": "official_beam_rubric_mean",
+  "total": 400,
+  "score_sum": 296.98888888888877,
+  "accuracy": 0.7424722222222219,
+  "by_category": {
+    "abstention": {
+      "score_sum": 25.5,
+      "total": 40,
+      "accuracy": 0.6375
+    },
+    "contradiction_resolution": {
+      "score_sum": 27.5,
+      "total": 40,
+      "accuracy": 0.6875
+    },
+    "event_ordering": {
+      "score_sum": 27.961507936507935,
+      "total": 40,
+      "accuracy": 0.6990376984126984
+    },
+    "information_extraction": {
+      "score_sum": 34.854166666666664,
+      "total": 40,
+      "accuracy": 0.8713541666666667
+    },
+    "instruction_following": {
+      "score_sum": 35.0,
+      "total": 40,
+      "accuracy": 0.875
+    },
+    "knowledge_update": {
+      "score_sum": 26.5,
+      "total": 40,
+      "accuracy": 0.6625
+    },
+    "multi_session_reasoning": {
+      "score_sum": 26.853571428571424,
+      "total": 40,
+      "accuracy": 0.6713392857142856
+    },
+    "preference_following": {
+      "score_sum": 36.0,
+      "total": 40,
+      "accuracy": 0.9
+    },
+    "summarization": {
+      "score_sum": 27.81964285714286,
+      "total": 40,
+      "accuracy": 0.6954910714285715
+    },
+    "temporal_reasoning": {
+      "score_sum": 29.0,
+      "total": 40,
+      "accuracy": 0.725
+    }
+  }
+}
+
+beam-100k/beam_100k_icl_gpt-6-luna_high_20261125/official_grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "protocol": "official_beam_rubric_mean",
+  "total": 400,
+  "score_sum": 259.25277777777785,
+  "accuracy": 0.6481319444444447,
+  "by_category": {
+    "abstention": {
+      "score_sum": 38.0,
+      "total": 40,
+      "accuracy": 0.95
+    },
+    "contradiction_resolution": {
+      "score_sum": 15.125,
+      "total": 40,
+      "accuracy": 0.378125
+    },
+    "event_ordering": {
+      "score_sum": 20.084920634920636,
+      "total": 40,
+      "accuracy": 0.5021230158730159
+    },
+    "information_extraction": {
+      "score_sum": 32.395833333333336,
+      "total": 40,
+      "accuracy": 0.8098958333333334
+    },
+    "instruction_following": {
+      "score_sum": 32.0,
+      "total": 40,
+      "accuracy": 0.8
+    },
+    "knowledge_update": {
+      "score_sum": 29.5,
+      "total": 40,
+      "accuracy": 0.7375
+    },
+    "multi_session_reasoning": {
+      "score_sum": 20.011904761904763,
+      "total": 40,
+      "accuracy": 0.500297619047619
+    },
+    "preference_following": {
+      "score_sum": 32.25,
+      "total": 40,
+      "accuracy": 0.80625
+    },
+    "summarization": {
+      "score_sum": 16.13511904761905,
+      "total": 40,
+      "accuracy": 0.4033779761904762
+    },
+    "temporal_reasoning": {
+      "score_sum": 23.75,
+      "total": 40,
+      "accuracy": 0.59375
+    }
+  }
+}
+
+beam-100k/beam_100k_icl_gpt-6.1-terra_high_20261125/official_grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "protocol": "official_beam_rubric_mean",
+  "total": 400,
+  "score_sum": 244.289880952381,
+  "accuracy": 0.6107247023809524,
+  "by_category": {
+    "abstention": {
+      "score_sum": 38.0,
+      "total": 40,
+      "accuracy": 0.95
+    },
+    "contradiction_resolution": {
+      "score_sum": 13.125,
+      "total": 40,
+      "accuracy": 0.328125
+    },
+    "event_ordering": {
+      "score_sum": 18.926190476190474,
+      "total": 40,
+      "accuracy": 0.47315476190476186
+    },
+    "information_extraction": {
+      "score_sum": 27.47916666666666,
+      "total": 40,
+      "accuracy": 0.6869791666666665
+    },
+    "instruction_following": {
+      "score_sum": 31.0,
+      "total": 40,
+      "accuracy": 0.775
+    },
+    "knowledge_update": {
+      "score_sum": 26.75,
+      "total": 40,
+      "accuracy": 0.66875
+    },
+    "multi_session_reasoning": {
+      "score_sum": 19.1297619047619,
+      "total": 40,
+      "accuracy": 0.4782440476190475
+    },
+    "preference_following": {
+      "score_sum": 31.5,
+      "total": 40,
+      "accuracy": 0.7875
+    },
+    "summarization": {
+      "score_sum": 16.629761904761907,
+      "total": 40,
+      "accuracy": 0.41574404761904765
+    },
+    "temporal_reasoning": {
+      "score_sum": 21.75,
+      "total": 40,
+      "accuracy": 0.54375
+    }
+  }
+}
+
+beam-100k/beam_100k_icl_gpt-6.1-sol_high_20261125/official_grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "protocol": "official_beam_rubric_mean",
+  "total": 400,
+  "score_sum": 251.06646825396837,
+  "accuracy": 0.6276661706349209,
+  "by_category": {
+    "abstention": {
+      "score_sum": 34.0,
+      "total": 40,
+      "accuracy": 0.85
+    },
+    "contradiction_resolution": {
+      "score_sum": 9.25,
+      "total": 40,
+      "accuracy": 0.23125
+    },
+    "event_ordering": {
+      "score_sum": 24.115873015873014,
+      "total": 40,
+      "accuracy": 0.6028968253968253
+    },
+    "information_extraction": {
+      "score_sum": 29.875,
+      "total": 40,
+      "accuracy": 0.746875
+    },
+    "instruction_following": {
+      "score_sum": 33.75,
+      "total": 40,
+      "accuracy": 0.84375
+    },
+    "knowledge_update": {
+      "score_sum": 27.75,
+      "total": 40,
+      "accuracy": 0.69375
+    },
+    "multi_session_reasoning": {
+      "score_sum": 18.520238095238092,
+      "total": 40,
+      "accuracy": 0.4630059523809523
+    },
+    "preference_following": {
+      "score_sum": 33.25,
+      "total": 40,
+      "accuracy": 0.83125
+    },
+    "summarization": {
+      "score_sum": 17.055357142857144,
+      "total": 40,
+      "accuracy": 0.4263839285714286
+    },
+    "temporal_reasoning": {
+      "score_sum": 23.5,
+      "total": 40,
+      "accuracy": 0.5875
+    }
+  }
+}

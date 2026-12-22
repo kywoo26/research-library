@@ -1,0 +1,7 @@
+visarga 2026-12-06T08:48:27
+I did something similar:
+- L0 - is the LLM context
+- L1 - a single markdown file acting as router to internals and goal description, gets updated at every task boundary and on retrospectives from L2
+- L2 - a log of all user messages in a project, this is cheap, hook based. The LLM only looks at it for retrospective analysis of user intent, how it changed over time, what was lost
+No SQL. I have been rocking this since March over 100 projects. The cool thing is that a new agent in my project will quickly bootstrap reading L1 and forget nothing over time because of L2. But the role of retrospective analysis of L2 is not just to fix L1, it can also result in harness optimization - tools, skills, testing approaches. A self optimizing harness all around.
+I am baffled people never talk about the value of logging user messages, they are compact and high value. Did the user experience friction, complain repeatedly about something? Maybe the harness needs a fix. A retro can reveal it.

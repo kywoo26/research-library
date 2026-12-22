@@ -1,0 +1,6 @@
+mlapeter 2026-12-06T15:21:11
+Weight space programming idea is exciting! I'm workin on a memory layer myself (counterparts) and that's my end goal.
+I think you're post is mostly right, the current memory benchmarks are pretty bad and I agree for the most part transcript + smart model can beat them (some of the older ones fit in a single session's context anyway). But what are your thoughts on memory beyond just lookup? Like just two quick examples:
+- Subconscious thoughts: While reading your essay, counterparts brought up, unasked, our own result from two months ago: a competitors LongMemEval score came almost entirely from its raw transcript search (to your point). But that wouldn't have popped into conversation otherwise unless I explicitly asked. And the transcript that result came from had already been deleted by claude's 30 day cleanup (though I get your saying keep all transcripts forever to avoid that).
+-Settling what's current: Our install process changed mid-project. A log keeps both versions forever and leaves 'which is current' to be worked out on every query; memory settles it once, when it changes.
+I'm testing your ideas against my own system now and will have more to share, appreciate your post and ideas!

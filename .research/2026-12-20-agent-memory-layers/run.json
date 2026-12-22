@@ -1,0 +1,199 @@
+{
+ "request": "같은 문서의 개정 대상 slug: 2026-12-20-agent-memory-layers\n개정 원고에서 원문 대조가 필요한 대상 위치\n「모델이 좋아지면 격차도 커질까」의 첫 문장 “긴 대화에서 로그를 검색한 두 모델의 점수 차이는 이력이 길수록 컸다.”, 「로그 검색에서 Sol이 Luna보다 앞선 폭」 표, LongMemEval V1-S와 V2를 다룬 문단.\n대응하는 원문 위치\nHatchery 원문의 Results, Agentic search scales with intelligence 아래의 원본 SVG 안 <title>BEAM-500K: +4.9 pts (70.2 → 75.1)</title> 및 나머지 세 길이, LongMemEval V1-S의 모델별 Raw logs와 Bare ICL 도표, V2의 모델별 점수. https://hatchery.build/blog/the-bitter-lesson-for-agent-memory 및 도표 데이터 https://hatchery.build/assets/list-C3wXH5XB.js\n원문이 연결한 공개 기록에서 위 도표에 대응하는 부분은 https://huggingface.co/datasets/clavia-labs/agent-memory-benchmarks/tree/560efcf30a39b87dbbcbe9a32c0e45468984f6f7 의 beam-100k.tar.gz 및 beam-500k.tar.gz (GPT-6 Luna 실행의 amb_grade_summary.json과 official_grade_summary.json), longmemeval-v1-s.tar.gz와 longmemeval-v2-small-vision.tar.gz 이다.\n\n요청 원문\nhttps://news.hada.io/topic?id=38448\n\n이거 읽고 관점좀 드러내주고 (해커스뉴스 코멘트까지도) 원문 논문 분석도 해줘야하며, 충실해야해. 그리고 읽기 좋도록 잘 설명될수 있어야함.\n\nAnswers to your questions:\n\nGeekNews가 연결한 원문은 Hatchery의 실험 보고서입니다. 보고서와 공개 코드, 인용 논문 《Sleep-time Compute》, Hacker News 원댓글을 함께 읽겠습니다. 어디에 쓰실지, 특히 어떤 관점이 궁금하신지 알려주시면 반영하겠습니다.\n그래서 이게 시사하는바? llmwiki라는건 그럼 어떻게? claude 측에서 발표한 agent memory의 dreaming이나 그럼 이런 layering하는건 의미가없는건지? 어떻게 해석해야할까?\n\n댓글에 Microsoft Freehand를 비롯한 내용들 나오는데 이것도 같이 세세히 분석되어 비춰질 필요 있ㅇ어보임\n\n이번 개정 요청 원문\n뭐지 너무 관점을 wiki쪽으로 간거아냐? 메인은 저 \"The bitter lesson for agent memory\"를 더 뒀던건데? compaction 되면서 내용을 잃은거 아냐? research 스킬 숙독하여 내용 재구성이나 보강이나 개편/개정할거 잘 해둬",
+ "asks": [
+  {
+   "id": "a1",
+   "text": "《The bitter lesson for agent memory》를 중심으로 저자의 문제의식과 방법, 공개 코드와 실험 결과, 결론과 한계를 어떻게 해석해야 하나? BEAM 네 길이와 Luna의 두 채점 요약, LongMemEval V1-S의 전체 이력 대조와 V2의 모델별 점수가 저자의 주장을 얼마나 뒷받침하나?",
+   "chapters": [
+    "왜 쓰라린 교훈인가",
+    "로그 검색이 앞선 조건",
+    "모델이 좋아지면 격차도 커질까",
+    "과제 사이에 기억을 정리한 효과",
+    "검색 비용을 줄이는 계층",
+    "로그 검색을 기준으로 삼는 법"
+   ]
+  },
+  {
+   "id": "a2",
+   "text": "《Sleep-time Compute》 원 논문의 방법과 근거는 무엇이며 Hatchery와 어떻게 연결되는가?",
+   "chapters": [
+    "질문이 오기 전의 계산"
+   ]
+  },
+  {
+   "id": "a3",
+   "text": "Hacker News 원댓글의 이견과 Microsoft Freehand 등 사례를 확인하면 해석이 어떻게 달라지는가?",
+   "chapters": [
+    "기억이 먼저 나서야 할 때",
+    "Freehand가 모델에 맡긴 일"
+   ]
+  },
+  {
+   "id": "a4",
+   "text": "LLM Wiki와 Claude dreaming 등 기억을 여러 층으로 쌓는 설계는 언제 의미가 있고 무엇을 바꿔야 할까?",
+   "chapters": [
+    "과제 사이에 기억을 정리한 효과",
+    "검색 비용을 줄이는 계층",
+    "LLM Wiki와 Claude의 dreaming",
+    "로그 검색을 기준으로 삼는 법"
+   ]
+  }
+ ],
+ "decided": [
+  "LLM Wiki는 Karpathy의 원안, Claude는 Managed Agents Dreams와 Anthropic 자체 실험으로 구분했다.",
+  "gmkiv가 함께 언급한 NVIDIA 연구와 dang이 연결한 Freehand 토론의 반대 사례를 포함했다.",
+  "로그 조건에 한해 다음 과제에서 이전 행동과 피드백을 검색할 수 있다고 한정했다. 논문의 병렬 생성 방법과 Stainless 자료 출처도 원장에 보완했다.",
+  "저자가 제안한 캐시·색인 구조와 직접 측정한 위키 조건을 분리했다. 위키를 쓸 때도 로그를 읽을 수 있는지 실험별로 표시했다.",
+  "코드 검토에 따라 위키 표시 대상과 조건별 이력을 바로잡았다. Freehand 부록 E와 G를 반영해 자동 압축과 함께 달라진 도구 및 동등성 기준을 명시했다.",
+  "응답 예산과 정확도 조건을 구분하고 Stainless 문서 실험임을 밝혔다. 휴대폰에서 표를 열지 않아도 비교할 수 있게 Opus와 Sonnet 수치도 본문에 남겼다.",
+  "Strebkov의 총비용은 저자가 보고한 총액을 사용했다. 개별 실행의 센트 단위 표시값 합과 1센트 차이가 난다.",
+  "LaTeX에서 정수 백분율의 퍼센트 앞에 역슬래시가 붙어, 해당 주장은 원문 표기를 그대로 대조하고 읽는 문장도 rendered_text에 함께 저장했다.",
+  "원 요청은 이전 기록에 남았다. 맥락 압축 원인은 단정하지 않고, 위키 중심 제목과 구조를 고쳐 Hatchery의 가설과 대조 실험을 앞에 배치했다. 모델 간 점수 차이와 같은 모델 내 검색의 이득을 구분하려고 공개 채점 결과를 재집계했다.",
+  "원저자의 주장과 내 해석을 나눴다. 전용 메모리와 비교한 저자의 결론 및 Opus·Terra에 대한 해석을 앞세우고, 첫 화면에서 같은 모델로 비교해야 할 기준을 밝혔다.",
+  "Opus가 로그만 쓴 조건을 그림에 명시했다. 단일 세션에서 색인을 언제 만드는지는 외부 구현에 달려 있어 해당 시점에 관한 문장을 뺐다.",
+  "Claude와 위키는 응용 사례로 남겼다. 원본 로그를 보존한 상태에서 캐시와 색인을 고치는 저자 제안과 직접 측정한 CL-Bench 위키 조건을 구분했다.",
+  "채점 이유가 검색 실패와 다를 수 있어 공개한 과제별 기록에서 Alex 사례를 대조했다. 읽기 흐름을 위해 HN 날짜를 묶고 가중치를 업데이트하자는 발언의 주체를 명시했다. Sleep-time의 개선 폭은 저자들의 백분율 표기임을 밝혔다.",
+  "부록의 가상 검색과 Freehand 기본값 확인을 분리하고 두 실험 및 재집계 코드를 각각 실행해 본문에 실은 출력과 대조했다.",
+  "BEAM과 LongMemEval의 지정된 원문과 자료를 다시 열었다. 기존 개정본의 Hatchery 중심 구조와 원 요청을 유지하고 모델 비교 장을 재구성했다.",
+  "계획 검토를 반영해 첫 화면에 DolphinBench와 V1-S 결과를 함께 소개했다. BEAM 100K와 500K의 Sol 비용도 대조했다. 1M과 10M에서는 전체 이력을 준 비교가 없다.",
+  "BEAM은 원도표와 official 파일로 통일해 계산한 격차를 병기했다. 공개 코드에서 부분점수를 평균하는 방식도 확인했다. V2에서는 같은 Sol을 쓴 두 시스템의 웹 문항 중 질문의 잘못된 전제를 짚어야 하는 문항을 별도로 집계했다.",
+  "독자 검토를 반영해 BEAM 표 바로 아래에 다른 채점 파일에서 읽은 Luna 점수를 적었다. 마지막 장에 같은 모델로 전체 이력과 비교하는 절차를 넣었다.",
+  "V2 문항 7376c10d에서는 양쪽 다 필요한 근거를 찾았으나 최종 답이 달랐다. 검색 모델과 답변 모델의 역할을 나누고, 전제가 틀렸다고 설명한 답과 모른다는 답이 다르게 채점된 사례를 실었다.",
+  "DolphinBench에서 전체 이력으로만 통과한 11건은 Alex 사례의 비교 조건을 알려 주기 위해 남겼다. 수정한 표와 검증 절차를 재검토했고 독자 검토의 필수 지적 두 건을 모두 해결했다."
+ ],
+ "needs_owner": [],
+ "commitBody": "Hatchery의 실험을 중심으로 에이전트가 언제 과거 기록을 골라 읽어야 하는지 분석했다. DolphinBench에서는 로그 검색이 더 싸고 정확했지만 LongMemEval V1-S에서는 같은 모델에 전체 이력을 주자 정답 수가 늘었다. BEAM에서 Sol과 Luna의 격차는 500K에서 한 차례 좁아졌다.\n\nHatchery 원본 SVG와 도표 데이터, Clavia Labs의 공개 코드 및 채점 기록 560efcf를 대조했다. Hacker News 원댓글과 Freehand, Sleep-time Compute를 함께 읽고 위키와 dreaming을 적용할 조건을 따졌다.",
+ "runs": [
+  {
+   "command": "cd .research/2026-12-20-agent-memory-layers/notes/run && python test.py",
+   "result": "sessions.ts 232–249, 398–410의 SQL에 길이 20, MATCH 필터와 limit 10 사용. 가상 데이터에서 \"electronics price\" → 1,3, \"prc_v2\" → 2. compaction.settings({}) enabled=False. 모델 미호출."
+  },
+  {
+   "command": "dolphinbench.tar.gz를 dol.tgz로 받고 notes에서 python run/count.py 실행\nimport json,tarfile,hashlib,collections\nassert hashlib.sha256(open('dol.tgz','rb').read()).hexdigest()=='7c58c0810ea70b55fb6d7992cf088d153be0f97f567afde90be6a368e97aa7f8'\ng=collections.defaultdict(dict)\ns={}\nwith tarfile.open('dol.tgz') as t:\n for m in t:\n  a=m.name.split('/')\n  k=tuple(a[1].split('_')[1:3])\n  if a[-1]=='summary.json':s[k]=json.load(t.extractfile(m))\n  if a[2]=='grades' and a[-1].endswith('.json'):\n   assert a[-1] not in g[k]\n   g[k][a[-1]]=json.load(t.extractfile(m))['passed']\nfor k,v in g.items():assert len(v)==600 and sum(v.values())==s[k]['passed']\nfor model in ['gpt-6-luna','gpt-6.1-terra','gpt-6.1-sol']:\n a,b=g['log',model],g['icl',model]\n assert a.keys()==b.keys()\n print(model,collections.Counter((a[i],b[i]) for i in a))\n",
+   "result": "(검색, 전체) 둘 다 통과/검색만/전체만/둘 다 실패. Luna 411/112/33/44, Terra 482/61/15/42, Sol 539/24/11/26. 모든 통과 합이 summary.json과 일치. 모델 미호출."
+  },
+  {
+   "command": "cd .research/2026-12-20-agent-memory-layers/notes/run && python sql.py",
+   "result": "복사한 lib/sessions.ts로 가상 데이터 검색 1,3 / 2 · 본문 출력과 diff 일치"
+  },
+  {
+   "command": "cd .research/2026-12-20-agent-memory-layers/notes/run && python defaults.py",
+   "result": "복사한 src/freehand/runtime/compaction.py로 빈 설정에서 enabled=False · 본문 출력과 diff 일치"
+  },
+  {
+   "command": "cd .research/2026-12-20-agent-memory-layers/notes/run && python paired.py",
+   "result": "고정한 dolphinbench.tar.gz로 조건 간 과제별 교차 집계. 세 모델 결과 동일 · 본문 출력과 diff 일치"
+  },
+  {
+   "command": "cd .research/2026-12-20-agent-memory-layers/notes && python verify.py\nimport tarfile, json, glob, collections\nfor name in ['beam-100k','beam-500k','beam-1m','beam-10m','longmemeval-v1-s','longmemeval-v1-m']:\n with tarfile.open(name+'.tar.gz') as t:\n  scores=collections.defaultdict(list)\n  sums={}\n  for m in t:\n   a=m.name.split('/')\n   if len(a)==4 and a[2] in ['amb_grades','official_grades','grades'] and m.isfile():\n    g=json.load(t.extractfile(m))\n    scores[a[1],a[2]].append(g['score'] if name.startswith('beam') and a[2]!='grades' else g['passed'])\n   if len(a)==3 and a[-1].endswith('grade_summary.json'):\n    sums[a[1],a[-1].replace('grade_summary.json','grades')]=json.load(t.extractfile(m))\n  for k,g in scores.items():\n   if k not in sums:continue\n   j=sums[k]\n   assert len(g)==j['total'] and abs(sum(g)/len(g)-j['accuracy'])<1e-8\n   print(k[0],k[1],len(g),round(100*j['accuracy'],1))\n  if name.startswith('beam'):\n   l,s=[sums[k]['accuracy'] for model in ['luna','sol'] for k in sums if model in k[0] and '_log_' in k[0] and k[1]=='official_grades']\n   print(name,'Sol-Luna',round(100*(s-l),1))\nids={}\nfor name in ['longmemeval-v2-small-vision','longmemeval-v2-compare']:\n with tarfile.open(name+'.tar.gz') as t:\n  for m in t:\n   if 'compare' in name and '/arc_' not in m.name:continue\n   if not m.name.endswith('per_question.jsonl'):continue\n   a=[json.loads(l) for l in t.extractfile(m)]\n   k='web' if 'web' in m.name else 'enterprise'\n   b=[r for r in a if r['is_abstention_problem']]\n   z=set(r['question_id'] for r in a)\n   assert len(z)==len(a) and ids.setdefault(k,z)==z\n   print(m.name,len(a),sum(r['score_bool'] for r in a),len(b),sum(r['score_bool'] for r in b))\n",
+   "result": "beam_100k_log_v2_gpt-6-luna_high_20261125 official_grades 400 66.5\nbeam_100k_log_v2_gpt-6-luna_high_20261125 amb_grades 400 67.8\nbeam_100k_log_v2_gpt-6.1-terra_high_20261125 official_grades 400 65.8\nbeam_100k_log_v2_gpt-6.1-sol_high_20261125 official_grades 400 74.2\nbeam_100k_icl_gpt-6-luna_high_20261125 official_grades 400 64.8\nbeam_100k_icl_gpt-6.1-terra_high_20261125 official_grades 400 61.1\nbeam_100k_icl_gpt-6.1-sol_high_20261125 official_grades 400 62.8\nbeam-100k Sol-Luna 7.8\nbeam_500k_log_v2_gpt-6-luna_high_20261125 official_grades 700 68.4\nbeam_500k_log_v2_gpt-6-luna_high_20261125 amb_grades 700 70.2\nbeam_500k_log_v2_gpt-6.1-terra_high_20261125 official_grades 700 70.4\nbeam_500k_log_v2_gpt-6.1-sol_high_20261125 official_grades 700 75.1\nbeam_500k_icl_gpt-6-luna_high_20261125 official_grades 700 63.2\nbeam_500k_icl_gpt-6.1-terra_high_20261125 official_grades 700 63.4\nbeam_500k_icl_gpt-6.1-sol_high_20261125 official_grades 700 65.2\nbeam-500k Sol-Luna 6.8\nbeam_1m_log_v2_gpt-6-luna_high_20261125 official_grades 700 65.4\nbeam_1m_log_v2_gpt-6.1-terra_high_20261125 official_grades 700 70.1\nbeam_1m_log_v2_gpt-6.1-sol_high_20261125 official_grades 700 75.3\nbeam-1m Sol-Luna 9.9\nbeam_10m_log_gpt-6-luna_high_20261124 grades 200 25.5\nbeam_10m_log_gpt-6-luna_high_20261124 official_grades 200 53.2\nbeam_10m_log_gpt-6-luna_high_20261124 amb_grades 200 52.7\nbeam_10m_log_gpt-6.1-terra_high_20261124 grades 200 35.0\nbeam_10m_log_gpt-6.1-terra_high_20261124 official_grades 200 63.0\nbeam_10m_log_gpt-6.1-terra_high_20261124 amb_grades 200 62.1\nbeam_10m_log_gpt-6.1-sol_high_20261124 grades 200 37.0\nbeam_10m_log_gpt-6.1-sol_high_20261124 official_grades 200 67.0\nbeam_10m_log_gpt-6.1-sol_high_20261124 amb_grades 200 65.4\nbeam-10m Sol-Luna 13.8\nlongmemeval_v1_s_multisession_gpt-6-luna_high_20261124 grades 500 85.8\nlongmemeval_v1_s_multisession_gpt-6.1-terra_high_20261124 grades 500 93.4\nlongmemeval_v1_s_multisession_gpt-6.1-sol_high_20261124 grades 500 94.6\nlongmemeval_v1_icl_gpt-6-luna_high_20261124 grades 500 90.8\nlongmemeval_v1_icl_gpt-6.1-terra_high_20261124 grades 500 93.8\nlongmemeval_v1_m_multisession_gpt-6-luna_high_20261124 grades 500 81.4\nlongmemeval_v1_m_multisession_gpt-6.1-terra_high_20261124 grades 500 91.0\nlongmemeval_v1_m_multisession_gpt-6.1-sol_high_20261124 grades 500 92.2\nlongmemeval-v2-small-vision/lme_v2_web_small_tardigrade_vision_gpt-6-luna_20261128/per_question.jsonl 240 182 72 40\nlongmemeval-v2-small-vision/lme_v2_enterprise_small_tardigrade_vision_gpt-6-luna_20261128/per_question.jsonl 211 152 56 26\nlongmemeval-v2-small-vision/lme_v2_web_small_tardigrade_vision_gpt-6.1-terra_20261128/per_question.jsonl 240 192 72 45\nlongmemeval-v2-small-vision/lme_v2_enterprise_small_tardigrade_vision_gpt-6.1-terra_20261128/per_question.jsonl 211 168 56 32\nlongmemeval-v2-small-vision/lme_v2_web_small_tardigrade_vision_gpt-6.1-sol_20261128/per_question.jsonl 240 194 72 48\nlongmemeval-v2-small-vision/lme_v2_enterprise_small_tardigrade_vision_gpt-6.1-sol_20261128/per_question.jsonl 211 163 56 31\nlongmemeval-v2-compare/arc_61sol_web/per_question.jsonl 240 203 72 55\nlongmemeval-v2-compare/arc_61sol_enterprise/per_question.jsonl 211 163 56 28\n"
+  }
+ ],
+ "commitSubject": "Hatchery의 에이전트 메모리 실험을 중심으로 개정하고 공개 채점 결과를 재집계했다",
+ "rendered": "Chrome으로 1280px와 390px에서 렌더링했다. 개정한 첫 화면, BEAM과 LongMemEval 비교표, V2 문항 사례와 마지막 장의 비교 절차를 화면에서 직접 확인했다.",
+ "unfixed": [],
+ "unverified": [
+  "모델과 유료 서비스는 재실행하지 않았다. 공개 채점 결과를 재집계했으며 개별 답을 재채점하지 않았다. BEAM의 두 채점 요약이 다른 원인과 단일 세션의 외부 검색 라이브러리 내부는 확인하지 못했다."
+ ],
+ "shippedAt": "2026-12-19T22:33:52.592Z",
+ "usage": {
+  "tokens": 11824438,
+  "usd": null,
+  "roles": {
+   "researcher": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 178202,
+    "cache_write": 0,
+    "cache_read": 7271031,
+    "output": 24275,
+    "usd": null
+   },
+   "plan-review": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 52512,
+    "cache_write": 0,
+    "cache_read": 185576,
+    "output": 1440,
+    "usd": null
+   },
+   "lens-numbers": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 165428,
+    "cache_write": 0,
+    "cache_read": 2482319,
+    "output": 10397,
+    "usd": null
+   },
+   "lens-reader": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 81913,
+    "cache_write": 0,
+    "cache_read": 665028,
+    "output": 3222,
+    "usd": null
+   },
+   "recheck": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 65322,
+    "cache_write": 0,
+    "cache_read": 635140,
+    "output": 2633,
+    "usd": null
+   }
+  }
+ },
+ "ship": {
+  "branch": "doc/2026-12-20-agent-memory-layers",
+  "draft": false,
+  "draftReasons": [],
+  "authorOnly": [],
+  "gates": {
+   "check-doc": true,
+   "check-prose": true,
+   "check-claims": true,
+   "render": true
+  },
+  "docSha": "374c560fb0de575c9e2eaa7c52029b7ab4f68d61fb6873dca6f236034dbf74cd",
+  "unreviewed": false,
+  "harness": "codex",
+  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 0/6, lens 일부 없음(Codex 로그의 서버 모델 보고). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다",
+  "runId": "2026-12-19-4d5252"
+ },
+ "planRun": {
+  "runId": "2026-12-19-09d3de",
+  "reviewed": true
+ },
+ "gateHits": [
+  {
+   "runId": "2026-12-19-09d3de",
+   "hits": [
+    {
+     "tool": "check-doc",
+     "rule": "title-subject",
+     "msg": "title 에 대상 이름이 없다: \"에이전트 메모리에서 원본 로그와 위키를 함께 쓰는 이유\". slug 의 agent, memory, layers 중 하나는 들어가야 한다",
+     "first": "2026-12-19T21:51:46.896Z",
+     "blocked": 1,
+     "allowed": 0
+    }
+   ]
+  },
+  {
+   "runId": "2026-12-19-328ce3",
+   "hits": []
+  },
+  {
+   "runId": "2026-12-19-4d5252",
+   "hits": []
+  }
+ ]
+}

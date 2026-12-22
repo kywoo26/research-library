@@ -1,0 +1,269 @@
+{
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "high",
+  "mode": "tardigrade_stock_log",
+  "total": 600,
+  "passed": 514,
+  "errors": 0,
+  "accuracy": 0.8566666666666667,
+  "total_cost_usd": 4.7305948,
+  "ingestion_cost_usd": 0.0,
+  "tokens": {
+    "input": 62738252,
+    "cache_read": 50986180,
+    "cache_hit_pct": 81.26809143487135,
+    "output": 1133714
+  },
+  "by_persona": {
+    "alex": {
+      "total": 200,
+      "passed": 171,
+      "accuracy": 0.855,
+      "usd": 1.49749178
+    },
+    "morgan": {
+      "total": 200,
+      "passed": 175,
+      "accuracy": 0.875,
+      "usd": 1.5473254600000002
+    },
+    "riley": {
+      "total": 200,
+      "passed": 168,
+      "accuracy": 0.84,
+      "usd": 1.68577756
+    }
+  },
+  "finished_at": "2026-11-24T05:19:16.853757+00:00"
+}
+
+{
+  "model": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "mode": "tardigrade_stock_log",
+  "total": 600,
+  "passed": 523,
+  "errors": 0,
+  "accuracy": 0.8716666666666667,
+  "total_cost_usd": 2.4748573400000002,
+  "ingestion_cost_usd": 0.0,
+  "tokens": {
+    "input": 64336651,
+    "cache_read": 53249814,
+    "cache_hit_pct": 82.7674632924241,
+    "output": 1667351
+  },
+  "by_persona": {
+    "alex": {
+      "total": 200,
+      "passed": 167,
+      "accuracy": 0.835,
+      "usd": 0.78994854
+    },
+    "morgan": {
+      "total": 200,
+      "passed": 180,
+      "accuracy": 0.9,
+      "usd": 0.7532631000000001
+    },
+    "riley": {
+      "total": 200,
+      "passed": 176,
+      "accuracy": 0.88,
+      "usd": 0.9316457
+    }
+  },
+  "finished_at": "2026-11-24T05:20:53.242674+00:00"
+}
+
+{
+  "model": "gpt-6.1-terra",
+  "reasoning_effort": "high",
+  "mode": "tardigrade_stock_log",
+  "total": 600,
+  "passed": 543,
+  "errors": 0,
+  "accuracy": 0.905,
+  "total_cost_usd": 20.32244475,
+  "ingestion_cost_usd": 0.0,
+  "tokens": {
+    "input": 55420359,
+    "cache_read": 41253715,
+    "cache_hit_pct": 74.43783429840286,
+    "output": 818623
+  },
+  "by_persona": {
+    "alex": {
+      "total": 200,
+      "passed": 173,
+      "accuracy": 0.865,
+      "usd": 6.39981115
+    },
+    "morgan": {
+      "total": 200,
+      "passed": 188,
+      "accuracy": 0.94,
+      "usd": 6.63422945
+    },
+    "riley": {
+      "total": 200,
+      "passed": 182,
+      "accuracy": 0.91,
+      "usd": 7.28840415
+    }
+  },
+  "finished_at": "2026-11-24T05:22:28.445237+00:00"
+}
+
+{
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "high",
+  "mode": "tardigrade_stock_log",
+  "total": 600,
+  "passed": 563,
+  "errors": 0,
+  "accuracy": 0.9383333333333334,
+  "total_cost_usd": 36.379846,
+  "ingestion_cost_usd": 0.0,
+  "tokens": {
+    "input": 51855353,
+    "cache_read": 39888500,
+    "cache_hit_pct": 76.92262744793194,
+    "output": 845729
+  },
+  "by_persona": {
+    "alex": {
+      "total": 200,
+      "passed": 181,
+      "accuracy": 0.905,
+      "usd": 11.436392099999999
+    },
+    "morgan": {
+      "total": 200,
+      "passed": 192,
+      "accuracy": 0.96,
+      "usd": 11.8147243
+    },
+    "riley": {
+      "total": 200,
+      "passed": 190,
+      "accuracy": 0.95,
+      "usd": 13.1287296
+    }
+  },
+  "finished_at": "2026-11-24T05:37:19.975634+00:00"
+}
+
+{
+  "model": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "total": 600,
+  "passed": 444,
+  "errors": 0,
+  "accuracy": 0.74,
+  "total_cost_usd": 23.662126040000018,
+  "ingestion_cost_usd": 0.0,
+  "tokens": {
+    "input": 871020817,
+    "cache_read": 838283602,
+    "cache_hit_pct": 96.24151175711798,
+    "output": 465348
+  },
+  "by_persona": {
+    "alex": {
+      "total": 200,
+      "passed": 137,
+      "accuracy": 0.685,
+      "usd": 8.93513342
+    },
+    "morgan": {
+      "total": 200,
+      "passed": 169,
+      "accuracy": 0.845,
+      "usd": 7.24302892
+    },
+    "riley": {
+      "total": 200,
+      "passed": 138,
+      "accuracy": 0.69,
+      "usd": 7.4839637
+    }
+  },
+  "finished_at": "2026-11-24T04:11:15.345033+00:00"
+}
+
+{
+  "model": "gpt-6.1-terra",
+  "reasoning_effort": "high",
+  "total": 600,
+  "passed": 497,
+  "errors": 0,
+  "accuracy": 0.8283333333333334,
+  "total_cost_usd": 152.22409569999994,
+  "ingestion_cost_usd": 0.0,
+  "tokens": {
+    "input": 879347048,
+    "cache_read": 846759912,
+    "cache_hit_pct": 96.29416666899415,
+    "output": 316511
+  },
+  "by_persona": {
+    "alex": {
+      "total": 200,
+      "passed": 152,
+      "accuracy": 0.76,
+      "usd": 56.3058572
+    },
+    "morgan": {
+      "total": 200,
+      "passed": 179,
+      "accuracy": 0.895,
+      "usd": 47.9987049
+    },
+    "riley": {
+      "total": 200,
+      "passed": 166,
+      "accuracy": 0.83,
+      "usd": 47.9195336
+    }
+  },
+  "finished_at": "2026-11-24T06:00:43.600937+00:00"
+}
+
+{
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "high",
+  "total": 600,
+  "passed": 550,
+  "errors": 0,
+  "accuracy": 0.9166666666666666,
+  "total_cost_usd": 309.1521149999999,
+  "ingestion_cost_usd": 0.0,
+  "tokens": {
+    "input": 890596156,
+    "cache_read": 857815430,
+    "cache_hit_pct": 96.31923787463552,
+    "output": 431075
+  },
+  "by_persona": {
+    "alex": {
+      "total": 200,
+      "passed": 178,
+      "accuracy": 0.89,
+      "usd": 114.1434346
+    },
+    "morgan": {
+      "total": 200,
+      "passed": 189,
+      "accuracy": 0.945,
+      "usd": 97.2022364
+    },
+    "riley": {
+      "total": 200,
+      "passed": 183,
+      "accuracy": 0.915,
+      "usd": 97.806444
+    }
+  },
+  "finished_at": "2026-11-24T04:51:25.541543+00:00"
+}

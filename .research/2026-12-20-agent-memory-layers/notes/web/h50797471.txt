@@ -1,0 +1,16 @@
+nicoloboschi 2026-12-07T16:56:31
+the main problem is confusion about what agents are and what role memory plays.
+there are mostly 3 families of agents: interactive, deep work and background.
+interactive agents (e.g. support agents) need to answer fast, handle a large volume of chats and be correct. they have a direct impact on the user.
+deep work agents (e.g. coding agents) can take their time. they usually run on frontier models, have fewer sessions in total and can verify their work.
+background or autonomous agents work repeatedly on similar tasks, accumulate feedback and steer themselves toward a kpi or north star goal. they can be slow, but they usually run on mid-tier models, have a high volume of runs, and must learn from feedback, from the inner loop or from outside.
+the main misconception is the role of memory in each of these.
+memory can either answer or advise.
+answering is what the classic memory benchmarks test: what did alice do on september 18th? beam, longmemeval, dolphinbench and locomo all fit here.
+they're designed for interactive agents. that's why the state of the art is measured with a single search: you optimize for search time.
+the post missed this completely and ran a loop of searches. it doesn't even say how long an answer took.
+the other role is advising. it isn't the goal of the task you give the agent, but it complements it and steers the agent toward better results, where "better" is hard to define.
+cl-bench points more in this direction, but they didn't compare against any memory system there.
+in both cases, the agent has to solve 4 dilemmas: when to store conversations, when to search memory, what to search for, and how to keep memory (roughly) true. each approach has different trade-offs. with raw logs, you pay nothing at write time but pay on every query, because all the unrelated results go into the main model, which is usually very expensive. memory systems are generally cost-optimized at write and processing time.
+in their beam chart, hindsight beats raw logs on 2 of their 3 models at every size. on longmemeval-s it's a tie at 94.6%.
+in the end, all of these are derived views over the raw data, and each serves a different purpose.

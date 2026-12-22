@@ -1,0 +1,98 @@
+{id:`beam100k-6-luna`,model:`GPT-6 Luna`,score:67.8,cost:1.88,labelDx:10,labelDy:-6}
+{id:`beam100k-61-terra`,model:`GPT-6.1 Terra`,score:65.8,cost:12.05,labelDx:10,labelDy:-6}
+{id:`beam100k-61-sol`,model:`GPT-6.1 Sol`,score:74.2,cost:23.74,labelDx:-10,labelDy:-6,align:`end`}
+{id:`beam100k-icl-6-luna`,model:`GPT-6 Luna`,score:64.8,cost:.91,labelDx:10,labelDy:8}
+{id:`beam100k-icl-61-terra`,model:`GPT-6.1 Terra`,score:61.1,cost:6.15,labelDx:-10,labelDy:10,align:`end`}
+{id:`beam100k-icl-61-sol`,model:`GPT-6.1 Sol`,score:62.8,cost:12.61,labelDx:10,labelDy:12}
+{id:`beam500k-6-luna`,model:`GPT-6 Luna`,score:70.2,cost:4.06,labelDx:10,labelDy:-8}
+{id:`beam500k-61-terra`,model:`GPT-6.1 Terra`,score:70.4,cost:27.35,labelDx:-10,labelDy:-8,align:`end`}
+{id:`beam500k-61-sol`,model:`GPT-6.1 Sol`,score:75.1,cost:54.75,labelDx:-10,labelDy:-6,align:`end`}
+{id:`beam500k-icl-6-luna`,model:`GPT-6 Luna`,score:63.2,cost:5.55,labelDx:10,labelDy:8}
+{id:`beam500k-icl-61-terra`,model:`GPT-6.1 Terra`,score:63.4,cost:37.43,labelDx:-10,labelDy:12,align:`end`}
+{id:`beam500k-icl-61-sol`,model:`GPT-6.1 Sol`,score:65.2,cost:74.47,labelDx:-10,labelDy:-6,align:`end`}
+{id:`beam1m-6-luna`,model:`GPT-6 Luna`,score:65.4,cost:4.98,labelDx:10,labelDy:4}
+{id:`beam1m-61-terra`,model:`GPT-6.1 Terra`,score:70.1,cost:31.91,labelDx:-10,labelDy:-8,align:`end`}
+{id:`beam1m-61-sol`,model:`GPT-6.1 Sol`,score:75.3,cost:65.37,labelDx:-10,labelDy:-6,align:`end`}
+{id:`beam-6-luna`,model:`GPT-6 Luna`,score:53.2,cost:1.11,labelDx:10,labelDy:4}
+{id:`beam-61-terra`,model:`GPT-6.1 Terra`,score:63,cost:7.36,labelDx:-10,labelDy:-6,align:`end`}
+{id:`beam-61-sol`,model:`GPT-6.1 Sol`,score:67,cost:13.83,labelDx:10,labelDy:0}
+{id:`log-6-luna`,model:`GPT-6 Luna`,method:`log`,score:87.2,cost:2.47,labelDx:9,labelDy:18}
+{id:`log-61-terra`,model:`GPT-6.1 Terra`,method:`log`,score:90.5,cost:20.32,labelDx:9,labelDy:18}
+{id:`log-61-sol`,model:`GPT-6.1 Sol`,method:`log`,score:93.8,cost:36.38,labelDx:9,labelDy:-6}
+{id:`icl-6-luna`,model:`GPT-6 Luna`,method:`icl`,score:74,cost:23.66,labelDx:-9,labelDy:-6,align:`end`}
+{id:`icl-61-terra`,model:`GPT-6.1 Terra`,method:`icl`,score:82.8,cost:152.22,labelDx:10,labelDy:18}
+{id:`icl-61-sol`,model:`GPT-6.1 Sol`,method:`icl`,score:91.7,cost:309.15,labelDx:-9,labelDy:-16,align:`end`}
+{id:`s-6-luna`,model:`GPT-6 Luna`,split:`v1s`,score:85.8,cost:.54,tokensK:16.3,labelDx:10,labelDy:20}
+{id:`s-61-terra`,model:`GPT-6.1 Terra`,split:`v1s`,score:93.4,cost:5.83,tokensK:13.9,labelDx:-12,labelDy:-16,align:`end`}
+{id:`s-61-sol`,model:`GPT-6.1 Sol`,split:`v1s`,score:94.6,cost:8.72,tokensK:12.4,labelDx:10,labelDy:0}
+{id:`m-6-luna`,model:`GPT-6 Luna`,split:`v1m`,score:81.4,cost:.67,tokensK:23.8,labelDx:10,labelDy:20}
+{id:`m-61-terra`,model:`GPT-6.1 Terra`,split:`v1m`,score:91,cost:7.72,tokensK:21.3,labelDx:10,labelDy:20}
+{id:`m-61-sol`,model:`GPT-6.1 Sol`,split:`v1m`,score:92.2,cost:11.39,tokensK:19,labelDx:10,labelDy:0}
+{id:`icl-6-luna`,model:`GPT-6 Luna`,split:`icl`,score:90.8,cost:5.22,tokensK:103.6,labelDx:-10,labelDy:12,align:`end`}
+{id:`icl-61-terra`,model:`GPT-6.1 Terra`,split:`icl`,score:93.8,cost:52.08,tokensK:103.6,labelDx:-10,labelDy:-40,align:`end`}
+{id:`v2-vision-6-luna`,model:`GPT-6 Luna`,score:74.1,cost:3.16,labelDx:10,labelDy:4}
+{id:`v2-vision-61-terra`,model:`GPT-6.1 Terra`,score:79.8,cost:19.96,labelDx:-10,labelDy:-10,align:`end`}
+{id:`v2-vision-61-sol`,model:`GPT-6.1 Sol`,score:79.2,cost:28.36,labelDx:10,labelDy:8}
+{id:`log`,label:`Raw logs (Tardigrade)`,series:`log`,score:85.7,x:4.73,source:`#tardigrade-log`,labelDx:10,labelDy:-22}
+{id:`graphon`,label:`Graphon V1`,series:`self-reported`,score:84,x:11.84,source:`https://github.com/mem0ai/dolphinbench/pull/12`,labelDx:9,labelDy:-2}
+{id:`builtin`,label:`Built-in`,series:`published`,score:65.7,x:61.48,source:ai(`builtin`),labelDx:-9,labelDy:2,align:`end`}
+{id:`hindsight`,label:`Hindsight`,series:`published`,score:69.5,x:84.65,source:ai(`hindsight`),labelDx:-9,labelDy:-6,align:`end`}
+{id:`mem0`,label:`Mem0`,series:`published`,score:70.7,x:96.21,source:ai(`mem0`),labelDx:0,labelDy:-30,align:`middle`}
+{id:`honcho`,label:`Honcho`,series:`published`,score:68.5,x:142.85,source:ai(`honcho`),labelDx:9,labelDy:-2}
+{id:`supermemory`,label:`Supermemory`,series:`self-reported`,score:83,x:71.18,source:`https://supermemory.ai/research/dolphinbench/`,labelDx:9,labelDy:-2}
+{id:`log`,label:`Raw logs · GPT-6.1 Sol`,series:`log`,score:94.6,x:12.4,source:`#tardigrade-v1s-log`,labelDx:-12,labelDy:-2,align:`end`}
+{id:`icl-terra`,label:`ICL · GPT-6.1 Terra`,series:`icl`,score:93.8,x:103.6,source:`#tardigrade-v1s-icl`,labelDx:-42,labelDy:-29,align:`end`,leader:[-37,-20]}
+{id:`icl`,label:`ICL · GPT-6 Luna`,series:`icl`,score:90.8,x:103.6,source:`#tardigrade-v1s-icl`,labelDx:-12,labelDy:6,align:`end`}
+{id:`graphon`,label:`Graphon V1`,series:`self-reported`,score:92.8,x:15.1,source:`https://graphon.ai`,labelDx:10,labelDy:6}
+{id:`memcurrent`,label:`MemCurrent (Databricks)`,sourceLabel:`Databricks (MemCurrent, OpenClaw, Mem0, FullContext)`,series:`published`,score:90.2,x:12.5,source:oi,labelDx:-10,labelDy:-6,align:`end`}
+{id:`openclaw`,label:`OpenClaw`,sourceLabel:`Databricks (MemCurrent, OpenClaw, Mem0, FullContext)`,series:`published`,score:84.6,x:7.9,source:oi,labelDx:10,labelDy:4}
+{id:`propmem`,label:`PropMem`,series:`published`,score:82.8,x:2.8,source:`https://github.com/prosus-ai/memeval`,labelDx:-10,labelDy:-6,align:`end`}
+{id:`mem0`,label:`Mem0`,sourceLabel:`Databricks (MemCurrent, OpenClaw, Mem0, FullContext)`,series:`published`,score:75.2,x:1.6,source:oi,labelDx:10,labelDy:-2}
+{id:`fullcontext`,label:`FullContext`,sourceLabel:`Databricks (MemCurrent, OpenClaw, Mem0, FullContext)`,series:`published`,score:88.6,x:104.2,source:oi,labelDx:0,labelDy:18,align:`middle`}
+{id:`sol-log-m`,label:`Raw logs · GPT-6.1 Sol`,model:`$11.39 · $0 ingest`,series:`log`,score:92.2,source:`#tardigrade-v1m-log`}
+{id:`terra-log-m`,label:`Raw logs · GPT-6.1 Terra`,model:`$7.72 · $0 ingest`,series:`log`,score:91,source:`#tardigrade-v1m-log`}
+{id:`honcho-m`,label:`Honcho`,model:`Memory-augmented`,series:`published`,score:88.8,source:`https://agentmemorybenchmark.ai`}
+{id:`luna-log-m`,label:`Raw logs · GPT-6 Luna`,model:`$0.67 · $0 ingest`,series:`log`,score:81.4,source:`#tardigrade-v1m-log`}
+{id:`wu-fact-m`,label:`Wu et al. (Fact-keys top-10)`,sourceLabel:`Wu et al. (ICLR 2025)`,model:`GPT-4o · ICLR 2025`,series:`published`,score:72,source:`https://arxiv.org/abs/2410.10813`}
+{id:`wu-session-m`,label:`Wu et al. (Session top-5)`,sourceLabel:`Wu et al. (ICLR 2025)`,model:`GPT-4o · ICLR 2025`,series:`published`,score:71.4,source:`https://arxiv.org/abs/2410.10813`}
+{id:`sol-arc-v2`,label:`AgentRunbook-C · GPT-6.1 Sol`,sourceLabel:`LongMemEval V2 paper (AgentRunbook-C, Mem0)`,model:`rerun, same model`,series:`published`,score:81.2,source:`https://arxiv.org/abs/2605.12493`}
+{id:`terra-log-v2`,label:`Raw logs · GPT-6.1 Terra`,model:`$19.96 · $0 ingest`,series:`log`,score:79.8,source:`#tardigrade-v2-log`}
+{id:`sol-log-v2`,label:`Raw logs · GPT-6.1 Sol`,model:`$28.36 · $0 ingest`,series:`log`,score:79.2,source:`#tardigrade-v2-log`}
+{id:`terra-mem0-v2`,label:`Mem0 agent · GPT-6.1 Terra`,sourceLabel:`LongMemEval V2 paper (AgentRunbook-C, Mem0)`,model:`search tool, same model`,series:`published`,score:78.7,source:`https://arxiv.org/abs/2605.12493`}
+{id:`luna-log-v2`,label:`Raw logs · GPT-6 Luna`,model:`$3.16 · $0 ingest`,series:`log`,score:74.1,source:`#tardigrade-v2-log`}
+{id:`mem0-single-v2`,label:`Mem0 single search`,sourceLabel:`LongMemEval V2 paper (AgentRunbook-C, Mem0)`,model:`paper protocol`,series:`published`,score:41.5,source:`https://arxiv.org/abs/2605.12493`}
+{id:`sol-beam100k`,label:`Raw logs · GPT-6.1 Sol`,model:`$23.74 · $0 ingest`,series:`log`,score:74.2,source:`#tardigrade-beam100k-log`}
+{id:`hindsight-beam100k`,label:`Hindsight`,model:`Memory-augmented`,series:`published`,score:73.4,source:`https://agentmemorybenchmark.ai/dataset/beam`}
+{id:`supermemory-beam100k`,label:`Supermemory`,model:`Memory-augmented`,series:`published`,score:71.2,source:`https://supermemory.ai/research/runs/beam-100k/`}
+{id:`luna-beam100k`,label:`Raw logs · GPT-6 Luna`,model:`$1.88 · $0 ingest`,series:`log`,score:67.8,source:`#tardigrade-beam100k-log`}
+{id:`terra-beam100k`,label:`Raw logs · GPT-6.1 Terra`,model:`$12.05 · $0 ingest`,series:`log`,score:65.8,source:`#tardigrade-beam100k-log`}
+{id:`honcho-beam100k`,label:`Honcho`,model:`Memory-augmented`,series:`published`,score:63,source:`https://honcho.dev/`}
+{id:`sol-beam500k`,label:`Raw logs · GPT-6.1 Sol`,model:`$54.75 · $0 ingest`,series:`log`,score:75.1,source:`#tardigrade-beam500k-log`}
+{id:`hindsight-beam500k`,label:`Hindsight`,model:`Memory-augmented`,series:`published`,score:71.1,source:`https://agentmemorybenchmark.ai/dataset/beam`}
+{id:`terra-beam500k`,label:`Raw logs · GPT-6.1 Terra`,model:`$27.35 · $0 ingest`,series:`log`,score:70.4,source:`#tardigrade-beam500k-log`}
+{id:`luna-beam500k`,label:`Raw logs · GPT-6 Luna`,model:`$4.06 · $0 ingest`,series:`log`,score:70.2,source:`#tardigrade-beam500k-log`}
+{id:`supermemory-beam500k`,label:`Supermemory`,model:`Memory-augmented`,series:`published`,score:69.2,source:`https://supermemory.ai/research/runs/beam-500k/`}
+{id:`honcho-beam500k`,label:`Honcho`,model:`Memory-augmented`,series:`published`,score:64.6,source:`https://honcho.dev/`}
+{id:`sol-beam1m`,label:`Raw logs · GPT-6.1 Sol`,model:`$65.37 · $0 ingest`,series:`log`,score:75.3,source:`#tardigrade-beam1m-log`}
+{id:`hindsight-beam1m`,label:`Hindsight`,model:`Memory-augmented`,series:`published`,score:73.9,source:`https://agentmemorybenchmark.ai/dataset/beam`}
+{id:`terra-beam1m`,label:`Raw logs · GPT-6.1 Terra`,model:`$31.91 · $0 ingest`,series:`log`,score:70.1,source:`#tardigrade-beam1m-log`}
+{id:`supermemory-beam1m`,label:`Supermemory`,model:`Memory-augmented`,series:`published`,score:68.9,source:`https://supermemory.ai/research/runs/beam-1m/`}
+{id:`luna-beam1m`,label:`Raw logs · GPT-6 Luna`,model:`$4.98 · $0 ingest`,series:`log`,score:65.4,source:`#tardigrade-beam1m-log`}
+{id:`mem0-beam1m`,label:`Mem0`,model:`Memory-augmented`,series:`published`,score:64.1,source:`https://mem0.ai/library/agent-memory/ai-memory-benchmarks-in-2026`}
+{id:`honcho-beam1m`,label:`Honcho`,model:`Memory-augmented`,series:`published`,score:61.8,source:`https://honcho.dev/`}
+{id:`sol-log-beam`,label:`Raw logs · GPT-6.1 Sol`,model:`$13.83 · $0 ingest`,series:`log`,score:67,source:`#tardigrade-beam10m-log`}
+{id:`hindsight-beam`,label:`Hindsight`,sourceLabel:`AMB BEAM (Hindsight, Honcho)`,model:`Memory-augmented`,series:`published`,score:64.1,source:si}
+{id:`terra-log-beam`,label:`Raw logs · GPT-6.1 Terra`,model:`$7.36 · $0 ingest`,series:`log`,score:63,source:`#tardigrade-beam10m-log`}
+{id:`luna-log-beam`,label:`Raw logs · GPT-6 Luna`,model:`$1.11 · $0 ingest`,series:`log`,score:53.2,source:`#tardigrade-beam10m-log`}
+{id:`mem0-beam`,label:`Mem0`,model:`Memory-augmented`,series:`published`,score:48.6,source:ci}
+{id:`honcho-beam`,label:`Honcho`,sourceLabel:`AMB BEAM (Hindsight, Honcho)`,model:`Memory-augmented`,series:`published`,score:40.6,source:si}
+{id:`beam-100k`,label:`BEAM-100K`,series:`log`,tokens:128e3,delta:6.4,detail:`67.8 → 74.2`,labelDx:-6,labelDy:24}
+{id:`beam-500k`,label:`BEAM-500K`,series:`log`,tokens:5e5,delta:4.9,detail:`70.2 → 75.1`,labelDx:0,labelDy:20,align:`middle`}
+{id:`beam-1m`,label:`BEAM-1M`,series:`log`,tokens:1e6,delta:9.9,detail:`65.4 → 75.3`,labelDx:10,labelDy:21}
+{id:`beam-10m`,label:`BEAM-10M`,series:`log`,tokens:1e7,delta:13.8,detail:`53.2 → 67.0`,labelDx:6,labelDy:-24,align:`end`}
+{id:`lme-v1s`,label:`LME V1-S`,series:`icl`,tokens:115e3,delta:8.8,detail:`85.8 → 94.6`,labelDx:-6,labelDy:-24}
+{id:`lme-v1m`,label:`LME V1-M`,series:`icl`,tokens:15e5,delta:10.8,detail:`81.4 → 92.2`,labelDx:0,labelDy:-30,align:`middle`}
+{id:`dolphin`,label:`DolphinBench`,series:`published`,tokens:5e5,delta:6.6,detail:`87.2 → 93.8`,labelDx:-10,labelDy:-2,align:`end`}
+BEAM-100K scaling (400 Qs, ~128K tokens, $0 ingest). Raw logs beat bare ICL across all models.
+LongMemEval V1-S scaling (~115K tokens, 50 sessions). Raw logs beat bare ICL at 6x lower cost.
+LongMemEval V2 Small (451 Qs, Qwen3.5-9B reader, medium effort, $0 ingest). AgentRunbook-C and Mem0 rerun on the official harness.

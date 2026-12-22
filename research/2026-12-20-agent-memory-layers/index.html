@@ -1,0 +1,1272 @@
+<!doctype html>
+<html lang="ko" data-format="article">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Agent Memory의 쓰라린 교훈을 실험으로 읽다</title>
+<meta name="description" content="Hatchery는 에이전트가 질문을 받은 뒤 원본 기록을 직접 찾게 했다. 공개 채점 결과를 다시 세어 모델이 좋아지면 검색의 이득도 커지는지 따져 봤다.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent Memory의 쓰라린 교훈을 실험으로 읽다">
+<meta property="og:description" content="Hatchery는 에이전트가 질문을 받은 뒤 원본 기록을 직접 찾게 했다. 공개 채점 결과를 다시 세어 모델이 좋아지면 검색의 이득도 커지는지 따져 봤다.">
+<meta property="og:url" content="https://kywoo26.github.io/research-library/research/2026-12-20-agent-memory-layers/">
+<meta name="twitter:card" content="summary">
+<style>
+/* ═══ article 셸: 설명 논문 지면 ═══════════════════════════════
+   값은 저장소 루트의 DESIGN.md가 원본이다. 아래 :root의 색 이름은 DESIGN.md의 colors와 같고,
+   어두운 화면 값은 그 이름에 -dark를 붙인 토큰이다. node scripts/check-harness.mjs가 둘을 견준다.
+   html의 data-format="article" 이 이 셸이라는 표시다. 게이트와 도구가 이것으로 옛 셸과 가른다.
+   그림 엔진(판, figure.plot, figure.chart)은 assets/deck-shell.html의 것을 옮겨 왔다. */
+
+/* ── 글꼴: assets/fonts (manifest.json). 축소판에 없는 글자는 기기 글꼴로 넘어간다 ── */
+@font-face { font-family:"Research Library Sans"; font-style:normal; font-weight:400 800; font-display:swap;
+  src:url("../../assets/fonts/research-library-sans-kr.woff2") format("woff2"); }
+@font-face { font-family:"Source Code Pro"; font-style:normal; font-weight:200 900; font-display:swap;
+  src:url("../../assets/fonts/SourceCodeVF-Upright.otf.woff2") format("woff2"); }
+
+/* ── 토큰 (DESIGN.md colors). 본문은 무채색이고, 색은 그림 안과 길찾기(청록 하나)에만 쓴다 ── */
+:root {
+  --paper:#ffffff; --ink:#1c1c1c; --ink-2:#444444; --muted:#666666; --hair:#e6e6e6; --tint:#f4f5f5; --band:#f5f6f6;
+  --card:#ffffff; --plate:#ffffff; --spot:#1d6e80; --spot-ink:#ffffff; --series-2:#d07a2c; --dim:#c4c7c9;
+  --key-fill:#e1f0f3; --key-ink:#0f4d5b;
+  --good-fill:#ecf5ef; --good-line:#4f9668; --good-ink:#245a38;
+  --warn-fill:#fbf3e7; --warn-line:#c08a3e; --warn-ink:#6e4a12;
+  --bad-fill:#fbeeeb; --bad-line:#c4685a; --bad-ink:#8a2f22;
+  --quiet-fill:#f2f2f2; --quiet-line:#d4d4d4;
+  --person-fill:#f7eff4; --person-line:#b9789c; --person-ink:#7a3360;
+  --react-fill:#f2f1fa; --react-line:#8c84c8; --react-ink:#4a4196;
+  --kr:"Research Library Sans","Pretendard GOV Variable","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --sans:var(--kr);
+  --mono:"Source Code Pro",ui-monospace,SFMono-Regular,Menlo,Consolas,var(--kr);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:#121416; --ink:#e7e7e7; --ink-2:#c2c2c2; --muted:#9a9a9a; --hair:#2c2f33; --tint:#1b1e21; --band:#1a1d20;
+    --card:#121416; --spot:#6cc3d4; --spot-ink:#121416; --series-2:#f0a463; --dim:#4a4f55;
+    --key-fill:#163a43; --key-ink:#b6e6ef;
+    --good-fill:#15261b; --good-line:#6fb98a; --good-ink:#a6d9b7;
+    --warn-fill:#2a2213; --warn-line:#d7a35c; --warn-ink:#ebc68f;
+    --bad-fill:#311b18; --bad-line:#e08b7e; --bad-ink:#f1b2a8;
+    --quiet-fill:#1c1f22; --quiet-line:#3c4045;
+    --person-fill:#2b1b26; --person-line:#cf8db1; --person-ink:#eab3d2;
+    --react-fill:#1e1c33; --react-line:#9d95e0; --react-ink:#cfc9f7;
+  }
+}
+/* 그림 엔진이 읽는 이름. 값은 위 토큰에서만 온다 */
+:root {
+  --rule:var(--hair); --wire:var(--muted); --s1:var(--spot); --s2:var(--series-2);
+  --n-bg:var(--card); --n-bd:var(--quiet-line); --n-ink:var(--ink);
+  --k-bg:var(--key-fill); --k-bd:var(--spot); --k-ink:var(--key-ink);
+  --g-bg:var(--good-fill); --g-bd:var(--good-line); --g-ink:var(--good-ink);
+  --w-bg:var(--warn-fill); --w-bd:var(--warn-line); --w-ink:var(--warn-ink);
+  --b-bg:var(--bad-fill); --b-bd:var(--bad-line); --b-ink:var(--bad-ink);
+  --q-bg:var(--quiet-fill); --q-bd:var(--quiet-line); --q-ink:var(--ink-2);
+  --p-bg:var(--person-fill); --p-bd:var(--person-line); --p-ink:var(--person-ink);
+  --r-bg:var(--react-fill); --r-bd:var(--react-line); --r-ink:var(--react-ink);
+  --col:760px; --rail:168px; --rail-gap:48px;
+}
+
+/* ── 쪽: 흰 종이, 무채색 본문 ── */
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; scrollbar-color:var(--hair) var(--paper); }
+body { margin:0; color:var(--ink-2); background:var(--paper); font-family:var(--sans); font-size:17px; line-height:1.8; letter-spacing:0;
+  word-break:keep-all; overflow-wrap:break-word; line-break:strict; font-synthesis:none; font-kerning:normal; }
+h1, h2, h3, .opening, .g-title { color:var(--ink); }
+em, strong { font-style:normal; font-weight:600; color:var(--ink); }
+::selection { background:color-mix(in srgb, var(--spot) 22%, transparent); }
+a { color:var(--spot); text-decoration-color:color-mix(in srgb, var(--spot) 35%, transparent); text-decoration-thickness:1px; text-underline-offset:3px; }
+a:hover { text-decoration-color:var(--spot); }
+:focus-visible { outline:2px solid var(--spot); outline-offset:3px; }
+code, pre { font-family:var(--mono); font-size:.88em; }
+:not(pre) > code { background:var(--tint); padding:.08em .3em; border-radius:4px; word-break:break-all; }
+
+/* ── 머리띠: 이름 한 줄. 폰에서는 아래에 읽은 만큼 차는 선 ── */
+.strip { position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--hair); }
+.strip-in { position:relative; max-width:calc(var(--col) + 48px); margin:0 auto; padding:0 24px; height:52px; display:flex; align-items:center; gap:24px; font-size:14px; line-height:1.3; }
+.strip .name { font-weight:500; color:var(--muted); text-decoration:none; }
+.strip .issue { display:none; }
+.strip .now { display:none; }
+/* 차례 단추: 읽는 도중 어느 폭에서나 다른 장으로 간다. 닫혀 있을 때는 지금 장 이름을 보인다. 셸이 장에서 만든다 */
+.strip .jump { margin-left:auto; min-width:0; }
+.strip .jump > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; min-width:0; max-width:min(62vw, 440px); color:var(--muted); }
+.strip .jump > summary::-webkit-details-marker { display:none; }
+.strip .jump > summary .j-now { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); }
+.strip .jump > summary::after { content:""; flex:none; width:6px; height:6px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-2px) rotate(45deg); transition:transform .2s ease; }
+.strip .jump[open] > summary::after { transform:translateY(2px) rotate(-135deg); }
+.strip .jump > ol { position:absolute; right:24px; top:calc(100% + 1px); width:min(360px, calc(100vw - 36px)); max-height:calc(100vh - 80px); overflow:auto;
+  margin:0; padding:6px 0; list-style:none; background:var(--paper); border:1px solid var(--hair); border-radius:8px; }
+.strip .jump li a { display:block; padding:8px 16px; font-size:15px; line-height:1.5; text-decoration:none; color:var(--ink-2); }
+.strip .jump li a:hover { color:var(--ink); }
+.strip .jump li[aria-current] a { color:var(--spot); font-weight:600; }
+.strip .read { position:absolute; left:0; bottom:0; height:2px; width:var(--read, 0%); background:var(--spot); }
+
+main { max-width:calc(var(--col) + 48px); margin:0 auto; padding:0 24px 96px; }
+
+/* ── 첫 화면: 크고 가벼운 제목 → 답 문단 → 앞붙이(이름표 달린 칸) → 차례 ── */
+header.lede { padding-top:72px; }
+header.lede h1 { margin:0; font-weight:400; font-size:clamp(34px, 5.4vw, 58px); line-height:1.2; letter-spacing:-.035em; text-wrap:balance; }
+.standfirst { margin:26px 0 0; max-width:36em; font-size:19.5px; line-height:1.75; color:var(--ink); text-wrap:pretty; }
+.byline { margin:30px 0 0; padding-top:14px; max-width:702px; border-top:1px solid var(--hair);
+  font-size:14px; line-height:1.6; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 36px; font-variant-numeric:tabular-nums; }
+.byline b { color:var(--ink); font-weight:600; }
+.byline > [data-k] { display:flex; flex-direction:column; flex:0 1 auto; min-width:0; }
+.byline > [data-k="자료"] { flex:1 1 16em; }
+.byline > [data-k]::before { content:attr(data-k); font-size:12.5px; font-weight:400; color:var(--muted); margin-bottom:2px; }
+details.contents { margin:22px 0 0; max-width:42em; }
+details.contents summary { list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:10px; font-weight:600; font-size:15px; color:var(--spot); }
+details.contents summary::-webkit-details-marker { display:none; }
+details.contents summary::after { content:""; width:7px; height:7px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-2px) rotate(45deg); transition:transform .2s ease; }
+details.contents[open] summary::after { transform:translateY(2px) rotate(-135deg); }
+details.contents summary .count { font-size:13.5px; font-weight:500; font-variant-numeric:tabular-nums; }
+details.contents ol { list-style:none; margin:14px 0 0; padding:0; border-top:1px solid var(--hair); }
+details.contents li { display:grid; grid-template-columns:7.5em 1fr; gap:0 16px; padding:9px 0; border-bottom:1px solid var(--hair); font-size:15px; line-height:1.55; }
+details.contents li > a { font-weight:600; }
+details.contents li .what { color:var(--ink-2); }
+
+/* ── 왼쪽 차례(넓은 화면): 지난 장은 채운 점, 지금 장은 청록. 셸이 장에서 만든다 ── */
+nav.route { display:none; }
+@media (min-width: 1200px) {
+  :root { --left:max(24px, calc((100vw - var(--rail) - var(--rail-gap) - 1120px - 48px) / 2)); --start:calc(var(--left) + var(--rail) + var(--rail-gap)); }
+  main, .strip-in, body > footer.colophon { margin-left:calc(var(--start) - 24px); margin-right:auto; }
+  .strip { position:static; border-bottom:0; }
+  .strip .jump { display:none; }
+  nav.route { display:block; position:fixed; z-index:15; top:100px; left:var(--left); width:calc(var(--rail) + 6px); max-height:calc(100vh - 130px); overflow:auto;
+    padding:0 6px 6px 0; font-size:14px; line-height:1.45; scrollbar-width:thin; scrollbar-color:var(--hair) transparent; }
+  nav.route a:focus-visible { outline-offset:2px; }
+  nav.route .r-head { font-size:13px; font-weight:600; color:var(--muted); margin:0 0 14px; }
+  nav.route ol { list-style:none; margin:0; padding:0; position:relative; }
+  nav.route ol::before, nav.route ol::after { content:""; position:absolute; left:5px; top:9px; width:2px; }
+  nav.route ol::before { bottom:12px; background:var(--hair); }
+  nav.route ol::after { height:var(--fill, 0px); background:var(--dim); }
+  nav.route li { position:relative; padding:0 0 14px 26px; }
+  nav.route li:last-child { padding-bottom:0; }
+  nav.route a { display:block; text-decoration:none; color:var(--muted); }
+  nav.route a:hover { color:var(--ink); }
+  nav.route .dot { position:absolute; left:0; top:4px; width:12px; height:12px; border-radius:50%; background:var(--paper); border:2px solid var(--hair); z-index:1; }
+  nav.route li.past .dot { background:var(--dim); border-color:var(--dim); }
+  nav.route li.past a { color:var(--ink-2); }
+  nav.route li[aria-current] .dot { background:var(--spot); border-color:var(--spot); }
+  nav.route li[aria-current] a { color:var(--ink); font-weight:600; }
+  .strip .read { display:none; }
+}
+
+/* ── 장: 선 없이 넓은 여백으로 가른다. 짧은 이름 h2, 주장은 첫 문장(p.opening) ── */
+section.chapter { margin-top:96px; scroll-margin-top:72px; }
+section.chapter > h2 { margin:0 0 16px; font-size:32px; line-height:1.3; font-weight:400; letter-spacing:-.025em; }
+section.chapter > h3 { margin:2em 0 .6em; font-size:19px; line-height:1.45; font-weight:600; }
+.opening { font-size:19px; line-height:1.7; font-weight:500; margin:0 0 1em; max-width:36em; }
+section.chapter > p, section.chapter > ul, section.chapter > ol, section.chapter > h3, section.chapter > blockquote { max-width:36em; }
+section.chapter > p { margin:0 0 1.1em; text-wrap:pretty; }
+section.chapter > ul, section.chapter > ol { margin:0 0 1.2em; padding-left:1.2em; }
+section.chapter > ul li::marker, section.chapter > ol li::marker { color:var(--muted); }
+section.chapter > ul li, section.chapter > ol li { margin:0 0 .35em; }
+
+/* ── 코드 ── */
+pre { margin:26px 0 30px; max-width:42em; padding:16px 18px; overflow-x:auto; background:var(--tint); border-radius:8px;
+  font-size:14.5px; line-height:1.65; tab-size:4; word-break:normal; }
+pre code { background:none; padding:0; word-break:normal; font-size:inherit; }
+figure.graphic pre { background:var(--card); border:1px solid var(--hair); }
+pre .c { color:var(--muted); } pre .k { color:var(--spot); } pre .r { color:var(--bad-line); font-weight:600; } pre b { color:var(--ink); font-weight:600; }
+
+/* ── 접힌 칸의 단추: 1.5px 꺾쇠 ── */
+details.orig > summary, section.chapter.appendix details > summary, figure.graphic details.vals > summary { list-style:none; }
+details.orig > summary::-webkit-details-marker, section.chapter.appendix details > summary::-webkit-details-marker,
+figure.graphic details.vals > summary::-webkit-details-marker { display:none; }
+details.orig > summary::before, section.chapter.appendix details > summary::before, figure.graphic details.vals > summary::before {
+  content:""; display:inline-block; width:6px; height:6px; margin:0 12px 0 2px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-2px) rotate(-45deg); transition:transform .2s ease; }
+details.orig[open] > summary::before, section.chapter.appendix details[open] > summary::before, figure.graphic details.vals[open] > summary::before { transform:translateY(-3px) rotate(45deg); }
+
+/* ── 원문 접힘 ── */
+details.orig { margin:8px 0 1.4em; max-width:42em; border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); }
+details.orig > summary { cursor:pointer; padding:10px 0; font-size:14.5px; font-weight:500; color:var(--ink-2); }
+details.orig > summary:hover { color:var(--ink); }
+details.orig p { font-size:14.5px; line-height:1.75; margin:0 0 .9em; color:var(--ink-2); }
+span.q, p.q { color:var(--ink); }
+
+/* ── 부록과 출처 ── */
+section.chapter.appendix details { margin:0 0 1.2em; max-width:42em; border-top:1px solid var(--hair); }
+section.chapter.appendix details > summary { cursor:pointer; padding:10px 0; font-weight:500; font-size:15px; color:var(--ink); }
+ul.src-list, section.chapter > ul.src-list { list-style:none; margin:0 0 1.4em; padding:0; max-width:42em; border-top:1px solid var(--hair); }
+ul.src-list li { padding:10px 0; border-bottom:1px solid var(--hair); font-size:15px; line-height:1.6; text-wrap:pretty; }
+ul.src-list li a { font-weight:600; overflow-wrap:anywhere; }
+ul.src-list li .t { display:block; color:var(--muted); font-size:14px; }
+footer.colophon { max-width:calc(var(--col) + 48px); margin:0 auto; padding:18px 24px 40px; font-size:13px; color:var(--muted); }
+
+/* ── 그림 틀: 본문보다 넓은 옅은 띠 위에 한 줄 제목, 그림, 캡션, 자료 줄 ── */
+figure.graphic { position:relative; isolation:isolate; margin:44px 0 48px; max-width:42em; padding:26px 0 22px; scroll-margin-top:72px; }
+figure.graphic::before { content:""; position:absolute; z-index:-1; inset:0 -32px; background:var(--band); border-radius:10px; }
+.g-title { margin:0; font-size:17px; line-height:1.45; font-weight:600; }
+.g-dek { margin:2px 0 0; font-size:15px; line-height:1.6; color:var(--ink-2); }
+.g-body { position:relative; margin:16px 0 0; }
+.g-body > svg { display:block; width:100%; max-width:640px; height:auto; margin:0 auto; font-family:var(--sans); }
+.g-body > img, .plate img { display:block; width:100%; height:auto; }
+.plate { background:var(--plate); border:1px solid var(--hair); border-radius:8px; padding:10px; overflow:hidden; }
+figure.graphic figcaption { margin:14px 0 0; font-size:14.5px; line-height:1.7; color:var(--ink-2); max-width:38em; }
+ul.g-notes { margin:10px 0 0; padding:0; list-style:none; font-size:13.5px; line-height:1.6; color:var(--ink-2); max-width:42em; }
+ul.g-notes li { margin:0 0 2px; }
+.g-src { margin:10px 0 0; font-size:13px; line-height:1.6; color:var(--muted); }
+.g-src b { font-weight:600; color:var(--ink-2); }
+/* 넓은 칸: 4칸 이상인 판, 넓은 표. 좁은 화면에서는 글 단으로 돌아온다 */
+/* 띠는 그림 양옆으로 32px 나가고, 화면 오른쪽에는 48px 이상 남긴다 */
+figure.graphic.wide { --wide:max(100%, min(1120px, calc(100vw - 128px))); max-width:none; width:var(--wide); margin-left:calc((100% - var(--wide)) / 2); }
+@media (min-width: 1200px) {
+  figure.graphic.wide { --wide:min(1120px, calc(100vw - var(--start) - 64px)); margin-left:0; }
+}
+/* 여백이 32px보다 좁은 폭에서는 판이 여백만큼만 나간다. 기준 폭에 스크롤 막대(최대 36px)만큼 여유를 둔다 */
+@media (max-width: 859px) { figure.graphic::before { inset:0 -24px; } }
+
+/* 손으로 그린 SVG의 잉크. 톤(.t-key 등)은 판과 같은 변수를 쓴다 */
+.d-box { fill:var(--n-bg); stroke:var(--n-bd); stroke-width:1; }
+rect.d-box:not([rx]) { rx:8px; }
+.d-group { fill:var(--q-bg); stroke:var(--q-bd); stroke-width:1; stroke-dasharray:4 3; }
+.d-label { fill:var(--n-ink, var(--ink)); font-size:15px; font-weight:600; }
+.d-sub { fill:var(--ink-2); font-size:13px; }
+.d-line { stroke:var(--wire); stroke-width:1.2; fill:none; }
+.d-dash { stroke-dasharray:5 4; }
+.d-fill-wire { fill:var(--wire); }
+
+/* 본문 표: 1px 괘선만으로 짠다 (table.plot-data는 그림의 데이터라 따로) */
+figure.graphic table:not(.plot-data) { width:100%; border-collapse:collapse; font-size:15px; line-height:1.6; font-variant-numeric:tabular-nums; }
+figure.graphic table:not(.plot-data) th { text-align:left; font-size:13.5px; font-weight:600; color:var(--ink); padding:0 12px 8px 0; border-bottom:1px solid var(--ink); vertical-align:bottom; }
+figure.graphic table:not(.plot-data) td { padding:10px 12px 10px 0; border-bottom:1px solid color-mix(in srgb, var(--ink) 12%, transparent); vertical-align:top; }
+figure.graphic table:not(.plot-data) .num { text-align:right; }
+figure.graphic table:not(.plot-data) tr.em td { font-weight:600; color:var(--ink); }
+figure.graphic table:not(.plot-data) .good { color:var(--good-ink); font-weight:600; }
+figure.graphic table:not(.plot-data) .bad { color:var(--bad-ink); font-weight:600; }
+/* 표 안에서만 옆으로 넘기는 표: 나란히 견줄 숫자표. 셸이 .t-scroll로 감싸 띠 폭을 채우고, 넘치면 그 안에서만 넘긴다 */
+figure.graphic table.scroll { display:block; overflow-x:auto; }
+figure.graphic .t-scroll { overflow-x:auto; }
+figure.graphic .t-scroll > table.scroll { display:table; width:100%; }
+figure.graphic .t-scroll > table.scroll td.num { white-space:nowrap; }
+
+/* ── 그림 번호 풀이: 청록 원판에 spot-ink 번호. 본문이 그림 속 한 곳을 가리킬 때만 ── */
+.pin { position:absolute; z-index:4; left:var(--x); top:var(--y); transform:translate(-50%, -50%); width:26px; height:26px; border-radius:50%;
+  background:var(--spot); color:var(--spot-ink); font:600 14px/26px var(--sans); text-align:center; }
+.board .card[data-pin] { padding-right:40px; }
+.card[data-pin]::after { content:attr(data-pin); position:absolute; z-index:4; top:9px; right:9px; width:24px; height:24px; border-radius:50%;
+  background:var(--spot); color:var(--spot-ink); font:600 13px/24px var(--sans); text-align:center; }
+svg .pin-dot { fill:var(--spot); stroke:none; }
+svg .pin-num { fill:var(--spot-ink); font:600 14px var(--sans); text-anchor:middle; dominant-baseline:central; }
+ol.callouts { list-style:none; margin:14px 0 0; padding:0; max-width:38em; }
+ol.callouts > li { position:relative; padding-left:36px; margin:0 0 8px; font-size:15px; line-height:1.65; }
+ol.callouts > li::before { content:attr(data-pin); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%;
+  background:var(--spot); color:var(--spot-ink); font:600 13px/24px var(--sans); text-align:center; }
+
+/* ═══ 그림 엔진의 CSS (assets/deck-shell.html에서) ═══ */
+/* ── board ── */
+.board { position:relative; display:grid; column-gap:40px; row-gap:20px; align-items:stretch;
+  background:none; border:0; border-radius:0; padding:6px 0 0; margin:0; }
+.board.dense { column-gap:18px; }
+.board > .edge { position:absolute; z-index:3; font-size:12px; line-height:1.3; color:var(--ink-2); background:var(--band);
+  padding:1px 5px; border-radius:4px; white-space:nowrap; }
+.board > .edge:empty { display:none; }
+svg.wires { position:absolute; left:0; top:0; pointer-events:none; z-index:0; overflow:visible; }
+svg.wires path { stroke:var(--wire); stroke-width:1.6; fill:none; }
+svg.wires path.head { fill:var(--wire); stroke:none; }
+svg.wires path.tether { stroke:var(--r-bd); stroke-dasharray:3 3; stroke-width:1.4; }
+.lane-label { font-size:13px; font-weight:700; color:var(--ink-2); align-self:center; }
+.lane-rule { align-self:start; height:0; border-top:1px dashed var(--rule); margin-top:-10px; }
+.axis-h { font:700 12.5px var(--sans); color:var(--ink-2); text-align:center; padding:0 0 6px; border-bottom:2px solid var(--rule); align-self:end; }
+.board[data-axis-arrow] .axis-h { border-bottom-color:transparent; }
+.axis-arrow { height:0; border-top:2px solid var(--muted); align-self:end; position:relative; margin-bottom:-1px; }
+.axis-arrow::after { content:""; position:absolute; right:-2px; top:-6px; border:5px solid transparent; border-left:8px solid var(--muted); }
+.axis-cap { font-size:12px; line-height:1.35; color:var(--muted); align-self:end; padding-bottom:4px; }
+
+/* ── card ── */
+.card { position:relative; z-index:1; display:block; background:var(--n-bg); border:1px solid var(--n-bd); border-radius:8px;
+  padding:11px 13px; font-size:13.5px; line-height:1.5; color:var(--ink); text-decoration:none; }
+.card > b { display:block; font-size:14.5px; line-height:1.4; color:var(--n-ink); margin:0 0 3px; }
+.card p { margin:0 0 2px; }
+.card .ev { color:var(--muted); font-size:12.5px; line-height:1.45; margin-top:6px; }
+/* 색 있는 상자 안의 흐린 글은 회색 대신 그 상자의 글 색을 옅게 쓴다(밝음·어두움 모두 대비 5:1 이상) */
+.card[class*="t-"] .ev, .card.react .ev { color:color-mix(in srgb, var(--n-ink) 85%, var(--n-bg)); }
+.card .big { display:block; font-size:26px; font-weight:800; letter-spacing:-.02em; line-height:1.1; color:var(--n-ink); margin-top:2px; }
+.card .big small { font-size:14px; font-weight:600; color:var(--ink-2); }
+.card ul { margin:2px 0 0; padding-left:16px; } .card li { margin:1px 0; }
+.card a { color:var(--s1); }
+.chip { display:inline-block; font:600 12px/1.5 var(--sans); padding:0 6px; border-radius:4px; border:1px solid var(--n-bd); color:var(--ink-2); margin:0 4px 4px 0; background:var(--card); }
+.card .colchip, .card .to { display:none; }
+.card.slim { padding:7px 12px; }
+.card.slim > b { font-size:15px; margin:0; }
+.card.slim .ev { margin-top:0; }
+.t-key { --n-bg:var(--k-bg); --n-bd:var(--k-bd); --n-ink:var(--k-ink); }
+.t-good { --n-bg:var(--g-bg); --n-bd:var(--g-bd); --n-ink:var(--g-ink); }
+.t-warn { --n-bg:var(--w-bg); --n-bd:var(--w-bd); --n-ink:var(--w-ink); }
+.t-bad { --n-bg:var(--b-bg); --n-bd:var(--b-bd); --n-ink:var(--b-ink); }
+.t-person { --n-bg:var(--p-bg); --n-bd:var(--p-bd); --n-ink:var(--p-ink); }
+.t-quiet { --n-bg:var(--q-bg); --n-bd:var(--q-bd); --n-ink:var(--q-ink); }
+a.card[href]:hover { outline:2px solid var(--n-bd); outline-offset:1px; }
+a.inert { cursor:default; }
+/* 원문 밖의 반응. 바꾸는 주장(data-on) 바로 아래에 붙고 혼자 서지 않는다 */
+.card.react { --n-bg:var(--r-bg); --n-bd:var(--r-bd); --n-ink:var(--r-ink); border-style:dashed; border-width:1.5px; font-size:13px; }
+.card.react .who { display:block; font:600 12px/1.5 var(--sans); color:var(--r-ink); margin:0 0 4px; }
+.card.react .who::before { content:"외부 반응 · "; }
+.card.react .check { margin-top:6px; color:var(--ink-2); }
+.card.react .check::before { content:"원문 대조: "; font-weight:700; color:var(--ink); }
+.verdict { display:inline-block; font:700 12px/1.5 var(--sans); padding:0 6px; border-radius:4px; margin-right:4px; }
+.verdict.holds { background:var(--g-bg); color:var(--g-ink); border:1px solid var(--g-bd); }
+.verdict.contra { background:var(--b-bg); color:var(--b-ink); border:1px solid var(--b-bd); }
+.verdict.open { background:var(--q-bg); color:var(--q-ink); border:1px solid var(--q-bd); }
+
+/* ── split, panel, ladder ── */
+.split { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:18px; align-items:start; }
+.split.even { grid-template-columns:1fr 1fr; }
+.panel { background:var(--card); border:1px solid var(--rule); border-radius:8px; padding:18px 20px; }
+.panel > .block-title:first-child { margin-top:0; }
+.panel > .ev { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
+.ladder { display:grid; gap:16px; }
+.ladder > .card:not(:first-child)::before { content:""; position:absolute; left:22px; top:-16px; height:15px; border-left:1.6px solid var(--wire); }
+.meter { display:block; height:6px; border-radius:0; background:var(--rule); margin:6px 0 2px; overflow:hidden; }
+.meter i { display:block; height:100%; background:var(--n-bd); }
+
+/* ── plot: 표가 데이터이고 그림은 셸이 그린다 ── */
+figure.plot:not(.graphic) { margin:0; }
+.fig-title { font-size:14.5px; font-weight:700; margin:0 0 2px; }
+.fig-sub { font-size:12.5px; color:var(--muted); margin:0 0 10px; }
+.plot-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--ink-2); margin:0 0 4px; }
+.plot-legend i { display:inline-block; width:11px; height:11px; border-radius:0; margin-right:6px; vertical-align:-1px; }
+.plot-canvas svg { display:block; }
+.plot-canvas .grid { stroke:var(--rule); stroke-width:1; }
+.plot-canvas .tick { fill:var(--muted); font:12px var(--mono); }
+.plot-canvas .ln { fill:none; stroke-width:2.2; stroke-linejoin:round; }
+.plot-canvas .dot { stroke:var(--band); stroke-width:2; }
+.plot-canvas .lbl { font:12px var(--sans); fill:var(--ink-2); paint-order:stroke; stroke:var(--band); stroke-width:3px; stroke-linejoin:round; }
+.plot-canvas .lbl.strong { font-weight:700; fill:var(--ink); }
+.plot-canvas .mk { font:700 12px var(--mono); fill:var(--ink); }
+.plot-canvas .ref { stroke:var(--muted); stroke-dasharray:4 3; stroke-width:1.4; }
+ol.plot-marks { margin:4px 0 0; padding-left:0; list-style:none; font-size:12px; color:var(--ink-2); display:flex; flex-wrap:wrap; gap:4px 14px; }
+ol.plot-marks b { font-family:var(--mono); }
+.bars { display:grid; gap:9px; }
+.bar-row { display:grid; grid-template-columns:minmax(80px,140px) 1fr; gap:10px; align-items:center; }
+.bar-name { font-size:12.5px; color:var(--ink-2); text-align:right; }
+.bar-row.is-em .bar-name, .bar-row.is-em .bar-val { color:var(--ink); font-weight:700; }
+.bar-set { display:grid; gap:2px; }
+.bar-line { display:grid; grid-template-columns:1fr minmax(3.6em, max-content); gap:8px; align-items:center; }
+.bar-track { height:11px; background:repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--rule) calc(25% - 1px) 25%); border-radius:0; }
+.bar-fill { display:block; height:100%; border-radius:0; }
+.bar-val { font:12px var(--mono); color:var(--ink-2); text-align:right; }
+figure.plot:not(.graphic) figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
+/* figure.chart: 표를 읽어 Chart.js로 그린다(scripts/charts.mjs --help). canvas는 상자 높이를 따르므로 높이를 고정한다 */
+figure.chart:not(.graphic) { margin:18px 0; }
+.chart-box { position:relative; width:100%; height:320px; }
+.chart-box.chart-miss { height:auto; font-size:12.5px; color:var(--muted); padding:6px 0; }
+figure.chart:not(.graphic) figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
+details.vals { margin-top:6px; font-size:12.5px; }
+details.vals summary { cursor:pointer; color:var(--muted); }
+details.vals table { width:auto; font-size:12.5px; }
+details.vals td, details.vals th { padding:3px 10px 3px 0; }
+
+/* ── 좁은 화면 ── */
+@media (max-width: 760px) {
+  figure.graphic.wide { width:auto; margin-left:0; }
+  .board { display:flex; flex-direction:column; gap:8px; padding:14px; }
+  .board .lane-rule, .board .axis-h, .board .axis-arrow, .board .axis-cap, .board > .edge, .board > svg.wires { display:none; }
+  .board .lane-label { margin:10px 0 0; font-size:12.5px; color:var(--muted); }
+  .card .colchip { display:inline-block; }
+  .card .to { display:block; font-size:12.5px; color:var(--ink-2); margin-top:6px; }
+  .bar-row { grid-template-columns:1fr; gap:2px; } .bar-name { text-align:left; }
+}
+@media (max-width: 640px) {
+  .strip-in, main, footer.colophon { padding-left:18px; padding-right:18px; }
+  .strip-in { gap:16px; }
+  header.lede { padding-top:48px; }
+  .standfirst { font-size:18.5px; line-height:1.72; margin-top:20px; }
+  .byline { font-size:13.5px; gap:10px 28px; }
+  details.contents li { grid-template-columns:1fr; }
+  section.chapter { margin-top:72px; }
+  section.chapter > h2 { font-size:26px; }
+  figure.graphic::before, figure.graphic.wide::before { inset:0 -18px; border-radius:0; }
+  .opening { font-size:18px; }
+  pre { font-size:12.5px; padding:14px 12px; margin-left:-18px; margin-right:-18px; border-radius:0; }
+  figure.graphic pre { border-width:1px 0; }
+  .strip .jump > ol { right:18px; }
+  .byline > [data-k="자료"] { flex-basis:100%; }
+  /* 본문 표는 줄마다 한 덩어리로 쌓는다. 머리 칸 이름은 셸이 data-th로 붙인다 */
+  figure.graphic table:not(.plot-data):not(.scroll), figure.graphic table:not(.plot-data):not(.scroll) tbody,
+  figure.graphic table:not(.plot-data):not(.scroll) tr, figure.graphic table:not(.plot-data):not(.scroll) td { display:block; width:auto; }
+  figure.graphic table:not(.plot-data):not(.scroll) thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  figure.graphic table:not(.plot-data):not(.scroll) tr { padding:12px 0; border-bottom:1px solid var(--hair); }
+  figure.graphic table:not(.plot-data):not(.scroll) tr:first-child { border-top:1px solid var(--ink); }
+  figure.graphic table:not(.plot-data):not(.scroll) td { border:0; padding:0; }
+  figure.graphic table:not(.plot-data):not(.scroll) td:first-child { font-weight:600; }
+  figure.graphic table:not(.plot-data):not(.scroll) td:not(:first-child) { margin-top:3px; }
+  figure.graphic table:not(.plot-data):not(.scroll) td:not(:first-child)::before { content:attr(data-th); font-weight:500; color:var(--muted); font-size:13px; margin-right:8px; }
+  figure.graphic table:not(.plot-data):not(.scroll) .num { text-align:left; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+@media print { .strip { position:static; } .strip .read, .strip .jump, nav.route { display:none; }
+  figure.graphic.wide { width:auto; margin-left:0; } figure.graphic .t-scroll { overflow:visible; }
+  figure.graphic .t-scroll > table.scroll td.num { white-space:normal; overflow-wrap:anywhere; }
+  figure.graphic, .board, table { break-inside:avoid-page; } }
+</style>
+</head>
+<body>
+<header class="strip">
+  <div class="strip-in">
+    <a class="name" href="../../">research library</a>
+    <span class="issue">2026년 12월 20일</span>
+  </div>
+</header>
+<main>
+<header class="lede"><h1>Agent Memory의 쓰라린 교훈을 실험으로 읽다</h1>
+<p class="standfirst">Hatchery의 Arjun Kumar는 에이전트가 질문을 받은 뒤 원본 로그에서 필요한 대목을 직접 찾게 했다. 과거의 선호를 행동에 옮기는 DolphinBench에서는 대화 전체를 읽힐 때보다 더 싸고 정확했다. 여러 대화에서 옛일을 찾아내는 LongMemEval V1-S에서는 같은 모델끼리 비교하자 검색 비용은 낮았지만 정답 수도 줄었다. 나는 새 기억 시스템을 평가할 때 로그 검색부터 시험하겠다. 그래야 미리 정리한 기억이 오답을 줄였는지, 매번 같은 기록을 찾는 비용을 아꼈는지 구분할 수 있다.</p>
+<p class="byline"><span data-k="작성"><b>2026년 12월 20일</b></span><span data-k="종류">실험 분석</span><span data-k="자료">Hatchery의 Arjun Kumar가 12월 2일 발표한 <a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory">The bitter lesson for agent memory</a>와 공개 코드 69d7a69, 《Sleep-time Compute》 v1, 《Freehand》 v2</span><span data-k="출처"><a href="#sources">출처 목록</a></span></p>
+<details class="contents"><summary>이 글의 차례 <span class="count"></span></summary></details></header>
+<section class="chapter"><h2>왜 쓰라린 교훈인가</h2><p class="opening">다음 질문을 모른 채 과거를 요약하면 나중에 답을 가를 단서가 빠질 수 있다.</p>
+<p><a href="https://news.hada.io/topic?id=38448">GeekNews가 소개한 이 글</a>의 제목은 Richard Sutton의 《The Bitter Lesson》에서 왔다. 사람이 분야별 지식을 공들여 심어 놓아도 계산 자원이 늘면 검색과 학습 같은 범용 방법이 앞서곤 한다는 관찰이다. 에이전트가 무엇을 기억할지도 사람이 미리 정해 줘야 할까? Kumar는 주요 평가에서 에이전트가 로그를 직접 검색해 전용 메모리 시스템과 대등하거나 더 나은 성적을 냈다고 보고했다.</p>
+<h3>가격 열이 바뀐 날</h3>
+<p>매장 전자제품 가격이 평균에서 얼마나 벗어나는지 구하는 과제를 보자. 데이터베이스 구조가 바뀐 뒤 가격 후보는 <code>prc</code>, <code>prc_usd</code>, <code>prc_v2</code>였다. 예전에 잘 돌아간 SQL을 그대로 쓰면 어떨까? 실행은 성공해도 다른 가격을 집계할 수 있다.</p>
+<figure class="graphic"><p class="g-title">로그만 쓴 Opus 5.5가 가격 열을 확인한 과정</p><div class="g-body"><svg viewBox="0 0 326 215" role="img" aria-labelledby="lookupt lookupd"><title id="lookupt">로그만 쓴 Opus 5.5가 가격 열을 확인한 과정</title><desc id="lookupd">전자제품 가격으로 로그를 검색하고 발견한 열 이름으로 변경 이후의 기록을 더 읽은 뒤 실제 매장 DB를 조회했다.</desc><defs><marker id="lookupar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs><rect class="d-box" x="10" y="4" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="26">기록에서 가격을 찾는다</text><text class="d-sub" text-anchor="middle" x="151" y="46">검색어는 electronics price</text><path class="d-line" d="M151 59v20" marker-end="url(#lookupar)"/><rect class="d-box t-key" x="10" y="80" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="102">새 이름으로 기록을 더 읽는다</text><text class="d-sub" text-anchor="middle" x="151" y="122">items_g2와 prc_v2가 나온 시점을 확인</text><path class="d-line" d="M151 135v20" marker-end="url(#lookupar)"/><rect class="d-box" x="10" y="156" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="178">매장 데이터베이스를 조회한다</text><text class="d-sub" text-anchor="middle" x="151" y="198">prc_v2로 평균과 평균 절대 편차를 계산</text></svg></div><figcaption>위 두 단계는 과거 작업을 조사하는 과정이다. 매장 DB에 실제로 질의한 횟수는 한 번이다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 가격 사례를 바탕으로 그렸다. 원문의 검색 도구 그림에 두 종류의 조회를 구분해 넣었다.</p></figure>
+<p>위키도 쓸 수 있었던 Sonnet 5.5는 해당 열을 노트에서 찾지 못했다. 매장 DB에 네 번 질의하고도 틀렸다. 여기서는 모델까지 달라졌다. <strong>이 일화는 누락된 단서를 되찾는 방법을 보여 준다.</strong> 위키가 Sonnet의 오답을 유발했는지는 같은 모델끼리 비교해야 판단할 수 있다.</p>
+<p>첫 검색을 하기 전에 모델은 새 열 이름을 몰라도 된다. ‘전자제품 가격’이라는 말로 과거 작업을 찾으면 거기서 본 열 이름이 다음 검색어가 된다. 반대로 예전에 성공한 SQL만 요약해 뒀다면, 그 뒤에 구조가 바뀌었다는 증거를 어디서 찾을까?</p>
+<h3>무엇을 언제 고르는가</h3>
+<p>Kumar의 정의에 따르면 기억은 과거의 정보로 미래의 불확실성을 줄이는 일이다. 여기서는 가격 열 후보를 하나로 좁히는 데 도움이 됐을 때 그 기록이 쓸모가 있다. 저자는 경험을 기록하고 정리하고 다시 찾는 각 단계에서 결과를 보고 방법을 고칠 수 있는지 따졌다.</p>
+<figure class="graphic"><p class="g-title">기억을 만드는 과정에 피드백이 들어가는 곳</p><div class="g-body"><table><thead><tr><th>단계</th><th>정해 둔 절차를 따를 때</th><th>결과를 보고 조정할 때</th></tr></thead><tbody>
+<tr><td>기록</td><td>새 대화에서 사실을 뽑아 저장한다.</td><td>작업 중 오류를 발견한 에이전트가 직접 정정 내용을 쓴다.</td></tr>
+<tr><td>정리</td><td>쉬는 동안 쌓인 노트를 합친다.</td><td>여러 판의 노트로 과거 과제를 다시 풀어 보고 오류가 적은 판을 고른다.</td></tr>
+<tr><td>검색</td><td>질문과 비슷한 기록을 골라 문맥에 넣는다.</td><td>첫 결과에서 단서를 얻어 다른 검색어로 다시 찾는다.</td></tr>
+</tbody></table></div><figcaption>과거 과제를 다시 풀어 노트를 고르는 방법은 저자가 든 예시다. Hatchery가 시험한 로그 검색은 검색 결과를 보고 다음 검색을 바꾸는 방식이다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 기억 시스템 분류표를 단계별로 재구성했다.</p></figure>
+<p>한 시스템에서도 단계마다 방식이 다를 수 있다. 가령 Kumar의 설명에 따르면 Codex는 과거 세션을 미리 요약해 두면서도 에이전트가 필요할 때 직접 원문을 찾아 읽게 한다.</p>
+<p>Hatchery는 로그만 쓰는 조건에서 나중에 쓸 사실을 따로 추출하거나 노트를 정리하는 일을 생략했다. 사람은 지나간 순간을 되감을 수 없지만 컴퓨터라면 그때그때의 사건을 싼값에 저장할 수 있다고 봤기 때문이다.</p>
+<p>가격 과제에서 로그란 에이전트가 받은 요청과 실행한 행동, 관측 결과, 마지막 피드백을 남긴 기록이다. 여러 세션을 다루는 공개 코드에는 SQLite의 전문 검색 기능인 FTS5가 있다. 검색어와 맞는 대목을 순위순으로 보여 주고, 에이전트는 세션 번호와 위치를 이용해 앞뒤 원문을 열거나 SQL로 범위를 바꿀 수 있다. 검색 결과를 보고 다음 검색을 정하는 능력도 실험에 들어간다.</p>
+<p>대화 하나가 길게 이어지는 실험에서는 에이전트가 사건의 종류와 필드를 살펴보고 전문 검색과 읽기 전용 SQL로 기록을 좁힐 수 있다. <strong>어느 대목을 골라 읽을지는 질문을 받은 뒤에 정한다.</strong></p>
+<details class="orig"><summary>로그를 읽는 도구와 구현</summary><p>보고서의 Experimental setup에서 단일 세션 도구는 describe, search, query다. 여러 세션에서는 sessions_list로 목록을 보고 sessions_search, sessions_read, sessions_query로 찾고 읽는다. <code>lib/sessions.ts:244</code>와 <code>lib/sessions.ts:398</code>의 검색 SQL을 가상 기록에 적용한 결과는 <a href="#appendix">부록</a>에 있다.</p></details>
+</section>
+<section class="chapter"><h2>로그 검색이 앞선 조건</h2><p class="opening">DolphinBench에서 모델이 필요한 기록을 찾아 읽자 과거 대화를 통째로 줄 때보다 적은 비용으로 더 많은 과제를 통과했다.</p>
+<p>가령 사용자가 식당을 골라 주문해 달라고 했다. 몇 년 전 무심코 한 말에서 선호를 찾아내는 게 회상이다. 그 선호를 이번 주문에 적용하는 능력을 전이라고 한다. Hatchery가 고른 평가 가운데는 대화가 길어져도 단서를 되찾는지에 집중한 것도 있고, 다음 행동을 채점하는 것도 있다.</p>
+<figure class="graphic"><p class="g-title">과거의 어떤 정보가 답을 바꾸나</p><div class="g-body"><table><thead><tr><th>평가</th><th>주어진 기록</th><th>시험한 능력</th></tr></thead><tbody>
+<tr><td>DolphinBench</td><td>약 50만 토큰의 대화</td><td>선호를 기억해 앱에서 행동하기</td></tr>
+<tr><td>LongMemEval V1</td><td>여러 세션에 걸친 대화</td><td>과거에 겪은 일을 다시 찾기</td></tr>
+<tr><td>LongMemEval V2</td><td>화면을 포함한 웹과 사내 업무 기록</td><td>업무 지식과 절차를 떠올리기</td></tr>
+<tr><td>BEAM</td><td>길게 이어진 대화</td><td>멀리 떨어진 단서를 찾기</td></tr>
+<tr><td>Continual Learning Bench</td><td>연속된 SQL 작업</td><td>구조가 바뀐 DB에 이전 경험을 적용하기</td></tr>
+</tbody></table></div><figcaption>작업 사이에 위키를 정리하는 조건은 마지막 평가에만 있다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 Benchmarks 표에서 이력과 평가 대상을 추렸다.</p></figure>
+<h3>전용 메모리와 비교하면</h3>
+<p>DolphinBench에서는 GPT-5.6 Luna가 로그를 검색해 600개 과제에서 정확도 85.7%를 기록했다. 보고된 비용은 4.73달러다. Graphon의 자체 보고치는 84.0%와 11.84달러였다. 같은 비교표에서 Mem0는 70.7%에 96.21달러였다. Hatchery는 기록을 적재하는 비용을 0달러로 잡았다. 운영비를 추산하려면 저장과 색인 비용도 따져야 한다.</p>
+<p>제품마다 실행하고 비용을 집계한 주체가 다르면 가격 차이를 기억 방식 하나로 설명하기 어렵다. 그래서 나는 연구팀이 같은 모델에 같은 과제를 준 비교를 더 중요하게 본다.</p>
+<h3>원문을 전부 읽을 수 있다면</h3>
+<p>한쪽은 약 50만 토큰의 대화를 처음부터 문맥에 넣었다. 다른 쪽은 행동하기 전에 로그를 검색하고 나중에 바뀐 사항도 확인하라고 지시했다. 전체 이력을 받은 쪽에도 최신 선호와 규칙을 쓰라고 했다. 양쪽 다 원문을 볼 수 있으므로, 여기서 벌어진 차이를 요약하다가 정보를 잃은 탓으로 돌릴 수는 없다.</p>
+<figure class="graphic"><p class="g-title">같은 600개 과제에서 통과 건수와 총비용</p><div class="g-body"><table><thead><tr><th>모델</th><th>전체 이력</th><th>로그 검색</th></tr></thead><tbody>
+<tr><td>GPT-6 Luna</td><td>444건 · $23.66</td><td>523건 · $2.47</td></tr>
+<tr><td>GPT-6.1 Terra</td><td>497건 · $152.22</td><td>543건 · $20.32</td></tr>
+<tr><td>GPT-6.1 Sol</td><td>550건 · $309.15</td><td>563건 · $36.38</td></tr>
+</tbody></table></div><figcaption>추론 강도는 모두 high다. 비용은 과제 전체에 든 달러 금액을 소수점 둘째 자리로 반올림했다.</figcaption><p class="g-src"><b>자료</b> Clavia Labs가 공개한 DolphinBench 실행별 summary.json</p></figure>
+<p>로그를 검색하는 모델을 Luna에서 Sol로 바꾸면 비용은 2.47달러에서 36.38달러로 뛴다. 반대로 모델을 Sol로 고정하고 전체 이력 대신 로그 검색을 쓰면 309.15달러에서 36.38달러로 내려간다.</p>
+<p>그렇다면 통째로 읽을 때 풀던 문제를 검색으로도 다 풀었을까? 공개 채점 파일에서 과제 이름을 하나씩 맞춰 양쪽의 통과 여부가 달랐던 경우를 직접 세었다.</p>
+<figure class="graphic"><p class="g-title">한쪽에서만 통과한 과제 수</p><div class="g-body"><table><thead><tr><th>모델</th><th>검색만 통과</th><th>전체 이력만 통과</th><th>순증</th></tr></thead><tbody>
+<tr><td>GPT-6 Luna</td><td>112</td><td>33</td><td>79</td></tr>
+<tr><td>GPT-6.1 Terra</td><td>61</td><td>15</td><td>46</td></tr>
+<tr><td>GPT-6.1 Sol</td><td>24</td><td>11</td><td>13</td></tr>
+</tbody></table></div><figcaption>각 모델에서 양쪽이 모두 통과하거나 모두 실패한 과제는 뺐다. 마지막 열은 검색만 통과한 건수에서 전체 이력만 통과한 건수를 뺀 값이다.</figcaption><p class="g-src"><b>자료</b> 공개된 DolphinBench의 grades 파일을 과제별로 재집계했다.</p></figure>
+<p>Sol에서는 검색으로 24건을 새로 풀고 11건을 놓쳐 13건이 늘었다. 이 11건 가운데 프로젝트 출범 당시의 역할을 문서로 남기는 과제가 있었다. 로그를 검색한 Sol은 인프라와 아키텍처를 맡은 공동 책임자를 ‘당신’이라고 썼다. 채점 모델은 Alex라는 이름을 명시해야 한다며 탈락시켰다. 전체 이력을 읽은 쪽은 Alex라고 적어 통과했다.</p>
+<p>이 판정만으로는 모델이 이름을 찾지 못했는지, 알고도 대명사를 썼는지 알 수 없다. <strong>과제를 끝까지 해낸 비율과 필요한 기록을 찾아낸 비율은 구분해야 한다.</strong></p>
+<details class="orig"><summary>입력 조건과 채점 파일</summary><p><code>benchmarks/dolphinbench/icl.ts:287</code>과 <code>benchmarks/dolphinbench/log.ts:71</code>의 지시문을 대조했다. 두 문서의 판정 사유는 각각의 <code>grades/alex_057.json</code>에 있다. 모델마다 양쪽의 <code>grades/*.json</code> 파일 이름이 일치하고 각 조건의 passed 합이 summary.json과 같은지 확인했다. <a href="#appendix">부록에 집계 방법</a>이 있다.</p></details>
+</section>
+<section class="chapter"><h2>모델이 좋아지면 격차도 커질까</h2><p class="opening">BEAM에서 로그를 검색한 Sol과 Luna의 점수 차이는 대화가 길어지면서 한 차례 줄었다가 가장 긴 대화에서 가장 크게 벌어졌다.</p>
+<p>Kumar는 에이전트가 검색 방법을 스스로 정하면 모델이 발전할수록 긴 대화에서 더 큰 이득을 본다고 해석했다. 먼저 <strong>검색 도구는 그대로 두고 모델을 바꾼 결과</strong>를 보자.</p>
+<figure class="graphic"><p class="g-title">BEAM에서 로그를 검색한 모델별 점수와 Sol이 Luna보다 앞선 폭</p><div class="g-body"><table class="scroll"><thead><tr><th>평가</th><th>Luna</th><th>Terra</th><th>Sol</th><th>원문 격차</th><th>다른 요약의 격차</th></tr></thead><tbody>
+<tr><td>100K</td><td>67.8%</td><td>65.8%</td><td>74.2%</td><td>6.4%p</td><td>7.8%p</td></tr>
+<tr><td>500K</td><td>70.2%</td><td>70.4%</td><td>75.1%</td><td>4.9%p</td><td>6.8%p</td></tr>
+<tr><td>1M</td><td>65.4%</td><td>70.1%</td><td>75.3%</td><td>9.9%p</td><td>9.9%p</td></tr>
+<tr><td>10M</td><td>53.2%</td><td>63.0%</td><td>67.0%</td><td>13.8%p</td><td>13.8%p</td></tr>
+</tbody></table></div><figcaption>마지막 열은 100K와 500K에서 Luna의 다른 채점 요약에 나온 66.5%와 68.4%를 썼다. 마지막 열의 격차는 반올림 전 점수로 계산했다. K는 천 토큰, M은 백만 토큰 단위다. 모델별 점수는 각 문항에서 받은 부분점수를 평균한 값이다.</figcaption><p class="g-src"><b>자료</b> 모델별 점수와 원문 격차는 Hatchery의 두 그림에서 옮겼다. 마지막 열은 Clavia Labs의 공개 채점 기록으로 계산했다.</p></figure>
+<p>저자가 본문에서 건너뛴 500K를 그림에서 찾아보면 격차가 6.4%p에서 4.9%p로 줄어든다. Sol도 조금 나아졌지만 Luna의 점수가 더 많이 올랐다. 반대로 1M에서 10M으로 갈 때는 두 모델의 점수가 모두 떨어졌다. 이때 격차가 커진 건 Sol의 점수가 덜 떨어졌기 때문이다.</p>
+<p>100K와 500K에서는 Luna의 같은 실행에 채점 요약이 두 개씩 남아 있다. 두 파일의 점수가 왜 다른지는 확인하지 못했다. 어느 쪽을 쓰든 Sol과의 격차는 처음에 좁아졌다가 다시 벌어진다.</p>
+<details class="orig"><summary>BEAM 채점 파일과 계산 방법</summary><p>100K와 500K의 Luna 로그 실행에서 그림과 일치하는 파일은 <code>amb_grade_summary.json</code>이다. 마지막 열에는 모든 모델과 길이에 <code>official_grade_summary.json</code>을 썼다. 두 파일의 채점 모델과 채점 방식 표기는 같다. <code>benchmarks/beam/grader.py</code>의 141행과 172행에서 문항별 평균과 전체 평균을 확인했다. Sol의 accuracy에서 Luna의 accuracy를 빼고 100을 곱한 뒤 소수점 둘째 자리에서 반올림했다.</p></details>
+<p>저자는 강한 모델이 SQL을 더 잘 써서 생긴 차이로 해석했다. 다만 이 비교에서는 질문 이해와 결과 해석도 같은 모델이 맡았다. 게다가 가장 짧은 대화와 가장 긴 대화는 문항 수와 지시문도 달랐다. BEAM의 100K는 400문항, 10M은 200문항이다.</p>
+<p>연구팀은 100K에서 뽑은 20문항으로 100K와 500K, 1M용 지시문을 다듬었다. 공개 코드의 이 버전은 선호를 찾을 때 쓸 검색어를 예로 들고, 사용자가 내린 결정과 비서가 든 예시를 구별하라고 일러 준다. 10M에는 더 짧은 지시문을 썼다. 길이만 늘려서 격차가 이만큼 벌어졌다고 보기는 어렵다.</p>
+<details class="orig"><summary>BEAM 지시문을 대조한 위치</summary><p>공개 데이터 설명의 Contents에서 길이별 log 버전을 확인했다. <code>benchmarks/beam/log.ts:83</code>과 92행에서 두 지시문을 정의하고 374행에서 하나를 선택한다.</p></details>
+<h3>같은 모델에 대화 전체를 읽히면</h3>
+<p>검색을 도입할지 정할 때는 <strong>모델을 그대로 두고 읽는 방법을 바꿔야</strong> 한다. BEAM에서 Sol은 전체 이력을 읽을 때보다 검색할 때 100K와 500K 모두 점수가 높았다. 100K에서는 검색을 쓰자 비용이 12.61달러에서 23.74달러로 올랐다. 500K에서는 74.47달러에서 54.75달러로 내렸다. 1M과 10M에는 전체 이력을 읽힌 결과가 없어 이런 비교를 할 수 없다.</p>
+<p>여러 세션의 대화를 다룬 LongMemEval V1에서도 긴 쪽에서 모델 간 격차가 더 컸다. 약 11만 5천 토큰인 V1-S에서 Sol은 Luna를 8.8%p 앞섰다. 약 150만 토큰인 V1-M에서는 Luna가 81.4%, Sol이 92.2%로 10.8%p 차이가 났다. Kumar는 두 평가 모두 로그 검색이 선두였다고 보고했다. 이 중 전체 이력과 직접 비교할 수 있는 쪽은 V1-S다.</p>
+<figure class="graphic"><p class="g-title">LongMemEval V1-S에서 500문항을 푼 정확도와 비용</p><div class="g-body"><table><thead><tr><th>모델</th><th>로그 검색</th><th>전체 이력</th></tr></thead><tbody>
+<tr><td>GPT-6 Luna</td><td>85.8% · $0.54</td><td>90.8% · $5.22</td></tr>
+<tr><td>GPT-6.1 Terra</td><td>93.4% · $5.83</td><td>93.8% · $52.08</td></tr>
+<tr><td>GPT-6.1 Sol</td><td>94.6% · $8.72</td><td>공개 결과 없음</td></tr>
+</tbody></table></div><figcaption>로그 검색은 원문의 Raw logs, 전체 이력은 Bare ICL이다. 정확도는 공개 채점 결과와 대조했고 비용은 도표의 달러 표시를 옮겼다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 V1-S 모델별 성적과 Clavia Labs의 실행별 채점 요약</p></figure>
+<p>Kumar가 그림 설명에서 강조한 대로 최고점끼리 비교하면 로그 검색이 더 싸고 정확하다. 다만 검색 최고점은 Sol이, 전체 이력 최고점은 Terra가 냈다. 같은 모델끼리 비교하니 검색을 쓴 Luna는 25개, Terra는 2개 덜 맞혔다. DolphinBench의 전이 과제에서는 검색이 비용과 정확도 양쪽에서 유리했다. V1-S의 회상 과제에서 확인한 이점은 비용이었다.</p>
+<h3>근거를 찾고도 틀린 답</h3>
+<p>모델 성능이 좋아지면 모든 평가에서 점수가 오른다는 Kumar의 설명에는 예외가 있다. Hatchery의 로그 검색 점수는 BEAM 100K에서 Terra가 Luna보다 낮았고, 화면까지 담은 LongMemEval V2에서 Sol이 Terra보다 낮았다. V2에서는 검색을 맡은 모델이 근거를 모아 주면 별도의 모델인 Qwen3.5-9B가 답을 썼다.</p>
+<figure class="graphic"><p class="g-title">LongMemEval V2 Small Vision에서 맞힌 문항 수와 전체 정확도</p><div class="g-body"><table><thead><tr><th>시스템과 검색 모델</th><th>웹 240문항</th><th>사내 업무 211문항</th><th>전체 451문항</th></tr></thead><tbody>
+<tr><td>Hatchery · Luna</td><td>182</td><td>152</td><td>74.1%</td></tr>
+<tr><td>Hatchery · Terra</td><td>192</td><td>168</td><td>79.8%</td></tr>
+<tr><td>Hatchery · Sol</td><td>194</td><td>163</td><td>79.2%</td></tr>
+<tr><td>AgentRunbook-C · Sol</td><td>203</td><td>163</td><td>81.2%</td></tr>
+</tbody></table></div><figcaption>문항별 정답을 직접 세고 두 영역의 합으로 정확도를 구했다. AgentRunbook-C는 Hatchery가 다시 실행했다.</figcaption><p class="g-src"><b>자료</b> Clavia Labs의 V2 Small Vision과 비교 실험 기록을 Hatchery의 V2 도표와 대조했다.</p></figure>
+<p>검색 모델을 Sol로 맞춰 보자. 파일을 grep으로 찾은 AgentRunbook-C와 이벤트 로그에 SQL을 쓸 수 있는 Hatchery는 사내 업무에서 정답 수가 같았다. 웹에서는 AgentRunbook-C가 9개 더 맞혔다. 이 중 7개는 질문의 잘못된 전제를 짚어야 하는 문제에서 벌어진 차이다. 이런 문제 72개 중 AgentRunbook-C는 55개, Hatchery는 48개를 맞혔다.</p>
+<p>가령 쇼핑몰 관리 화면에서 두 번째 필수 입력란의 이름을 물은 문제가 있다. 공개 기록을 열어 보니 두 시스템 모두 수량만 필수라고 찾아냈다. Hatchery 쪽 답변 모델은 풀이에 두 번째 필수 입력란이 없다고 쓰고도 최종 답란에 모른다고 적어 틀렸다. AgentRunbook-C 쪽은 두 번째 항목이 없다고 답해 맞혔다. 최종 점수만으로 grep과 SQL의 검색 성능을 가리기 어려운 이유다.</p>
+<details class="orig"><summary>두 시스템의 풀이와 판정 위치</summary><p>V2의 웹 실행 두 건에서 <code>per_question.jsonl</code>의 문항 <code>7376c10d</code>를 맞춰 봤다. 검색 결과는 memory_context, 풀이와 마지막 답은 response_raw, 채점에 쓰인 답과 판정은 response_parsed_boxed와 score_bool에서 확인했다.</p></details>
+<h3>노트를 쓰는 모델도 좋아진다면</h3>
+<p>Hacker News에서 12월 6일 <a href="https://news.ycombinator.com/item?id=50785391">BenoitEssiambre</a>는 사람이 만든 위키와도 비교해 보자고 했다. <a href="https://news.ycombinator.com/item?id=50789082">Kumar</a>도 좋은 노트를 쓰는 능력을 학습시킬 수 있다고 인정했다. 검색이 더 많은 문제에 통할 것이라는 말은 저자의 전망이다. <a href="https://news.ycombinator.com/item?id=50782371">에이전트가 쉬는 동안 경험을 모델 가중치에 반영하자는 저자의 제안</a> 역시 이 보고서에서 비교한 조건 밖이다.</p>
+</section>
+<section class="chapter"><h2>과제 사이에 기억을 정리한 효과</h2><p class="opening">Kumar는 Opus와 Terra가 로그에서 필요한 정보를 직접 재구성할 수 있어 작업 사이에 위키를 정리해도 얻는 게 거의 없었다고 봤다.</p>
+<p>Hatchery가 작업 사이에 위키를 정리하는 효과를 잰 곳은 Continual Learning Bench의 데이터베이스 탐색 과제다. 에이전트가 SQL 과제 40개를 차례로 푸는 도중 데이터베이스 구조가 바뀐다. 앞에서 배운 규칙을 다음 과제에 적용하되 낡은 규칙은 버려야 한다. 로그를 쓰는 두 조건에서는 에이전트가 같은 실행의 앞선 과제에서 취한 행동과 받은 피드백을 찾아볼 수 있다.</p>
+<figure class="graphic chart" id="reward" data-height="430" aria-label="SQL 과제의 평균 보상. 위키를 더하면 Sonnet은 크게 오르고 Opus와 Terra는 거의 그대로다."><p class="g-title">같은 모델에서 이전 기록과 위키가 평균 보상을 얼마나 바꿨나</p>
+<table class="plot-data"><thead><tr><th>모델</th><th>기록 없음</th><th>로그</th><th>로그와 위키</th></tr></thead><tbody>
+<tr><td>Opus 5.5</td><td>0.422</td><td>0.768</td><td>0.757</td></tr>
+<tr><td>GPT-6.1 Terra</td><td>0.282</td><td>0.727</td><td>0.723</td></tr>
+<tr><td>GPT-6.1 Sol</td><td>0.368</td><td>0.676</td><td>0.715</td></tr>
+<tr><td>GPT-6 Luna</td><td>0.197</td><td>0.442</td><td>0.560</td></tr>
+<tr><td>Sonnet 5.5</td><td>0.350</td><td>0.407</td><td>0.634</td></tr>
+<tr><td>Haiku 5.5</td><td>0.216</td><td>0.293</td><td>0.427</td></tr>
+</tbody></table><figcaption>SQL 과제에서 얻은 보상의 평균으로 높을수록 좋다. 추론 강도는 medium이며 조건별로 5회 실행했다. Sonnet 5.5의 로그 단독 조건은 3회다. 원 그림의 최솟값과 최댓값은 생략했다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 CL-Bench database_exploration 차트에 명시된 평균값</p></figure>
+<p>Opus 5.5의 평균 보상은 이전 기록이 없을 때 0.422에서 로그를 주자 0.768로 올랐다. 위키를 더하면 0.757이다. 가격 열을 잘못 고른 Sonnet 5.5는 전체 과제에서 로그만 썼을 때 평균 0.407을 받았고 위키까지 쓰자 0.634로 올랐다. GPT-6.1 Sol도 0.039 올랐지만 저자는 실행마다 달라지는 범위 안이라고 봤다. 이 정도 반복으로 작은 차이까지 확정하거나 두 방법이 동등하다고 말하긴 어렵다.</p>
+<h3>위키를 켜면 함께 달라지는 것</h3>
+<p>공개 코드를 보면 양쪽 에이전트 모두 과거 기록을 찾아보라는 지시를 받는다. 위키를 켜면 이미 끝난 과제의 기록에 검토할 내용을 표시할 수 있다. 진행 중인 과제의 번호로는 표시를 저장할 수 없다. 작업을 마치면 별도 에이전트가 피드백과 기록을 검토해 위키를 고친다. Hatchery는 이 작업을 dreaming이라고 불렀다.</p>
+<figure class="graphic"><p class="g-title">두 조건에서 과거 기록을 쓰는 방식</p><div class="g-body"><table><thead><tr><th>시점</th><th>로그만 사용</th><th>위키도 사용</th></tr></thead><tbody><tr><td>SQL을 쓰기 전</td><td>이전 기록에서 규칙과 오류를 확인한다.</td><td>목차에 요약이 보인다. 관련 페이지부터 열라는 지시를 받는다.</td></tr><tr><td>작업 도중</td><td>기록을 검색하고 앞뒤를 읽는다.</td><td>이전 과제의 기록에 다음에 검토할 함정을 표시할 수 있다.</td></tr><tr><td>다음 과제가 있을 때</td><td>방금 끝낸 작업을 기록에 남긴다.</td><td>기록도 남기고 오답이나 변경 공지를 검토해 위키를 갱신한다.</td></tr></tbody></table></div><figcaption>위키 조건에서도 원문을 다시 읽을 수 있다. 마지막 작업 뒤에는 위키 정리를 건너뛴다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 로그와 위키 도식에 공개 코드의 지시문과 실행 조건을 더했다.</p></figure>
+<p>Hacker News에서 <a href="https://news.ycombinator.com/item?id=50779980">btown</a>은 12월 6일, 기억을 먼저 확인하라는 신호 자체가 도움이 됐을 가능성을 짚었다. 양쪽에 검색 지시가 있으니 한쪽만 기억의 존재를 알았다고 보기는 어렵다. 다만 위키 조건에서는 목차까지 눈앞에 보인다. 이 비교만으로는 <strong>잘 쓴 노트의 효과와 노트를 알아서 펼쳐 준 효과</strong>를 나눌 수 없다.</p>
+<details class="orig"><summary>조건별 코드를 읽을 위치</summary><p><code>benchmarks/cl-bench/sessions_sidecar.ts:36</code>과 45행의 지시문, 184행의 도구 선택, 243행의 변경 검토, 282행의 목차 삽입, 332행의 실행 분기를 비교했다. <code>benchmarks/cl-bench/tardigrade_sessions/system.py:268</code>에서 다음 과제가 있는지 확인한다. <code>lib/bun-wiki.ts:141</code>에서 표시할 번호를 검사한다. 허용 범위는 앞의 실행 코드 175행과 331행에 있다.</p></details>
+<p>첫 사례에서 Sonnet은 노트에 빠진 열 이름을 원본에서 찾을 수도 있었다. 따라서 이 실험은 미리 요약한 것만 남겼을 때 정보가 얼마나 사라지는지 알려 주지 않는다. 로그를 이미 검색할 수 있는 에이전트가 일을 마칠 때마다 따로 정리해 두면 다음 작업에서 얼마나 더 잘하는지 보여 준다.</p>
+</section>
+<section class="chapter"><h2>검색 비용을 줄이는 계층</h2><p class="opening">Kumar는 자주 쓰는 답은 바로 보여 주고, 드문 질문에는 원본으로 가는 단서를 주자고 제안했다.</p>
+<p>이 설계에서는 새 사건을 기록할 때마다 로그 끝에 덧붙인다. 바뀐 규칙을 반영할 때도 지난 기록은 그대로 두고, 그 기록에서 만든 캐시와 색인을 고친다.</p>
+<p>매번 모든 기록을 뒤지는 데 시간을 쓸 수는 없다. 회의 시간을 잡을 때마다 사용자가 사는 곳을 찾아볼 필요가 있을까? 거주지를 근거와 함께 문맥에 넣어 두고, 이사했다는 말이 나오면 예전 값을 무효로 돌리면 된다. 이게 저자가 말한 캐시다.</p>
+<p>드물게 받는 질문은 답을 미리 준비하기 어렵다. 그래도 검색 결과에서 표 이름이 보이면 다음에 어디를 읽어야 할지 알 수 있다. 한 사건을 요약한 글에 그날의 대화를 연결해 둬도 된다. 이런 색인은 엉뚱한 곳을 헤매다 검색을 포기할 가능성을 줄인다.</p>
+<p>Kumar는 한 번 더 검색하면 지금 내릴 결정이 얼마나 분명해질지를 따지자고 했다. 가격 열 후보를 모두 나열한 메모보다 어떤 버전부터 단위가 바뀌었는지 적힌 공지가 더 유용할 수 있다. 아래는 <strong>아직 성능을 측정하지 않은 저자의 설계</strong>를 주간 가격 보고서에 적용한 예다.</p>
+<figure class="graphic"><p class="g-title">가격 열이 또 바뀌면 어디까지 내려가 볼까</p><div class="g-body"><svg viewBox="0 0 326 215" role="img" aria-labelledby="memt memd"><title id="memt">가격 열이 또 바뀌면 어디까지 내려가 볼까</title><desc id="memd">평소에는 현재 열을 사용하고, 의심이 들면 색인에서 적용 시점과 공지를 찾아 원문을 검증한다. 검증한 정보만 캐시에 돌려놓는다.</desc><defs><marker id="memar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs><rect class="d-box" x="10" y="4" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="26">L0 · 바로 보여 줄 규칙</text><text class="d-sub" text-anchor="middle" x="151" y="46">현재 보고서의 가격 열과 적용 버전</text><path class="d-line" d="M151 59v20" marker-end="url(#memar)"/><rect class="d-box t-key" x="10" y="80" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="102">L1 · 원문을 가리키는 색인</text><text class="d-sub" text-anchor="middle" x="151" y="122">이전 열과 새 열, 변경 공지로 가는 링크</text><path class="d-line" d="M151 135v20" marker-end="url(#memar)"/><rect class="d-box" x="10" y="156" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="178">L2 · 원본 기록</text><text class="d-sub" text-anchor="middle" x="151" y="198">당시 공지와 실제로 통과한 조회 기록</text><path class="d-line d-dash" d="M292 183 H314 V31 H293" marker-end="url(#memar)"/></svg></div><figcaption>실선은 적용 시점이 의심스러울 때 근거를 따라가는 길이다. 점선은 검증한 규칙을 다시 올리는 길이다.</figcaption><p class="g-src"><b>자료</b> Hatchery의 계층 제안에 가격표 사례와 갱신 경로를 더했다.</p></figure>
+<p>사용자가 이번 주 통계를 물으면 검증된 열을 쓴다. 새 공지가 오면 예전 규칙을 자동으로 보여 주는 일을 멈춘다. 적용일과 단위를 확인하고 테스트가 통과하면 새 규칙을 올린다. 지난 분기 통계를 다시 만들 때는 해당 분기에 유효하던 규칙으로 돌아간다. 최신이라는 이유만으로 과거 계산까지 바꿔서는 안 된다.</p>
+<p>원문에도 추측과 오류는 남는다. 누가 언제 제안했고 언제 승인했는지까지 링크로 확인할 수 있어야 한다. 보존 기한이 끝나거나 사용자가 원문을 지우면 캐시와 색인에 복제된 내용도 함께 검토한다. 근거를 다시 볼 수 없는 규칙은 확인이 필요한 상태로 내린다.</p>
+<p>이 설계에서 요약은 원문을 찾는 데에도 쓰인다. 당장 문맥이 꽉 차서 앞선 대화를 압축하는 compaction을 하더라도, 나중에 답을 의심할 때 그 대목을 다시 열 수 있는지가 중요하다. 그렇다면 질문을 받기 전에 어디까지 계산해 두는 게 이득일까?</p>
+</section>
+<section class="chapter"><h2>질문이 오기 전의 계산</h2><p class="opening">다음 질문을 짐작할 수 있고 같은 준비를 여러 답에 쓸 수 있다면, 사용자가 기다리는 동안 할 계산을 미리 끝낼 수 있다.</p>
+<p>Hatchery가 인용한 <a href="https://arxiv.org/abs/2504.13171v1">《Sleep-time Compute》</a>에서 Letta와 UC Berkeley의 Kevin Lin 등은 수학 문제에서 마지막 질문을 떼어 냈다. 포도밭의 넓이와 면적당 수확량, 수확 주기만 보여 줘도 한 번에 수확할 양은 계산해 둘 만하다. 나중에 몇 년 치를 묻든 쓸 수 있다. 반면 산책 경로와 소요 시간을 알려 주고 나중에 커피를 사느라 지체했다는 조건을 추가하면 미리 계산한 도착 시간만으로는 부족하다.</p>
+<p>연구진은 질문을 감춘 동안 모델이 예상 질문을 떠올리고, 중간 계산과 추론을 담아 문맥을 다시 쓰게 했다. 구현에서는 모델이 <code>rethink_memory</code>를 최대 10번 호출해 내용을 교체한다. 잠든 동안 바뀌는 것은 다음에 읽을 글이다. 모델 가중치는 이 과정에서 학습하지 않는다.</p>
+<figure class="graphic"><p class="g-title">질문을 받은 순간 모델에 남아 있는 자료</p><div class="g-body"><table><thead><tr><th>비교</th><th>질문 전 작업</th><th>답할 때 읽는 것</th></tr></thead><tbody><tr><td>논문의 기본 대조군</td><td>없음</td><td>원래 문제와 질문</td></tr><tr><td>논문의 사전 계산</td><td>조건에서 쓸 만한 값을 구하고 문맥을 다시 쓴다.</td><td>다시 쓴 문맥과 질문</td></tr><tr><td>Hatchery의 위키 조건</td><td>이전 작업을 검토해 노트를 고친다.</td><td>목차와 위키, 검색 가능한 원본 로그</td></tr><tr><td>Anthropic의 문서 실험</td><td>같은 자료로 위키를 키운다.</td><td>위키만, 원문 검색만, 또는 두 가지 모두</td></tr></tbody></table></div><figcaption>수학 실험의 기본식에서는 가공한 문맥이 원래 자리를 차지한다. 위키에 빠진 내용을 원문에서 복구할 수 있는 조건은 따로 읽어야 한다.</figcaption><p class="g-src"><b>자료</b> 《Sleep-time Compute》 §3, Hatchery의 실험 설정, Anthropic 그림 10을 대조했다.</p></figure>
+<h3>응답할 때 아낀 계산과 전체 비용</h3>
+<p>연구진은 Stateful GSM-Symbolic에서 GPT-4o와 4o-mini에 짧게 답하거나 풀이를 다시 점검하라고 지시해 생성 길이를 달리했다. Stateful AIME에서는 추론 모델마다 설정할 수 있는 추론량을 바꿨다. 두 과제에서 논문이 강조한 성과는 비슷한 정확도에 이르는 데 필요한 <strong>질문 이후의 계산량이 약 5분의 1로 줄어든 경우</strong>다. 준비하는 동안 쓴 토큰은 이 비교에서 빠진다.</p>
+<p>응답 예산이 작을 때 이점이 뚜렷했다. GSM-Symbolic에서는 예산을 늘리자 원래 문제를 받은 쪽이 약간 앞섰고, AIME에서 o1의 이득은 제한적이었다. 질문을 끝까지 숨기고 답을 추측하게 한 대조군도 사전 계산 뒤 실제 질문을 받은 쪽보다 낮았다. 예상한 답 하나를 저장하는 것만으로 성과를 설명하기는 어렵다.</p>
+<p>비슷한 응답 예산에서 미리 더 계산하면 얼마나 나아질까? 개선 폭은 논문이 보고한 백분율로 옮겼다. GSM-Symbolic에서는 여러 풀이를 병렬로 준비해 한데 붙여 주자 정확도가 최대 13% 올랐다. 대체로 5개를 준비한 쪽이 10개보다 나았다. AIME에서는 질문 전에 쓰는 추론량을 늘렸을 때 최대 18% 올랐다고 저자들이 보고했다. 같은 질문에 대비해 노트를 계속 늘려도 효과가 꾸준히 커지지 않은 셈이다.</p>
+<h3>준비 비용을 나눠 내는 조건</h3>
+<p>가령 가격 열의 변천사를 만드는 데 든 비용은 한 번 내고, 그 뒤 매주 보고서를 만들 때마다 검색 비용을 아낀다고 해 보자. 열이 다시 바뀌기 전에 아낀 금액의 합이 작성비와 검토비를 넘어야 이득이다. 응답이 빨라지는 가치는 이 계산과 별도로 판단할 수 있다.</p>
+<p>논문의 그림 9도 이 구분을 보여 준다. 연구진은 o3-mini로 같은 문맥에 딸린 질문과 답을 추가해 Multi-Query GSM-Symbolic을 만들었다. 질문을 받은 뒤 생성하는 토큰이 사전 계산 토큰보다 10배 비싸다고 가정했다. 가장 유리한 조건에서는 한 문맥에 질문 10개를 붙였을 때 질문당 평균 비용이 단일 질문 기준의 40%까지 내려갔다. 논문이 보고한 2.5배의 비용 차이를 비율로 환산한 값이다. 반복이 드물거나 두 시점의 단가가 비슷한 서비스에는 이 배수를 그대로 쓸 수 없다.</p>
+<h3>다음 질문을 얼마나 잘 짐작할 수 있나</h3>
+<p>연구진은 Llama 2 70B가 문제의 앞부분을 보고 실제 질문 문장에 부여한 로그 확률로 예측 가능성을 쟀다. 문제를 다섯 구간으로 나눠 짧게 답하게 하니 예상하기 쉬운 쪽에서 사전 계산의 이득이 컸다. 저자도 그런 질문이 대체로 더 단순했다고 적었다. 난도가 같은 상태에서 예측 가능성만 바꿨을 때도 같은 차이가 날지는 남은 문제다.</p>
+<p>코드 과제인 SWE-Features에서는 미리 관련 PR과 저장소를 살펴보게 했다. 응답 예산이 적을 때는 준비한 쪽이 앞섰고, 넉넉해지면 질문부터 받은 쪽이 앞섰다. 여기서 점수는 실제 PR과 에이전트가 고친 파일 목록이 얼마나 겹치는지 나타내는 F1이다. 수정한 파일 중 실제로 필요했던 비율과 필요한 파일을 빠짐없이 고친 정도를 함께 본다. 필요한 파일을 다 찾고도 구현을 틀릴 수 있다. 이 결과로 버그 수정 성공률을 추정할 수는 없다.</p>
+<details class="orig"><summary>논문에서 실험을 찾을 위치</summary><p>§3의 기본식 <span class="q">S(c) → c′, T(q, c′) → a</span>에서 예산 첨자를 생략했다. §5 그림 3·4와 7~10은 응답 예산과 사전 계산량, 비용, 예측 가능성을 다룬다. §6 그림 11은 파일 선택 결과다. 부록 E에는 질문 예시, I에는 질문을 숨긴 대조군, K에는 문맥 교체 구현이 있다.</p></details>
+</section>
+<section class="chapter"><h2>기억이 먼저 나서야 할 때</h2><p class="opening">Hacker News에서 가장 설득력 있었던 반론은 사용자가 묻지 않은 순간에도 기억이 행동을 바꿔야 한다는 지적이다.</p>
+<h3>검색을 시작할 단서는 누가 주나</h3>
+<p>DolphinBench에서는 행동에 앞서 기록을 확인하라는 지시부터 줬다. 실제 비서에게는 지금이 바로 예전 일을 꺼내야 할 순간임을 알아채는 일도 맡긴다. 12월 6일과 7일에 올라온 댓글을 보면 이 차이가 분명해진다.</p>
+<p><a href="https://news.ycombinator.com/item?id=50784486">mlapeter</a>는 자신이 만드는 counterparts가 글을 읽는 도중 관련된 옛 조사 결과를 먼저 꺼냈다고 했다. 원래 대화는 이미 삭제된 뒤였다. 설치법이 바뀌었을 때도 로그에는 두 버전이 다 남아 매번 어느 쪽이 최신인지 풀어야 한다고 지적했다. 첫 사례는 언제 과거를 떠올릴지, 둘째는 어떤 규칙이 아직 유효한지 묻는다.</p>
+<p>글쓴이인 <a href="https://news.ycombinator.com/item?id=50789114">gradienthiker</a>는 관련 기록을 자동으로 골라 보여 주거나 새 사건이 생기면 기존 값을 무효화하는 캐시를 제안했다. 이 답은 설치법 문제에는 잘 맞는다. 반면 사용자가 묻지 않은 사실을 꺼내려면 무엇이 지금 관련 있는지 먼저 판단해야 한다. 검색 도구를 열어 둔 것만으로는 그 판단을 시험할 수 없다.</p>
+<h3>추측을 합의로 기억하는 비용</h3>
+<p><a href="https://news.ycombinator.com/item?id=50785113">noctuid</a>는 Honcho와 Hindsight를 예로 들었다. 사용자가 어떤 설명을 어려워하는지 여러 대화에서 추론하면 다음 설명 방식을 바꿀 수 있다는 주장이다. 개별 사실은 추론의 근거가 된다. 이런 일반화의 가치는 새 과제에서 사용자가 같은 설명을 다시 요구하는 횟수로 평가해 볼 만하다.</p>
+<p>반대로 <a href="https://news.ycombinator.com/item?id=50792161">academia_hack</a>은 에이전트가 한때 던져 본 설계 아이디어를 합의 사항으로 들이밀고 옛 실행법을 따른 경험을 적었다. 이 경우 과거 발언을 정확히 검색해도 실패할 수 있다. 제안과 승인, 프로젝트와 적용 기간을 구분해야 한다. 두 댓글 모두 경험담이어서 특정 제품이 이 문제를 해결했다는 증거로 쓰기는 어렵다.</p>
+<p><a href="https://news.ycombinator.com/item?id=50796991">BenoitEssiambre</a>는 실험 기록에는 나중에 기각한 가설까지 섞여 있다고 지적했다. 잘 쓴 위키라면 어떤 가설을 왜 버렸는지와 아직 불확실한 부분까지 함께 설명할 수 있다. 그래서 위키가 별 도움이 없었다면 먼저 중요한 사실이 제대로 적혔는지, 적혔는데도 모델이 쓰지 않았는지를 나눠 볼 필요가 있다.</p>
+<h3>기다릴 수 있는 시간도 다르다</h3>
+<p><a href="https://news.ycombinator.com/item?id=50786952">nfw2</a>는 오랜 세월 기록한 일상에서 줄거리와 대사 일부만으로 연극을 찾아보라고 했다. 공연별로 묶어 뒀다면 검색 범위를 줄일 수 있다. 다만 그 댓글의 비용 차이는 사고실험이다. 공연 색인을 만들고 유지하는 비용과 실제로 다시 찾는 횟수까지 세야 두 방법을 비교할 수 있다.</p>
+<p><a href="https://news.ycombinator.com/item?id=50797471">nicoloboschi</a>는 즉답이 필요한 상담, 시간을 들여 검증할 수 있는 코딩, 피드백을 쌓는 반복 작업을 구분했다. <a href="https://news.ycombinator.com/item?id=50789694">저자 역시</a> 검색 비용이 목표의 가치보다 커지면 사용자에게 묻는 편이 낫다고 했다. 예컨대 긴급 주문에는 지금 쓸 가격표를 먼저 주고, 과거 정산을 다툴 때는 변경 기록까지 따라가는 편이 합리적이다.</p>
+<p>실제로 <a href="https://news.ycombinator.com/item?id=50782156">visarga</a>는 사용자 발화를 계속 저장하고 별도 작업 안내서를 <a href="https://news.ycombinator.com/item?id=50782361">주기적으로 다시 쓴다</a>고 했다. 반복된 불편을 발견하면 도구나 테스트 방법까지 고칠 수 있다는 설명이다. 가격 단위를 자꾸 틀린다면 다음 모델에게 더 긴 주의 사항을 주기 전에, 잘못된 단위를 걸러 내는 테스트를 추가할 수 있다.</p>
+</section>
+<section class="chapter"><h2>Freehand가 모델에 맡긴 일</h2><p class="opening">Freehand의 문맥 관리 방식을 자동 압축으로 바꾸자 연구·공학 과제인 Agents’ Last Exam에서 점수는 비슷했지만 비용이 올랐다.</p>
+<p>12월 6일 <a href="https://news.ycombinator.com/item?id=50786120">gmkiv</a>는 Microsoft 등이 발표한 <a href="https://arxiv.org/abs/2612.02442v2">Freehand</a>와 NVIDIA의 연구를 함께 들었다. Hatchery는 과거 기록에서 무엇을 찾을지, Freehand는 지금 대화에서 무엇을 남길지 모델에 맡겼다.</p>
+<p>Freehand는 모델을 호출하고 도구를 실행한 뒤 결과를 돌려주는 프로그램이다. 연구진은 짧은 지시문과 bash를 주고 명령별 대기 시간을 모델이 정하게 했다. 대화 기록도 모델이 파일로 열어 고칠 수 있다. 예컨대 긴 조회 결과에서 열 이름만 남기면 이후 호출에는 그만큼 적게 보낼 수 있다.</p>
+<figure class="graphic"><p class="g-title">Freehand에서 다음 호출의 입력이 정해지는 과정</p><div class="g-body"><svg viewBox="0 0 326 215" role="img" aria-labelledby="editt editd"><title id="editt">Freehand에서 다음 호출의 입력이 정해지는 과정</title><desc id="editd">모델이 bash로 작업하며 대화 파일을 고칠 수 있다. 실행기는 편집을 반영하고 실행 결과와 사용량을 덧붙여 다시 모델에 보낸다.</desc><defs><marker id="editar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs><rect class="d-box" x="10" y="4" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="26">모델이 명령과 대기 시간을 정한다</text><text class="d-sub" text-anchor="middle" x="151" y="46">도구를 쓰지 않고 답하면 작업 종료</text><path class="d-line" d="M151 59v20" marker-end="url(#editar)"/><rect class="d-box t-key" x="10" y="80" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="102">bash 실행 뒤 대화 파일을 확인한다</text><text class="d-sub" text-anchor="middle" x="151" y="122">수정했다면 유효한 편집본을 채택</text><path class="d-line" d="M151 135v20" marker-end="url(#editar)"/><rect class="d-box" x="10" y="156" width="282" height="55"/><text class="d-label" text-anchor="middle" x="151" y="178">실행 결과와 사용량을 붙인다</text><text class="d-sub" text-anchor="middle" x="151" y="198">문맥 크기와 누적 비용, 경과 시간 등</text><path class="d-line d-dash" d="M292 183 H314 V31 H293" marker-end="url(#editar)"/></svg></div><figcaption>점선은 다음 호출로 돌아가는 경로다. 모델은 작업 중에 무엇을 계속 읽을지 정한다.</figcaption><p class="g-src"><b>자료</b> Freehand 논문 부록 B와 공개 코드를 바탕으로 그렸다. 논문 그림 2에서 현재 대화를 편집하는 부분을 풀었다.</p></figure>
+<details class="orig"><summary>공개 구현에서 확인한 범위</summary><p><code>src/freehand/prompt.md:5</code>가 편집 방법을 안내하고 <code>src/freehand/runtime/agent.py:2060</code>이 실행 중 편집을 반영한다. <code>src/freehand/runtime/compaction.py:13</code>의 자동 압축 기본값은 꺼져 있다. <code>compaction.py</code>를 복사한 폴더에서 빈 설정을 주어 기본값을 확인했다.</p><pre>import compaction
+print(compaction.settings({}))
+
+{&#x27;enabled&#x27;: False, &#x27;threshold_tokens&#x27;: None, &#x27;reserve_tokens&#x27;: 16384, &#x27;keep_recent_tokens&#x27;: 20000}</pre></details>
+<h3>문맥 관리 방식을 바꾼 효과</h3>
+<p>논문은 GPT-6-astra와 Opus 5.5를 각각 다섯 벤치마크에서, Gemini 4 Carbon은 Terminal-Bench 4에서 평가했다. 모델별 기본 프로그램인 Codex, Claude Code, Gemini CLI와 비교한 11개 조건에서 Freehand의 평균 점수는 모두 높았다. 각 조건에 같은 가중치를 주면 평균 5.1%p 앞섰고 API 정가로 계산한 비용은 45.4% 낮았다. 반면 Terminal-Bench 4에서 별도로 평가한 하위 모델 셋은 모두 기본 프로그램의 점수가 높았다.</p>
+<p>전체 비교에서는 프롬프트와 도구, 기록 관리가 동시에 달라진다. 연구진은 GPT-6-astra에서 Freehand를 그대로 두고 일부 기능만 교체하는 실험도 했다.</p>
+<figure class="graphic"><p class="g-title">Freehand 안에서 기능을 바꾼 결과</p><div class="g-body"><table class="scroll"><thead><tr><th>실행 조건</th><th class="num">Agents’ Last Exam</th><th class="num">Terminal-Bench 4</th></tr></thead><tbody><tr><td>Freehand 기본</td><td class="num">67.5% · $2.06</td><td class="num">57.1% · $3.34</td></tr><tr><td>문맥이 90% 차면 자동 압축</td><td class="num">67.7% · $2.43</td><td class="num">56.8% · $3.52</td></tr><tr><td>Codex 지시문과 도구 복원</td><td class="num">63.7% · $3.44</td><td class="num">54.6% · $5.07</td></tr></tbody></table></div><figcaption>각 칸은 평균 점수와 과제당 비용이다. 왼쪽은 105개 과제를 3회, 오른쪽은 63개 과제를 5회 실행했다. 자동 압축 조건에서는 대화 직접 편집과 상태 표시를 빼고 이미지 열람 도구를 추가했다. 마지막 행에서는 직접 편집을 유지했다.</figcaption><p class="g-src"><b>자료</b> Freehand v2 표 7과 표 13</p></figure>
+<p>연구진은 과제와 각 과제의 실행 결과를 반복해서 다시 뽑는 부트스트랩으로 점수 차이가 얼마나 달라질 수 있는지 추정했다. 점수 차이의 90% 신뢰구간 전체가 ±3%p 안에 들어야 두 방식이 실질적으로 동등하다고 봤다. 자동 압축으로 바꿨을 때 Agents’ Last Exam에서는 이 범위가 −2.0~+2.6%p여서 기준을 충족했다. 비용은 18% 올랐다. Terminal-Bench 4에서는 −5.1~+4.4%p로 범위가 넓어 동등하다고 결론 내리기 어려웠고 비용 차이도 뚜렷하지 않았다.</p>
+<p>Codex 지시문과 도구를 되돌리자 양쪽 모두 비용이 크게 올랐다. 점수도 낮아졌지만 Agents’ Last Exam의 경우 여러 비교를 함께 고려하자 p값이 0.016에서 0.064로 바뀌었다. 차이가 우연히 커 보일 가능성을 더 엄격하게 따지면 점수 쪽 증거는 약해진다. 지시문과 도구 가운데 어느 쪽이 얼마나 기여했는지도 이 표에서는 나뉘지 않는다.</p>
+<h3>모델이 기다리는 동안 캐시가 만료됐다</h3>
+<p><a href="https://news.ycombinator.com/item?id=50788081">dang</a>이 연결한 별도 토론에서 12월 6일 <a href="https://news.ycombinator.com/item?id=50779440">pointlessone</a>은 API 정가와 구독자가 실제 내는 돈을 구분했다. 여기에 12월 10일 <a href="https://news.ycombinator.com/item?id=50838464">kluyg</a>가 소개한 <a href="https://strebkov.dev/posts/freehand-vs-claude-code/">Misha Strebkov의 실험</a>을 보태면 같은 단가를 써도 비용이 뒤집히는 이유가 보인다.</p>
+<p>Strebkov는 Claude Fable 5.2로 NATS 버그 두 건을 도구별로 각각 세 번씩 고쳤다. 두 도구 모두 여섯 번씩 테스트를 통과했다. Strebkov가 보고한 총비용은 Freehand가 22.21달러, Claude Code가 19.18달러였다. Freehand가 긴 테스트를 기다리는 사이 프롬프트 캐시가 만료돼 같은 내용을 다시 기록하는 비용이 들었다. 두 번째 과제에서 작업 완료를 알려 주고 캐시를 유지하도록 고치자 비용이 비슷해졌다. 대기 시간은 여전히 길었다.</p>
+<p>이 사례에서 Freehand는 대화 파일을 한 번도 편집하지 않았다. 모델도 논문과 다르고, 시험 대상 모델이 버그 선정과 과제 작성까지 도왔다. 이 소규모 실험은 논문의 평균을 뒤집을 근거로는 약하다. 대신 <strong>모델에 대기 시간을 맡겨도 캐시 만료 비용은 실행기가 관리할 가치가 있다</strong>는 구체적인 가설을 준다.</p>
+<h3>지금 읽는 양과 나중에 찾을 수 있는 양</h3>
+<p>gmkiv가 함께 소개한 <a href="https://arxiv.org/abs/2611.05306v1">NVIDIA 연구</a>는 행동할 때마다 문맥을 압축해 다음 행동으로 넘기는 실험도 했다. Terminal-Bench 2.1에서 전체 이력을 누적할 때와 매번 압축할 때의 정확도는 Opus 4.5에서 47.2%와 51.8%, GPT 5.6 Sol에서 87.6%와 84.3%였다. 모델에 따라 방향이 갈렸다.</p>
+<p>현재 호출의 입력은 짧게 유지하면서 과거 DB 변경 공지는 별도로 보관할 수 있다. Freehand는 누가 현재 입력을 편집할지, NVIDIA는 얼마나 줄일 수 있을지, Hatchery는 나중에 어떤 근거를 다시 찾을 수 있을지를 다룬다. 이 세 실험을 합쳐 장기 기억을 없애자는 결론을 내리면 서로 다른 시간대의 문제를 섞게 된다.</p>
+</section>
+<section class="chapter"><h2>LLM Wiki와 Claude의 dreaming</h2><p class="opening">Anthropic이 Stainless 내부 문서로 시험한 결과, 위키와 원문 검색을 함께 쓴 조건의 점수가 가장 높았다.</p>
+<p>Andrej Karpathy의 <a href="https://gist.githubusercontent.com/karpathy/442a6bf555914893e9891c11519de94f/raw/6b0cef32d73931fcab7498a7e82208e3ea41ee6f/llm-wiki.md">LLM Wiki</a> 원안은 원본 자료를 수정하지 않는다. 모델은 별도의 Markdown 위키에서 개념과 인물, 사건을 연결하고 새 자료와 충돌하는 주장을 고친다. 또 다른 문서에 페이지 작성법과 질문에 답하는 절차를 정해 둔다. 질문할 때마다 같은 자료를 다시 엮는 수고를 줄이려는 설계다.</p>
+<p>여기서 <code>index.md</code>는 주제별 안내이고 <code>log.md</code>는 자료 추가와 질의, 점검을 기록하는 작업 일지다. 일지를 펼쳐도 인용한 논문 전문이 나오지는 않는다. 위키를 이미 쓴다면 답의 근거를 따라 실제 논문이나 변경 공지까지 갈 수 있는지부터 확인하는 편이 좋다.</p>
+<h3>Claude는 언제 노트를 고치나</h3>
+<p>Anthropic의 <a href="https://platform.claude.com/docs/en/managed-agents/dreams.md">Managed Agents Dreams</a>는 기존 기억 저장소와 선택한 세션 기록을 받아 별도의 저장소를 만드는 비동기 작업이다. 중복을 합치고 모순되거나 낡은 내용을 고친다. 입력 저장소가 그대로 남아 결과를 검토하고 버릴 수도 있다. 연구 프리뷰 기능으로, 선택한 모델의 API 토큰 비용이 든다. Hatchery는 작업 사이의 검토 방식을 본떠 별도 구현을 만들었다. 그 점수를 Claude 서비스의 측정값으로 읽어서는 안 된다.</p>
+<p><a href="https://www.anthropic.com/research/components-of-agent-memory">Anthropic 자체 실험</a>을 보면 이 구분이 중요해진다. 같은 계열의 SQL 과제에서 Anthropic은 새 세션에 이전 세션의 기억 폴더를 열어 준 조건과 이전 기억이 없는 조건을 비교했다. Opus 5는 실패 이유를 검증하고 근거가 딸린 규칙을 남겼다. 실패만 기록하도록 제한하자 이득이 줄었다. Hatchery가 물은 것은 이미 로그 전체를 검색할 수 있는 상태에서 위키를 더하는 효과다. 출발점이 다르다.</p>
+<p>잘못된 기억을 고친 사례도 있다. 게임을 하던 Claude가 동굴 입구 근처 시설을 출구 쪽에 있다고 적고는 동굴을 이미 통과했다고 판단했다. dreaming으로 당시 대화와 대조해 위치를 바로잡자 다시 동굴에 들어가 다음 도시로 갔다. 이 사례에서 유용했던 것은 노트를 더 많이 남기는 일보다 기존 노트의 오류를 찾는 일이었다.</p>
+<h3>검색으로도 풀기 어려운 종합 문제</h3>
+<p>Anthropic은 Stainless의 내부 파일 약 35만 개를 바탕으로 질문 25개를 만들었다. Opus 5 에이전트들이 위키를 키우며 중복 페이지를 합치고 주장을 원문과 대조했다. 아래 점수는 채점 기준을 얼마나 충족했는지 나타낸다.</p>
+<figure class="graphic"><p class="g-title">위키를 키우면서 달라진 채점 기준 충족률</p><div class="g-body"><table class="scroll"><thead><tr><th>열람 조건</th><th class="num">2회 정리</th><th class="num">128회 정리</th></tr></thead><tbody><tr><td>위키만</td><td class="num">13%</td><td class="num">48%</td></tr><tr><td>원문 검색만</td><td class="num">53%</td><td class="num">53%</td></tr><tr><td>위키와 원문 검색</td><td class="num">54%</td><td class="num">61%</td></tr></tbody></table></div><figcaption>검색 단독은 위키 크기와 무관한 기준값이라 같은 수치를 양쪽에 표시했다. 위키만 볼 때는 마지막까지 이 기준에 못 미쳤다.</figcaption><p class="g-src"><b>자료</b> Anthropic의 The components of agent memory 그림 10과 본문</p></figure>
+<p>병용할 때 질문마다 약 2만 토큰도 절약했다고 연구팀은 보고했다. 위키를 만드는 데 쓴 128개 세션까지 포함해 총비용을 절약했는지는 이 수치로 알 수 없다.</p>
+<p>별도의 합병 관련 평가에서도 여러 문서를 종합하거나 판단과 계산이 필요한 항목에서 위키를 참조한 점수는 87%, 검색만 했을 때는 73%였다. 반면 주로 한 문서 안에서 답을 찾을 수 있던 Harvey LAB 과제에서는 위키의 이득이 뚜렷하지 않았다. 파일이 많더라도 매번 한 파일만 열면 끝나는 일에는 정리할 이유가 약하다.</p>
+<p>작성 방식이 결과를 바꾼 사례도 있다. 계약 조건을 여러 에이전트가 한 표에 요약하면서 서로의 내용을 덮어썼다. 그 위키로 쓴 문서에 채점 대상 사실 57개 중 41개만 들어갔다. 계약별로 페이지와 작성자를 나누고 조항을 그대로 인용하자 57개가 모두 들어갔다. 동시 편집과 요약 방식을 함께 고쳤으니 어느 한 가지의 효과로 돌릴 수는 없다. 그래도 사실이 빠졌다면 검색기를 바꾸기 전에 작성 과정을 살필 이유는 충분하다.</p>
+</section>
+<section class="chapter"><h2>로그 검색을 기준으로 삼는 법</h2><p class="opening">내가 에이전트의 기억을 평가한다면 같은 모델이 원본을 직접 찾아 읽을 때 어디서 실패하고 얼마나 기다려야 하는지부터 재겠다.</p>
+<p>가격표를 바꾼 뒤 첫 주에 보고서가 틀렸다고 하자. 검색을 시작조차 안 했다면 작업 전에 변경 공지를 확인하라는 지시가 도움이 될 수 있다. 검색은 했지만 예전 열만 찾았다면 새 열로 이어지는 색인을 시험할 차례다. 공지를 찾고도 옛 단위를 썼다면 계산 결과를 검사하는 편이 낫다.</p>
+<ol><li><b>먼저 검색만으로 풀어 본다.</b> 가격표를 다루던 과거 업무를 시간순으로 재생한다. 그 시점까지의 자료만 주고 평소 질문, 규칙 변경 직후 질문, 예외적인 과거 질문을 따로 채점한다. 기록 전체가 문맥에 들어가면 같은 모델에 통째로 읽혀 두 방식의 정답 수와 비용을 비교한다.</li>
+<li><b>기록을 정리한 효과와 먼저 보여 준 효과를 나눈다.</b> 같은 모델과 응답 예산에서 검색에 위키 열람만 추가한 다음, 시작할 때 목차까지 보여 주는 조건을 따로 둔다. 필요한 사실이 위키에 있었는지, 실제로 읽었는지, 정답에 썼는지 추적한다.</li>
+<li><b>정리 비용과 오류를 함께 센다.</b> 미리 쓰고 검토하는 비용까지 합친 질문당 비용과 느린 응답의 대기 시간을 본다. 묻기 전에 알려야 했던 변경을 놓친 횟수와 무관한 기억을 끼워 넣은 횟수도 따로 센다.</li></ol>
+<p>모델을 교체할 때도 이 비교를 반복해야 한다. 전에는 꼭 필요하던 안내가 새 모델에서는 별 도움이 안 될 수 있고, 새 모델이 더 좋은 안내를 쓸 수도 있다. 내가 읽은 쓰라린 교훈은 <strong>지금 모델이 중요하게 여기지 않은 단서도 다음 모델이 다시 살펴볼 수 있게 남겨 두자</strong>는 것이다.</p>
+</section><section class="chapter appendix" id="appendix"><h2>부록</h2><p class="opening">DolphinBench의 공개 채점 결과를 다시 세고, 가상 기록으로 검색어에 따른 결과 차이를 확인했다.</p>
+<h3>과제별 통과 여부를 맞춰 보는 법</h3>
+<p>공개 자료의 DolphinBench 압축 파일에서 모델별로 로그 검색과 전체 이력 조건을 짝지었다. 두 조건의 같은 이름 파일에서 통과 여부를 읽어 한쪽만 성공한 과제를 셌다. 공개 채점을 그대로 썼고, 모델에게 다시 풀게 하거나 답을 직접 재채점하지 않았다.</p>
+<details><summary>집계 코드와 출력 전체 보기</summary><pre>import json,tarfile,hashlib,collections
+assert hashlib.sha256(open(&#x27;dolphinbench.tar.gz&#x27;,&#x27;rb&#x27;).read()).hexdigest()==&#x27;7c58c0810ea70b55fb6d7992cf088d153be0f97f567afde90be6a368e97aa7f8&#x27;
+g=collections.defaultdict(dict)
+s={}
+with tarfile.open(&#x27;dolphinbench.tar.gz&#x27;) as t:
+ for m in t:
+  a=m.name.split(&#x27;/&#x27;)
+  k=tuple(a[1].split(&#x27;_&#x27;)[1:3])
+  if a[-1]==&#x27;summary.json&#x27;:s[k]=json.load(t.extractfile(m))
+  if a[2]==&#x27;grades&#x27; and a[-1].endswith(&#x27;.json&#x27;):
+   assert a[-1] not in g[k]
+   g[k][a[-1]]=json.load(t.extractfile(m))[&#x27;passed&#x27;]
+for k,v in g.items():assert len(v)==600 and sum(v.values())==s[k][&#x27;passed&#x27;]
+for model in [&#x27;gpt-6-luna&#x27;,&#x27;gpt-6.1-terra&#x27;,&#x27;gpt-6.1-sol&#x27;]:
+ a,b=g[&#x27;log&#x27;,model],g[&#x27;icl&#x27;,model]
+ assert a.keys()==b.keys()
+ print(model,collections.Counter((a[i],b[i]) for i in a))
+
+gpt-6-luna Counter({(True, True): 411, (True, False): 112, (False, False): 44, (False, True): 33})
+gpt-6.1-terra Counter({(True, True): 482, (True, False): 61, (False, False): 42, (False, True): 15})
+gpt-6.1-sol Counter({(True, True): 539, (False, False): 26, (True, False): 24, (False, True): 11})
+</pre></details>
+<h3>검색어를 바꿔야 보이는 공지</h3>
+<p>Hatchery의 여러 세션용 SQL에서 표와 전문 색인을 만드는 부분, 검색문을 가져와 Python의 SQLite에서 실행했다. 세 행을 저장한 뒤 색인을 다시 만들고 검색어 일치 조건만 적용했다. 명칭을 모르는 모델이 스스로 다음 검색어를 찾는지까지는 시험하지 않았다.</p>
+<p>‘electronics price’라는 구문을 찾자 옛 가격 열과 새 구조를 확인하라는 메모만 나왔다. 변경 공지에는 가격이라는 말이 없었다. ‘prc_v2’로 다시 찾으니 공지가 나왔다. 새 이름조차 모른다면 변경 전후의 기록을 넓게 읽거나 옛 이름과 새 이름을 잇는 색인이 필요하다.</p>
+<details><summary>입력과 출력 전체 보기</summary><p>Hatchery 코드의 <code>lib/sessions.ts</code>를 작업 폴더에 <code>sessions.ts</code>로 복사한 뒤 그 폴더에서 Python으로 실행한다.</p><pre>import sqlite3, pathlib
+s=pathlib.Path(&quot;sessions.ts&quot;).read_text().splitlines()
+db=sqlite3.connect(&#x27;:memory:&#x27;)
+for a,b in [(232,241),(244,249)]:db.execute(&#x27;\n&#x27;.join(s[a-1:b]))
+for i,line in enumerate([&#x27;electronics price: prc_usd&#x27;,&#x27;migration: items_g2.prc_v2&#x27;,&#x27;electronics price: check new schema&#x27;]):
+ db.execute(&quot;INSERT INTO turns VALUES (?, &#x27;demo&#x27;,1,&#x27;&#x27;,?,&#x27;user&#x27;,?)&quot;,(i+1,i+1,line))
+db.execute(&quot;INSERT INTO turns_fts(turns_fts) VALUES(&#x27;rebuild&#x27;)&quot;)
+q=&#x27;\n&#x27;.join(s[397:410]).replace(&#x27;${policy.maxSnippetTokens}&#x27;,&#x27;20&#x27;).replace(&#x27;${where.join(&quot; AND &quot;)}&#x27;,&#x27;turns_fts MATCH ?&#x27;)
+for term in [&#x27;&quot;electronics price&quot;&#x27;,&#x27;&quot;prc_v2&quot;&#x27;]:print(term,db.execute(q,(term,10)).fetchall())
+
+&quot;electronics price&quot; [(&#x27;demo&#x27;, 1, &#x27;&#x27;, 1, &#x27;user&#x27;, -1.0620689655172414e-06, &#x27;[electronics price]: prc_usd&#x27;), (&#x27;demo&#x27;, 1, &#x27;&#x27;, 3, &#x27;user&#x27;, -9.71608832807571e-07, &#x27;[electronics price]: check new schema&#x27;)]
+&quot;prc_v2&quot; [(&#x27;demo&#x27;, 1, &#x27;&#x27;, 2, &#x27;user&#x27;, -0.4963226880754737, &#x27;migration: items_g2.[prc_v2]&#x27;)]
+</pre></details></section>
+<section class="chapter sources" id="sources"><h2>출처</h2>
+<p>GeekNews의 소개와 Hatchery 보고서, 논문과 공개 구현을 대조했다. Hacker News는 기억 설계에 관한 논쟁과 Freehand에 관한 별도 토론에서 본문과 관련 있는 원댓글을 골랐다. 각 작성자 이름이 해당 댓글로 연결된다. DolphinBench의 과제별 비교는 공개 채점 파일로 직접 계산했다. BEAM과 LongMemEval은 원문 도표와 공개 채점 기록을 대조했다. 모델이나 유료 서비스를 다시 호출하지 않았다.</p>
+<ul class="src-list">
+<li><a href="https://news.hada.io/topic?id=38448">에이전트 메모리의 쓰라린 교훈</a><span class="t">GeekNews GN⁺ · 2026년 12월 6일. 요약과 댓글 소개를 읽었다.</span></li>
+<li><a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory">The bitter lesson for agent memory</a><span class="t">Arjun Kumar · Hatchery · 2026년 12월 2일. 실험과 설계 제안을 읽고 원본 SVG와 <a href="https://hatchery.build/assets/list-C3wXH5XB.js">도표 데이터</a>를 확인했다. 연결된 제품별 순위표 전체는 검증하지 않았다.</span></li>
+<li><a href="https://github.com/clavia-labs/agent-memory-benchmarks/tree/69d7a69018ba955dbdb06103ea4edf31445393f8">agent-memory-benchmarks</a><span class="t">Clavia Labs · 69d7a69. README와 세션 검색, 위키 저장부 일부, DolphinBench와 BEAM의 지시문, BEAM의 채점 코드, LongMemEval V2의 검색 지시문, CL-Bench 실행 경로와 테스트 일부를 읽었다. 외부 채점기까지 추적하지 않았다.</span></li>
+<li><a href="https://huggingface.co/datasets/clavia-labs/agent-memory-benchmarks/tree/560efcf30a39b87dbbcbe9a32c0e45468984f6f7">Agent Memory Benchmarks 평가 기록</a><span class="t">Clavia Labs · 560efcf. DolphinBench와 BEAM 네 길이, LongMemEval V1-S와 V1-M, V2 Small Vision과 AgentRunbook-C의 채점 요약과 문항별 기록을 확인했다. 도구 호출 기록 전체는 검토하지 않았다.</span></li>
+<li><a href="https://arxiv.org/abs/2504.13171v1">Sleep-time Compute</a><span class="t">Kevin Lin 외 · arXiv 2504.13171v1. 본문과 질문 생성, 예시, 대조군, 구현 부록을 읽었다. 연도별 모든 곡선을 옮기지는 않았다.</span></li>
+<li><a href="https://gist.githubusercontent.com/karpathy/442a6bf555914893e9891c11519de94f/raw/6b0cef32d73931fcab7498a7e82208e3ea41ee6f/llm-wiki.md">LLM Wiki</a><span class="t">Andrej Karpathy · gist 6b0cef3. 원안의 구조와 운영 방식이 대상이다. 개별 구현은 평가하지 않았다.</span></li>
+<li><a href="https://www.anthropic.com/research/components-of-agent-memory">The components of agent memory</a><span class="t">Anthropic Engineering · 2026년 11월 6일. CL-Bench, 게임 사례, 문서 위키 실험을 읽었다. 비공개 사내 자료는 확인하지 못했다.</span></li>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/dreams.md">Claude Managed Agents의 Dreams</a><span class="t">Anthropic · 연구 프리뷰 문서. 입출력, 검토 방식과 과금 설명을 확인했다. 연결된 실습은 제외했다.</span></li>
+<li><a href="https://microsoft.github.io/FreeHand/">Freehand 프로젝트</a><span class="t">Microsoft 등 공동 연구진의 구조와 결과 요약.</span></li>
+<li><a href="https://arxiv.org/abs/2612.02442v2">Freehand 논문</a><span class="t">Zezi Zeng 외 · arXiv 2612.02442v2. 실행 구조와 본 실험, 조건을 바꾼 실험, 부록의 통계 분석을 대조했다.</span></li>
+<li><a href="https://github.com/microsoft/FreeHand/tree/deb58939a78916349ffe50c50deeae555c7e770f">FreeHand 공개 구현</a><span class="t">Microsoft · deb5893. 안내 문서와 프롬프트, 대화 편집과 압축 설정, 테스트 일부를 읽었다. 데스크톱 앱은 제외했다.</span></li>
+<li><a href="https://strebkov.dev/posts/freehand-vs-claude-code/">Freehand vs Claude Code on two real bug fixes</a><span class="t">Misha Strebkov · 2026년 12월 9일. 실행 보고와 추가 비교를 읽었다. 실행 로그는 다시 채점하지 않았다.</span></li>
+<li><a href="https://arxiv.org/abs/2611.05306v1">You don’t need long context</a><span class="t">Peter Belcak 외 · NVIDIA · arXiv 2611.05306v1. 댓글이 가리킨 판의 행동별 압축 실험과 비교표를 읽었다. 하드웨어별 처리량은 제외했다.</span></li>
+<li><a href="https://news.ycombinator.com/item?id=50779419">Hacker News의 Hatchery 토론</a> · <a href="https://news.ycombinator.com/item?id=50770612">Freehand 토론</a><span class="t">2026년 12월의 두 토론에서 원댓글과 답글을 선별했다. 개인 경험은 비교 실험과 구분했다.</span></li></ul></section>
+<script data-vendor="chart@4.6.3" src="../../assets/vendor/chart-4.6.3.min.js"></script>
+<script data-charts>
+window.charts = {
+  reward: function(t,rows,num) {
+    var labels = ['기록 없음','로그','로그와 위키'];
+    var colors = [t.dim,t.s1,t.s2];
+    return {type:'bar',data:{labels:rows.map(function(r){return r[0]}),datasets:labels.map(function(label,i){
+      return {label:label,backgroundColor:colors[i],data:rows.map(function(r){return num(r[i+1])}),barPercentage:0.87,categoryPercentage:0.78};
+    })},options:{indexAxis:'y',scales:{x:{beginAtZero:true,max:1},y:{grid:{display:false},ticks:{autoSkip:false}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}}}}};
+  }
+};
+</script>
+</main>
+<footer class="colophon">research library · 2026년 12월 20일</footer>
+<script>
+/* article 셸 스크립트
+   board : data-cols/data-lanes와 상자의 data-col/data-lane → CSS grid. .edge → 꺾은선 화살표
+   plot  : table.plot-data → 그 자리 너비로 그린 SVG(선) 또는 막대. 표는 데이터로 남는다
+   chart : figure.chart의 표 → script[data-charts]의 builder가 만든 Chart.js 설정. 라이브러리는 문서 안의 script[data-vendor]
+   좁은 화면(≤760px): 판은 읽는 순서대로 한 줄, 화살표는 상자 안의 글줄
+   차례  : section.chapter의 h2와 장 첫 문장(p.opening)으로 details.contents를 채운다
+   표    : figure.graphic의 본문 표 칸에 머리 이름(data-th)을 붙인다. 폰에서 줄마다 쌓을 때 쓴다
+   길찾기: 넓은 화면은 장에서 만든 왼쪽 차례(nav.route), 좁은 화면은 머리띠의 차례 단추(지금 장 이름)와 읽은 만큼 차는 선.
+   인쇄  : 접힌 칸을 펼쳐 찍고 되돌린다
+   스스로 검사: 상자를 지나는 화살표, 겹친 글, 넘친 글, 없는 칸 → window.__layout.warnings
+   render.mjs는 window.__layout.done이 true가 된 뒤 warnings를 읽는다 */
+(function () {
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var list = function (s) { return (s || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean); };
+  var narrow = function () { return window.matchMedia('(max-width: 760px)').matches; };
+  var NS = 'http://www.w3.org/2000/svg';
+  var svgN = 0;
+  function svgLabel(svg, title, desc) {
+    var id = 'g-svg' + (++svgN);
+    [['desc', desc, id + '-d'], ['title', title, id + '-t']].forEach(function (x) {
+      var e = document.createElementNS(NS, x[0]); e.id = x[2]; e.textContent = x[1]; svg.insertBefore(e, svg.firstChild);
+    });
+    svg.setAttribute('aria-labelledby', id + '-t ' + id + '-d');
+  }
+  var warnings = [];
+  window.__layout = { warnings: warnings, done: false };
+  var warn = function (where, msg) { var w = where + ': ' + msg; if (warnings.indexOf(w) < 0) warnings.push(w); };
+  var titleOf = function (el) { return ((el.querySelector(':scope > b') || el).textContent || '').replace(/\s+/g, ' ').trim(); };
+  // 그림의 값: [약|~] [+|-] [$] 숫자(쉼표 가능) [k|M|B] [단위]. 단위 목록은 check-doc.mjs의 plot-data와 같다
+  var NUM = /^([+-]?)\$?(\d+(?:\.\d+)?)([kMB]?)(%p|%|pt|ms|s|초|분|시간|일|건|개|번|회|명|배|x|×|원|달러)?$/;
+  var num = function (t) {
+    var m = NUM.exec(String(t).replace(/약|~|,|\s/g, ''));
+    if (!m) return NaN;
+    return (m[1] === '-' ? -1 : 1) * parseFloat(m[2]) * ({ k: 1e3, M: 1e6, B: 1e9 }[m[3]] || 1);
+  };
+
+
+  /* ── 차례: 장 이름(h2)과 장 첫 문장 ── */
+  var chapters = $$('main > section.chapter');
+  chapters.forEach(function (s, k) { if (!s.id) s.id = 'c' + (k + 1); });
+  var contents = document.querySelector('details.contents');
+  if (contents && chapters.length && !contents.querySelector('ol')) {
+    var ol = document.createElement('ol');
+    chapters.forEach(function (s) {
+      var h = s.querySelector(':scope > h2'); if (!h) return;
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = '#' + s.id; a.textContent = h.textContent.replace(/\s+/g, ' ').trim(); li.appendChild(a);
+      var op = s.querySelector(':scope > p.opening');
+      if (op) {
+        var t = op.textContent.replace(/\s+/g, ' ').trim(), m = /^.*?[다요]\.(?=\s|$)/.exec(t);
+        var w = document.createElement('span'); w.className = 'what'; w.textContent = m ? m[0] : t; li.appendChild(w);
+      }
+      ol.appendChild(li);
+    });
+    var cnt = contents.querySelector('summary .count'); if (cnt) cnt.textContent = ol.children.length + '개 장';
+    contents.appendChild(ol);
+  }
+
+  /* ── 손 SVG: viewBox 폭의 1.25배까지만 키운다. 폰에 맞춰 좁게 그린 그림이 넓은 화면에서 본문보다 큰 글자가 되지 않게 ── */
+  $$('figure.graphic .g-body > svg[viewBox]').forEach(function (s) {
+    var w = s.viewBox && s.viewBox.baseVal && s.viewBox.baseVal.width; if (w) s.style.maxWidth = Math.min(640, Math.round(w * 1.25)) + 'px';
+  });
+
+  /* ── 본문 표: 칸마다 머리 이름 ── */
+  $$('figure.graphic table:not(.plot-data)').forEach(function (t) {
+    var hr = t.tHead && t.tHead.rows[0]; if (!hr) return;
+    var heads = Array.prototype.slice.call(hr.cells).map(function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); });
+    Array.prototype.slice.call(t.tBodies).forEach(function (tb) {
+      Array.prototype.slice.call(tb.rows).forEach(function (tr) {
+        Array.prototype.slice.call(tr.cells).forEach(function (td, i) { if (!td.hasAttribute('data-th')) td.setAttribute('data-th', heads[i] || ''); });
+      });
+    });
+  });
+
+  /* ── 넘기는 숫자표: 감싸서 띠 폭을 채운다 ── */
+  $$('figure.graphic table.scroll').forEach(function (t) {
+    if (t.parentElement && t.parentElement.classList.contains('t-scroll')) return;
+    var w = document.createElement('div'); w.className = 't-scroll'; t.parentNode.insertBefore(w, t); w.appendChild(t);
+  });
+
+  /* ── 길찾기: 넓은 화면은 왼쪽 차례(nav.route), 좁은 화면은 머리띠의 차례 단추(.jump)와 읽은 만큼 차는 선(.read).
+        지금 장은 머리띠 아래 30% 선을 지난 마지막 장이고, 쪽 끝까지 내리면 마지막 장이다 ── */
+  var strip = document.querySelector('.strip'), stripIn = document.querySelector('.strip-in');
+  var route = null, readEl = null, jump = null, jumpNow = null;
+  var nameOf = function (s) { var h = s.querySelector(':scope > h2'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : s.id; };
+  function chapterList(withDot) {
+    var o = document.createElement('ol');
+    chapters.forEach(function (s) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      if (withDot) { var dot = document.createElement('span'); dot.className = 'dot'; dot.setAttribute('aria-hidden', 'true'); li.appendChild(dot); }
+      a.href = '#' + s.id; a.textContent = nameOf(s); li.appendChild(a); o.appendChild(li);
+    });
+    return o;
+  }
+  try { if (chapters.length) {
+    route = document.createElement('nav'); route.className = 'route'; route.setAttribute('aria-label', '차례');
+    var rh = document.createElement('div'); rh.className = 'r-head'; rh.textContent = '차례'; route.appendChild(rh);
+    route.appendChild(chapterList(true));
+    var mainEl = document.querySelector('main');
+    if (mainEl && mainEl.parentNode) mainEl.parentNode.insertBefore(route, mainEl); else document.body.appendChild(route);
+    if (stripIn) {
+      jump = document.createElement('details'); jump.className = 'jump';
+      var sm = document.createElement('summary'), jk = document.createElement('span');
+      jk.textContent = '차례'; jumpNow = document.createElement('span'); jumpNow.className = 'j-now';
+      sm.appendChild(jk); sm.appendChild(jumpNow); jump.appendChild(sm);
+      var jol = chapterList(false); jol.setAttribute('aria-label', '차례'); jump.appendChild(jol);
+      stripIn.appendChild(jump);
+      jol.addEventListener('click', function (e) { if (e.target.closest('a')) jump.open = false; });
+      document.addEventListener('click', function (e) { if (jump.open && !jump.contains(e.target)) jump.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && jump.open) { jump.open = false; sm.focus(); } });
+    }
+  } } catch (e) { warn('차례', String(e && e.message || e)); route = jump = jumpNow = null; }
+  if (strip) { readEl = document.createElement('div'); readEl.className = 'read'; readEl.setAttribute('aria-hidden', 'true'); strip.appendChild(readEl); }
+  var lastCur = -2, railDirty = true;
+  function nowChapter() {
+    var line = Math.max(window.innerHeight * 0.3, 96), cur = -1, de = document.documentElement;
+    chapters.forEach(function (s, k) { if (s.getBoundingClientRect().top <= line) cur = k; });
+    if (chapters.length && window.scrollY > 0 && window.scrollY + window.innerHeight >= de.scrollHeight - 2) cur = chapters.length - 1;
+    [route, jump].forEach(function (box) {
+      if (!box) return;
+      var lis = box.querySelectorAll('li');
+      for (var k = 0; k < lis.length; k++) {
+        lis[k].classList.toggle('past', k < cur);
+        if (k === cur) lis[k].setAttribute('aria-current', 'location'); else lis[k].removeAttribute('aria-current');
+      }
+    });
+    if (route) {
+      var rl = route.querySelectorAll('li');
+      route.querySelector('ol').style.setProperty('--fill', (cur >= 0 ? rl[cur].offsetTop + 9 : 0) + 'px');
+      // 창이 낮아 차례가 잘리면 지금 장이 보이게 차례만 넘긴다
+      if (cur >= 0 && (cur !== lastCur || railDirty) && route.scrollHeight > route.clientHeight) {
+        var rr = route.getBoundingClientRect(), lr = rl[cur].getBoundingClientRect();
+        if (lr.top < rr.top) route.scrollTop += lr.top - rr.top - 8;
+        else if (lr.bottom > rr.bottom) route.scrollTop += lr.bottom - rr.bottom + 8;
+      }
+      railDirty = false;
+    }
+    if (jumpNow) jumpNow.textContent = cur >= 0 ? nameOf(chapters[cur]) : '';
+    lastCur = cur;
+    if (readEl) {
+      var docH = de.scrollHeight - window.innerHeight;
+      readEl.style.setProperty('--read', Math.min(100, window.scrollY / Math.max(1, docH) * 100) + '%');
+    }
+  }
+  var nowRaf = 0;
+  var onMove = function () { if (!nowRaf) nowRaf = requestAnimationFrame(function () { nowRaf = 0; nowChapter(); }); };
+  window.addEventListener('scroll', onMove, { passive: true });
+  window.addEventListener('resize', function () { railDirty = true; onMove(); });
+
+  /* ── 인쇄: 접힌 칸을 펼쳐 찍고, 찍은 뒤 닫혀 있던 칸만 되돌린다 ── */
+  var closedForPrint = [];
+  window.addEventListener('beforeprint', function () {
+    closedForPrint = $$('details:not([open])').filter(function (d) { return !d.classList.contains('jump'); });
+    closedForPrint.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () { closedForPrint.forEach(function (d) { d.open = false; }); closedForPrint = []; });
+
+  /* ── board: 칸 배치 ── */
+  function idx(spec, names) {
+    var one = function (v) { var n = names.indexOf(v); if (n >= 0) return n; var k = parseInt(v, 10); return isNaN(k) || String(k) !== v ? -1 : k - 1; };
+    if (!spec) return [0, 0];
+    if (spec === 'all') return [0, names.length - 1];
+    var ab = spec.split('..'), i = one(ab[0].trim()), j = ab[1] ? one(ab[1].trim()) : i;
+    if (i >= names.length || j >= names.length || j < i) return [-1, -1];
+    return [i, j];
+  }
+  function buildBoard(board, bi) {
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    var cols = list(board.dataset.cols), lanes = list(board.dataset.lanes);
+    var ncol = Math.max(cols.length, 1), nl = Math.max(lanes.length, 1);
+    var colNames = cols.length ? cols : ['1'], laneNames = lanes.length ? lanes : ['1'];
+    // 칸과 줄의 이름은 화면에 보인다. 숫자만 쓴 이름(1|2|3)은 이름 없는 칸·줄이라 보이지 않는다.
+    var named = function (ns) { return ns.length > 0 && !ns.every(function (c) { return /^\d+$/.test(c); }); };
+    var laneLabels = named(lanes);
+    var axis = named(cols);
+    // 좁은 화면의 읽는 순서: 이름 있는 줄이 있으면 줄마다, 없으면 칸마다. data-read가 정하면 그것을 따른다
+    var byCols = board.dataset.read ? board.dataset.read === 'cols' : !laneLabels;
+    var widths = (board.dataset.widths || '').split(/\s+/).filter(Boolean);
+    var cards = $$(':scope > .card', board);
+    cards.filter(function (c) { return c.classList.contains('react'); }).forEach(function (r) {
+      var t = document.getElementById(r.dataset.on);
+      if (!t || t.parentElement !== board) { warn(name, 'reaction points at missing card "' + r.dataset.on + '"'); return; }
+      if (!r.dataset.col) r.dataset.col = t.dataset.col || '1';
+      if (!r.dataset.lane) r.dataset.lane = t.dataset.lane || '1';
+    });
+    var occ = {}, laneRows = []; for (var q = 0; q < nl; q++) laneRows.push(1);
+    var pl = cards.map(function (c) {
+      var cc = idx(c.dataset.col, colNames), ll = idx(c.dataset.lane, laneNames);
+      if (cc[0] < 0 || ll[0] < 0) { warn(name, 'unknown lane/col on "' + titleOf(c).slice(0, 24) + '"'); cc = [0, 0]; ll = [0, 0]; }
+      return { c: c, c0: cc[0], c1: cc[1], l0: ll[0], l1: ll[1], s: 0 };
+    });
+    pl.forEach(function (p) {
+      if (p.l0 !== p.l1) return;
+      var s = 0;
+      for (;; s++) { var free = true; for (var k = p.c0; k <= p.c1; k++) if (occ[p.l0 + ':' + k + ':' + s]) free = false; if (free) break; }
+      for (var k2 = p.c0; k2 <= p.c1; k2++) occ[p.l0 + ':' + k2 + ':' + s] = 1;
+      p.s = s; laneRows[p.l0] = Math.max(laneRows[p.l0], s + 1);
+    });
+    var head = axis ? 1 : 0, lc = laneLabels ? 1 : 0, start = [], r = 1 + head;
+    for (var i = 0; i < nl; i++) { start[i] = r; r += laneRows[i]; }
+    board.style.gridTemplateColumns = (laneLabels ? 'minmax(72px, 104px) ' : '') +
+      colNames.map(function (_, i2) { return 'minmax(0, ' + (widths[i2] || 1) + 'fr)'; }).join(' ');
+    pl.forEach(function (p) {
+      p.c.style.gridColumn = (p.c0 + 1 + lc) + ' / ' + (p.c1 + 2 + lc);
+      p.c.style.gridRow = p.l0 === p.l1 ? String(start[p.l0] + p.s) : start[p.l0] + ' / ' + (start[p.l1] + laneRows[p.l1]);
+      p.order = byCols ? p.c0 * 1000 + p.l0 * 100 + p.s : p.l0 * 1000 + p.s * 100 + p.c0;
+    });
+    pl.forEach(function (p) {
+      if (p.c.classList.contains('react')) { var tp = pl.filter(function (x) { return x.c.id === p.c.dataset.on; })[0]; if (tp) p.order = tp.order + 0.5; }
+      p.c.style.order = String(Math.round(p.order * 2));
+      if (axis && cols.length) {
+        var chip = document.createElement('span'); chip.className = 'chip colchip'; chip.setAttribute('aria-hidden', 'true');
+        chip.textContent = p.c0 === p.c1 ? cols[p.c0] : (p.c0 === 0 && p.c1 === ncol - 1) ? '모든 칸' : cols[p.c0] + '–' + cols[p.c1];
+        p.c.insertBefore(chip, p.c.firstChild);
+      }
+    });
+    var add = function (cls, col, row, text, order) {
+      var d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true');
+      if (text != null) d.textContent = text; d.style.gridColumn = col; d.style.gridRow = row;
+      if (order != null) d.style.order = String(order);
+      board.insertBefore(d, board.firstChild); return d;
+    };
+    if (axis) cols.forEach(function (t, i3) { add('axis-h', String(i3 + 1 + lc), '1', t); });
+    if (axis && board.dataset.axisArrow) {
+      add('axis-arrow', (1 + lc) + ' / ' + (ncol + 1 + lc), '1');
+      add('axis-cap', laneLabels ? '1' : String(ncol + lc), laneLabels ? '1' : '2', board.dataset.axisArrow);
+    }
+    lanes.forEach(function (t, i4) {
+      if (laneLabels) {
+        var l = add('lane-label', '1', start[i4] + ' / ' + (start[i4] + laneRows[i4]), t, byCols ? -1 : i4 * 2000 - 1);
+        l.removeAttribute('aria-hidden');
+        if (i4 > 0) add('lane-rule', '1 / -1', String(start[i4]));
+      }
+    });
+    var order = pl.slice().sort(function (a, b) { return a.order - b.order; }).map(function (p) { return p.c; });
+    board._edges = [];
+    $$(':scope > .edge', board).forEach(function (e) {
+      var s = document.getElementById(e.dataset.from), t = document.getElementById(e.dataset.to);
+      if (!s || !t || s.parentElement !== board || t.parentElement !== board) { warn(name, 'edge ' + e.dataset.from + '→' + e.dataset.to + ' has no card'); return; }
+      board._edges.push(e);
+      var label = e.textContent.trim(), back = order.indexOf(t) < order.indexOf(s);
+      if (label || back) { var d = document.createElement('p'); d.className = 'to'; d.textContent = (back ? '↺ ' : '→ ') + (label ? label + ': ' : '') + titleOf(t); s.appendChild(d); }
+    });
+  }
+
+  /* ── board: 화살표. 상자의 실제 위치에서 계산한다 ── */
+  function wire(board, bi) {
+    var old = board.querySelector(':scope > svg.wires'); if (old) old.remove();
+    board.style.paddingBottom = '';
+    var reacts = $$(':scope > .card.react[data-on]', board);
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    if (board.scrollWidth > board.clientWidth + 2) warn(name, 'board is wider than the page');
+    if (narrow() || (!(board._edges || []).length && !reacts.length)) return;
+    var B = board.getBoundingClientRect();
+    var rect = function (el) { var q = el.getBoundingClientRect(); return { l: q.left - B.left, t: q.top - B.top, r: q.right - B.left, b: q.bottom - B.top, el: el }; };
+    var cards = $$(':scope > .card', board).map(rect);
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'wires');
+    svg.setAttribute('width', B.width); svg.setAttribute('height', B.height + 60); svg.setAttribute('role', 'img');
+    var said = [], needBottom = 0, segs = [], labels = [];
+    var cx = function (q) { return (q.l + q.r) / 2; }, cy = function (q) { return (q.t + q.b) / 2; };
+    board._edges.forEach(function (e) {
+      var S = document.getElementById(e.dataset.from), T = document.getElementById(e.dataset.to);
+      var s = rect(S), t = rect(T), pts, lo, hi;
+      if (t.l >= s.r - 2) {
+        lo = Math.max(s.t, t.t); hi = Math.min(s.b, t.b);
+        if (hi - lo >= 24) { var sm = (s.b - s.t) < (t.b - t.t) ? s : t; var y = Math.min(Math.max(cy(sm), lo + 12), hi - 12); pts = [[s.r, y], [t.l, y]]; }
+        else { var mx = (s.r + t.l) / 2; pts = [[s.r, cy(s)], [mx, cy(s)], [mx, cy(t)], [t.l, cy(t)]]; }
+      } else if (t.r <= s.l + 2) {
+        var yb = Math.max(s.b, t.b) + 26; needBottom = Math.max(needBottom, yb + 26);
+        pts = [[cx(s), s.b], [cx(s), yb], [cx(t), yb], [cx(t), t.b]];
+      } else if (t.t >= s.b - 2) {
+        lo = Math.max(s.l, t.l); hi = Math.min(s.r, t.r);
+        if (hi - lo >= 24) pts = [[(lo + hi) / 2, s.b], [(lo + hi) / 2, t.t]];
+        else { var my = (s.b + t.t) / 2; pts = [[cx(s), s.b], [cx(s), my], [cx(t), my], [cx(t), t.t]]; }
+      } else {
+        var x = (Math.max(s.l, t.l) + Math.min(s.r, t.r)) / 2; pts = [[x, s.t], [x, t.b]];
+      }
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M' + pts.map(function (q) { return q.join(' '); }).join(' L')); svg.appendChild(p);
+      var a = pts[pts.length - 2], b = pts[pts.length - 1], dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
+      var h = document.createElementNS(NS, 'path'); h.setAttribute('class', 'head');
+      h.setAttribute('d', dx ? 'M' + b[0] + ' ' + b[1] + ' L' + (b[0] - 8 * dx) + ' ' + (b[1] - 4.5) + ' L' + (b[0] - 8 * dx) + ' ' + (b[1] + 4.5) + ' Z'
+                             : 'M' + b[0] + ' ' + b[1] + ' L' + (b[0] - 4.5) + ' ' + (b[1] - 8 * dy) + ' L' + (b[0] + 4.5) + ' ' + (b[1] - 8 * dy) + ' Z');
+      svg.appendChild(h);
+      for (var i = 0; i < pts.length - 1; i++) segs.push({ a: pts[i], b: pts[i + 1], s: S, t: T });
+      var label = e.textContent.trim();
+      said.push(titleOf(S) + ' → ' + titleOf(T) + (label ? ' (' + label + ')' : ''));
+      if (label) {
+        var best = 0, bl = -1;
+        for (var k = 0; k < pts.length - 1; k++) { var L = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); if (L > bl) { bl = L; best = k; } }
+        var p0 = pts[best], p1 = pts[best + 1], mxl = (p0[0] + p1[0]) / 2, myl = (p0[1] + p1[1]) / 2;
+        e.style.left = '0px'; e.style.top = '0px';
+        var w = e.offsetWidth, hh = e.offsetHeight;
+        e.style.left = (p0[1] === p1[1] ? mxl - w / 2 : mxl + 6) + 'px'; e.style.top = (myl - hh / 2) + 'px';
+        labels.push(e);
+      }
+    });
+    reacts.forEach(function (r) {
+      var T = document.getElementById(r.dataset.on); if (!T) return;
+      var a = rect(r), t = rect(T), x = Math.max(a.l, t.l) + 18;
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'tether');
+      p.setAttribute('d', a.t >= t.b ? 'M' + x + ' ' + t.b + ' L' + x + ' ' + a.t : 'M' + a.l + ' ' + cy(a) + ' L' + t.r + ' ' + cy(t));
+      svg.appendChild(p);
+      said.push(titleOf(T) + ' 에 붙은 외부 반응');
+    });
+    svg.setAttribute('aria-label', '연결: ' + said.join('; '));
+    svgLabel(svg, name, '연결: ' + said.join('; '));
+    board.insertBefore(svg, board.firstChild);
+    if (needBottom > B.height) board.style.paddingBottom = (24 + needBottom - B.height) + 'px';
+    var hit = function (sg, c) { var l = Math.min(sg.a[0], sg.b[0]), r2 = Math.max(sg.a[0], sg.b[0]), t2 = Math.min(sg.a[1], sg.b[1]), b2 = Math.max(sg.a[1], sg.b[1]); return r2 > c.l + 3 && l < c.r - 3 && b2 > c.t + 3 && t2 < c.b - 3; };
+    segs.forEach(function (sg) { cards.forEach(function (c) { if (c.el !== sg.s && c.el !== sg.t && hit(sg, c)) warn(name, 'wire ' + sg.s.id + '→' + sg.t.id + ' crosses "' + titleOf(c.el).slice(0, 20) + '"'); }); });
+    var lr = labels.map(rect);
+    lr.forEach(function (L, i) {
+      cards.forEach(function (c) { if (L.r > c.l && L.l < c.r && L.b > c.t && L.t < c.b) warn(name, 'label "' + L.el.textContent.trim() + '" overlaps a card'); });
+      for (var j = i + 1; j < lr.length; j++) { var M = lr[j]; if (L.r > M.l && L.l < M.r && L.b > M.t && L.t < M.b) warn(name, 'two labels overlap'); }
+    });
+  }
+  function overflowCheck(board, bi) {
+    var name = board.getAttribute('aria-label') || ('board ' + (bi + 1));
+    $$(':scope > .card', board).forEach(function (c) { if (c.scrollWidth > c.clientWidth + 2) warn(name, 'text spills out of "' + titleOf(c).slice(0, 20) + '"'); });
+  }
+
+  /* ── plot ── */
+  function buildPlot(fig, fi) {
+    var table = fig.querySelector('table.plot-data'); if (!table) return;
+    var lg = document.createElement('div'); lg.className = 'plot-legend';
+    var cv = document.createElement('div'); cv.className = 'plot-canvas';
+    var mk = document.createElement('ol'); mk.className = 'plot-marks';
+    table.parentNode.insertBefore(lg, table); table.parentNode.insertBefore(cv, table); table.parentNode.insertBefore(mk, table);
+    var det = document.createElement('details'); det.className = 'vals'; det.innerHTML = '<summary>값 표 보기</summary>';
+    table.parentNode.insertBefore(det, table); det.appendChild(table);
+    fig._t = table; fig._cv = cv; fig._lg = lg; fig._mk = mk; fig._name = 'plot ' + (fi + 1) + ' "' + ((fig.querySelector('.g-title, .fig-title') || {}).textContent || '').trim().slice(0, 24) + '"';
+  }
+  function colorFor(emph, s) { var i = emph.indexOf(s); return i === 0 ? 'var(--s1)' : i === 1 ? 'var(--s2)' : 'var(--dim)'; }
+  function drawBars(fig) {
+    var table = fig._t, cv = fig._cv, lg = fig._lg;
+    var ci = +table.dataset.cat || 0, ys = (table.dataset.y || '').split(/\s+/).filter(Boolean).map(Number);
+    var heads = Array.prototype.slice.call(table.tHead.rows[0].cells).map(function (c) { return c.textContent.trim(); });
+    var colors = ys.length === 1 ? ['var(--s1)'] : ys.map(function (_, i) { return i === ys.length - 1 ? 'var(--s1)' : i === ys.length - 2 ? 'var(--dim)' : 'var(--s2)'; });
+    lg.innerHTML = ys.length > 1 ? ys.map(function (y, i) { return '<span><i style="background:' + colors[i] + '"></i>' + heads[y] + '</span>'; }).join('') : '';
+    var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+    var emph = list(table.dataset.emph);
+    var bad = rows.filter(function (tr) { return ys.some(function (y) { return !isFinite(num(tr.cells[y].textContent)); }); });
+    if (bad.length) warn(fig._name, bad.length + ' rows are not numbers and were left out');
+    rows = rows.filter(function (tr) { return bad.indexOf(tr) < 0; });
+    var max = +table.dataset.max || Math.max.apply(null, rows.map(function (tr) { return Math.max.apply(null, ys.map(function (y) { return num(tr.cells[y].textContent); })); }));
+    var html = '<div class="bars">';
+    rows.forEach(function (tr) {
+      var em = emph.indexOf(tr.cells[ci].textContent.trim()) >= 0;
+      html += '<div class="bar-row' + (em ? ' is-em' : '') + '"><span class="bar-name">' + tr.cells[ci].innerHTML + '</span><span class="bar-set">';
+      ys.forEach(function (y, i) {
+        var v = num(tr.cells[y].textContent);
+        // 값 열이 하나일 때 강조한 행만 색을 쓰고 나머지는 회색이다. 지는 행도 지우지 않는다
+        var col = ys.length === 1 && emph.length && !em ? 'var(--dim)' : colors[i];
+        html += '<span class="bar-line"><span class="bar-track"><span class="bar-fill" style="width:' + Math.max(0, Math.min(100, v / max * 100)) + '%;background:' + col + '"></span></span><span class="bar-val">' + tr.cells[y].textContent.trim() + '</span></span>';
+      });
+      html += '</span></div>';
+    });
+    cv.innerHTML = html + '</div>';
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', ((fig.querySelector('.g-title, .fig-title') || {}).textContent || '') + '. ' + rows.map(function (tr) { return tr.cells[ci].textContent.trim() + ': ' + ys.map(function (y) { return heads[y] + ' ' + tr.cells[y].textContent.trim(); }).join(', '); }).join('. '));
+  }
+  function drawLine(fig) {
+    var table = fig._t, cv = fig._cv, lg = fig._lg, mkl = fig._mk, name = fig._name;
+    var si = +table.dataset.series, xi = +table.dataset.x, yi = +table.dataset.y, xlog = table.hasAttribute('data-xlog');
+    var emph = list(table.dataset.emph);
+    var rows = Array.prototype.slice.call(table.tBodies[0].rows).map(function (tr) {
+      return { tr: tr, s: tr.cells[si].textContent.trim(), x: num(tr.cells[xi].textContent), y: num(tr.cells[yi].textContent), label: tr.dataset.label, id: tr.id };
+    });
+    var bad = rows.filter(function (r) { return !isFinite(r.x) || !isFinite(r.y); });
+    if (bad.length) warn(name, bad.length + ' rows are not numbers and were left out');
+    rows = rows.filter(function (r) { return isFinite(r.x) && isFinite(r.y) && (!xlog || r.x > 0); });
+    if (rows.length < 2) { cv.innerHTML = ''; lg.innerHTML = ''; mkl.innerHTML = ''; warn(name, 'fewer than two rows to draw'); return; }
+    var series = rows.map(function (r) { return r.s; }).filter(function (s, i, a) { return a.indexOf(s) === i; });
+    var others = series.filter(function (s) { return emph.indexOf(s) < 0; });
+    lg.innerHTML = emph.map(function (s) { return '<span><i style="background:' + colorFor(emph, s) + '"></i>' + s + '</span>'; }).join('') +
+      (others.length ? '<span><i style="background:var(--dim)"></i>' + others.join(', ') + '</span>' : '');
+    var W = Math.max(cv.clientWidth, 260), small = W < 520, H = small ? 340 : 360;
+    var m = { l: 40, r: 12, t: 14, b: 30 };
+    var f = xlog ? Math.log10 : function (v) { return v; };
+    var xv = rows.map(function (r) { return r.x; }), yv = rows.map(function (r) { return r.y; });
+    var x0 = f(Math.min.apply(null, xv) / (xlog ? 1.15 : 1)), x1 = f(Math.max.apply(null, xv) * (xlog ? 1.12 : 1));
+    if (!xlog) { var pad = (x1 - x0) * 0.06 || 1; x0 -= pad; x1 += pad; }
+    var step = +table.dataset.ystep || 10;
+    var y0 = table.dataset.ymin != null ? +table.dataset.ymin : Math.floor((Math.min.apply(null, yv) - step / 5) / step) * step;
+    var y1 = table.dataset.ymax != null ? +table.dataset.ymax : Math.ceil((Math.max.apply(null, yv) + step / 5) / step) * step;
+    var X = function (v) { return m.l + (f(v) - x0) / (x1 - x0) * (W - m.l - m.r); };
+    var Y = function (v) { return m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b); };
+    var yUnit = /%/.test(rows[0] ? rows[0].tr.cells[yi].textContent : '') ? '%' : '';
+    cv.innerHTML = ''; mkl.innerHTML = '';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img');
+    cv.appendChild(svg);
+    var el = function (tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+    var placed = [];
+    for (var v = y0; v <= y1 + 1e-9; v += step) {
+      el('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) });
+      var tk = el('text', { class: 'tick', x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v + yUnit);
+      var bb = tk.getBBox(); placed.push({ x: bb.x, y: bb.y, width: bb.width + 4, height: bb.height });
+    }
+    var cand = xlog ? [1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 3e5, 5e5, 1e6, 2e6, 5e6] : [];
+    if (!xlog) { var xs = (x1 - x0) / 5; var mag = Math.pow(10, Math.floor(Math.log10(xs))); var st = [1, 2, 5, 10].map(function (k) { return k * mag; }).filter(function (k) { return k >= xs; })[0] || xs; for (var c = Math.ceil(x0 / st) * st; c <= x1; c += st) cand.push(c); }
+    var xPre = /^\s*(약\s*|~\s*)?\$/.test(rows[0].tr.cells[xi].textContent) ? '$' : '';
+    var kfmt = function (n) { return xPre + (n >= 1e6 ? n / 1e6 + 'M' : n >= 1e3 ? n / 1e3 + 'k' : String(+n.toFixed(3))); };
+    cand.forEach(function (c) { if (f(c) >= x0 && f(c) <= x1) el('text', { class: 'tick', x: X(c), y: H - 8, 'text-anchor': 'middle' }, kfmt(c)); });
+    var segs = [], pts = [];
+    var drawOrder = others.concat(emph.slice().reverse()).filter(function (s) { return series.indexOf(s) >= 0; });
+    drawOrder.forEach(function (s) {
+      var rs = rows.filter(function (r) { return r.s === s; });
+      el('polyline', { class: 'ln', stroke: colorFor(emph, s), points: rs.map(function (r) { return X(r.x) + ',' + Y(r.y); }).join(' ') });
+      rs.forEach(function (r, i) { pts.push([X(r.x), Y(r.y)]); if (i) segs.push([[X(rs[i - 1].x), Y(rs[i - 1].y)], [X(r.x), Y(r.y)]]); });
+      rs.forEach(function (r) { el('circle', { class: 'dot', cx: X(r.x), cy: Y(r.y), r: emph.indexOf(s) >= 0 ? 5 : 4, fill: colorFor(emph, s) }); });
+    });
+    var refIds = (table.dataset.ref || '').split(/\s+/).filter(Boolean);
+    var ra = rows.filter(function (r) { return r.id === refIds[0]; })[0], rb = rows.filter(function (r) { return r.id === refIds[1]; })[0];
+    // 기준선은 점선이고 글에 테두리가 있어 글이 지나가도 읽힌다. 글 자리를 고를 때 장애물로 세지 않는다
+    if (ra && rb) el('line', { class: 'ref', x1: X(ra.x) + 6, y1: Y(ra.y), x2: X(rb.x) - 6, y2: Y(rb.y) });
+    var score = function (b, withMarks) {
+      var n = 0;
+      if (b.x < 0 || b.x + b.width > W || b.y < 0 || b.y + b.height > H - m.b + 4) n += 5;
+      placed.forEach(function (q) { if (b.x < q.x + q.width && b.x + b.width > q.x && b.y < q.y + q.height && b.y + b.height > q.y) n += 3; });
+      pts.forEach(function (p) { if (p[0] > b.x - 5 && p[0] < b.x + b.width + 5 && p[1] > b.y - 5 && p[1] < b.y + b.height + 5) n += 2; });
+      if (!withMarks) segs.forEach(function (sg) { for (var k = 0; k <= 10; k++) { var sx = sg[0][0] + (sg[1][0] - sg[0][0]) * k / 10, sy = sg[0][1] + (sg[1][1] - sg[0][1]) * k / 10; if (sx > b.x && sx < b.x + b.width && sy > b.y && sy < b.y + b.height) { n += 1; break; } } });
+      return n;
+    };
+    var fit = function (t, x, y, offs, loose) {
+      var best = null;
+      for (var i = 0; i < offs.length; i++) {
+        var o = offs[i]; t.setAttribute('x', x + o[0]); t.setAttribute('y', y + o[1]); t.setAttribute('text-anchor', o[2]);
+        var b = t.getBBox(), box = { x: b.x - 2, y: b.y - 1, width: b.width + 4, height: b.height + 2 }, sc = score(box, loose);
+        if (!best || sc < best.sc) best = { sc: sc, o: o, box: box };
+        if (sc === 0) break;
+      }
+      t.setAttribute('x', x + best.o[0]); t.setAttribute('y', y + best.o[1]); t.setAttribute('text-anchor', best.o[2]);
+      return best;
+    };
+    var OFF = [[9, 4, 'start'], [0, -11, 'middle'], [-9, 4, 'end'], [0, 19, 'middle'], [7, -9, 'start'], [-7, -9, 'end'], [7, 17, 'start'], [-7, 17, 'end'],
+      [14, -14, 'start'], [-14, -14, 'end'], [14, 24, 'start'], [-14, 24, 'end'], [0, -22, 'middle'], [0, 30, 'middle']];
+    var MK = [[6, -6, 'start'], [-6, -6, 'end'], [6, 14, 'start'], [-6, 14, 'end'], [9, 4, 'start'], [-9, 4, 'end'], [0, -10, 'middle'], [0, 18, 'middle']];
+    var marks = 0;
+    // 글을 둘 자리가 없으면 점 옆에 번호만 두고 글은 그림 아래 목록으로 보낸다. 선택 글은 범례가 대신한다.
+    var place = function (x, y, text, cls, fill, offs, optional) {
+      var t = el('text', { class: cls, fill: fill || '' }, text), best = fit(t, x, y, offs, false);
+      if (best.sc === 0) { placed.push(best.box); return; }
+      t.remove(); if (optional) return;
+      var n = String(++marks), k = el('text', { class: 'mk' }, n), bm = fit(k, x, y, MK, true);
+      placed.push(bm.box);
+      if (bm.sc >= 3) warn(name, 'marker for "' + text + '" overlaps');
+      var li = document.createElement('li'); li.innerHTML = '<b>' + n + '</b> '; li.appendChild(document.createTextNode(text)); mkl.appendChild(li);
+    };
+    rows.filter(function (r) { return r.label; }).forEach(function (r) { place(X(r.x), Y(r.y), r.label, emph.indexOf(r.s) === 0 ? 'lbl strong' : 'lbl', '', OFF, false); });
+    if (ra && rb && table.dataset.refLabel) place((X(ra.x) + X(rb.x)) / 2, (Y(ra.y) + Y(rb.y)) / 2, table.dataset.refLabel, 'lbl', 'var(--muted)', [[0, 16, 'middle'], [0, -8, 'middle'], [0, 30, 'middle']], true);
+    series.filter(function (s) { return !rows.some(function (r) { return r.s === s && r.label; }); }).forEach(function (s) {
+      var rs = rows.filter(function (r) { return r.s === s; }), r = rs[rs.length - 1]; place(X(r.x), Y(r.y), s, 'lbl', 'var(--muted)', OFF, true);
+    });
+    var ptitle = ((fig.querySelector('.g-title, .fig-title') || {}).textContent || '').trim(), pdesc = series.map(function (s) {
+      return s + ': ' + rows.filter(function (r) { return r.s === s; }).map(function (r) { return r.tr.cells[xi].textContent.trim() + ', ' + r.tr.cells[yi].textContent.trim(); }).join('; ');
+    }).join('. ');
+    svg.setAttribute('aria-label', ptitle + '. ' + pdesc);
+    svgLabel(svg, ptitle, pdesc);
+  }
+  function drawPlot(fig) {
+    if (!fig._t) return;
+    if (fig._t.dataset.kind === 'bars') drawBars(fig); else drawLine(fig);
+  }
+
+  /* ── chart: 표가 데이터이고 builder는 Chart.js 설정만 돌려준다 ──
+     표가 원천이라 게이트와 인용 검사가 읽는 값과 그림이 다를 수 없게, 그림이 그리는 수가 모두 표에 있는지 잰다.
+     경고는 chartWarn에 모아 두고 layout이 다시 그릴 때마다 되살린다(layout은 warnings를 비우고 시작한다). */
+  var chartFigs = $$('figure.chart'), chartWarn = [], drawn = [];
+  var cwarn = function (where, msg) { var w = where + ': ' + msg; if (chartWarn.indexOf(w) < 0) chartWarn.push(w); if (warnings.indexOf(w) < 0) warnings.push(w); };
+  var BANNED = ['pie', 'doughnut', 'polarArea', 'radar'];
+  var chartTheme = function () {
+    var css = getComputedStyle(document.documentElement), v = function (n) { return css.getPropertyValue(n).trim(); };
+    return { ink: v('--ink'), muted: v('--muted'), rule: v('--rule'), card: v('--card'), s1: v('--s1'), s2: v('--s2'), dim: v('--dim'),
+      good: v('--g-bd'), warn: v('--w-bd'), bad: v('--b-bd'), sans: v('--sans') };
+  };
+  // 그림이 그리는 수. 수 그대로, 배열 안의 수(떠 있는 막대, 상자 그림의 원값), 점 객체의 x y v flow r, 상자 객체의 다섯 값,
+  // 데이터셋에 key가 있으면(treemap) 객체의 그 칸, annotation의 자리 값. 시간 축의 값은 표의 글과 견줄 수 없어 재지 않는다.
+  // 수로 읽지 못한 값(NaN)은 Chart.js가 말없이 빼고 그리므로 nan으로 센다
+  var drawnNumbers = function (cfg) {
+    var out = [], nan = 0, opt = cfg.options || {}, scales = opt.scales || {}, skip = {};
+    Object.keys(scales).forEach(function (id) { var sc = scales[id] || {}; if (sc.type === 'time' || sc.type === 'timeseries') skip[sc.axis || id.charAt(0)] = true; });
+    var FIELDS = ['x', 'y', 'v', 'flow', 'r', 'min', 'q1', 'median', 'q3', 'max'];
+    var fields = FIELDS;
+    var push = function (n) { if (isFinite(n)) out.push(n); else if (n !== n) nan++; };
+    var take = function (d) {
+      if (typeof d === 'number') { push(d); return; }
+      if (Array.isArray(d)) { d.forEach(take); return; }
+      if (d && typeof d === 'object') fields.forEach(function (k) { if (!skip[k] && typeof d[k] === 'number') push(d[k]); });
+    };
+    var blind = 0;
+    ((cfg.data && cfg.data.datasets) || []).forEach(function (ds) {
+      // parsing으로 칸 이름을 바꾼 점 객체는 그 칸을 잰다
+      var ps = [opt.parsing, ds.parsing], extra = typeof ds.key === 'string' ? [ds.key] : [];
+      ps.forEach(function (p) { if (p && typeof p === 'object') ['xAxisKey', 'yAxisKey', 'key'].forEach(function (k) { if (typeof p[k] === 'string') extra.push(p[k]); }); });
+      fields = FIELDS.concat(extra);
+      var before = out.length + nan, data = Array.isArray(ds.data) ? ds.data : [];
+      // 맨 수는 값 축(y)의 값이다. 값 축이 시간이면 재지 않는다
+      data.forEach(function (d) { if (!(skip.y && typeof d === 'number')) take(d); });
+      // 점 객체가 있는데 잰 수가 하나도 없으면, 모르는 칸 이름을 쓴 것이라 표와 견주지 못한 채 그려진다
+      if (out.length + nan === before && data.some(function (d) { return d && typeof d === 'object' && !Array.isArray(d); })) blind++;
+    });
+    var ann = opt.plugins && opt.plugins.annotation && opt.plugins.annotation.annotations;
+    if (ann && typeof ann === 'object') Object.keys(ann).forEach(function (k) {
+      var a = ann[k] || {};
+      ['xMin', 'xMax', 'xValue', 'yMin', 'yMax', 'yValue', 'value'].forEach(function (f) { if (!skip[f.charAt(0)] && typeof a[f] === 'number') push(a[f]); });
+    });
+    return { values: out, nan: nan, blind: blind };
+  };
+  function buildChart(fig) {
+    var name = 'chart "' + (fig.id || '?') + '"';
+    var table = fig.querySelector('table.plot-data');
+    if (!table || !table.tBodies[0]) { cwarn(name, 'table.plot-data가 없다'); return; }
+    fig._rows = Array.prototype.slice.call(table.tBodies[0].rows).map(function (tr) {
+      return Array.prototype.slice.call(tr.cells).map(function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); });
+    });
+    var box = document.createElement('div'); box.className = 'chart-box';
+    var h = parseInt(fig.getAttribute('data-height'), 10); if (h > 0) box.style.height = h + 'px';
+    table.parentNode.insertBefore(box, table);
+    var det = document.createElement('details'); det.className = 'vals'; det.innerHTML = '<summary>값 표 보기</summary>';
+    table.parentNode.insertBefore(det, table); det.appendChild(table);
+    fig._name = name;
+    // 문서 파일만 따로 열면 ../../assets/vendor가 없다. 빈 상자 대신 표를 펼쳐 값을 읽게 한다
+    if (!window.Chart) { box.className = 'chart-box chart-miss'; box.style.height = ''; box.textContent = '그림은 저장소의 assets와 함께 열어야 그려진다. 값은 아래 표에 있다.'; det.open = true; return; }
+    var cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', fig.getAttribute('aria-label') || '');
+    box.appendChild(cv); fig._cv = cv;
+  }
+  function drawCharts() {
+    drawn.forEach(function (c) { c.destroy(); }); drawn = [];
+    chartWarn.forEach(function (w) { var i = warnings.indexOf(w); if (i >= 0) warnings.splice(i, 1); }); chartWarn = [];
+    if (!chartFigs.length) return;
+    if (!window.Chart) { cwarn('chart', 'figure.chart가 있는데 Chart.js가 없다. node scripts/charts.mjs로 태그를 넣고, 문서를 저장소 안에서 연다'); return; }
+    var builders = window.charts || {}, t = chartTheme(), D = window.Chart.defaults;
+    // 문서는 대시보드가 아니다. 등장 애니메이션이 있으면 render.mjs가 반쯤 그린 그림을 찍는다
+    D.animation = false; D.responsive = true; D.maintainAspectRatio = false;
+    D.font.family = t.sans; D.font.size = 12; D.color = t.muted;
+    // borderColor를 바꾸면 Chart.js가 계열 기본 색을 끄므로 축과 격자 색만 바꾼다
+    D.scale.grid.color = t.rule; D.scale.border.color = t.rule;
+    // datalabels는 스스로 등록하지 않는다. 등록하면 모든 그림에 값이 붙으므로 꺼 두고 그림마다 켠다
+    if (window.ChartDataLabels && !window.Chart.registry.plugins.get('datalabels')) { window.Chart.register(window.ChartDataLabels); D.plugins.datalabels.display = false; }
+    if (D.plugins.datalabels) D.plugins.datalabels.color = t.ink;
+    Object.keys(builders).forEach(function (id) {
+      var f = document.getElementById(id);
+      if (!f || !f.matches('figure.chart')) cwarn('chart "' + id + '"', 'builder에 맞는 figure.chart가 없다');
+    });
+    chartFigs.forEach(function (fig) {
+      if (!fig._cv) return;
+      var b = builders[fig.id], cfg;
+      if (typeof b !== 'function') { cwarn(fig._name, 'window.charts에 이 id의 builder가 없다'); return; }
+      try { cfg = b(t, fig._rows, num); } catch (e) { cwarn(fig._name, 'builder가 오류를 냈다: ' + e.message); return; }
+      if (!cfg || typeof cfg !== 'object') { cwarn(fig._name, 'builder가 Chart.js 설정을 돌려주지 않았다'); return; }
+      var types = [cfg.type].concat(((cfg.data && cfg.data.datasets) || []).map(function (ds) { return ds.type; }));
+      var bad = types.filter(function (x) { return BANNED.indexOf(x) >= 0; });
+      if (bad.length) { cwarn(fig._name, bad[0] + ' 차트는 쓰지 않는다. 비율은 막대로, 여러 속성의 비교는 묶은 막대나 표로 그린다'); return; }
+      // 표에 없는 수를 그리면 표와 그림이 다른 말을 한다. 표의 칸을 num()으로 읽은 값과 견준다
+      var have = []; fig._rows.forEach(function (r) { r.forEach(function (c) { var n = num(c); if (isFinite(n)) have.push(n); }); });
+      var dn = drawnNumbers(cfg);
+      if (dn.nan) cwarn(fig._name, '수로 읽지 못한 값 ' + dn.nan + '개를 그린다. Chart.js는 그 점을 말없이 뺀다. 표의 칸과 num()에 넘긴 열을 확인한다');
+      if (dn.blind) cwarn(fig._name, '계열 ' + dn.blind + '개의 값을 표와 견주지 못했다. 점 객체는 x y v flow r나 parsing에 적은 칸 이름을 쓴다');
+      var missing = dn.values.filter(function (x) {
+        return !have.some(function (y) { return Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y)); });
+      });
+      if (missing.length) cwarn(fig._name, '표에 없는 수를 그린다: ' + missing.slice(0, 5).join(', ') + (missing.length > 5 ? ' 외 ' + (missing.length - 5) + '개' : '') + '. 값은 표에 먼저 쓴다');
+      try { drawn.push(new window.Chart(fig._cv, cfg)); } catch (e) { cwarn(fig._name, 'Chart.js가 그리지 못했다: ' + e.message); }
+    });
+  }
+  chartFigs.forEach(buildChart);
+  drawCharts();
+  // 셸에는 테마 단추가 없다. 시스템 테마가 바뀌면 색을 다시 읽어 새로 그린다
+  var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (chartFigs.length) { if (darkMq.addEventListener) darkMq.addEventListener('change', drawCharts); else if (darkMq.addListener) darkMq.addListener(drawCharts); }
+
+  /* ── ladder: 막대 길이는 상자에 적힌 숫자에서 잰다. 같은 수를 두 번 쓰지 않는다 ── */
+  $$('.ladder[data-meter]').forEach(function (lad) {
+    var bigs = $$(':scope > .card .big', lad), vals = bigs.map(function (b) { return Math.abs(num(b.textContent.replace(/[+p]/g, ''))); });
+    var mx = Math.max.apply(null, vals);
+    bigs.forEach(function (b, i) { var m = document.createElement('span'); m.className = 'meter'; m.setAttribute('aria-hidden', 'true'); m.innerHTML = '<i style="width:' + (mx ? vals[i] / mx * 100 : 0) + '%"></i>'; b.parentNode.insertBefore(m, b.nextSibling); });
+  });
+
+  var boards = $$('.board'); boards.forEach(buildBoard);
+  var buildWarn = warnings.filter(function (w) { return chartWarn.indexOf(w) < 0; });
+  var plots = $$('figure.plot'); plots.forEach(buildPlot);
+  var layout = function () {
+    warnings.length = 0; buildWarn.concat(chartWarn).forEach(function (w) { warnings.push(w); });
+    plots.forEach(drawPlot); boards.forEach(wire); boards.forEach(overflowCheck);
+  };
+  var tm; window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(layout, 120); });
+  layout();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { layout(); nowChapter(); window.__layout.done = true; });
+})();
+</script>
+</body>
+</html>

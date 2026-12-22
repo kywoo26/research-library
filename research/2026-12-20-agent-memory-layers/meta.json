@@ -1,0 +1,21 @@
+{
+  "title": "Agent Memory의 쓰라린 교훈을 실험으로 읽다",
+  "date": "2026-12-20",
+  "seq": 54,
+  "summary": "Hatchery는 에이전트가 질문을 받은 뒤 원본 기록을 직접 찾게 했다. 공개 채점 결과를 다시 세어 모델이 좋아지면 검색의 이득도 커지는지 따져 봤다.",
+  "category": "topic",
+  "format": "article",
+  "purpose": "report",
+  "tags": [
+    "Agent Memory",
+    "Hatchery",
+    "Sleep-time Compute",
+    "Freehand",
+    "Dreaming",
+    "LLM Wiki"
+  ],
+  "source": {
+    "label": "Hatchery",
+    "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory"
+  }
+}
