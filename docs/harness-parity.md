@@ -102,6 +102,7 @@ flowchart TD
 | Codex 감독 실행 | 실패·완료 이벤트가 소유자에게 결과를 돌린다 | `scripts/test/codex-research-runner.test.mjs`: 가짜 Codex 의 용량 오류 뒤 같은 thread 재개, PR 없는 완료·오래된 Stop 게이트·새 요청의 과거 PR 재사용 거부. 2026-10-30 Paseo 자연어 인계는 별도 감독자와 연구자 worktree 를 실제로 열어 #45 를 만들었지만, 종료 hook 의 논문 cache 실패로 감독 실행의 verified PR 판정에는 이르지 못했다 (§5) |
 | 문서 품질 | 절차 게이트와 별도로 독자가 설명·그림을 읽고 판단한다 | #44·#45 는 check-doc·check-prose·check-claims 를 통과했지만 소유자는 시각화 품질을 불합격으로 평가했다. 도식 비율은 진단 값이며 합격 판정이 아니다 (§5) |
 | 같은 문서의 PR | 별도 worktree 가 같은 slug 에 경쟁 PR 을 열지 않는다 | `ship.mjs` 는 commit/push 전에 같은 slug 의 다른 열린 PR 을 확인한다. `scripts/test/ship-prs.test.mjs` 는 다른 fix 브랜치와 같은 브랜치를 구분하고, 충돌 시 실제 ship 과정이 commit/push 전에 멈추는지 확인한다 |
+| 사용량 | 두 하네스의 역할별 집계가 ccusage 보고서와 일치한다 | `node scripts/test/usage.test.mjs`와 `node scripts/test/usage-codex.test.mjs`로 세션 중복, 토큰 유형별 합계, 단가 누락과 반올림을 확인한다. |
 
 결과는 §5 에 날짜와 함께 적는다.
 
@@ -211,6 +212,19 @@ sparse checkout에서 제외한 root 생성물을 출고 시 복원하려고 shi
 | 2026-10-29 | OpenCodeReview 갱신, PR #44 | Codex 0.164.0 | 첫 `begin.mjs` 는 공용 `.git/objects` 쓰기 부족으로 실패했다. 두 Git 경로를 허용한 뒤 preflight 는 통과했다. 논문 pin 을 허용된 `~/.cache/research-library/papers` 에 두어 `ship.mjs` 는 환경 변수로 검증했지만, 종료 hook 은 기존 기본값 `~/.research-papers` 를 찾아 실패했다. pin·검증 도구의 기본 cache 를 허용된 경로로 통일하고 이전 cache 를 읽기 fallback 으로 남겼다. 새 기본값에서 이 문서의 주장 71개 검증과 논문 경로 시험 13/13이 통과했다. 모델 용량 오류 뒤 `active.json` 이 `running` 으로 남은 문제는 위 §5 한계에 기록했다. |
 | 2026-12-09 | probe: 중첩 background subagent 의 보고 경로 | Claude Code 2.1.340, `claude -p --model haiku`, 저장소 밖 빈 폴더 | 주 세션 → 부모(background) → 자식(background, 20초 sleep). 부모가 도구 호출을 이어 가는 동안 자식 보고는 부모에게 task-notification 으로 왔고 주 세션은 받지 않았다. 부모가 자식을 띄우고 바로 끝나면 자식 보고는 주 세션으로 갔다. 두 run 합계 약 2분, CLI 표시 비용 $0.013 |
 | 2026-10-30 | [OpenCodeReview 재조사 PR #45](https://github.com/kywoo26/research-library/pull/45) | Paseo Codex gpt-6.1-sol high → 감독자 → Codex researcher | 자연어 요청에서 감독자와 연구자 worktree 까지 자동 인계해 문서 PR 을 열었다. `ship.mjs` 의 세 검사는 통과했지만 PR 은 논문 cache 를 사람이 처리해야 하는 draft 였고 종료 hook 도 실패했다. 연구자 worktree 는 `origin/main` 에서 열려 소유자 worktree 의 미커밋 cache 수정이 들어가지 않았다. 따라서 수정본의 종단 성공이나 cache 수정의 회귀로 세지 않는다. |
+
+### ccusage 집계 대조 (2026-12-22)
+
+`ship.mjs`는 `bunx ccusage@latest`로 발행 시점까지의 사용량을 집계한다. 모델 단가가 빠지면
+[ccusage JSON](https://ccusage.com/guide/json-output)의 합계에 가격을 아는 모델의 금액만 남을 수 있다.
+두 하네스 모두 `missingPricing`이 표시된 역할의 토큰은 보존하고 금액은 미확인으로 표시한다.
+`totals.unpricedModels`가 비어 있지 않거나 금액 합계가 맞지 않으면 전체 환산액도 미확인으로 둔다.
+세션이 중복되거나 토큰 합계가 맞지 않으면 사용량 표를 생략하고 문서 발행은 계속한다.
+
+PR #87·#88·#90·#91의 연구자와 하위 세션 로그를 각각 `run.json`의 `shippedAt`까지 잘라
+[ccusage 20.1.4](https://github.com/ccusage/ccusage/releases/tag/v20.1.4)로 다시 집계했다.
+모든 역할의 네 가지 토큰 수가 기존 기록과 일치했다. Codex 세 건은 `--no-offline`과 `--offline`에서
+같은 환산액이 나왔다. 이 금액은 [API 단가에 따른 추정치](https://ccusage.com/guide/codex/)다.
 
 ### OpenCodeReview 문서 품질 판정 (2026-11-02)
 

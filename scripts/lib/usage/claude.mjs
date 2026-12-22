@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, existsSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { homedir, tmpdir } from 'node:os';
-import { ccusage, claudeRole, fromRoles } from '../usage.mjs';
+import { ccusage, claudeRole, fromRoles, TYPES } from '../usage.mjs';
 
 // 같은 subagents 폴더에서 researcher 와 그 자손의 transcript 를 고른다.
 export function jobFiles(dir, researcher) {
@@ -35,6 +35,18 @@ function findDir(projects, id) {
   return null;
 }
 
+export function fromReport(report) {
+  if (!Array.isArray(report?.sessions)) return null;
+  const roles = new Map();
+  for (const s of report.sessions) {
+    if (typeof s?.sessionId !== 'string' || !s.sessionId || roles.has(s.sessionId)) return null;
+    const row = claudeRole(s);
+    if (s.totalTokens !== undefined && TYPES.reduce((n, key) => n + row[key], 0) !== s.totalTokens) return null;
+    roles.set(s.sessionId, row);
+  }
+  return fromRoles(Object.fromEntries(roles), report.totals);
+}
+
 export default function usage(root) {
   const id = (/^agent-([0-9a-z]+)$/.exec(basename(root)) || [])[1];
   if (!id) return null;
@@ -50,8 +62,6 @@ export default function usage(root) {
       mkdirSync(out, { recursive: true });
       copyFileSync(join(dir, f), join(out, f));
     }
-    const r = ccusage(['claude', 'session', '--breakdown'], { CLAUDE_CONFIG_DIR: tmp });
-    if (!r?.sessions?.length) return null;
-    return fromRoles(Object.fromEntries(r.sessions.map((s) => [s.sessionId, claudeRole(s)])));
+    return fromReport(ccusage(['claude', 'session', '--breakdown'], { CLAUDE_CONFIG_DIR: tmp }));
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }

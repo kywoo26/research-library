@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, openSync, readSync, closeSync, existsSync, m
 import { join, basename, resolve } from 'node:path';
 import { homedir, tmpdir } from 'node:os';
 import * as zlib from 'node:zlib';
-import { ccusage, fromRoles, TYPES } from '../usage.mjs';
+import { ccusage, count, fromRoles, money, TYPES } from '../usage.mjs';
 
 // 첫 session_meta 가 이 파일의 thread 다. 뒤에는 fork 로 복사된 부모 metadata 가 올 수 있다.
 function metadata(file) {
@@ -69,8 +69,6 @@ export function jobFiles(home, root, threadId) {
   return [...ids].map((id) => byId.get(id).file);
 }
 
-const count = (n) => Number.isSafeInteger(n) && n >= 0;
-const money = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
 const sessionKey = (id) => typeof id === 'string' ? id.replaceAll('\\', '/').replace(/\.jsonl(?:\.zst)?$/, '') : '';
 
 // ccusage Codex JSON 의 inputTokens 는 cache 제외, cacheCreationTokens 는 cache write 다.
@@ -79,8 +77,12 @@ export function fromReport(report, sessionRoles) {
   const sessions = report?.sessions;
   if (!Array.isArray(sessions) || !sessions.length) return null;
   const roles = new Map();
+  const seen = new Set();
   for (const session of sessions) {
-    const role = sessionRoles?.get(sessionKey(session.sessionId));
+    const id = sessionKey(session?.sessionId);
+    if (!id || seen.has(id)) return null;
+    seen.add(id);
+    const role = sessionRoles?.get(id);
     if (typeof role !== 'string' || !role) return null;
     const values = { input: session.inputTokens, cache_write: session.cacheCreationTokens ?? 0,
       cache_read: session.cacheReadTokens ?? 0, output: session.outputTokens };
@@ -102,8 +104,7 @@ export function fromReport(report, sessionRoles) {
     row.models.sort();
     if (row.usd !== null && !money(row.usd)) return null;
   }
-  const result = fromRoles(Object.fromEntries(roles));
-  return result && count(result.tokens) ? result : null;
+  return fromRoles(Object.fromEntries(roles), report.totals);
 }
 
 // options 는 bunx 없이 선별·전달을 시험할 때만 바꾼다.
