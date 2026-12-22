@@ -7,22 +7,39 @@
 import { spawnSync } from 'node:child_process';
 
 const cents = (x) => Math.round(x * 100) / 100;
-export const TYPES = ['input', 'cache_write', 'cache_read', 'output'];
+const fields = { input: 'inputTokens', cache_write: 'cacheCreationTokens', cache_read: 'cacheReadTokens', output: 'outputTokens' };
+export const TYPES = Object.keys(fields);
+export const count = (x) => Number.isSafeInteger(x) && x >= 0;
+export const money = (x) => Number.isFinite(x) && x >= 0;
 
-// 역할별 값으로 전체 형식을 만든다.
-export const fromRoles = (roles) => {
-  const names = Object.keys(roles);
-  if (!names.length) return null;
-  // 금액을 모르는 역할이 하나라도 있으면 합계 금액도 null 이다(부분 합을 전체로 읽지 않게).
-  const known = names.every((r) => typeof roles[r].usd === 'number');
-  const usd = known ? cents(names.reduce((s, r) => s + roles[r].usd, 0)) : null;
-  for (const r of names) if (typeof roles[r].usd === 'number') roles[r].usd = cents(roles[r].usd); else roles[r].usd = null;
-  return { tokens: names.reduce((s, r) => s + TYPES.reduce((t, k) => t + roles[r][k], 0), 0), usd, roles };
+// 역할별로 합친 뒤 ccusage가 따로 낸 합계와 대조한다. reasoning은 output에 포함된다.
+export const fromRoles = (roles, totals = {}) => {
+  const rows = Object.values(roles);
+  if (!rows.length || !totals || rows.some((r) => !Array.isArray(r.models))) return null;
+  let tokens = 0;
+  for (const k of TYPES) {
+    if (!rows.every((row) => count(row[k]))) return null;
+    const sum = rows.reduce((s, row) => s + row[k], 0);
+    const expected = totals[fields[k]];
+    if (expected !== undefined && sum !== expected) return null;
+    tokens += sum;
+  }
+  if (!count(tokens) || (totals.totalTokens !== undefined && tokens !== totals.totalTokens)) return null;
+  // 일부 모델에 단가가 없어도 ccusage는 나머지 금액의 합을 반환한다.
+  const known = !totals.unpricedModels?.length && rows.every((row) => money(row.usd));
+  const expected = totals.costUSD ?? totals.totalCost;
+  let usd = known ? cents(rows.reduce((s, row) => s + row.usd, 0)) : null;
+  if (expected !== undefined && (!money(expected) || cents(expected) !== usd)) usd = null;
+  // 합계는 반올림 전 금액으로 계산하고 표에 쓸 값만 센트 단위로 남긴다.
+  const rounded = Object.entries(roles).map(([role, row]) =>
+    [role, { ...row, usd: money(row.usd) ? cents(row.usd) : null }]);
+  return { tokens, usd, roles: Object.fromEntries(rounded) };
 };
 
 // ccusage claude session(--breakdown) 의 session 하나를 역할 값으로 줄인다.
 export const claudeRole = (s) => ({ models: s.modelsUsed || [], input: s.inputTokens, cache_write: s.cacheCreationTokens,
-  cache_read: s.cacheReadTokens, output: s.outputTokens, usd: s.totalCost });
+  cache_read: s.cacheReadTokens, output: s.outputTokens,
+  usd: s.modelBreakdowns?.some((m) => m.missingPricing) ? null : s.totalCost });
 
 export const ccusage = (args, env = {}) => {
   const r = spawnSync('bunx', ['ccusage@latest', ...args, '--json'], { encoding: 'utf8', timeout: 180000, env: { ...process.env, ...env } });

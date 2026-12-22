@@ -153,6 +153,17 @@ test('값이 없거나 모순된 ccusage JSON 은 null 이다', () => {
   }
 });
 
+test('같은 Codex 세션의 다른 표기나 전체 합계가 틀린 보고서를 거른다', () => {
+  const s = session('0/root', 1, 2, 3, 4, 1);
+  const roles = new Map([['0/root', 'researcher']]);
+  assert.equal(fromReport(report(s, { ...s, sessionId: '0/root.jsonl' }), roles), null);
+  assert.equal(fromReport({ sessions: [s], totals: { totalTokens: 11 } }, roles), null);
+  assert.equal(fromReport({ sessions: [s], totals: { costUSD: 0.25 } }, roles).usd, null);
+  const unpriced = fromReport({ sessions: [s], totals: { totalTokens: 10, unpricedModels: ['sol'] } }, roles);
+  assert.equal(unpriced.tokens, 10);
+  assert.equal(unpriced.usd, null);
+});
+
 test('전체 파일을 ccusage 에 한 번 넘기고 root/typed child 역할을 연결한다', (t) => {
   const f = fixture(t);
   f.add('root'); f.add('child', 'root', { role: 'lens-numbers' }); f.add('other');

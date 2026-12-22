@@ -4,7 +4,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { jobFiles } from '../lib/usage/claude.mjs';
+import { fromReport, jobFiles } from '../lib/usage/claude.mjs';
 import { fromRoles, claudeRole, usageTable } from '../lib/usage.mjs';
 
 let pass = 0, fail = 0;
@@ -32,6 +32,23 @@ const m = fromRoles({ researcher: role(['gpt-6.1-sol'], 1, 0, 2, 3, 0.5), rechec
 ok('금액 모르는 역할이 있으면 합계 금액도 null', m.usd === null && m.tokens === 8 && m.roles.recheck.usd === null && usageTable(m).includes('| 미확인 |'), JSON.stringify(m));
 ok('셀 수 없을 때', usageTable(null) === '셀 수 없었다', usageTable(null));
 ok('역할이 없으면 null', fromRoles({}) === null, 'x');
+
+// ccusage는 가격을 모르는 사용량이 섞여도 아는 금액만 합쳐서 0 또는 양수를 반환한다.
+const session = { sessionId: 'researcher', modelsUsed: ['m'], inputTokens: 2, cacheCreationTokens: 1,
+  cacheReadTokens: 3, outputTokens: 4, totalTokens: 10, totalCost: 1.25 };
+const unpriced = { ...session, sessionId: 'recheck', modelsUsed: ['m', 'unknown'],
+  modelBreakdowns: [{ modelName: 'm' }, { modelName: 'unknown', missingPricing: true }] };
+const partial = fromReport({ sessions: [session, unpriced], totals: { totalTokens: 20, unpricedModels: ['unknown'] } });
+ok('Claude 일부 모델 단가 누락 시 해당 역할과 합계만 미확인', partial?.tokens === 20 && partial.usd === null
+  && partial.roles.recheck.usd === null && partial.roles.researcher.usd === 1.25, JSON.stringify(partial));
+ok('세션별 가격 누락 표시만 있어도 부분 합계를 쓰지 않는다', fromReport({ sessions: [unpriced] })?.usd === null, 'partial');
+ok('확인된 0달러를 미확인으로 바꾸지 않는다', fromReport({ sessions: [{ ...session, totalCost: 0 }] })?.usd === 0, 'zero');
+const mismatch = fromReport({ sessions: [session], totals: { totalTokens: 10, totalCost: 1.5 } });
+ok('금액 합계가 다를 때도 토큰을 남긴다', mismatch?.tokens === 10 && mismatch.usd === null, 'totalCost');
+ok('Claude의 중복 세션을 덮어쓰지 않는다', fromReport({ sessions: [session, session] }) === null, 'duplicate');
+ok('Claude 세션 자체의 합계도 대조한다', fromReport({ sessions: [{ ...session, totalTokens: 9 }] }) === null, 'totalTokens');
+ok('토큰 유형별 합계 불일치를 거절한다', fromReport({ sessions: [session],
+  totals: { totalTokens: 10, inputTokens: 3, cacheReadTokens: 2 } }) === null, 'mismatch');
 
 console.log(`\n${pass}개 통과, ${fail}개 실패`);
 process.exit(fail ? 1 : 0);
