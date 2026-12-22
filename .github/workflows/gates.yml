@@ -6,8 +6,11 @@ on:
   push:
     branches: [main]
   pull_request:
+    # 닫힌 문서 PR도 pages.yml에 종료를 알린다. 이때 검사는 다시 실행하지 않는다.
+    types: [opened, synchronize, reopened, closed]
 jobs:
   gates:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

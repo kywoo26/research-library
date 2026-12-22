@@ -29,9 +29,12 @@ Actions의 `pages` 배포가 끝나기 전에는 이전 판이 보이거나 처�
 
 - Claude Code와 Codex가 함께 쓰는 `scripts/ship.mjs`는 공개 저장소와 push 대상이 일치할 때
   PR 번호로 링크를 만든다. 새 PR은 만든 직후 번호를 읽어 첫 줄을 붙인다.
-- `.github/workflows/pages.yml`은 main 변경이나 문서 PR의 생성·갱신·재개·종료 시 실행한다.
-  [GitHub의 pull_request_target 안내](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)에 따라
-  실행 코드는 main에서만 가져온다. 배포 작업에만 Pages 쓰기와 OIDC 권한을 준다.
+- `.github/workflows/pages.yml`은 main이 바뀌거나 문서 PR의 `gates` 실행이 끝나면 동작한다.
+  PR을 닫을 때는 검사 작업을 생략하고 종료 신호만 보낸다.
+  [GitHub의 공개 저장소 기본 보호 정책](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)을 유지한다.
+  [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)으로
+  실행이 끝났다는 신호만 받고 실행 코드와 목록은 main에서 가져온다. PR 검사에서 만든 파일을 가져오지 않는다.
+  배포 작업에만 Pages 쓰기와 OIDC 권한을 준다.
 - `scripts/build-pages.mjs`는 이 공개 저장소 소유자가 같은 저장소에서 main으로 연 `doc/` PR만 읽는다.
   draft도 포함한다. PR의 최신 커밋에서 `run.json`과 해당 문서의 HTML만 읽는다.
   `ship`에 기록한 브랜치, 문서·문체·근거 검사 결과, HTML의 SHA-256이 맞아야 미리보기를 넣는다.
