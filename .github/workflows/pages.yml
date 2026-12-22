@@ -2,14 +2,16 @@ name: pages
 on:
   push:
     branches: [main]
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, closed]
+  # 문서 PR의 변경 신호만 받는다. PR 워크플로의 코드, 캐시, 산출물을 사용하지 않는다.
+  workflow_run:
+    workflows: [gates]
+    branches: ['doc/**']
+    types: [completed]
   workflow_dispatch:
 
 # 대기 중인 이벤트가 합쳐져도 매번 최신 main과 열린 문서 전체를 읽는다.
 concurrency:
-  group: pages-${{ github.event_name != 'pull_request_target' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && startsWith(github.head_ref, 'doc/')) }}
+  group: pages-${{ github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository }}
   cancel-in-progress: false
 
 permissions: {}
@@ -17,10 +19,9 @@ jobs:
   build:
     if: >-
       github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public' &&
-      (github.event_name != 'pull_request_target' ||
-       (github.event.pull_request.head.repo.full_name == github.repository &&
-        github.event.pull_request.user.login == github.repository_owner &&
-        startsWith(github.head_ref, 'doc/')))
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     permissions:
       contents: read
