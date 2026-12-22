@@ -1,0 +1,106 @@
+{"id": "c1", "kind": "doc", "text": "Rattle은 함수에 requires와 ensures 계약을 붙이고 계약은 AnTT로 적는다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e4", "e15", "e23"]}
+{"id": "c2", "kind": "doc", "text": "zlib의 정확성 기준은 RFC를 따른 약 500줄의 느린 기준 디코더다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e52", "e8"]}
+{"id": "c3", "kind": "doc", "text": "decompress 계약은 TooSmall을 형식이 틀린 입력에도 허용한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e207"]}
+{"id": "c4", "kind": "doc", "text": "세 구현이 같은 계약을 증명하고 BUILD.bazel에서 바꿔도 위의 증명은 바뀌지 않는다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e8", "e98"]}
+{"id": "c5", "kind": "doc", "text": "twin은 믿을 필요가 없다. 어긋나면 증명이 실패한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e56"]}
+{"id": "c6", "kind": "numeric", "text": "빠른 변형의 압축 해제는 AMD 42개 파일에서 libdeflate의 1.51배", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e220", "e226"]}
+{"id": "c7", "kind": "numeric", "text": "Intel에서 1.41배", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e225"]}
+{"id": "c8", "kind": "numeric", "text": "새 프로세스 1.28배, 32 KiB 1.42배, 4 KiB 1.01배, 4 KiB 새 프로세스 0.35배", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e221", "e222", "e223", "e224"]}
+{"id": "c10", "kind": "doc", "text": "측정은 두 기계에서 했다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e228"]}
+{"id": "c11", "kind": "doc", "text": "Zen 5에서 튜닝했고 평가 파일 42개로 잰 시간도 출력 할당 방식 변경에 영향을 줬다. 스트리밍과 preset dictionary 미지원", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e57", "e58", "e333"]}
+{"id": "c13", "kind": "doc", "text": "계약은 MIR 위의 증명 의무가 되고 증명된 백엔드가 x86 실행 파일까지 의미를 보존한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e4", "e5", "e83", "e345"]}
+{"id": "c14", "kind": "doc", "text": "Rust 방언에서 범위 밖 접근은 panic한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e200"]}
+{"id": "c15", "kind": "doc", "text": "기본 모드의 배열 범위는 증명 목표가 된다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e16", "e15"]}
+{"id": "c16", "kind": "code", "text": "Vec::at은 index < length를 요구하고 검사 없이 해당 자리의 참조를 돌려준다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e13", "e14"]}
+{"id": "c17", "kind": "doc", "text": "목표는 빌림 검사기에서 생성, tactic, 손 증명의 세 갈래로 답을 얻는다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e24", "e86", "e20"]}
+{"id": "c18", "kind": "doc", "text": "생성기와 빌림 검사기는 AnTT가 결과를 검사하므로 믿지 않는다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e31", "e86"]}
+{"id": "c19", "kind": "doc", "text": "외부 코드 없이 검증했고 강제로 종료되지 않은 공정한 실행에서 런타임 내부 호출을 뺀 시스템 콜과 응답 순서, 종료 방식이 대응한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e83", "e84", "e316"]}
+{"id": "c21", "kind": "doc", "text": "적대자는 proofs/를 쓰는 사람이다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e38"]}
+{"id": "c22", "kind": "doc", "text": "신뢰 기반이 맞다면 증명을 읽지 않고도 프로그램을 믿을 수 있게 설계했다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e29"]}
+{"id": "c23", "kind": "doc", "text": "프런트엔드의 정확성은 가정한다. 메모리 안전 증명에서도 AnTT 호출은 빠진다.", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e6", "e25", "e51"]}
+{"id": "c24", "kind": "doc", "text": "파서는 문법 명세와 일치함이 증명됐다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e82"]}
+{"id": "c25", "kind": "doc", "text": "AnTT 커널은 사람이 한 줄씩 읽지 않았다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e33"]}
+{"id": "c27", "kind": "doc", "text": "두 번째 커널도 주 커널 코드를 바탕으로 만들었다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e78", "e107", "e231", "e210"]}
+{"id": "c28", "kind": "doc", "text": "두 번째 커널의 정리는 공리 없는 정의로 ⊥를 증명할 수 없다는 것이고 AnTT 자체 규칙의 무모순성은 따라 나오지 않는다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e238", "e237"]}
+{"id": "c29", "kind": "doc", "text": "두 번째 커널의 증명은 공개되지 않았다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e241"]}
+{"id": "c33", "kind": "doc", "text": "캐시 결함으로 거짓 계약을 검증해 보인 적이 있다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e202"]}
+{"id": "c34", "kind": "doc", "text": "스택 부족으로 즉시 멈춰도 정리가 성립한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e32", "e41", "e40"]}
+{"id": "c35", "kind": "doc", "text": "C 함수 계약은 공리이고 거짓 공리 하나면 모든 보장이 무너지며 MIR까지만 검증된다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e85", "e208"]}
+{"id": "c36", "kind": "doc", "text": "x86-64 Linux, glibc 없음, 프로세스 하나만 대상", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e203", "e204"]}
+{"id": "c37", "kind": "numeric", "text": "AI agent 감사에서 프런트엔드 버그 약 40개, FFI 약 10개", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e46"]}
+{"id": "c38", "kind": "doc", "text": "2026년 12월 AI agent가 AnTT와 x86 모델을 뺀 거의 모든 트리를 읽었다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e45"]}
+{"id": "c39", "kind": "doc", "text": "감사는 증명된 백엔드에서 잘못된 컴파일을 찾지 못했다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e35"]}
+{"id": "c41", "kind": "doc", "text": "rattle 스킬의 첫 단계는 명세, 코드, 계약을 쓰는 것이다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e68", "e66"]}
+{"id": "c43", "kind": "doc", "text": "zlib 정리를 믿으려면 zip/src/lib.rt와 format/src를 읽어야 한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e53"]}
+{"id": "c44", "kind": "derived", "text": "표준 라이브러리까지 읽을 파일 합 1,008줄. 별도 집계한 zlib 예제 폴더는 27,469줄", "verdict": "derived", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e53", "e320"], "derived_from": ["555", "90", "101", "68", "194", "27469"], "note": "wc -l 기준. format/src 아래 .rt, zip/src/lib.rt, 두 명령행 도구의 src/main.rt, compress/specs/Lib.antt와 cli/specs/Filter.antt, 표준 라이브러리 Io.antt 합. 예제 폴더는 .rt와 .antt 경로별 집계."}
+{"id": "c45", "kind": "doc", "text": "기준 디코더는 RFC와 다를 때 zlib을 따르고 거리 코드 30개 초과를 거부한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e90", "e91"]}
+{"id": "c46", "kind": "doc", "text": "기준 디코더와 실제 형식의 일치는 zlib과 대조해 시험한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e54"]}
+{"id": "c47", "kind": "doc", "text": "Some LIMIT 은 새 변수를 묶어 어떤 Some이든 맞는다, 경고 없음", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e49", "e34", "e88"]}
+{"id": "c48", "kind": "doc", "text": "계약 가독성은 저장소가 꼽은 열린 문제", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e11"]}
+{"id": "c49", "kind": "web", "text": "Valauskas가 정상 프로그램 셋을 Rattle이 거부한다고 보고했다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e122", "e126"]}
+{"id": "c50", "kind": "web", "text": "코드 거부 사례는 문법 명세와 파서가 일치한다는 증명과 양립한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e123", "e124", "e125"]}
+{"id": "c51", "kind": "web", "text": "Hacker News에서 직접 빌드해 재현한 사람이 있다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e131"]}
+{"id": "c54", "kind": "doc", "text": "레이 트레이서는 명세에 대한 정리를 증명한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e64", "e346"]}
+{"id": "c56", "kind": "doc", "text": "스킬은 계약 약화와 증명 끄기를 금지한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e66"]}
+{"id": "c57", "kind": "doc", "text": "스킬은 본문을 일부러 망가뜨려 빌드가 거부하는지 보라고 한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e67", "e71", "e70"]}
+{"id": "c58", "kind": "doc", "text": "README는 AI 모델에게 두 스킬을 주라고 안내한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e9", "e341"]}
+{"id": "c61", "kind": "doc", "text": "작은 crate는 몇 초, 스무 번 이상 검사할 수 있다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e96", "e68"]}
+{"id": "c62", "kind": "doc", "text": "AnTT 커널과 elaborator는 2026년 12월 AI agent가 썼다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e44", "e48"]}
+{"id": "c63", "kind": "doc", "text": "AnTT는 한 계열의 모델이 쓰고 공격했고 외부 감사가 없다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e74"]}
+{"id": "c64", "kind": "doc", "text": "AnTT 오류 기록에 실린 사례는 거의 모두 AI agent가 찾았다.", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e77"]}
+{"id": "c65", "kind": "doc", "text": "x86 모델은 Claude가 red-team했다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e81"]}
+{"id": "c66", "kind": "web", "text": "세 사람이 Rattle을 만들었다고 밝혔다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e104"]}
+{"id": "c67", "kind": "derived", "text": "컴파일러 폴더 Rattle 코드 약 89만 줄, AnTT 증명 약 171만 줄(빈 줄과 주석 제외)", "verdict": "derived", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e4"], "derived_from": ["889065", "995096", "534831", "181285"], "note": "rattle/compiler 안의 src/*.rt와 lemmas, proofs, src 안의 .antt. 빈 줄과 각 언어의 한 줄 주석 제외. 심볼릭 링크는 경로순으로 실파일 한 번씩만 센다."}
+{"id": "c70", "kind": "web", "text": "증명 보조기는 바이브 코딩하면 안 된다는 비판", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e108"]}
+{"id": "c71", "kind": "web", "text": "Driscoll: agent red-team이 사람 리뷰보다 많은 Lean 커널 버그를 찾았다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e106"]}
+{"id": "c72", "kind": "web", "text": "Lean 개발진은 AI가 커널 오류를 찾은 사례를 공개했다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e160", "e161", "e183"]}
+{"id": "c73", "kind": "web", "text": "Lean 검증 커널을 Claude가 Lean FRO 감독 아래 만들었다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e163", "e185"]}
+{"id": "c74", "kind": "web", "text": "Hales: 기반 작업을 AI에 맡기는 것은 사람이 감사하지 않으면 위험", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e172"]}
+{"id": "c75", "kind": "derived", "text": "증명 대 코드 비율 zlib 2.4, 레이 트레이서 3.4, 식 컴파일러 8.5, Vec 17.5, 컴파일러 1.9", "verdict": "derived", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e52"], "derived_from": ["14779", "6258", "18216", "5325", "6028", "713", "1788", "102", "1711212", "889065"], "note": "rattle/{examples/{zlib,ray_tracer,exprc},tests/programs/vec/vec,compiler} 아래에서 각자 상대 경로순으로 실파일을 한 번씩 센다. src의 .rt를 분모, proofs·lemmas·src의 .antt를 분자로 둔다. 공백 제거 뒤 빈 줄 또는 언어별 줄 주석(.rt는 //, .antt는 --)으로 시작한 줄 제외."}
+{"id": "c76", "kind": "numeric", "text": "seL4 C 8,700줄, Isabelle 200,000줄, 약 20 인년", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e149", "e150", "e151", "e140"]}
+{"id": "c77", "kind": "numeric", "text": "Verus 페이지 테이블 13.3, 할당자 4.3, 로그 3.9", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e156", "e157", "e158"]}
+{"id": "c78", "kind": "absence", "text": "고정본에서 전체 증명 목표 중 자동으로 해결한 비율은 확인하지 못했다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": [], "search": "git -C <checkout> grep -n -i -E 'automatic(ally)? (discharg|prov)|percent of goals|share of goals' -- '*.md'"}
+{"id": "c79", "kind": "absence", "text": "zlib 변경당 agent 시도 횟수와 사람의 검토 시간을 확인하지 못했다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": [], "search": "git -C <checkout> grep -inE 'person.(year|month|hour)|review time|agent runs|iterations|minutes to (check|verify)' HEAD -- 'rattle/examples/zlib/*.md' 'rattle/*.md' 'README.md'"}
+{"id": "c80", "kind": "absence", "text": "LLVM O3와 경쟁한다는 주장에 대한 수치 비교를 고정 커밋의 문서에서 찾지 못했다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e7"], "search": "git -C <checkout> grep -n -i 'llvm' -- '*.md' | grep -v -i 'RELATED_WORK|third_party|NOTICE'"}
+{"id": "c81", "kind": "doc", "text": "Rust 방언은 계약 없이, 많은 경우 손 증명 없이 메모리 안전을 증명하지만 panic, 무한 루프, 틀린 답은 남는다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e21", "e22", "e243"]}
+{"id": "c82", "kind": "doc", "text": "12코어에서 첫 빌드 논리와 표준 라이브러리 검사 약 5분, 부트스트랩 4~6시간 32 GiB, 시험 등 약 90분, 컴파일러 증명 약 45분", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e27", "e26", "e97", "e230", "e244", "e338", "e339"]}
+{"id": "c83", "kind": "doc", "text": "원시 포인터는 손 증명이 필요하고 훨씬 많은 일이다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e20"]}
+{"id": "c85", "kind": "doc", "text": "rattle 실행 파일이 소스와 다르면 어떤 증명이든 통과시킬 수 있다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e232", "e89"]}
+{"id": "c86", "kind": "doc", "text": "Vec 비율은 Vec crate만 셌다. app은 Vec 사용자", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e233"]}
+{"id": "c87", "kind": "doc", "text": "개발진은 기존 Rust 코드에 점진적으로 도입하는 방식을 과제로 꼽았다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e11", "e234", "e203", "e204"]}
+{"id": "c88", "kind": "web", "text": "seL4는 15년 넘게 검증된 코드에서 기능 결함이 없고 가정 쪽에서 결함이 나왔다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e147", "e148"]}
+{"id": "c89", "kind": "web", "text": "seL4는 일부 구성에서 기계어까지 증명한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e181"]}
+{"id": "c91", "kind": "web", "text": "CompCert 버그는 증명되지 않은 부분, 여섯은 프런트엔드", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e180", "e154"]}
+{"id": "c92", "kind": "web", "text": "lean-zip은 느슨하게 감독받은 AI가 구현과 검증을 썼고 증명이 통과해야 PR이 합쳐졌다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e167", "e169"]}
+{"id": "c93", "kind": "web", "text": "lean-zip은 Lean 런타임과 C 함수 일부를 믿는다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e182"]}
+{"id": "c95", "kind": "web", "text": "Jayakar가 Verus와 RefinedRust의 영향을 밝혔다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e104"]}
+{"id": "c96", "kind": "web", "text": "Anneal은 알파이고 프로그램, 명세, 증명 세 가지를 요구한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e144", "e145"]}
+{"id": "c97", "kind": "doc", "text": "Anthropic은 LLM이 코드를 대부분 쓰면 정형 검증이 핵심 기술이라고 주장한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e1", "e2"]}
+{"id": "c100", "kind": "web", "text": "Kleppmann: 자동화되면 문제는 명세로 옮겨 간다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e142", "e141", "e184"]}
+{"id": "c101", "kind": "web", "text": "Wayne: 명세가 아무것도 검증하지 않으면 도움이 안 된다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e173", "e175"]}
+{"id": "c102", "kind": "web", "text": "Livshits: 명세가 앱보다 어렵고 길다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e176"]}
+{"id": "c103", "kind": "web", "text": "Galois: 증명은 흔해졌고 증명 도구와 언어와 컴파일러를 가로질러 신뢰를 이어 붙일 기반이 필요하다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e178", "e186"]}
+{"id": "c105", "kind": "doc", "text": "연구 프리뷰, 유지보수와 기여 없음, 운영 환경에 쓰지 말라", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e12"]}
+{"id": "c106", "kind": "code", "text": "compress는 공간이 충분할 때 기준 디코더가 원본을 되찾도록 압축하며 길이 제한도 지킨다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e302"]}
+{"id": "c107", "kind": "doc", "text": "정상 입력과 충분한 공간이면 해제에 성공하며 공간이 부족하면 TooSmall만 허용된다. 형식 오류에는 Invalid와 TooSmall 둘 다 가능하다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e303", "e207", "e318"]}
+{"id": "c108", "kind": "doc", "text": "두 함수는 메모리 고갈을 제외하면 panic 없이 끝난다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e318"]}
+{"id": "c109", "kind": "doc", "text": "왕복 함수는 원본 길이의 공간을 준비하며 두 계약에서 별도 수작업 없이 원본 복원이 따라온다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e301", "e304", "e302", "e303"]}
+{"id": "c110", "kind": "doc", "text": "왕복 예제의 main 계약은 종료 코드 0을 요구한다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e305", "e337"]}
+{"id": "c111", "kind": "doc", "text": "해제 도구의 main은 입출력을 규정하지만 종료는 보장하지 않는다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e325", "e306"]}
+{"id": "c112", "kind": "doc", "text": "악의적 소스·의존성과 빌드 파일은 보호 범위에서 제외되므로 따로 검토한다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e307", "e308", "e343", "e344"]}
+{"id": "c113", "kind": "doc", "text": "실행 파일은 미정의 동작 없이 main 계약을 지킨다는 조건부 보장을 받으며 시스템 콜이 디스크에 미친 영향, 성능과 부채널은 제외한다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e330", "e317", "e322", "e10"]}
+{"id": "c114", "kind": "code", "text": "명령행 도구가 사용하는 복원 길이 상한은 입력 바이트 수의 1,032배다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e323", "e334"]}
+{"id": "c115", "kind": "code", "text": "상한에 못 미칠 때만 공간을 두 배로 늘리고 상한에서도 공간 부족이면 잘못된 입력으로 처리한다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e323", "e324", "e335"]}
+{"id": "c116", "kind": "code", "text": "반복 조건은 room이 양수이고 종료 증명은 most와 room의 차이가 줄어드는 데 기댄다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e326", "e324"]}
+{"id": "c117", "kind": "code", "text": "main 보장과 명시한 조건의 동일성을 별도로 검사한다. 둘을 함께 바꾸면 바뀐 조건을 리뷰해야 한다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e327", "e328", "e325"]}
+{"id": "c118", "kind": "doc", "text": "공간을 늘리는 구현 변경과 보장 자체의 변경은 다른 검토가 필요하다. 조건 고정과 오답 시험은 agent에게도 적용할 만하다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e327", "e328", "e70", "e71", "e66"]}
+{"id": "c119", "kind": "doc", "text": "어셈블리 버전의 AMD 평가용 파일 압축 해제 속도는 libdeflate의 1.56배이며 새 프로세스의 시작 시간은 제외했다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e220", "e332", "e336"]}
+{"id": "c120", "kind": "derived", "text": "Verus용 명세에 정상 사례만 검사하면 76.6%, 거부해야 하는 사례까지 검사하면 57.8%의 문제에서 GPT-5.3-Codex 명세가 통과했다", "scope": "Verus-SpecGym arXiv:2605.26457v1", "verdict": "derived", "evidence": ["e310", "e315", "e309", "e314"], "derived_from": ["0.766", "0.578"], "note": "논문 Table 1, gpt5.3-codex의 Pass@1-Comp.와 Pass@1에 각각 100을 곱함"}
+{"id": "c121", "kind": "doc", "text": "서로소 조건을 홀수 여부로 단순화해 3과 6을 허용했다", "scope": "Verus-SpecGym arXiv:2605.26457v1", "verdict": "confirmed", "evidence": ["e311", "e312"]}
+{"id": "c122", "kind": "doc", "text": "대회 문제로 모델이 생성한 입력과 출력 조건을 평가했다", "scope": "Verus-SpecGym arXiv:2605.26457v1", "verdict": "confirmed", "evidence": ["e313", "e314"]}
+{"id": "c123", "kind": "doc", "text": "agent는 매 편집 후 증분 검사를 하고 목표와 쓸 수 있는 사실을 읽어 불변식과 보조 정리를 추가한다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e96", "e69", "e319", "e329", "e342"]}
+{"id": "c124", "kind": "absence", "text": "컴파일러와 예제의 Claude 작성 비율을 공개 커밋과 문서에서 특정하지 못했다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": [], "search": "git -C <checkout> cat-file -p 3237c1496bb7566637d2bacf51c67d8c984d4e56 (parent 없음, Initial release). git -C <checkout> grep -inE '(agent|claude|LLM).{0,60}(wrote|authored|generated)|(written|authored|generated).{0,50}(claude|agent|LLM)' HEAD -- '*.md'"}
+{"id": "c125", "kind": "derived", "text": "고정 커밋의 파일 수는 59,151개다", "scope": "anthropics/rattle 3237c14", "verdict": "derived", "evidence": ["e4"], "derived_from": ["59151"], "note": "git ls-tree -r --name-only 3237c14 | wc -l"}
+{"id": "c126", "kind": "derived", "text": "Vec::at은 약 55줄의 별도 증명이 필요했다", "scope": "anthropics/rattle 3237c14", "verdict": "derived", "evidence": ["e3", "e20", "e340"], "derived_from": ["187", "240"], "note": "rattle/tests/programs/vec/vec/proofs/Methods.antt 187~240행"}
+{"id": "c127", "kind": "doc", "text": "고정된 계약 아래 여러 구현을 바꿀 수 있어서 명세 검토 비용을 다음 최적화에도 활용할 수 있다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e98", "e8", "e301", "e30"]}
+{"id": "c128", "kind": "derived", "text": "seL4 증명 대 코드 비율은 약 23배다", "scope": "anthropics/rattle 3237c14", "verdict": "derived", "evidence": ["e149", "e151"], "derived_from": ["200000", "8700"], "note": "논문의 Isabelle 증명 줄 수를 C 코드 줄 수로 나눠 정수로 반올림"}

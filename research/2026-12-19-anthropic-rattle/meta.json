@@ -1,0 +1,9 @@
+{
+  "title": "Anthropic Rattle로 보는 AI 코딩과 정형검증",
+  "date": "2026-12-19",
+  "seq": 54,
+  "summary": "AI가 압축 코드를 바꿔도 원문이 돌아온다고 어떻게 확신할까? Rattle의 zlib 예제로 계약과 증명, x86 실행 파일까지의 보장 범위와 사람이 검토할 부분을 짚는다.",
+  "category": "oss",
+  "format": "article",
+  "purpose": "report"
+}
