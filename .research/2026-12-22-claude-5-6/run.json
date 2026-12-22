@@ -1,0 +1,136 @@
+{
+ "request": "https://www.threads.com/share/ERWTS-fiC\n\n이걸 보고 연속된 글을 반드시 잘 파악해 스레드 측 글을. 그리고 거기 원문의 클로드 5.6 출시 서개 글과 함께 우리가 주목해야할점, 앞으로 프롬프트나 모델을 다룰때 어떤변화와 가이던스 등을 필요로하는지 그런걸 조사했으면해\n\n대상 원문 위치: 공유 주소가 가리키는 https://www.threads.com/@aicoffeechat/post/DhOeT1qE8wK (공개 페이지를 실제 Chrome에서 렌더링하면 도입 글과 작성자 1~11 연속 글 전체 및 각 permalink가 보임. 마지막 글 https://www.threads.com/@aicoffeechat/post/DhOebENkwEb). 마지막 글이 연결하는 Addy Osmani 원문 https://claude.dev/blog/getting-the-most-out-of-opus-5-6/ 및 거기 연결된 출시 소개 글 https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6\n\n추가 답변 (1은 Claude Code와 일반 프롬프트, 2는 팀의 CLAUDE.md와 에이전트 작업·검증 규칙)\n1,2 둘다. api는 괜찮고, 평소 하던 작업이나 workflow, 개발건 등에서 어떤 변화나 방법 변화가 필요한지?",
+ "asks": [
+  {
+   "id": "a1",
+   "text": "Threads 도입부터 작성자 1~11까지 논지와 Addy Osmani 원문을 대조한다.",
+   "chapters": [
+    "Threads에서 짚은 변화",
+    "첫 요청과 후속 수정"
+   ]
+  },
+  {
+   "id": "a2",
+   "text": "Claude 5.6 출시 소개와 함께 무엇에 주목해야 할지 판단한다.",
+   "chapters": [
+    "Threads에서 짚은 변화",
+    "모델과 비용"
+   ]
+  },
+  {
+   "id": "a3",
+   "text": "앞으로 프롬프트와 모델 사용 방식을 어떻게 바꿀지 안내한다. 일반 업무·개발 workflow와 Claude Code 프롬프트, 팀의 CLAUDE.md·에이전트 작업 및 검증 규칙을 함께 다룬다. API 상세 가이드는 제외한다.",
+   "chapters": [
+    "첫 요청과 후속 수정",
+    "팀의 CLAUDE.md",
+    "검토와 승인",
+    "모델과 비용"
+   ]
+  }
+ ],
+ "commitBody": "Claude를 쓰는 개발자가 큰 작업을 맡길 때 검사 기준과 멈출 조건을 정하는 방법을 다뤘다. @aicoffeechat 연속 글과 Addy Osmani의 사용기, Anthropic 출시 글을 대조하고 첫 요청과 후속 수정, CLAUDE.md, 검토와 승인, 모델별 비용을 설명했다. Claude Code와 모델별 공식 지침을 참고하고 API 설정은 제외했다.",
+ "decided": [
+  "추가 답변에 맞춰 API는 연속 글에서 위치만 밝히고, Claude Code 공식 문서로 팀 지침과 권한의 차이를 보강했다.",
+  "계획 검토를 반영해 회의 자료와 상품 카드 예시를 병행하고, 재검사와 승인 대기를 도식으로 나눴다.",
+  "API에서 effort를 지정하지 않은 경우의 기본값과 Claude Code의 실험 조건을 혼동하지 않도록 기본값 변경 문장을 뺐다. Claude Code에서 작업별로 강도를 조절하는 예시를 넣었다.",
+  "기판 설계와 검사 변경을 구분하고, 작은 수정의 검사 횟수와 이견을 직접 확인하는 이유를 명시했다. 도식의 반복 조건, 안전장치, 모델 비교 대상과 모바일 표 설명도 구체화했다.",
+  "실패한 검사는 수정 뒤 다시 돌리고 이미 통과한 검사만 반복을 제한하도록 팀 지침 예시를 고쳤다."
+ ],
+ "needs_owner": [],
+ "unverified": [],
+ "unfixed": [],
+ "rendered": true,
+ "commitSubject": "Claude 5.6의 업무별 프롬프트와 팀 검증 규칙을 정리했다",
+ "shippedAt": "2026-12-22T04:26:03.150Z",
+ "usage": {
+  "tokens": 6568825,
+  "usd": 6.45,
+  "roles": {
+   "researcher": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 143450,
+    "cache_write": 0,
+    "cache_read": 4804497,
+    "output": 22164,
+    "usd": 3.96
+   },
+   "lens-numbers": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 67602,
+    "cache_write": 0,
+    "cache_read": 566039,
+    "output": 2042,
+    "usd": 0.85
+   },
+   "lens-reader": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 47892,
+    "cache_write": 0,
+    "cache_read": 385950,
+    "output": 2552,
+    "usd": 0.64
+   },
+   "recheck": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 56553,
+    "cache_write": 0,
+    "cache_read": 356986,
+    "output": 1903,
+    "usd": 0.67
+   },
+   "plan-review": {
+    "models": [
+     "gpt-6.3-astra"
+    ],
+    "input": 33983,
+    "cache_write": 0,
+    "cache_read": 76477,
+    "output": 735,
+    "usd": 0.33
+   }
+  }
+ },
+ "ship": {
+  "branch": "doc/2026-12-22-claude-5-6",
+  "draft": false,
+  "draftReasons": [],
+  "authorOnly": [],
+  "gates": {
+   "check-doc": true,
+   "check-prose": true,
+   "check-claims": true
+  },
+  "docSha": "67a96b75fddd80abacd93f8727aa86189518a057e09ea0858a54cb168395c57e",
+  "unreviewed": false,
+  "harness": "codex",
+  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 0/6, lens 일부 없음(Codex 로그의 서버 모델 보고). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다",
+  "runId": "2026-12-22-7059b0"
+ },
+ "planRun": {
+  "runId": "2026-12-22-7059b0",
+  "reviewed": true
+ },
+ "gateHits": [
+  {
+   "runId": "2026-12-22-7059b0",
+   "hits": [
+    {
+     "tool": "check-prose",
+     "rule": "honorific-register",
+     "msg": "합쇼체 종결 (~습니다, ~합니다) — 발행물은 평서형 ~한다/~이다 — 1건. 슬라이드 7. 예: \"…5.6를 쓰기 전에 이거 읽어야합니다 @aicoffeechat ·…\"",
+     "first": "2026-12-22T04:21:41.185Z",
+     "blocked": 1,
+     "allowed": 0
+    }
+   ]
+  }
+ ]
+}
