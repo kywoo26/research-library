@@ -1,0 +1,51 @@
+TypeScript: this.<injected service>.method() links to the wrong class when method names match
+
+### Problem
+
+Without a SCIP file, a call through a constructor-injected dependency is linked by method name, not by the declared type. When a service and its repository both have a method with that name, the edge goes to the wrong class. That is a common layout in NestJS projects.
+
+Version `0.1.19`, Linux, Node v22.22.2, local store only (no Spanner configured).
+
+### Reproduction
+
+```ts
+// src/user.repository.ts
+export class UserRepository {
+  save(name: string) { return name; }
+}
+
+// src/user.service.ts
+import { UserRepository } from "./user.repository";
+export class UserService {
+  constructor(private _userRepository: UserRepository) {}
+  save(name: string) { return this._userRepository.save(name); }
+}
+
+// src/user.controller.ts
+import { Controller, Post } from "@nestjs/common";
+import { UserService } from "./user.service";
+@Controller("users")
+export class UserController {
+  constructor(private _userService: UserService) {}
+  @Post("create")
+  create() { return this._userService.save("a"); }
+}
+```
+
+Run `spannercg index .` and look at the `calls` edges:
+
+| Call | Expected | Actual |
+|---|---|---|
+| `UserService.save` → `this._userRepository.save()` | `UserRepository.save` | `UserService.save` (itself) |
+| `UserController.create` → `this._userService.save()` | `UserService.save` | `UserRepository.save` |
+
+Renaming the fields to `userRepository` and `userService` gives the same result. With `--scip` both edges are correct.
+
+### How much it matters
+
+I compared the graph with the TypeScript compiler's own answers on a public NestJS and Next.js project (gitroomhq/postiz-app at 326cae9e). Without SCIP, the graph had the right edge for 463 of 1,105 calls to injected services (41.9%). With SCIP it had 99.9%.
+
+### Possible fix
+
+`inferJavaFieldReceiverType` in `src/resolution/name-matcher.ts` already gets a receiver's type from the enclosing class's fields for Java and Kotlin. The same idea could cover TypeScript fields and constructor parameter properties. I have not traced the TypeScript path all the way through, so the right place may be elsewhere.
+

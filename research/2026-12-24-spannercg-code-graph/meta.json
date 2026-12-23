@@ -1,0 +1,9 @@
+{
+  "title": "SpannerCG가 코드를 그래프로 만들어 agent의 질문에 답하는 방법",
+  "date": "2026-12-24",
+  "seq": 54,
+  "summary": "Google의 SpannerCG를 코드로 읽었다. 코드가 그래프가 되고 질문이 답이 되는 과정, CodeGraph에서 빌린 것과 새로 만든 것, 직접 만들 때 가져갈 설계 결정을 그림으로 설명한다.",
+  "category": "oss",
+  "format": "article",
+  "purpose": "report"
+}

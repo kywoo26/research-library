@@ -1,0 +1,275 @@
+SpannerCG tested with Claude Code: code graph MCP vs grep, tokens, cost, stale source, local Spanner Omni setup
+
+Skip to content
+
+Max Narditdata & ai systems
+
+About
+
+Research
+
+ArtifactsArtifacts
+
+Beetroot
+
+Clipboard MCP
+
+Share2Agent
+
+Agent Recall
+
+Claude Usage Deck
+
+Writing
+
+Now
+
+Uses
+
+Collaborations
+
+EN
+
+EnglishEN
+
+DeutschDE
+
+日本語JA
+
+EN
+
+DE
+
+JA
+
+Navigation
+
+About
+
+Research
+
+Writing
+
+Now
+
+Uses
+
+Collaborations
+
+Artifacts
+
+Beetroot
+
+Clipboard MCP
+
+Share2Agent
+
+Agent Recall
+
+Claude Usage Deck
+
+On this page
+
+01What does SpannerCG change for a coding agent?
+
+02Did SpannerCG cut tokens in Claude Code?
+
+03Why can SpannerCG halve the tokens and barely move the cost?
+
+04Can SpannerCG give an agent stale code?
+
+05How do you run SpannerCG locally without a Google Cloud account?
+
+06How do you test SpannerCG on your own repo?
+
+07Should you install SpannerCG?
+
+08What this SpannerCG test does not show
+
+←Articles
+2026-12-21·9 min·dev
+
+SpannerCG with Claude Code: Google's code graph cut tokens on one of six tasks, and can hand your agent an outdated file
+
+72 headless runs, half with the graph and half with plain search, and one probe that mattered more than all of them: edit a file, ask the graph about it, and see whose version comes back. What the token number leaves out, where the stale copy comes from, and the commands to repeat both checks.
+
+Contents
+
+01What does SpannerCG change for a coding agent?
+
+02Did SpannerCG cut tokens in Claude Code?
+
+03Why can SpannerCG halve the tokens and barely move the cost?
+
+04Can SpannerCG give an agent stale code?
+
+05How do you run SpannerCG locally without a Google Cloud account?
+
+06How do you test SpannerCG on your own repo?
+
+07Should you install SpannerCG?
+
+08What this SpannerCG test does not show
+
+On 19 December Google announced SpannerCG, an open-source indexer that turns a repository into a code graph on Spanner and gives a coding agent one MCP tool to query it, in place of rounds of grep and file reads. The post says agents use “up to 50% fewer tokens” and make “up to 65% fewer tool calls”. The numbers come from Google’s internal A/B tests on open-source repositories. It says savings varied with codebase, language, model effort and harness, and it does not name the repositories or the tasks.
+
+I ran version 0.1.19 with Claude Code and Sonnet 5.5: six tasks on three public repositories, each done six times with the graph and six times with plain search. The graph cut tool calls on five tasks and total tokens on one. Then I edited a file without committing it and asked the graph about it. In one supported setup it returned the old code with no warning, and all five agents that relied on that answer were wrong.
+
+Whether you save tokens depends on how your agents search today, and I’d expect that to differ from repo to repo. The outdated file comes down to one setting. Check that first.
+
+What does SpannerCG change for a coding agent?
+
+It adds a tool called spannercg_explore and tells the agent to use it before grep. One call takes a question or some symbol names and returns source code with line numbers, the call paths between symbols, and a list of what depends on them.
+
+It is built for teams. A platform team indexes repositories into a shared Spanner Enterprise instance, usually from CI, and developers connect with read access. They index nothing themselves, and they can query repositories they have not cloned. There are plugins for Claude Code, Codex and Antigravity. I tested Claude Code only.
+
+SpannerCG is derived from CodeGraph, an MIT-licensed tool that keeps its index on your machine. CodeGraph publishes its benchmark in full: seven repositories, one architecture question each, four runs with and four without, on Opus 4.8. The average is 62% fewer tokens and 44% lower cost. It also shows the weak spot: on Gin, where plain search needed 7 tool calls, the cost was about even.
+
+Did SpannerCG cut tokens in Claude Code?
+
+On one of six tasks, by 52%. The table shows medians of six runs, plain search on the left and the graph on the right. “Tokens” is everything processed: new input, cache reads and output. “Requests” is how many times the model was called.
+
+| Task | Tool calls | Requests | Tokens | Cost
+
+| Excalidraw: how elements are rendered and updated | 7.5 → 1 | 5 → 2 | 65.7k → 31.6k (−52%) | $0.086 → $0.074
+
+| Django: full trace of an admin save, with line numbers | 10.5 → 4.5 | 7 → 5.5 | 133.6k → 137.7k (+3%) | $0.167 → $0.148
+
+| Django: how a QuerySet runs a query | 3 → 2 | 3 → 3 | 32.6k → 58.3k (+79%) | $0.057 → $0.110
+
+| Click: from command line to callback | 8 → 4.5 | 4.5 → 4 | 54.4k → 72.7k (+34%) | $0.077 → $0.102
+
+| Django: fix a planted ORM bug | 3 → 2 | 4 → 3 | 39.2k → 49.7k (+27%) | $0.035 → $0.066
+
+| Click: fix a planted option bug (see below) | 3 → 7 | 4 → 7.5 | 36.9k → 135.8k (+268%) | $0.032 → $0.087
+
+Some conditions belong next to those numbers. The graph runs used the MCP server plus SpannerCG’s own “use this before grep” text, which I added to the agent’s instructions; I did not install the plugin. Each checkout held its own index, so the answers came from that local copy and not from Spanner. Click and Django were indexed with compiler data, Excalidraw without.
+
+I had predicted that the graph would win the QuerySet question by at least 30%. After the first four tasks went against it, I added the top two rows, which should suit it better. The Excalidraw question is CodeGraph’s own, word for word, and was its best result: 84% fewer tokens, against a plain agent that needed 43 tool calls. My plain agent needed 7.5.
+
+Tool calls fell almost everywhere, but plain search often sends several calls in one request, so removing calls did not always remove requests. And its answers are large: on the four original tasks, new input rose by 71% to 206%, more than the saved requests took away.
+
+All 24 bug-fix runs passed the tests. The answers to the four questions all mentioned the functions on a keyword checklist, except that five of the six Excalidraw graph answers missed one of six items. All six Excalidraw graph answers also said there was rendering code they had not seen, or not read in detail. So the agent spent less and also looked at less.
+
+On the Click bug, all six graph runs still had to grep. In the one I traced, the graph returned about 20,000 characters without the faulty line. That row is also inflated, because my permission settings blocked shell commands in four of the six runs and the agent tried again. The two unblocked runs used 67k and 85k tokens, still about twice plain search.
+
+Why can SpannerCG halve the tokens and barely move the cost?
+
+Because token types differ in price by up to a hundred times. For Sonnet 5.5, Anthropic charges $0.10 per million tokens read from cache, $4 to write a million to the one-hour cache these runs used, and $10 per million of output. An agent re-sends its conversation with every request, so a large share of the total is cache reads, the cheapest kind. The break-even math for cache writes covers the first two prices.
+
+On Excalidraw, the graph removed 36k tokens of cache reads, worth less than half a cent. New input went up slightly, from 12.7k to 13.9k. Most of the 14% saving came from shorter answers: output fell from about 3,000 tokens to 1,600. On the QuerySet question, new input tripled, from 6.8k to 20.8k, and the cost nearly doubled.
+
+There is also overhead before the first question. The tool definition, the server’s instructions and the added text made the first request about 2,200 tokens longer. That is the token tax on agent tools. The answers stay in the conversation too: the last request was larger with the graph on all six tasks.
+
+Can SpannerCG give an agent stale code?
+
+Yes, in one setup, and it does not say so. I changed a function in a clone of Click, did not commit, and called the MCP tool directly:
+
+The clone has its own .spannercg/ index. The tool flagged the file, left its source out and said to read it directly. When I asked again five seconds later, it had the new code.
+
+The clone has only spannercg.json, and the graph was indexed without source. The tool flagged the file and left its source out.
+
+The clone has only spannercg.json, and the graph was indexed with --store-source. The tool returned the old function, with no flag.
+
+The third case is a developer on a shared graph with source storage turned on. The header above the code says it is byte-for-byte what the Read tool returns, and tells the agent not to read the file again.
+
+Then I asked Claude Code which separator the edited function uses. In the third setup, five of six runs called the graph, and all five gave the old separator. The sixth used grep and was right. The six runs in the other two setups were all right, four of them by using grep.
+
+Serving the stored copy is a design choice. When the file on disk differs from the index, source-provider.ts prefers the stored text, so the source matches the graph’s line numbers, and marks it as drifted. But tools.ts never shows that mark. It flags a file only when its line numbers can’t be trusted, and treats a stored copy of an edited file as normal. And the prompt that spannercg index shows before storing source promises something else:
+
+Queries run inside a local clone of this repo always read source files directly from disk (unaffected by this setting).
+
+The check compares file contents, not git state. From reading the code, I expect any file that differs from the indexed version to behave this way, and on a feature branch that is every file you have changed.
+
+Source storage is off by default. Leave it off unless people need to read repositories they have not cloned. If they do, tell your agents to open any file changed on the current branch. It is the rule I argued for in agentic RAG vs agentic search: an index result is a candidate until you have opened the file. SpannerCG’s own skill says not to re-check its results with grep.
+
+How do you run SpannerCG locally without a Google Cloud account?
+
+Run Spanner Omni in Docker and point SpannerCG at it. You need Linux, Docker, and about 5 GB of free memory (in my run the database took about 2 GB and the indexer about 3 GB). The README uses --network host and a global npm install. I put both parts in containers that share a network, so nothing listens on the host and the indexer sees one folder. Make two throwaway clones of your repository at the same commit, ~/lab/graph and ~/lab/plain, and run this in ~/lab/graph:
+
+shell
+
+docker run -d --name spannercg-omni --cpus=4 -v spannercg-omni:/spanner \  us-docker.pkg.dev/spanner-omni/images/spanner-omni:2026.r4-lts.1 start-single-server docker run -d --name spannercg-tools --network container:spannercg-omni \  --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:$PWD" -w "$PWD" node:22-bookworm sleep infinity
+
+When docker logs spannercg-omni says “Spanner is ready”, index from the same folder:
+
+shell
+
+scg() { docker exec -w "$PWD" spannercg-tools npx -y @google-cloud/spannercg@0.1.19 "$@"; } scg setup --backend omni echo '{ "repoId": "local/myrepo" }' > spannercg.json scg census --yes scg index --no-store-source scg status --repo local/myrepo
+
+The repoId line matters in scripts. Without it, and without a terminal to ask you, index finished with no error in my run and built only the local .spannercg/ folder. spannercg repos then said the instance had no indexed repositories.
+
+Check “References resolved” in the status output. On Django it was 59% from parsing alone and 97% with a SCIP file, an index that a language’s own tooling produces. Put the file inside the clone and add --scip path/to/index.scip to the first index command. I did not measure whether this changes the token result.
+
+Read the licence before a company pilot. The free Developer edition does not expire on a single server with four vCPUs or fewer. Larger deployments stop accepting writes after 90 days unless you request a free perpetual key. The Omni documentation describes the edition’s purpose like this:
+
+Develop, test, prototype, and demonstrate for non-production and non-commercial workloads for personal use to prepare for commercial deployment.
+
+How do you test SpannerCG on your own repo?
+
+Ask one real question from last week six times with the graph and six times without, then compare cost and token types. Write down your prediction first, so that a pleasant number has something to disagree with. This is a read-only version of my test. Put the question in ~/lab/out/task.txt, save this as ab.sh and run it with bash ab.sh:
+
+shell
+
+set -e GRAPH=~/lab/graph; PLAIN=~/lab/plain; OUT=~/lab/out; mkdir -p "$OUT" RULE=$(curl -fsSL https://raw.githubusercontent.com/cloudspannerecosystem/spannercg/v0.1.19/plugin/SPANNERCG.md) echo '{"mcpServers":{}}' > "$OUT/plain.json" cat > "$OUT/graph.json" <<EOF {"mcpServers":{"spannercg":{"command":"docker","args":["exec","-i","-w","$GRAPH",  "spannercg-tools","npx","-y","@google-cloud/spannercg@0.1.19","serve","--mcp"]}}} EOF ask() { # ask <plain|graph> <run number> [extra flags]  arm=$1; n=$2; shift 2  claude -p "$(cat "$OUT/task.txt")" --model claude-sonnet-5-5 --setting-sources project \  --disable-slash-commands --strict-mcp-config --mcp-config "$OUT/$arm.json" \  --tools "Read,Grep,Glob" --allowedTools Read Grep Glob mcp__spannercg__spannercg_explore \  --max-budget-usd 1.5 --output-format stream-json --verbose "$@" \  < /dev/null > "$OUT/$arm-$n.jsonl" } for n in 1 2 3 4 5 6; do  cd "$PLAIN"; ask plain $n  cd "$GRAPH"; ask graph $n --append-system-prompt "$RULE" done
+
+This prints each run’s tools, then the medians:
+
+python
+
+import json, os, statistics as st OUT = os.path.expanduser("~/lab/out") for arm in ("plain", "graph"):  rows = []  for n in range(1, 7):  ev = [json.loads(line) for line in open(f"{OUT}/{arm}-{n}.jsonl")]  r, u = ev[-1], ev[-1]["usage"]  assert r["subtype"] == "success", (arm, n, r["subtype"])  tools = [c["name"] for e in ev if e["type"] == "assistant"  for c in e["message"]["content"] if c["type"] == "tool_use"]  rows.append((u["cache_read_input_tokens"],  u["cache_creation_input_tokens"] + u["input_tokens"],  u["output_tokens"], r["total_cost_usd"], len(tools)))  print(arm, n, tools)  read, new, out, cost, calls = (st.median(c) for c in zip(*rows))  print(f"{arm}: calls={calls} cache_reads={read:,.0f} new_input={new:,.0f} "  f"output={out:,.0f} cost=${cost:.3f}")
+
+If a graph run lists no spannercg_explore call, find out whether the server connected before you trust the numbers. Keep the spannercg command off your PATH as well: in an earlier CodeGraph benchmark, agents in the no-graph runs still called the CodeGraph command through the shell in 26 of 28 runs. For a bug fix, give every run a fresh copy, allow edits, and let a test decide.
+
+Small trials are noisy, and settings shift the baseline. On the Click question with looser settings (no added text, no compiler data, skills on), the graph used 16% fewer tokens in a two-run trial and 15% more in a single run.
+
+To repeat the stale-code check, use the scg function in ~/lab/graph. For a later release, change the version number inside scg first.
+
+shell
+
+echo '{ "repoId": "local/myrepo-stored" }' > spannercg.json scg index --store-source rm -rf .spannercg docker restart spannercg-tools # stops helpers that remember the old index # now change one line inside a function, save, do not commit scg explore "name_of_that_function"
+
+If the old line comes back with no warning, you have what I saw on 0.1.19.
+
+Should you install SpannerCG?
+
+If you work alone with the code already cloned, I see little reason to run Spanner. spannercg explore kept answering from the local index after I paused the database container. For a graph on one machine, look at CodeGraph first, which is built for that case. I did not run it.
+
+For a team, the case is what grep cannot do: answering questions about repositories nobody has checked out, from one index everyone shares. I did not test that. Weigh it against a Spanner Enterprise instance, a CI job to keep the graph fresh, and the source-storage setting above.
+
+On cost, count your agents’ tool calls on a typical question. CodeGraph saw 57% to 78% lower cost where plain search needed 28 to 43 calls. In my runs plain search never needed more than about ten at the median, and the best saving was 14%.
+
+What this SpannerCG test does not show
+
+It covers one model, three popular repositories and one-shot tasks. The model may know these projects from training, and private code could behave differently. None of the three is the large multi-service codebase Google’s post is written for, and Google describes input tokens over multi-turn sessions, which I did not run. So my numbers don’t refute “up to 50%”. They say that where plain search already finds the code in a few calls, there is little left to save.
+
+01 / Discussion
+
+No comment section here — all discussions happen on X.
+Max Nardit@mnardit
+
+02 / More articles
+
+2026-12-17
+
+Negative instructions for AI agents: does "don't do X" backfire? A pre-registered test on six models
+
+The advice says a prohibition plants the idea it forbids. I pre-registered a test of that on six current models: 10,400 responses, eight agent scenarios. Across the seven scenarios kept in the analysis, at main effort, in the first response, X showed up in 0 of 2,100 responses under "Do not X" and in 436 with no rule.
+
+2026-11-23
+
+Google's robots.txt now uses __usage_ai-training: 41 AI user agents get the default rules minus Maps
+
+Google filed ClaudeBot, GPTBot and 39 other AI user agents under the IETF training token, kept its own Google-Extended out, and left a comment explaining why the split only holds if each crawler sits in exactly one group. What the group closes, what RFC 9309 merging does to a robots.txt that ignores the comment, and who reads the token today.
+
+2026-11-23
+
+OpenAI's perplexity chart: a pretraining loss measured on OpenAI's own code, and what it cannot tell you about the model you call
+
+Jakub Pachocki wants one loss figure to become the shared yardstick for frontier labs and an input to limits they would agree not to cross. Every point on his chart is measured on OpenAI's internal codebase, and by his own caveat chain-of-thought reasoning does not move it.
+
+© 2026 Max Nardit
+
+Privacy
+
+Terms

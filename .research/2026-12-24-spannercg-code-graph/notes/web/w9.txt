@@ -1,0 +1,70 @@
+Python: a same-named function redirects an explicit import to the wrong module
+
+### Problem
+
+`gate.py` imports `label` explicitly from `rules.py`. Python calls that function, but `spannercg callees render` points to `archive.py`. This reverses which module appears to affect `test_gate.py`.
+
+`@google-cloud/spannercg` 0.1.19, Linux x86_64, Node.js 24.22.3, Python 3.9.25. Fresh local SQLite index with watching off. Use an isolated shell with `spannercg` on `PATH` and no Spanner backend configured.
+
+### Reproduction
+
+The explicit test filter isolates symbol resolution from default test discovery.
+
+```sh
+(
+set -e
+repo=$(mktemp -d)
+cd "$repo"
+export SPANNERCG_NO_WATCH=1
+git init -q
+mkdir tests
+printf 'def label():\n    return "rules"\n' >rules.py
+printf 'def label():\n    return "archive"\n' >archive.py
+cat >gate.py <<'PY'
+from rules import label
+
+def render():
+    return label()
+PY
+cat >tests/test_gate.py <<'PY'
+from gate import render
+
+def test_gate():
+    assert render() == 'rules'
+PY
+git add .
+python3 -B -c 'import gate; print(gate.label.__module__, gate.render())'
+spannercg index . -q --no-store-source
+spannercg callees render --json
+spannercg affected rules.py --filter 'tests/test_*.py' --json
+spannercg affected archive.py --filter 'tests/test_*.py' --json
+)
+```
+
+### Expected and actual results
+
+Python prints `rules rules`. Each “yes” means `affectedTests` contains `tests/test_gate.py`.
+
+| Index | Callee file | `affected rules.py` | `affected archive.py` |
+| --- | --- | --- | --- |
+| Expected | `rules.py` | yes | no |
+| Default | `archive.py` | no | yes |
+| With SCIP | `rules.py` | yes | yes |
+
+The default result repeated across fresh indexes. Renaming only `label` in `archive.py` to `archive_label` restored the expected result.
+
+For the SCIP row, repeat in a fresh directory with `@sourcegraph/scip-python` 0.6.8. Replace the `spannercg index` line with:
+
+```sh
+out=$(mktemp -d)
+printf '[]\n' >"$out/empty.json"
+scip-python index . --project-name=sample --project-version=1.0.0 \
+  --environment="$out/empty.json" --output="$out/index.scip"
+spannercg index . -q --no-store-source --scip "$out/index.scip"
+```
+
+### Graph evidence
+
+In the local SQLite index, both `calls` and `imports` from `gate.py` target `archive.py` without SCIP. SCIP corrected `calls`, but `imports` still pointed to `archive.py`. The local dependency query includes both edge types.
+
+Could the resolver use the explicit import for both edges when the local module is unambiguous? I understand that name matching without SCIP is best effort.
