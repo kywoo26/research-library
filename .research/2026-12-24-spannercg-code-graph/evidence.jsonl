@@ -1,0 +1,142 @@
+{"id": "e1", "source": "w1", "locator": "Why enterprise AI coding rollouts hit a token wall", "quote": "agents often spend 40% to 60% of their conversation turns and token budgets just searching for code", "why": "Google이 내세운 문제의 크기"}
+{"id": "e2", "source": "w1", "locator": "Why enterprise AI coding rollouts hit a token wall", "quote": "When an agent loads 50,000 tokens of raw files during early exploration, those tokens don't just cost you once, they are re-sent and re-billed on every subsequent conversational turn", "why": "한 번 읽은 파일이 매 턴 다시 청구된다"}
+{"id": "e3", "source": "w1", "locator": "Why enterprise AI coding rollouts hit a token wall", "quote": "Flooding the context window with irrelevant files degrades model reasoning accuracy while still leaving the agent unable to see the true downstream \"blast radius\"", "why": "맥락이 묽어지고 영향 범위를 못 본다"}
+{"id": "e4", "source": "w1", "locator": "From file scans to graph queries", "quote": "In internal A/B tests comparing standard agent file search against SpannerCG across open-source repositories, SpannerCG allows AI coding agents to use up to 50% fewer tokens and make up to 65% fewer tool calls.", "why": "효과 수치와 그 조건"}
+{"id": "e5", "source": "w1", "locator": "From file scans to graph queries", "quote": "(Savings varied based on codebase structure, language, model reasoning effort, and agent harness output limits.)", "why": "절감 폭이 달라진다는 단서"}
+{"id": "e6", "source": "w1", "locator": "From file scans to graph queries", "quote": "SpannerCG indexes repository syntax structures, symbol definitions, call paths, and cross-repo dependencies, and builds a queryable graph within Spanner.", "why": "cross-repo dependencies 주장"}
+{"id": "e7", "source": "w1", "locator": "Enterprise code privacy and data sovereignty", "quote": "Parsing occurs locally or in your CI/CD pipelines, storing structural graph metadata inside customer-managed Spanner instances", "why": "소스는 두고 메타데이터만 올린다"}
+{"id": "e8", "source": "w1", "locator": "서두", "quote": "keeping your source files entirely in your environment while storing graph metadata in your private Spanner instance", "why": "소스 보관 주장"}
+{"id": "e9", "source": "w2", "locator": "본문", "quote": "구글 블로그에 따르면 코딩 에이전트는 대화와 토큰의 40~60%를 코드 찾는 데 씁니다. 세션을 열 때마다 어제 읽은 파일을 처음부터 다시 읽으니까요.", "why": "Threads 글의 요약과 이유"}
+{"id": "e10", "source": "p1", "locator": "Section 2", "quote": "we analyze all 300 GPT-5.4-high trajectories produced by Mini-SWE-Agent on the full SWE-bench Multilingual set", "why": "FastContext 측정 조건"}
+{"id": "e11", "source": "p1", "locator": "Section 2", "quote": "together they account for 9.96 of 17.72 tool-use turns per instance on average, or 56.2\\% of all tool-use turns, and consume 46.5\\% of the main agent's total tokens", "why": "읽기와 찾기의 몫"}
+{"id": "e12", "source": "p2", "locator": "Section 2", "quote": "Read operations dominate token consumption at 76.1\\%, motivating the need for context pruning mechanisms.", "why": "SWE-Pruner 측정"}
+{"id": "e13", "source": "p3", "locator": "§Evaluation", "quote": "Both agents used Claude Opus 4.6 as the LLM backend and received identical questions. Responses were graded by the first author against reference answers", "why": "Codebase-Memory 평가 방식"}
+{"id": "e14", "source": "r2", "locator": "README.md:212", "quote": "Tested across **7 real-world open-source codebases** spanning 7 languages", "why": "CodeGraph 자체 벤치마크 조건"}
+{"id": "e15", "source": "r2", "locator": "README.md:214", "quote": "88% fewer tool calls · 53% faster · 62% fewer tokens · 44% cheaper", "why": "CodeGraph 자체 벤치마크 결과"}
+{"id": "e16", "source": "r2", "locator": "README.md:206", "quote": "Cost tracks how much *discovery* a question demands more than raw repo size", "why": "절감은 탐색량에 달렸다"}
+{"id": "e17", "source": "r2", "locator": "README.md:208", "quote": "CodeGraph's responses leave about **80% more retrieval context resident** at the end of a session than a file-reading agent's do — on VS Code, 67k tokens against 18k", "why": "대화에 남는 맥락은 오히려 많다"}
+{"id": "e18", "source": "r2", "locator": "README.md:250", "quote": "**26 of 28 runs** — which distorts the comparison in both directions", "why": "대조군 오염"}
+{"id": "e19", "source": "r2", "locator": "README.md:531", "quote": "Everything goes into a local SQLite database (`.codegraph/codegraph.db`) with FTS5 full-text search.", "why": "CodeGraph 저장 방식"}
+{"id": "e20", "source": "r2", "locator": "README.md:529", "quote": "a native **Rust kernel** parses source with [tree-sitter]", "why": "CodeGraph 추출 방식"}
+{"id": "e21", "source": "w5", "locator": "Did SpannerCG cut tokens in Claude Code?", "quote": "| Excalidraw: how elements are rendered and updated | 7.5 → 1 | 5 → 2 | 65.7k → 31.6k (−52%) | $0.086 → $0.074", "why": "토큰이 준 과제"}
+{"id": "e22", "source": "w5", "locator": "Did SpannerCG cut tokens in Claude Code?", "quote": "| Django: how a QuerySet runs a query | 3 → 2 | 3 → 3 | 32.6k → 58.3k (+79%) | $0.057 → $0.110", "why": "토큰이 는 과제"}
+{"id": "e23", "source": "w5", "locator": "Did SpannerCG cut tokens in Claude Code?", "quote": "Each checkout held its own index, so the answers came from that local copy and not from Spanner.", "why": "조건: 로컬 색인"}
+{"id": "e24", "source": "w5", "locator": "What this SpannerCG test does not show", "quote": "They say that where plain search already finds the code in a few calls, there is little left to save.", "why": "결론의 범위"}
+{"id": "e25", "source": "w5", "locator": "Can SpannerCG give an agent stale code?", "quote": "In the third setup, five of six runs called the graph, and all five gave the old separator.", "why": "옛 코드가 표시 없이 나간다"}
+{"id": "e26", "source": "w5", "locator": "How do you run SpannerCG locally", "quote": "On Django it was 59% from parsing alone and 97% with a SCIP file", "why": "참조 해결률"}
+{"id": "e27", "source": "w5", "locator": "Did SpannerCG cut tokens in Claude Code?", "quote": "SpannerCG is derived from CodeGraph, an MIT-licensed tool that keeps its index on your machine.", "why": "파생 관계"}
+{"id": "e28", "source": "r1", "locator": "README.md:3", "quote": "The platform team indexes each repo once and publishes its graph to a shared Spanner instance.", "why": "공유 그래프라는 목적"}
+{"id": "e29", "source": "r1", "locator": "README.md:30", "quote": "| **Indexing** | Yes, with a SCIP artifact for compiler-verified references. | Never. Reads the published graph. |", "why": "두 역할"}
+{"id": "e30", "source": "r1", "locator": "README.md:31", "quote": "A small `spannercg.json`: the repo ID and exclude patterns, never cloud coordinates.", "why": "커밋되는 것"}
+{"id": "e31", "source": "r1", "locator": "README.md:167", "quote": "SpannerCG runs on a Spanner Enterprise edition instance that autoscales between 1 and 3 nodes", "why": "운영 요건"}
+{"id": "e32", "source": "r1", "locator": "src/db/spanner-push.ts:12", "quote": "The spannercg pipeline is LOCAL INDEX, REMOTE SERVE: extraction and", "why": "색인은 로컬, 서빙은 원격"}
+{"id": "e33", "source": "r1", "locator": "src/db/spanner-push.ts:15", "quote": "phase-3 write path. Pushing is therefore a pure data copy of an already", "why": "push는 복사일 뿐이다"}
+{"id": "e34", "source": "r1", "locator": "src/db/spanner-push.ts:20", "quote": "diffed against the local ones, and only changed/removed files transfer.", "why": "바뀐 파일만 보낸다"}
+{"id": "e35", "source": "r1", "locator": "src/extraction/scip-adapter.ts:14", "quote": "- tree-sitter remains the sole producer of NODES (ids, spans, FTS) plus", "why": "노드는 tree-sitter만 만든다"}
+{"id": "e36", "source": "r1", "locator": "src/extraction/scip-adapter.ts:19", "quote": "consumed so the name-matcher never guesses there. Files the SCIP index", "why": "덮인 파일은 추측하지 않는다"}
+{"id": "e37", "source": "r1", "locator": "src/extraction/scip-adapter.ts:26", "quote": "innermost tree-sitter node whose [startLine, endLine] span contains it.", "why": "호출자는 가장 안쪽 노드"}
+{"id": "e38", "source": "r1", "locator": "src/extraction/scip-adapter.ts:597", "quote": "const caller = enclosingContainer(nodes, line);", "why": "호출자 찾기 구현"}
+{"id": "e39", "source": "r1", "locator": "src/extraction/scip-adapter.ts:628", "quote": "const kind: EdgeKind = CALLABLE_KINDS.has(target.kind) ? 'calls' : 'references';", "why": "엣지 종류 결정"}
+{"id": "e40", "source": "r1", "locator": "src/extraction/scip-adapter.ts:554", "quote": "const dist = Math.abs(n.startLine - defLine);", "why": "정의 줄 허용 오차"}
+{"id": "e41", "source": "r1", "locator": "src/extraction/scip-adapter.ts:30", "quote": "* Zero dependencies: SCIP protobuf wire decoding is ~100 lines below (the", "why": "직접 읽는 SCIP"}
+{"id": "e42", "source": "r1", "locator": "src/extraction/scip-adapter.ts:22", "quote": "refresh/audit only — traversal and explore never branch on it.", "why": "읽을 때 출처를 구분하지 않는다"}
+{"id": "e43", "source": "r1", "locator": "src/resolution/index.ts:996", "quote": "const importResult = this.gateLanguage(resolveViaImport(ref, this.context), ref);", "why": "import로 먼저 푼다"}
+{"id": "e44", "source": "r1", "locator": "src/resolution/index.ts:1023", "quote": "let nameResult = this.gateLanguage(matchReference(ref, this.context), ref);", "why": "마지막이 이름 맞추기"}
+{"id": "e45", "source": "r1", "locator": "src/index.ts:764", "quote": "// SCIP overlay before resolution: compiler-resolved edges land first", "why": "overlay가 먼저"}
+{"id": "e46", "source": "r1", "locator": "src/resolution/callback-synthesizer.ts:12", "quote": "* Closes dynamic-dispatch holes where a dispatcher invokes callbacks registered", "why": "콜백 연결 추가"}
+{"id": "e47", "source": "r1", "locator": "src/db/schema.spanner.sql:12", "quote": "--   * database-per-project: no tenant key; project identity/freshness lives", "why": "저장소마다 DB 하나"}
+{"id": "e48", "source": "r1", "locator": "src/db/schema.spanner.sql:14", "quote": "--   * edges are INTERLEAVED children of their source node (`id` column = the", "why": "엣지를 출발 노드에 끼워 저장"}
+{"id": "e49", "source": "r1", "locator": "src/db/schema.spanner.sql:110", "quote": "CONSTRAINT FK_NODES FOREIGN KEY (target) REFERENCES nodes (id) NOT ENFORCED,", "why": "도착 쪽은 강제하지 않는다"}
+{"id": "e50", "source": "r1", "locator": "src/db/schema.spanner.sql:142", "quote": "-- Only the spannercg_explore key path is indexed — two rounds of query", "why": "색인은 explore 경로만"}
+{"id": "e51", "source": "r1", "locator": "src/db/schema.spanner.sql:144", "quote": "-- pure write amplification during bulk load (the full 19-index set cost", "why": "색인을 줄인 이유"}
+{"id": "e52", "source": "r1", "locator": "src/db/schema.spanner.sql:185", "quote": "-- index. This is the single largest write-amplification item in the schema", "why": "검색 색인의 쓰기 비용"}
+{"id": "e53", "source": "r1", "locator": "src/db/schema.spanner.sql:191", "quote": "-- nothing at rest; used by the over-budget fallback path where the memory", "why": "property graph의 쓰임"}
+{"id": "e54", "source": "r1", "locator": "src/db/schema.spanner.sql:203", "quote": "edges KEY (id, target, kind, line_key, col_key)", "why": "property graph 정의"}
+{"id": "e55", "source": "r1", "locator": "src/index.ts:575", "quote": "// Graph reads always go to Spanner (through the batching layer above) —", "why": "그래프 읽기는 Spanner"}
+{"id": "e56", "source": "r1", "locator": "src/index.ts:577", "quote": "// exists for and is not used. The ONE in-memory structure is the", "why": "메모리에 두는 것은 검색뿐"}
+{"id": "e57", "source": "r1", "locator": "src/db/search-shim.ts:18", "quote": "* structurally different response (measured: 46% line-overlap on one query).", "why": "검색 차이가 응답을 바꾼다"}
+{"id": "e58", "source": "r1", "locator": "src/db/search-shim.ts:19", "quote": "* Approximating FTS5 server-side is unwinnable; running the REAL thing is", "why": "근사 포기"}
+{"id": "e59", "source": "r1", "locator": "src/db/search-shim.ts:23", "quote": "* from the remote nodes table (~1.3s / a few MB for a 10.9k-node graph,", "why": "내려받는 크기"}
+{"id": "e60", "source": "r1", "locator": "src/db/batching-store.ts:13", "quote": "* The problem it solves, measured on a real attach-mode explore: 350 RPCs,", "why": "N+1 문제"}
+{"id": "e61", "source": "r1", "locator": "src/db/batching-store.ts:55", "quote": "const BATCH_WINDOW_MS = Number(process.env.SPANNERCG_BATCH_WINDOW_MS ?? 6);", "why": "6ms 창"}
+{"id": "e62", "source": "r1", "locator": "src/db/batching-store.ts:156", "quote": "inner.closurePrefetchUnprofitable = true;", "why": "그래프 질의를 끄는 표시"}
+{"id": "e63", "source": "r1", "locator": "src/db/batching-store.ts:148", "quote": "// mega-hub graphs, where its incoming trail-enumeration legs measured", "why": "그래프 질의가 폭주한 기록"}
+{"id": "e64", "source": "r1", "locator": "src/db/memory-mirror.ts:17", "quote": "* per-node store calls, which at network latency turned one explore into", "why": "원격으로 옮길 때 느려진 폭"}
+{"id": "e65", "source": "r1", "locator": "src/db/memory-mirror.ts:18", "quote": "* 14.7s vs 36ms on SQLite. No agent budget survives that. The mirror loads", "why": "원격으로 옮길 때 느려진 폭"}
+{"id": "e66", "source": "r1", "locator": "src/graph/traversal.ts:240", "quote": "// biggest transfer in explore (measured: 2,786 ids fetched, ~200", "why": "버려지는 조회"}
+{"id": "e67", "source": "r1", "locator": "src/mcp/tools.ts:2869", "quote": "// one RPC per hop for the whole root set. Replaces the per-root", "why": "level별 엣지 조회"}
+{"id": "e68", "source": "r1", "locator": "src/mcp/tools.ts:2871", "quote": "// interfaces measured 8s/root on a 1.6M-edge graph (and, pre-deadline,", "why": "그래프 질의를 걷어 낸 이유"}
+{"id": "e69", "source": "r1", "locator": "src/mcp/tools.ts:881", "quote": "const DEFAULT_MCP_TOOLS = new Set(['explore']);", "why": "기본 도구 하나"}
+{"id": "e70", "source": "r1", "locator": "src/mcp/tools.ts:2982", "quote": "* PageRank) from the query's matched SEED nodes over the call/reference graph.", "why": "RWR 순위"}
+{"id": "e71", "source": "r1", "locator": "src/mcp/tools.ts:3041", "quote": "if (d === 0) { next[i]! += si; continue; } // dangling: keep its mass", "why": "연결 없는 씨앗은 점수를 그대로 가진다"}
+{"id": "e72", "source": "r1", "locator": "src/mcp/tools.ts:4486", "quote": "// It MUST stay under the host's inline tool-result limit (~25K chars): above", "why": "출력 상한의 이유"}
+{"id": "e73", "source": "r1", "locator": "src/mcp/tools.ts:4348", "quote": "// half a method is useless (the agent just Reads the rest for the other half),", "why": "반쪽 함수를 내지 않는다"}
+{"id": "e74", "source": "r1", "locator": "src/mcp/tools.ts:4031", "quote": "// CLAUDE.md: explore output must never tell the agent to Read.", "why": "출력 규칙"}
+{"id": "e75", "source": "r1", "locator": "src/mcp/tools.ts:4406", "quote": "lines[sourceHeadingIdx] = '**Symbols & Signatures**';", "why": "소스가 없을 때"}
+{"id": "e76", "source": "r1", "locator": "src/mcp/tools.ts:1524", "quote": "return !(await src.resolve(relPath)).rangesTrustworthy;", "why": "낡음 판정 기준"}
+{"id": "e77", "source": "r1", "locator": "src/mcp/source-provider.ts:165", "quote": "? { text: stored, freshness: 'drifted', fromDisk: false, rangesTrustworthy: true }", "why": "저장본을 우선한다"}
+{"id": "e78", "source": "r1", "locator": "src/mcp/source-provider.ts:24", "quote": "*       → 'drifted', body from the stored as-built content (index-consistent),", "why": "저장본을 우선하는 규칙"}
+{"id": "e79", "source": "r1", "locator": "src/bin/codegraph.ts:1433", "quote": "'Queries run inside a local clone of this repo always read source files directly from disk (unaffected by this setting).',", "why": "색인 때 보여 주는 안내"}
+{"id": "e80", "source": "r1", "locator": "src/db/spanner-config.ts:12", "quote": "* Cloud coordinates NEVER live in the repo. The committed `spannercg.json`", "why": "저장소에 클라우드 좌표를 두지 않는다"}
+{"id": "e81", "source": "r1", "locator": "src/db/spanner-config.ts:158", "quote": "return `cg-${base}`.slice(0, 30).replace(/-+$/, '');", "why": "30자로 자르는 이름"}
+{"id": "e82", "source": "r1", "locator": "src/db/spanner-config.ts:130", "quote": "*   1. Explicit option (`--store-source` / `--no-store-source` or programmatic `opts.storeSource`)", "why": "소스 저장 결정 순서"}
+{"id": "e83", "source": "r1", "locator": "src/db/spanner-hydrate.ts:28", "quote": "* Everything is a handful of batched reads scoped to the changed set — never", "why": "필요한 만큼만 내려받는다"}
+{"id": "e84", "source": "r1", "locator": "src/db/spanner-hydrate.ts:30", "quote": "* ONLY read that scales with total repo size is the file inventory, which", "why": "저장소 크기에 비례하는 읽기"}
+{"id": "e85", "source": "r1", "locator": "src/registry/schema.registry.sql:8", "quote": "-- 2026-08-17): the repo directory, the cross-repo symbol link layer, and the", "why": "registry의 세 역할"}
+{"id": "e86", "source": "r1", "locator": "src/registry/registry-store.ts:636", "quote": "async lookupSymbol(symbolHash: Buffer): Promise<SymbolLookup> {", "why": "저장소 간 심볼 조회 함수"}
+{"id": "e87", "source": "r1", "locator": "src/registry/job-ledger.ts:118", "quote": "return { claimed: false, reason: 'writer-active' };", "why": "쓰는 쪽은 하나"}
+{"id": "e88", "source": "r1", "locator": "src/registry/job-ledger.ts:379", "quote": "throw new Error('self-fence: no successful heartbeat for TTL/2 — stopping before the next batch (F13)');", "why": "스스로 멈춘다"}
+{"id": "e89", "source": "r1", "locator": "src/index.ts:2409", "quote": "`Refusing to update the remote codebase knowledge: your current commit (${targetSha.slice(0, 12)}) is not a descendant ` +", "why": "뒤로 돌리는 publish 거부"}
+{"id": "e90", "source": "r1", "locator": "src/db/scip-guard.ts:34", "quote": "* Refuse a publish when the remote graph carries SCIP coverage and this run", "why": "SCIP 없는 publish 거부"}
+{"id": "e91", "source": "r1", "locator": "src/mcp/server-instructions.ts:41", "quote": "**Don't grep or Read first, and don't re-verify results with grep.**", "why": "agent에게 주는 지시"}
+{"id": "e92", "source": "r1", "locator": "src/census/census.ts:16", "quote": "* prevents is a fixture forest silently inflating the corpus and poisoning name", "why": "fixture를 빼는 이유"}
+{"id": "e93", "source": "r1", "locator": "README.md:205", "quote": "`census` classifies the repo's files and excludes the test fixtures", "why": "census"}
+{"id": "e94", "source": "w3", "locator": "Query the property graph", "quote": "The query returns all 15 call edges targeting trace_call_llm along with each caller's file path and line number, computed inside Spanner Graph", "why": "예제: 호출 엣지 15개"}
+{"id": "e95", "source": "w3", "locator": "Trace direct callers and transitive blast radius", "quote": "callers isolates every direct caller of trace_call_llm (16 callers: 13 deduplicated functions and methods plus 3 file-level import and reference nodes", "why": "예제: 호출자 16"}
+{"id": "e96", "source": "w3", "locator": "Trace direct callers and transitive blast radius", "quote": "affected maps src/google/adk/telemetry/tracing.py to its 12 direct unit test files", "why": "예제: 테스트 파일 12"}
+{"id": "e97", "source": "w3", "locator": "Index the repository", "quote": "google/adk-python healthy 2,211 63,562 200,068 0%", "why": "예제: 색인 크기"}
+{"id": "e98", "source": "w3", "locator": "Upgrade edges with SCIP", "quote": "It moves up from 0% to about 22% across the full repository (resolving roughly 60% of cross-file references), because --target-only src upgrades Python code under src/", "why": "예제: SCIP를 더했을 때"}
+{"id": "e99", "source": "w3", "locator": "Ask your agent without spannercg", "quote": "Summarize in 5 bullets how an LLM response flows through trace_call_llm into OpenTelemetry span attributes, including its direct callers and the primary unit test files to run before editing tracing.py.", "why": "예제 질문"}
+{"id": "e100", "source": "w3", "locator": "Upgrade edges with SCIP", "quote": "resolves cross-file calls by best-effort name matching (VERIFIED: 0% in spannercg status)", "why": "SCIP 없이는 이름 맞추기"}
+{"id": "e101", "source": "r3", "locator": "src/google/adk/flows/llm_flows/core/_model_call.py:36", "quote": "from ....telemetry.tracing import trace_call_llm", "why": "예제: import 줄"}
+{"id": "e102", "source": "r3", "locator": "src/google/adk/flows/llm_flows/core/_model_call.py:186", "quote": "async def _call_llm_with_tracing() -> AsyncGenerator[LlmResponse, None]:", "why": "예제: 안쪽 함수"}
+{"id": "e103", "source": "r3", "locator": "src/google/adk/telemetry/tracing.py:652", "quote": "span.set_attribute(\"gen_ai.request.model\", llm_request.model)", "why": "예제: span 속성"}
+{"id": "e104", "source": "w7", "locator": "본문", "quote": "`defaultSpannerDatabaseId()` cuts `cg-<repoId>` to 30 characters without checking whether another repo already uses the result.", "why": "이름 충돌 신고"}
+{"id": "e105", "source": "w8", "locator": "How much it matters", "quote": "Without SCIP, the graph had the right edge for 463 of 1,105 calls to injected services (41.9%). With SCIP it had 99.9%.", "why": "SCIP 유무의 차이"}
+{"id": "e106", "source": "w9", "locator": "Graph evidence", "quote": "SCIP corrected `calls`, but `imports` still pointed to `archive.py`.", "why": "SCIP로도 남는 오류"}
+{"id": "e107", "source": "w10", "locator": "Problem", "quote": "After `index --scip`, any edit to a file removes every SCIP edge into that file from the local graph.", "why": "로컬 편집 뒤 엣지 유실"}
+{"id": "e108", "source": "w6", "locator": "Short answer", "quote": "Across the five questions I ran on Claude Sonnet 5.5, the median run with the graph used 8% to 24% more tokens, although it made fewer tool calls on call-chain questions.", "why": "독립 측정 둘째"}
+{"id": "e109", "source": "w6", "locator": "My agent made fewer calls and used more tokens", "quote": "In that test, searching took 14 tool calls. Opus 5.5 needed four in mine, for the same question in a different setup.", "why": "탐색 호출 자체가 줄었다"}
+{"id": "e110", "source": "w6", "locator": "Without compiler data, the graph links the wrong functions", "quote": "It removed both wrong links. It didn’t add the right one, since Django assembles those classes while it runs.", "why": "SCIP의 한계"}
+{"id": "e111", "source": "r1", "locator": "src/db/batching-store.ts:16", "quote": "* for microsecond-local SQLite. Rewriting every call site is invasive and", "why": "호출부를 고치지 않고 저장소 경계에서 묶은 이유"}
+{"id": "e112", "source": "r1", "locator": "src/db/batching-store.ts:17", "quote": "* fragile (every future upstream feature reintroduces the pattern); doing it", "why": "upstream 변경을 견디려는 이유"}
+{"id": "e113", "source": "r1", "locator": "src/db/batching-store.ts:27", "quote": "* 2. **Request-scoped memo.** A node/edge fetched once is not fetched again", "why": "요청 안 메모"}
+{"id": "e114", "source": "r1", "locator": "src/db/search-shim.ts:172", "quote": "// 45s shim build at 353k nodes). Three standard SQLite bulk moves, none", "why": "개선 전 만드는 시간"}
+{"id": "e115", "source": "r1", "locator": "src/db/memory-mirror.ts:13", "quote": "* Why this exists (measured, express/147 files, real Spanner instance):", "why": "측정 조건"}
+{"id": "e116", "source": "r1", "locator": "src/mcp/tools.ts:3633", "quote": "// Graph connectivity is the next key (small epsilon so near-ties fall", "why": "순위 순서"}
+{"id": "e117", "source": "r1", "locator": "src/mcp/tools.ts:3469", "quote": "const queryMentionsTests = /\\b(test|tests|testing|spec|verify|verifies)\\b/i.test(query);", "why": "테스트 파일을 빼는 조건"}
+{"id": "e118", "source": "r1", "locator": "src/mcp/tools.ts:2928", "quote": "'**Blast radius — what depends on these (update/verify before editing)**',", "why": "답의 머리글"}
+{"id": "e119", "source": "r1", "locator": "src/extraction/scip-adapter.ts:917", "quote": "// Restore the partition invariant before inserting SCIP edges: if a covered", "why": "덮인 파일의 옛 추측을 지운다"}
+{"id": "e120", "source": "r1", "locator": "src/registry/job-ledger.ts:139", "quote": "const epoch = Number(repo.writer_epoch) + 1;", "why": "세대 번호를 하나 올린다"}
+{"id": "e121", "source": "r1", "locator": "src/db/spanner-push.ts:315", "quote": "(the fingerprint markers) land only after that slab's data — so a", "why": "파일 행이 마지막"}
+{"id": "e122", "source": "r1", "locator": "src/db/spanner-push.ts:451", "quote": "computeFingerprint(f.contentHash, version, scipHashByPath.get(f.path));", "why": "지문 계산"}
+{"id": "e123", "source": "r2", "locator": "README.md:295", "quote": "| **100% Local** | No data leaves your machine. No API keys. No external services. SQLite database only |", "why": "CodeGraph의 로컬 원칙"}
+{"id": "e124", "source": "r1", "locator": "README.md:433", "quote": "SpannerCG is based on and derived from [CodeGraph]", "why": "파생 표시"}
+{"id": "e125", "source": "w3", "locator": "Data governance and local storage", "quote": "With --store-source, Spanner stores verbatim tracked and untracked non-gitignored source files", "why": "소스 저장을 켰을 때"}
+{"id": "e126", "source": "p3", "locator": "Abstract", "quote": "achieves 83\\% answer quality versus 92\\% for a file-exploration agent, at ten times fewer tokens and 2.1 times fewer tool calls", "why": "그래프 답의 질"}
+{"id": "e127", "source": "p3", "locator": "§Discussion", "quote": "where the graph's intentional abstraction (storing relationships but not source lines) becomes a limitation", "why": "본문을 주지 않는 그래프의 약점"}
+{"id": "e128", "source": "r1", "locator": "src/index.ts:2520", "quote": "// Takeover healing (§4.3 rule 3): clean any partial/stale rows for the", "why": "이어받은 작업이 앞 작업의 파일을 다시 올린다"}
+{"id": "e129", "source": "r1", "locator": "src/index.ts:570", "quote": "queries (measured 350 RPCs -> a fraction) without touching them.", "why": "고친 뒤의 왕복 횟수는 '일부'로만 적혀 있다"}
+{"id": "e130", "source": "r1", "locator": "src/index.ts:1981", "quote": "hop that the request batcher's coalescing window cannot merge, because the", "why": "차례로 묻는 반복문은 묶는 층이 합치지 못한다"}
+{"id": "e131", "source": "r3", "locator": "src/google/adk/telemetry/tracing.py:699", "quote": "llm_response_json = response_for_trace.model_dump_json(exclude_none=True)", "why": "응답이 span 속성이 되는 줄"}
+{"id": "e132", "source": "r1", "locator": "src/mcp/tools.ts:874", "quote": "narrower slice of what explore already does, and presence itself steers", "why": "도구를 하나만 보이는 이유"}
+{"id": "e133", "source": "r1", "locator": "src/db/queries.ts:2398", "quote": ".prepare(\"DELETE FROM unresolved_refs WHERE file_path = ? AND reference_kind NOT IN ('imports', 'exports')\")", "why": "import 참조는 SCIP가 다루는 파일에서도 남긴다"}
+{"id": "e134", "source": "r1", "locator": "src/portal/collect.ts:65", "quote": "Provenance split over the VERIFIABLE kinds only (calls + references)", "why": "확인된 몫의 분모"}
+{"id": "e135", "source": "r1", "locator": "src/mcp/tools.ts:4487", "quote": "that the result is externalized to a file the agent Reads back (a 35K", "why": "25,000자를 넘으면 파일로 빠진다"}
+{"id": "e136", "source": "p3", "locator": "Section 4.1", "quote": "Quality score      & 0.83    & 0.92     & 90\\% of Explorer", "why": "답의 품질 점수"}
+{"id": "e137", "source": "w6", "locator": "fig-tokens (Tokens per question)", "quote": "the median token count was higher with SpannerCG on all six questions, for example 72,000 against 62,000 and 250,000 against 232,000 with Sonnet 5.5", "why": "Tadadak의 과제별 그림"}
+{"id": "e138", "source": "w5", "locator": "Did SpannerCG cut tokens in Claude Code?", "quote": "The Excalidraw question is CodeGraph’s own, word for word, and was its best result: 84% fewer tokens, against a plain agent that needed 43 tool calls", "why": "같은 질문의 도구 호출 차이"}
+{"id": "e139", "source": "r2", "locator": "docs/benchmarks/residual-context-occupancy.md:176", "quote": "| Session shape | **3 turns** (README question + 2 in-flow follow-ups) | **1 question** |", "why": "여러 턴 자체 측정의 조건"}
+{"id": "e140", "source": "r2", "locator": "docs/benchmarks/residual-context-occupancy.md:270", "quote": "AVERAGE saved: cost 24% · tokens 56% · time 20% · tool calls 84%", "why": "여러 턴 자체 측정의 평균"}
+{"id": "e141", "source": "w6", "locator": "My agent made fewer calls and used more tokens", "quote": "Even unused, the server adds about 1,800 tokens to each turn. In the two easy questions the agent ignored the graph in five runs of six", "why": "붙여만 두어도 드는 비용"}
+{"id": "e142", "source": "r2", "locator": "docs/benchmarks/residual-context-occupancy.md:262", "quote": "vscode      2m 59s→1m 59s    8→60         940k→1.6M   (41%)     $1.21→$1.62  (25%)", "why": "여러 턴 측정에서 가장 큰 저장소의 절감"}

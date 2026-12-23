@@ -1,0 +1,752 @@
+Accelerate AI coding agents with Spanner Code Graphs | Google Codelabs       Skip to main content
+
+[image: Google Codelabs] https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/codelabs/images/lockup.svg
+
+/
+
+English
+
+Deutsch
+
+Español
+
+Español – América Latina
+
+Français
+
+Indonesia
+
+Italiano
+
+Polski
+
+Português – Brasil
+
+Tiếng Việt
+
+Türkçe
+
+Русский
+
+עברית
+
+العربيّة
+
+فارسی
+
+हिंदी
+
+বাংলা
+
+ภาษาไทย
+
+中文 – 简体
+
+中文 – 繁體
+
+日本語
+
+한국어
+
+Sign in
+
+[image: Google Codelabs] https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/codelabs/images/lockup.svg
+
+Accelerate AI coding agents with Spanner Code Graphs
+
+1. Overview
+
+AI coding agents spend much of their context window running repeated text searches and opening full files to figure out how a codebase fits together. On multi-file architecture questions or bug fixes, those blind search loops drive up token usage, slow down execution, and risk missing indirect callers or edge cases.
+
+SpannerCG (spannercg) indexes a repository into a code graph of symbols, relationships (calls, imports, extends, contains, instantiates, references, and decorates), and verbatim source files, then publishes it to Cloud Spanner Graph (for shared team access) or a local Spanner Omni container (for single-machine development without a Google Cloud project or billing). You get cross-repository queries and ISO Graph Query Language (GQL) analytics in Spanner. At the same time, spannercg serves call chains, blast-radius dependents, and exact source snippets to your AI coding agent over the Model Context Protocol (MCP).
+
+[image: SpannerCG architecture showing a developer, a Git repository, Cloud Shell or a local workstation running an AI coding agent with the SpannerCG CLI and MCP server, connected to either managed Cloud Spanner Graph or local Spanner Omni in Docker] /static/spannercg-code-graphs-ai-agents/img/architecture.svg
+
+What you'll learn
+
+How to provision a minimal Cloud Spanner Enterprise instance (shared team track) or launch a local Spanner Omni Developer Edition container in Docker (local track).
+
+How to clone, scope, and index an open-source repository (google/adk-python) into Cloud Spanner Graph or Spanner Omni with spannercg.
+
+How to query call graphs directly using ISO GQL and from the terminal with spannercg.
+
+How to compare an AI coding agent with and without spannercg over MCP on response quality, execution time, and token usage.
+
+How to resolve a real multi-file issue with unit tests, push incremental updates with spannercg sync, and optionally upgrade to compiler-verified edges with SCIP.
+
+Key terms
+
+ADC (Application Default Credentials): Standard Google Cloud workstation credentials that let CLI tools authenticate to Cloud Spanner without static JSON key files (Track A only).
+
+ISO GQL (Graph Query Language): Standardized graph pattern syntax (MATCH (a)-[e]->(b)) built into Cloud Spanner and Spanner Omni SQL.
+
+SCIP: An open-source indexing format from the SCIP Code Intelligence Protocol, emitted by language compilers and type checkers to provide exact symbol definitions and cross-file references.
+
+Spanner Omni: A downloadable edition of Spanner that runs the same multi-model database engine—including ISO GQL property graphs and full-text search indexes—inside a local Docker container.
+
+Python venv and pytest: Python's built-in virtual environment (venv) and test runner (pytest).
+
+What you'll need
+
+Shared tools (both tracks): Node.js 22+, Python 3.11+, and Git.
+
+Track A — Managed Cloud Spanner (Cloud Shell, team-shared): A Google Cloud account with billing enabled and access to Cloud Shell with at least 1.5 GB of free home directory space (2 GB if running the optional stretch exercise, within Cloud Shell's 5 GB quota).
+
+Track B — Local Spanner Omni (Docker, zero Google Cloud billing): A Linux x86_64 machine (20 GB+ free disk recommended) or a macOS 14.7+ Apple Silicon Mac (M1/M2/M3 or later, 10 GB+ free disk) with Docker installed (on macOS, Docker Desktop 4.34+ with host networking enabled), and at least 4 GB of RAM (16 GB recommended at 4 vCPUs). Do not run Track B in Cloud Shell, because Cloud Shell's 5 GB home directory cannot fit the container image and data volume.
+
+AI coding agent (for Steps 7 and 8): An MCP-compatible AI coding agent installed on your machine—such as Antigravity CLI (agy, from antigravity.google) or Claude Code (claude). Steps 1 through 6 and the optional SCIP step (after creating the Python .venv in Step 8) use the spannercg CLI directly and need no external model API key.
+
+Choose your backend track
+
+Pick Track A for a browser-based Cloud Shell environment backed by managed Cloud Spanner, or Track B to run entirely on your own machine with Spanner Omni in Docker:
+
+|
+Track
+|
+Backend
+|
+Where it runs
+|
+Google Cloud account & billing
+|
+Best for
+
+|
+Track A
+|
+Managed Cloud Spanner Enterprise
+|
+Cloud Shell (browser)
+|
+Required
+|
+Shared team graphs, multi-user access, zero local Docker setup
+
+|
+Track B
+|
+Spanner Omni Developer Edition (Docker)
+|
+Local Linux or macOS machine
+|
+Not required for Spanner
+|
+Local single-machine experimentation without cloud billing
+
+Complete either Track A (Steps 2 and 3) or Track B (Step 4), then continue to Index an open-source repository.
+
+2. Create a Google Cloud project (Optional)
+
+Skip this step if you plan to run Track B (Local Spanner Omni) instead, or if you are reusing an existing Google Cloud project.
+
+Create a dedicated Google Cloud project to keep all resources from this codelab isolated so you can remove them cleanly when you finish.
+
+Already have a project? If you already have a billing-enabled project or a pre-provisioned workshop project, skip to the next step.
+
+To create a Google Cloud project, follow these steps:
+
+Open Create a project (or copy the URL into your Incognito window):
+
+https://console.cloud.google.com/projectcreate
+
+Enter your project details:
+
+Project name: Enter a descriptive name, such as google-cloud-workshop.
+
+Billing account (if shown): Select your GDP Credit account (or your active billing account).
+
+Parent resource: Leave No organization selected (or select your organization if required).
+
+Note the generated Project ID, and then click Create.
+
+[image: Create a Google Cloud Project form showing Project name, generated Project ID, Parent resource, and the Create button.] /static/codelabs/shared/img/cloud-shell-create-project.png
+
+🔍 Check your work
+
+After project creation finishes, open Notifications on the Google Cloud console toolbar, and then click Select Project.
+
+[image: Google Cloud console Notifications menu showing Create Project and the Select Project link.] /static/codelabs/shared/img/cloud-console-select-project.png
+
+3. Track A: Set up Cloud Spanner
+
+Click the button to launch Cloud Shell in your browser:
+
+Launch Cloud Shell
+
+If you are running this codelab in an Incognito window, copy and paste this URL into your Incognito browser tab:
+
+https://shell.cloud.google.com/?show=terminal
+
+Cloud Shell includes a 5 GB home directory ($HOME). Check available disk space (at least 1.5 GB free, or 2 GB if you plan to run the optional stretch exercise):
+
+df -h "$HOME"
+
+Set your Google Cloud project ID, region, and Spanner instance name, replacing YOUR_PROJECT_ID with your codelab project ID, and configure gcloud:
+
+export PROJECT_ID="YOUR_PROJECT_ID" export REGION="us-central1" export INSTANCE_ID="spannercg-codelab" gcloud config set project "$PROJECT_ID"
+
+If your Cloud Shell session reconnects later, re-run those three export lines (and the Step 7 AGY_ADC_AUTH exports when running Antigravity CLI) so the variables stay set in your shell.
+
+Next, authenticate Application Default Credentials (ADC) in Cloud Shell:
+
+gcloud auth application-default login --no-launch-browser
+
+After completing the browser authorization prompt, set the quota project so spannercg and Antigravity CLI can authenticate against your project:
+
+gcloud auth application-default set-quota-project "$PROJECT_ID"
+
+In team environments, grant least-privilege Identity and Access Management (IAM) roles on PROJECT_ID:
+
+Instance provisioning and deletion (this step and Clean up): roles/spanner.admin and roles/serviceusage.serviceUsageAdmin.
+
+Repository indexing, syncing, and dropping: roles/spanner.databaseAdmin (or roles/spanner.databaseUser on both codegraph-registry and repository databases for ongoing CI sync runs on existing databases).
+
+Quota project and Antigravity CLI model calls: roles/serviceusage.serviceUsageConsumer and roles/aiplatform.user.
+
+Read-only CLI and MCP querying (engineers and AI agents): roles/spanner.databaseReader on codegraph-registry and each permitted repository database.
+
+If you created a personal sandbox project in Create a Google Cloud project (Optional), your account already holds roles/owner, which includes these permissions.
+
+Enable the Cloud Spanner API (spanner.googleapis.com) and the Agent Platform API (aiplatform.googleapis.com, which lets Antigravity CLI authenticate through Application Default Credentials without a separate API key):
+
+gcloud services enable spanner.googleapis.com aiplatform.googleapis.com --project="$PROJECT_ID"
+
+Next, create a minimal Cloud Spanner Enterprise Edition instance. Enterprise Edition is required for Spanner Property Graphs (CREATE PROPERTY GRAPH) and Full-Text Search Indexes (CREATE SEARCH INDEX). Passing --default-backup-schedule-type=NONE skips automatic daily full backups on a Git-rebuildable code graph. If you want to reuse an existing Cloud Spanner instance instead, confirm it uses Enterprise Edition (Standard Edition does not support property graphs), set INSTANCE_ID to its name, and skip gcloud spanner instances create. Instance creation takes about 15 to 30 seconds:
+
+gcloud spanner instances create "$INSTANCE_ID" \  --project="$PROJECT_ID" \  --config="regional-$REGION" \  --description="SpannerCG Codelab" \  --edition=ENTERPRISE \  --processing-units=100 \  --default-backup-schedule-type=NONE
+
+Cost guardrail: This command creates the smallest billable Cloud Spanner Enterprise capacity tier, and setting AGY_ADC_AUTH=true in Compare an agent with SpannerCG bills Antigravity CLI model usage to PROJECT_ID. Do not run the interactive spannercg setup wizard to provision an instance in a learning project, because its default creates an autoscaling multi-node Enterprise instance. Review Cloud Spanner pricing for rates and remember to run Clean up when you finish.
+
+Install and configure the CLI
+
+Install the @google-cloud/spannercg CLI and verify the version:
+
+npm install -g @google-cloud/spannercg spannercg --version
+
+Next, save your backend coordinates to ~/.config/spannercg/config.json. Keeping coordinates in this machine-level file keeps instance details out of Git repositories while letting every spannercg command connect automatically.
+
+Write your Cloud Spanner coordinates directly so spannercg index creates codegraph-registry on your minimal instance without running the provisioning wizard:
+
+mkdir -p ~/.config/spannercg cat << EOF > ~/.config/spannercg/config.json {  "backend": "cloud",  "project": "$PROJECT_ID",  "instance": "$INSTANCE_ID",  "registryDatabase": "codegraph-registry" } EOF cat ~/.config/spannercg/config.json
+
+Confirm that project and instance are populated (not empty strings) before continuing.
+
+Skip Track B: Set up Spanner Omni and jump to Index an open-source repository in the step list.
+
+4. Track B: Set up Spanner Omni
+
+Run this track in a terminal on your local Linux or macOS machine (not in Cloud Shell). Spanner Omni Developer Edition is free without expiration or a license key on a single server up to 4 vCPUs for local development and experimentation; commercial or production use requires a license (see the Spanner Omni setup guide and editions overview). No Google Cloud project, gcloud, or ADC credentials are required.
+
+Before starting the container, check these platform requirements:
+
+Architecture and OS: The container image is multi-architecture (linux/amd64 and linux/arm64). Official Spanner Omni server requirements cover Linux x86_64 (20 GB+ free disk recommended) and macOS 14.7+ on Apple Silicon (M1/M2/M3 or later, 10 GB+ free disk); Intel Macs are officially listed for the standalone CLI only.
+
+macOS host networking: On macOS with Docker Desktop 4.34 or later, enable host networking under Settings > Resources > Network > Enable host networking, then click Apply & restart.
+
+Networking and ports: Spanner Omni start-single-server binds its unauthenticated gRPC service strictly to loopback (127.0.0.1:15000, using ports 15000–15025). You must pass --network host—bridge port forwarding such as -p 15000:15000 cannot reach loopback inside the container. Ensure ports 15000–15025 are free (and run only on a single-user machine, not a shared multi-user host). The optional web console uses port 15026 and binds all host interfaces (0.0.0.0) without authentication on Linux.
+
+CPU and memory: Spanner Omni recommends 4 GB of RAM per vCPU (16 GB at --cpus=4). Match --cpus to the CPUs available to your Docker VM under Settings > Resources (Docker rejects --cpus=4 on 2-CPU VMs); pass --cpus=2 on 8 GB laptops or smaller VMs (4 GB RAM minimum).
+
+Verify that Docker is running and that Node.js 22+ and Python 3.11+ are available:
+
+docker --version node --version python3 --version
+
+Start the single-server Spanner Omni container with a named Docker volume (-v spannercg-omni:/spanner) so your catalog and graph databases persist across container restarts (the first image pull is roughly 1.2 GB uncompressed; check Spanner Omni container image versions for later releases):
+
+docker run -d --name spannercg-omni --network host --cpus=4 \ -v spannercg-omni:/spanner \ us-docker.pkg.dev/spanner-omni/images/spanner-omni:2026.r4-lts.3 \ start-single-server docker ps --filter "name=spannercg-omni"
+
+Wait 15 to 30 seconds for Spanner Omni to initialize, then confirm the built-in spanner-info database responds:
+
+docker exec spannercg-omni /google/spanner/bin/spanner databases list
+
+Install and configure the CLI
+
+Install the @google-cloud/spannercg CLI and verify the version:
+
+npm install -g @google-cloud/spannercg spannercg --version
+
+Next, save your backend coordinates to ~/.config/spannercg/config.json. Keeping coordinates in this machine-level file keeps instance details out of Git repositories while letting every spannercg command connect automatically.
+
+Run spannercg setup --backend omni to verify that localhost:15000 is serving, bootstrap the codegraph-registry catalog database, and write your machine config. This command runs non-interactively and overwrites any existing ~/.config/spannercg/config.json—back up that file first if it already points to a team Cloud Spanner instance:
+
+spannercg setup --backend omni
+
+To switch back to an existing Cloud Spanner instance later, run spannercg connect --project "$PROJECT_ID" --instance "$INSTANCE_ID" (and unset any SPANNERCG_SPANNER_* environment variables, which override config.json).
+
+5. Index an open-source repository
+
+In this step, you clone Google Agent Development Kit (ADK) for Python (google/adk-python), check out a pinned commit, scope the corpus with spannercg census, publish the code graph to your Spanner backend, and query cg_graph with ISO GQL.
+
+Clone google/adk-python at a pinned commit
+
+Clone the repository and check out the exact commit right before google/adk-python Issue #7345 (recording google_search grounding telemetry) onto a local branch so the task is reproducible:
+
+git clone https://github.com/google/adk-python.git ~/adk-python cd ~/adk-python git checkout 6be386d8939c4898aa2c0fc8a1f7cb34e7df7904 -b codelab-7345
+
+Scope the corpus and publish the code graph
+
+Run spannercg census --yes . to inspect the repository for fixture directories to exclude, then run spannercg index --store-source to build and upload the graph (passing --store-source stores verbatim tracked and untracked non-gitignored source files—including YAML—so zero-clone queries return full snippets without an interactive prompt; the flag applies per command unless you add "storeSource": true to spannercg.json):
+
+spannercg census --yes . spannercg index --store-source
+
+When spannercg index --store-source prompts to publish the repository as google/adk-python (database cg-google-adk-python), press Enter to accept. spannercg writes the repository ID to spannercg.json, creates .spannercg/.gitignore so local working files stay out of Git, parses the repository locally (about 15 to 20 seconds), and uploads symbols, edges, and source files to your Spanner backend.
+
+Expect the first indexing run to take three to five minutes on a minimal Cloud Spanner instance (or about one to two minutes on local Spanner Omni with 4 vCPUs)—wait for it to finish even if terminal output pauses during remote upload. When complete, the summary resembles the following:
+
+◆ Indexed 2,211 files ● 63,562 symbols, 200,068 relationships in ... ◆ Remote codebase knowledge: updated 2,211 files (0 unchanged) in ... ◆ Symbol catalog: recorded 2,211 files (0 unchanged) in ... └ Done
+
+On google/adk-python, census finds no fixture directories to exclude and mentions --scip for the SCIP Code Intelligence Protocol. You start with fast Abstract Syntax Tree (AST) indexing here and can optionally upgrade to compiler-verified SCIP edges in Upgrade edges with SCIP (Optional).
+
+Data governance and local storage: With --store-source, Spanner stores verbatim tracked and untracked non-gitignored source files (including YAML) in file_contents so remote agents can fetch snippets without cloning. Keep secrets out of tracked and untracked non-gitignored files, and grant roles/spanner.databaseReader per repository database when sharing a Cloud Spanner instance across teams. On Track B, Spanner Omni stores data in the spannercg-omni Docker volume without built-in encryption at rest and serves unauthenticated gRPC on 127.0.0.1:15000, so use it only on a single-user workstation with host disk encryption.
+
+Verify the published graph
+
+Confirm that your repository appears in the catalog (codegraph-registry):
+
+spannercg repos spannercg status
+
+The spannercg status output resembles the following (on Track B, the Instance line displays omni @ localhost:15000 with no project):
+
+SpannerCG Status — shared instance Instance: spannercg-codelab (project YOUR_PROJECT_ID) Catalog: codegraph-registry Repos: 1 (1 healthy) Totals: ... nodes · ... edges · ... files REPO STATUS FILES NODES EDGES VERIFIED BUILT COMMIT LANGUAGES google/adk-python healthy 2,211 63,562 200,068 0% ... 6be386d8 python, javascript, yaml +1
+
+VERIFIED: 0% is expected in AST mode—that percentage tracks compiler-verified SCIP edges and stays 0% until you apply a SCIP index.
+
+You can also browse symbols and call chains in a browser by running spannercg status --dashboard (on Track A in Cloud Shell, open Web Preview > Change port > 7317; on Track B, open http://127.0.0.1:7317/ in your browser). Press Ctrl+C when finished.
+
+Query the property graph with ISO GQL
+
+spannercg creates a Spanner property graph named cg_graph with node label Symbol and edge label Ref (calls, imports, extends, contains, and more). The pattern (target:Symbol)<-[e:Ref WHERE e.kind = 'calls']-(caller:Symbol) finds every Symbol that has a calls edge pointing into trace_call_llm.
+
+Track A (Managed Cloud Spanner)
+
+Run this ISO GQL query in Spanner Studio or directly from Cloud Shell:
+
+Open Cloud Spanner instances in the Google Cloud console and confirm YOUR_PROJECT_ID is selected in the project picker.
+
+Select your spannercg-codelab instance, then select the cg-google-adk-python database.
+
+In the database navigation menu, select Spanner Studio, click + to open a query editor tab, paste the following query, and click Run:
+
+GRAPH cg_graph MATCH (target:Symbol WHERE target.name = 'trace_call_llm')<-[e:Ref WHERE e.kind = 'calls']-(caller:Symbol) RETURN  caller.name AS caller_name,  caller.file_path AS caller_file,  e.line AS call_line,  target.name AS target_name LIMIT 20;
+
+Or run the same query from Cloud Shell:
+
+gcloud spanner databases execute-sql cg-google-adk-python \ --instance="$INSTANCE_ID" \ --project="$PROJECT_ID" \ --sql="GRAPH cg_graph MATCH (target:Symbol WHERE target.name = 'trace_call_llm')<-[e:Ref WHERE e.kind = 'calls']-(caller:Symbol) RETURN caller.name AS caller_name, caller.file_path AS caller_file, e.line AS call_line, target.name AS target_name LIMIT 20"
+
+Track B (Local Spanner Omni)
+
+Run the same ISO GQL query directly inside your spannercg-omni container using the bundled Spanner Omni CLI:
+
+docker exec spannercg-omni /google/spanner/bin/spanner sql \  --database=cg-google-adk-python \  --execute "GRAPH cg_graph MATCH (target:Symbol WHERE target.name = 'trace_call_llm')<-[e:Ref WHERE e.kind = 'calls']-(caller:Symbol) RETURN caller.name AS caller_name, caller.file_path AS caller_file, e.line AS call_line, target.name AS target_name LIMIT 20;"
+
+To inspect databases, CPU usage, and query insights in a local browser UI as well, you can start the optional Spanner Omni console in the foreground, open http://localhost:15026, and press Ctrl+C to stop it (for code-graph browsing without starting the JVM console, prefer spannercg status --dashboard, which binds strictly to 127.0.0.1:7317):
+
+docker exec -it spannercg-omni /google/spanner/bin/omni-jre/bin/java -jar /google/spanner/bin/spanner-console
+
+Network exposure note: Under --network host on Linux, spanner-console listens on all host interfaces (0.0.0.0:15026) over unauthenticated plaintext HTTP. Start it only on a trusted or firewalled network, and stop it with Ctrl+C when finished.
+
+The query returns all 15 call edges targeting trace_call_llm along with each caller's file path and line number, computed inside Spanner Graph:
+
+caller_name caller_file call_line target_name _call_llm_with_tracing src/google/adk/flows/llm_flows/core/_model_call.py 196 trace_call_llm test_... tests/unittests/telemetry/test_spans.py ... trace_call_llm ... (15 rows)
+
+6. Explore call paths and blast radius
+
+Before connecting an AI coding agent, run the same graph queries directly from the terminal against your Spanner backend. Passing --repo google/adk-python queries Spanner from any directory—even outside ~/adk-python—with no external model API key required.
+
+Retrieve relevant source and call chains in one call
+
+Run spannercg explore for trace_call_llm. This runs the same retrieval pipeline exposed to coding agents over MCP:
+
+spannercg explore --repo google/adk-python "trace_call_llm"
+
+Instead of disconnected filename hits, spannercg explore prints the Blast radius summary and call relationships first, followed by line-numbered source snippets grouped by file—surfacing src/google/adk/telemetry/tracing.py alongside its callers. Because spannercg splits snake_case tokens when ranking matches, broader call or llm sibling symbols can also appear; use the exact graph commands in the next section to isolate strict callers and test dependencies.
+
+Trace direct callers and transitive blast radius
+
+Inspect who invokes trace_call_llm, compute its multi-hop downstream impact, and list the direct unit test files affected by changes to tracing.py:
+
+spannercg callers --repo google/adk-python trace_call_llm spannercg impact --repo google/adk-python trace_call_llm spannercg affected --repo google/adk-python --depth 1 --filter "tests/**/test_*.py" src/google/adk/telemetry/tracing.py
+
+These three targeted commands answer three distinct engineering questions:
+
+callers isolates every direct caller of trace_call_llm (16 callers: 13 deduplicated functions and methods plus 3 file-level import and reference nodes, compared to the 15 calls-only edges returned by the ISO GQL query).
+
+impact walks outward across dependency hops so you can see whether changing span attributes or function signatures affects downstream wrappers.
+
+affected maps src/google/adk/telemetry/tracing.py to its 12 direct unit test files (including tests/unittests/telemetry/test_spans.py and tests/unittests/flows/llm_flows/core/test_model_call.py) without scanning unrelated directories.
+
+Querying repos without cloning: Once a team publishes multiple repositories to the same Cloud Spanner instance, any engineer can run spannercg explore "QUERY" --repo REPO_NAME from any directory without checking out that repository locally.
+
+7. Compare an agent with SpannerCG
+
+In this step, you run the exact same large language model (LLM) telemetry architecture and blast-radius prompt twice in a fresh interactive session—first without spannercg configured, and then with spannercg connected over MCP—so you can directly compare response quality, execution time, and tokens used.
+
+Run the baseline without SpannerCG
+
+Because you have not registered spannercg yet, this first run measures standard file-search behavior. If you are repeating this step on a machine where spannercg was registered earlier, run agy mcp remove spannercg and spannercg uninstall --keep-cli --target gemini,antigravity (or spannercg uninstall --keep-cli --target claude for Claude Code) first so the baseline does not invoke spannercg.
+
+On Track A, load PROJECT_ID from your active gcloud configuration and export these variables so Antigravity CLI (agy) authenticates with your Cloud Shell Application Default Credentials (using the Agent Platform API enabled during setup). If Using project: prints blank after a reconnect, run export PROJECT_ID="YOUR_PROJECT_ID" and re-run the block; if agy asks you to log in, refresh ADC from Track A: Set up Cloud Spanner. On Track B without a Google Cloud project, skip this block and sign in when agy opens:
+
+export PROJECT_ID="${PROJECT_ID:-$(gcloud config get-value project)}" export AGY_ADC_AUTH=true export CLOUDSDK_CORE_PROJECT="$PROJECT_ID" export GOOGLE_CLOUD_PROJECT="$PROJECT_ID" export GOOGLE_CLOUD_QUOTA_PROJECT="$PROJECT_ID" echo "Using project: $GOOGLE_CLOUD_QUOTA_PROJECT"
+
+Open agy inside ~/adk-python (if you use Claude Code, open claude instead). On first launch, complete the theme, Terms of Service, and folder-trust prompts:
+
+cd ~/adk-python agy
+
+Note the current time, paste this prompt into the session, and approve read-only tool prompts as requested:
+
+Summarize in 5 bullets how an LLM response flows through trace_call_llm into OpenTelemetry span attributes, including its direct callers and the primary unit test files to run before editing tracing.py.
+
+Once the answer finishes, record your baseline numbers:
+
+Note the elapsed wall-clock time, the callers and test files named in the response, and the inline in | out | thinking token line at the top of collapsed tool activity.
+
+Run /context inside agy to see the total tokens used and the per-category breakdown (including Tool calls and Agent responses), then press Esc to close the panel. (In Claude Code, run /cost and /context.)
+
+Run /exit to close the baseline session.
+
+Register spannercg over MCP
+
+Now wire spannercg (spannercg serve --mcp) into your agent so it can query the indexed code graph for google/adk-python and any other repository published to your Spanner backend.
+
+Option A: Antigravity CLI (agy)
+
+First, run agy mcp add to register the spannercg binary path in Antigravity CLI's MCP config (~/.gemini/config/mcp_config.json). Then run spannercg install to add SpannerCG usage guidance to ~/.gemini/GEMINI.md (passing --no-permissions keeps tool approval manual, and the gemini and antigravity targets leave trust unset), and verify the server with agy mcp list:
+
+agy mcp add spannercg -- "$(which spannercg)" serve --mcp spannercg install --target gemini,antigravity --location global --yes --no-permissions agy mcp list
+
+Option B: Claude Code (claude)
+
+spannercg install --target claude --location global --yes --no-permissions
+
+Passing --no-permissions keeps manual tool approval enabled in Claude Code so you approve spannercg calls when prompted (omitting --no-permissions writes a persistent global mcp__spannercg__* allow rule into ~/.claude/settings.json; spannercg uninstall removes the installed MCP server, prompt hook, and any allow rule).
+
+If you use another MCP client, choose one of the following options:
+
+Google Antigravity IDE (desktop): Run spannercg install --target gemini,antigravity --location global --yes --no-permissions and restart the IDE.
+
+Other MCP clients: Run spannercg install --print-config claude and add the stdio server (spannercg serve --mcp) to your client's MCP configuration.
+
+Run the exact same prompt with SpannerCG
+
+Open a fresh agy session inside ~/adk-python so it starts with an empty context window and loads the registered spannercg MCP server (or open claude if using Claude Code):
+
+cd ~/adk-python agy
+
+Note the current time, paste the identical prompt, and approve the spannercg tool prompt when asked. If your agent does not call spannercg_explore automatically, prefix the prompt with Use spannercg_explore to:
+
+Summarize in 5 bullets how an LLM response flows through trace_call_llm into OpenTelemetry span attributes, including its direct callers and the primary unit test files to run before editing tracing.py.
+
+Once the answer finishes, note the elapsed time and inline token summary line, run /context (or /cost and /context in Claude Code) to inspect token usage, press Esc, and exit with /exit.
+
+Compare your two runs
+
+Evaluate the two sessions across three metrics (exact speed and token deltas vary by agent, model, and prompt cache hits):
+
+|
+Metric
+|
+Where to check
+|
+What to compare
+
+|
+Response quality
+|
+Final 5-bullet answer
+|
+Check whether the answer accurately traces trace_call_llm in tracing.py, identifies direct callers accurately (against the 16 callers from spannercg callers), and names both tests/unittests/telemetry/test_spans.py and tests/unittests/flows/llm_flows/core/test_model_call.py.
+
+|
+Execution time
+|
+Wall-clock time (and Thought for duration in agy, or /cost in claude)
+|
+Compare total time; note that cold MCP server startup and remote Cloud Spanner round-trips (on Track A) can keep single-shot wall-clock time similar even when token usage drops substantially.
+
+|
+Tokens used
+|
+/context total and Tool calls tokens plus the inline in, out, and thinking summary line in agy (/cost and /context in claude)
+|
+Compare total context tokens and tool-call tokens across both runs.
+
+8. Fix an issue with blast-radius checks
+
+In this step, you set up a compact Python virtual environment for google/adk-python, run the baseline telemetry tests, prompt your graph-connected agent to fix Issue #7345, verify with pytest, and push your changes back to your Spanner backend with spannercg sync.
+
+Set up the Python virtual environment and baseline tests
+
+Create a virtual environment inside ~/adk-python and install the package with [mcp], compatible Google GenAI OpenTelemetry instrumentation, and pytest. Installation typically takes two to five minutes:
+
+cd ~/adk-python python3 -m venv .venv source .venv/bin/activate pip install --no-cache-dir -e ".[mcp]" \  "opentelemetry-instrumentation-google-genai>=0.7b1,<1" \  "opentelemetry-instrumentation==0.63b1" \  "fastapi<0.142" \  "pytest>=9,<10" pytest-asyncio pytest-mock pytest tests/unittests/telemetry/test_spans.py
+
+Confirm that the baseline telemetry tests pass (143 passed, 1 skipped is expected at this pinned commit; deprecation and experimental-feature warnings from ADK are expected and safe to ignore).
+
+Solve Issue #7345 with your graph-connected agent
+
+In google/adk-python Issue #7345, Gemini's built-in google_search tool runs server-side, so ADK emits no execute_tool span. Because trace_call_llm ignores LlmResponse.grounding_metadata, search queries and grounding sources stay missing from OpenTelemetry spans.
+
+Start your AI coding agent inside ~/adk-python (agy or claude), approve tool requests as prompted, and paste this task prompt (typically takes five to ten minutes; exit with /exit when done):
+
+Use spannercg_explore to investigate and fix google/adk-python Issue #7345: built-in google_search calls are not recorded as OpenTelemetry span attributes because grounding_metadata on LlmResponse is ignored by telemetry. 1. Locate trace_call_llm in tracing.py, the telemetry attribute constants in _adk_attributes.py, and the trace_call_llm tests in tests/unittests/telemetry/test_spans.py. Keep changes focused on those three files. 2. When grounding_metadata is present, record web_search_queries and GroundingChunk entries (web, retrieved_context, and maps sources) using adk.grounding.web_search_queries, adk.grounding.web_search_query_count, adk.grounding.chunk_count, and adk.grounding.chunk_uris. Respect ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS: always record the safe counts, and gate query text and URIs behind the existing message-content capture helper. 3. Add unit tests in tests/unittests/telemetry/test_spans.py covering grounding_metadata present, absent, content-capture disabled, and chunk variants. 4. Verify your fix by running .venv/bin/pytest tests/unittests/telemetry/test_spans.py tests/unittests/flows/llm_flows/core/test_model_call.py.
+
+Handling model capacity spikes: If agy returns a transient UNAVAILABLE (code 503): No capacity available error during peak traffic, wait a minute and retry. You can also switch models with /model inside an interactive session, or run agy models and launch with agy --model MODEL_ID.
+
+Verify tests and sync your changes
+
+Return to your terminal, make sure the virtual environment is active, and run both the telemetry and caller tests:
+
+cd ~/adk-python source .venv/bin/activate pytest tests/unittests/telemetry/test_spans.py tests/unittests/flows/llm_flows/core/test_model_call.py
+
+Push only the files you modified to Spanner (include --store-source so updated file contents stay in sync, because --store-source on index is not persisted unless "storeSource": true is set in spannercg.json). spannercg sync transfers only the changed delta and typically finishes in about 20 seconds on a minimal Cloud Spanner instance, or roughly 4 seconds on local Spanner Omni:
+
+cd ~/adk-python spannercg sync --store-source .
+
+Stateless CI/CD sync: For post-merge CI runners without a persistent .spannercg/ working directory, pass --ephemeral (spannercg sync --ephemeral) so spannercg hydrates a disposable scratch directory, pushes the delta, and leaves no local state behind on the runner. Include --store-source (or commit "storeSource": true in spannercg.json) if your team enables zero-clone source snippets.
+
+Run a full-stack discovery exercise (Optional)
+
+If you have an extra 10 to 15 minutes and at least 500 MB of free disk space, clone GoogleCloudPlatform/gcc-creative-studio (Python, PostgreSQL/Alembic, and Angular TypeScript) and index it into the same Spanner backend. Press Enter when prompted to publish as GoogleCloudPlatform/gcc-creative-studio:
+
+git clone https://github.com/GoogleCloudPlatform/gcc-creative-studio.git ~/gcc-creative-studio cd ~/gcc-creative-studio git checkout 523ff6eb9dde991fc3c2eaaf4ea263d498c1cc94 -b codelab-stretch spannercg census --yes . spannercg index --store-source
+
+After indexing finishes, confirm both repositories appear in the catalog:
+
+spannercg repos
+
+Then ask your AI coding agent from inside ~/gcc-creative-studio:
+
+Use spannercg_explore to map the backend, PostgreSQL/Alembic database, and Angular frontend touchpoints required to let users select the model execution region per generation request. Present a concise file-and-symbol table.
+
+9. Upgrade edges with SCIP (Optional)
+
+So far, spannercg built the graph using fast Abstract Syntax Tree (AST) parsing, which resolves cross-file calls by best-effort name matching (VERIFIED: 0% in spannercg status). In this optional step, you upgrade the graph to compiler-verified references using SCIP (SCIP Code Intelligence Protocol).
+
+What is SCIP?
+
+SCIP is an open-source, language-agnostic indexing format created by Sourcegraph. Instead of guessing which process() or run() method a call site targets, a compiler-backed SCIP indexer such as scip-python (Pyright), scip-typescript, scip-java, or scip-go emits an index.scip artifact with exact symbol definitions and resolved references.
+
+Passing --scip to spannercg index or spannercg sync overlays those compiler-verified edges onto your Spanner code graph, eliminating ambiguous matches on polymorphic methods and overloaded names.
+
+Generate a SCIP index for google/adk-python
+
+This step uses the ~/adk-python/.venv virtual environment created in Fix an issue with blast-radius checks so scip-python can resolve installed dependencies. If you skipped that step, run its Set up the Python virtual environment and baseline tests code block first to create .venv (no AI agent or API key required). Install @sourcegraph/scip-python@0.6.8 and index the src library tree into a private temporary directory (SCIP_DIR). Scoping with --target-only src stays within Node.js's default heap limit and typically finishes in about two minutes:
+
+cd ~/adk-python source .venv/bin/activate npm install -g @sourcegraph/scip-python@0.6.8 SCIP_DIR="$(mktemp -d)" scip-python index --target-only src --project-name=google/adk-python --output="$SCIP_DIR/adk-python.scip" ls -lh "$SCIP_DIR/adk-python.scip"
+
+Confirm that $SCIP_DIR/adk-python.scip is roughly 25 to 35 MB. A tiny file under 1 KB means scip-python exited early before writing documents.
+
+Rebuild with the SCIP overlay and verify coverage
+
+Because the graph was first indexed in AST-only mode, drop the remote repository entry first so compiler-verified edges replace best-effort edges cleanly across src/ (spannercg prompts you to type google/adk-python to confirm—skip this step if you reused a shared instance where another team owns that repository):
+
+cd ~/adk-python spannercg drop-repo google/adk-python
+
+Confirm the summary lines in drop-repo output: both tracks print database cg-google-adk-python dropped, and Track B also prints verified clean (cg-google-adk-python — empty database shell kept for re-index on Omni).
+
+Next, re-index with --scip and check status (press Enter if prompted to publish). Do not add a trailing . after --scip (spannercg indexes the current directory automatically). Re-indexing takes roughly three to five minutes on a minimal Cloud Spanner instance, or about one to two minutes on local Spanner Omni with 4 vCPUs. If you are in Cloud Shell and ran the optional gcc-creative-studio exercise earlier, confirm at least 500 MB free with df -h "$HOME" first:
+
+spannercg index --store-source --scip "$SCIP_DIR/adk-python.scip" spannercg status
+
+Check the VERIFIED column in spannercg status. It moves up from 0% to about 22% across the full repository (resolving roughly 60% of cross-file references), because --target-only src upgrades Python code under src/ while tests/, contributing/, and browser JavaScript bundles remain AST-indexed. Full-repository CI jobs without --target-only raise compiler-verified coverage substantially higher.
+
+Once spannercg status confirms the upgraded coverage, remove the temporary SCIP directory:
+
+rm -rf "$SCIP_DIR"
+
+SCIP in CI/CD: In production repositories, run the SCIP indexer inside your existing CI build job where dependencies are already installed. For an initial SCIP build, run spannercg index --scip PATH_TO_SCIP_FILE from the repository root (without a trailing .). On subsequent merges to an already-SCIP-indexed repository, run spannercg sync --scip PATH_TO_SCIP_FILE. Add --store-source (or commit "storeSource": true in spannercg.json) if your team enables zero-clone source snippets. Mixed-language repositories can pass multiple SCIP files to --scip.
+
+10. Clean up
+
+To avoid ongoing Cloud Spanner charges on Track A, delete your Google Cloud resources first, then remove local files. On Track B, stop and remove the Spanner Omni Docker container and volume.
+
+Track A: Delete a dedicated Google Cloud project
+
+Warning — destructive action: Never run gcloud projects delete if you reused an existing or shared project. Use Track A: Delete only the dedicated Cloud Spanner instance instead.
+
+If you created a dedicated project for this codelab, deleting it removes the Cloud Spanner instance and all databases in one step (gcloud prompts you to confirm before deleting):
+
+gcloud projects delete "$PROJECT_ID"
+
+Track A: Delete only the dedicated Cloud Spanner instance
+
+Warning — destructive action: Never run gcloud spanner instances delete if you reused an existing or shared Cloud Spanner instance. Drop only the repository databases instead.
+
+If you want to keep your Google Cloud project and created a dedicated spannercg-codelab instance, delete that instance to stop ongoing Cloud Spanner compute charges (gcloud prompts you to confirm before deleting):
+
+gcloud spanner instances delete "$INSTANCE_ID" \ --project="$PROJECT_ID"
+
+If INSTANCE_ID is unset in a fresh shell, run gcloud spanner instances list --project="$PROJECT_ID" to check the instance name first.
+
+Track A: Drop only the codelab repository databases
+
+If you reused an existing Cloud Spanner Enterprise instance that hosts other databases, drop only the repository graphs created by this codelab (spannercg prompts you to type the repository ID to confirm, so skip this if your team already indexed google/adk-python separately):
+
+spannercg drop-repo google/adk-python
+
+If you also ran the optional stretch exercise, run spannercg drop-repo GoogleCloudPlatform/gcc-creative-studio as well.
+
+Billing reminder: spannercg drop-repo deletes only the repository database inside your instance—it does not stop Cloud Spanner instance compute billing. Delete the dedicated instance or project to stop all charges.
+
+Track B: Stop and remove the Spanner Omni container
+
+If you used Track B (Local Spanner Omni), stop and remove the container and its named Docker volume (omit docker volume rm spannercg-omni if you want to keep your indexed databases for later):
+
+docker rm -f spannercg-omni docker volume rm spannercg-omni
+
+To reclaim disk space used by the Spanner Omni container image as well, optionally run docker rmi us-docker.pkg.dev/spanner-omni/images/spanner-omni:2026.r4-lts.3.
+
+Remove local clones and config
+
+Stop any running spannercg background daemon first (spannercg daemon opens an interactive picker if any daemons are running):
+
+spannercg daemon
+
+Then deactivate the Python virtual environment (skip deactivate if it is not active) and delete the local checkouts and CLI config. Omit ~/.config/spannercg if this machine already connects to a shared team instance:
+
+deactivate cd ~ rm -rf ~/adk-python ~/gcc-creative-studio ~/.config/spannercg
+
+Uninstall the CLI and MCP entries (Optional)
+
+If you registered spannercg in Antigravity CLI, remove its entry first so ~/.gemini/config/mcp_config.json does not retain a stale entry:
+
+agy mcp remove spannercg
+
+Then remove spannercg MCP entries across detected global agents and uninstall both global CLIs. spannercg uninstall prompts before removing entries and the global @google-cloud/spannercg CLI (pass --keep-cli to keep the binary, --target to narrow removal to one agent, or --yes to accept all detected targets non-interactively):
+
+spannercg uninstall npm uninstall -g @sourcegraph/scip-python
+
+To reclaim the npm download cache as well, run npm cache clean --force.
+
+11. Congratulations
+
+You indexed an open-source repository into Cloud Spanner Graph or local Spanner Omni, queried its call graph with ISO GQL and spannercg, and compared an AI coding agent without and with MCP graph access. You also resolved a multi-file telemetry issue with pytest, synced incremental deltas, and optionally upgraded edges with SCIP.
+
+What you've covered
+
+Provisioning a minimal Cloud Spanner Enterprise instance (--default-backup-schedule-type=NONE) or running a local Spanner Omni Developer Edition container in Docker.
+
+Cloning, scoping, and publishing a repository with spannercg census and spannercg index --store-source, and querying cg_graph with ISO GQL.
+
+Tracing callers, blast radius, and affected tests deterministically via spannercg explore, callers, impact, and affected.
+
+Comparing AI coding agent response quality, execution time, and token usage without and with spannercg over MCP, fixing Issue #7345 with pytest, and optionally upgrading to compiler-verified edges with SCIP.
+
+Next steps
+
+Explore the SpannerCG GitHub repository (including agent plugin installation) and the @google-cloud/spannercg npm package for multi-repository onboarding, SCIP indexing recipes, and CI sync patterns.
+
+Read the Spanner Omni documentation and editions overview for local container options and licensing details.
+
+Learn more about the SCIP Code Intelligence Protocol and language indexers such as scip-python.
+
+Read the Cloud Spanner Graph overview to learn more about ISO GQL property graph modeling and indexing.
+
+Browse the Google Agent Development Kit for Python repository for additional agent and telemetry examples.
+
+Except as otherwise noted, the content of this page is licensed under the Creative Commons Attribution 4.0 License, and code samples are licensed under the Apache 2.0 License. For details, see the Google Developers Site Policies. Java is a registered trademark of Oracle and/or its affiliates.
+
+[[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Missing the information I need","missingTheInformationINeed","thumb-down"],["Too complicated / too many steps","tooComplicatedTooManySteps","thumb-down"],["Out of date","outOfDate","thumb-down"],["Samples / code issue","samplesCodeIssue","thumb-down"],["Other","otherDown","thumb-down"]],[],[],[]]
+
+Connect
+
+Blog
+
+Facebook
+
+Medium
+
+Twitter
+
+YouTube
+
+Programs
+
+Women Techmakers
+
+Google Developer Groups
+
+Google Developer Experts
+
+Accelerators
+
+Developer consoles
+
+Google API Console
+
+Google Cloud Platform Console
+
+Google Play Console
+
+Firebase Console
+
+Actions on Google Console
+
+Cast SDK Developer Console
+
+Chrome Web Store Dashboard
+
+[image: Google Developers] https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/codelabs/images/lockup-google-for-developers.svg
+
+Android
+
+Chrome
+
+Firebase
+
+Google Cloud Platform
+
+All products
+
+Terms
+
+Privacy
+
+Manage cookies
+
+Sign up for the Google Developers newsletter  Subscribe
+
+English
+
+Deutsch
+
+Español
+
+Español – América Latina
+
+Français
+
+Indonesia
+
+Italiano
+
+Polski
+
+Português – Brasil
+
+Tiếng Việt
+
+Türkçe
+
+Русский
+
+עברית
+
+العربيّة
+
+فارسی
+
+हिंदी
+
+বাংলা
+
+ภาษาไทย
+
+中文 – 简体
+
+中文 – 繁體
+
+日本語
+
+한국어

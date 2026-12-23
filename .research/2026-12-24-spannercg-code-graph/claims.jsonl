@@ -1,0 +1,65 @@
+{"id": "c1", "kind": "doc", "text": "Google 블로그는 agent가 턴과 토큰의 40~60%를 코드 찾는 데 쓴다고 적는다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e1"]}
+{"id": "c2", "kind": "doc", "text": "초반에 읽은 5만 토큰은 그 뒤 모든 턴에 다시 전송되고 청구된다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e2"]}
+{"id": "c3", "kind": "doc", "text": "관련 없는 파일이 맥락을 채워 판단이 흐려지고 영향 범위는 보지 못한다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e3"]}
+{"id": "c4", "kind": "doc", "text": "Threads 글은 세션마다 어제 읽은 파일을 다시 읽는다고 이유를 붙였다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e9"]}
+{"id": "c5", "kind": "numeric", "text": "FastContext에서 읽기와 찾기는 턴의 56.2%, 토큰의 46.5%를 썼다", "verdict": "confirmed", "scope": "arXiv:2606.14066v3 §Preliminary Analysis", "evidence": ["e11"]}
+{"id": "c6", "kind": "numeric", "text": "SWE-Pruner에서 읽기는 토큰의 76.1%를 썼다", "verdict": "confirmed", "scope": "arXiv:2601.16746v4", "evidence": ["e12"]}
+{"id": "c7", "kind": "doc", "text": "색인은 로컬에서 끝나고 Spanner에는 완성된 그래프를 복사한다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e32", "e33", "e34"]}
+{"id": "c8", "kind": "doc", "text": "adk-python은 파일 2,211개, 노드 63,562개, 엣지 200,068개로 색인된다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e97"]}
+{"id": "c9", "kind": "code", "text": "그래프 읽기는 Spanner로 가고 메모리에 두는 것은 검색 색인뿐이다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e55", "e56"]}
+{"id": "c10", "kind": "code", "text": "노드는 tree-sitter만 만들고, SCIP가 다루는 파일에서는 이름 추측을 하지 않는다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e35", "e36"]}
+{"id": "c11", "kind": "code", "text": "호출은 줄을 품은 가장 안쪽 심볼에 붙는다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e37", "e38"]}
+{"id": "c12", "kind": "behavioral", "text": "196, 278, 298번 줄의 호출이 모두 안쪽 함수 _call_llm_with_tracing에 붙었고, 정의를 세 줄 어긋나게 넣으면 엣지가 생기지 않았다", "verdict": "confirmed", "scope": "직접 실행: 복사본의 bindScipDoc, run.json experiments", "evidence": ["e37", "e40"], "limits": "함수 하나만 떼어 직접 만든 SCIP 참조로 돌렸다. 전체 색인은 돌리지 않았다"}
+{"id": "c13", "kind": "code", "text": "import와 export 참조는 SCIP가 다루는 파일에서도 규칙으로 푼다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e133"]}
+{"id": "c14", "kind": "doc", "text": "호출 엣지 15개가 trace_call_llm을 향한다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e94"]}
+{"id": "c15", "kind": "doc", "text": "src만 SCIP로 덮으면 확인된 몫이 0%에서 약 22%가 된다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e98"]}
+{"id": "c16", "kind": "code", "text": "확인된 몫의 분모는 호출과 참조 엣지다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e134"]}
+{"id": "c17", "kind": "doc", "text": "주입된 service 호출 1,105개 가운데 463개, 41.9%만 맞았고 SCIP로 99.9%가 됐다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e105"]}
+{"id": "c18", "kind": "doc", "text": "한 파일에서 호출은 고쳐지고 import는 틀린 채 남은 사례가 있다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e106"]}
+{"id": "c19", "kind": "doc", "text": "SCIP는 Django의 틀린 연결을 지웠지만 맞는 연결은 만들지 못했다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e110"]}
+{"id": "c20", "kind": "doc", "text": "색인 뒤 파일을 고치면 그 파일로 들어오던 SCIP 엣지가 로컬 그래프에서 사라진다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e107"]}
+{"id": "c21", "kind": "code", "text": "callback을 등록한 곳과 부르는 곳을 이어 엣지를 더한다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e46"]}
+{"id": "c22", "kind": "code", "text": "엣지는 출발 노드에 interleave되고 도착점은 강제하지 않는 외래 키다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e48", "e49"]}
+{"id": "c23", "kind": "numeric", "text": "DB 색인 19개를 다 걸면 노드 한 행에 약 13번 쓰게 된다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e51"]}
+{"id": "c24", "kind": "derived", "text": "지금 DB 색인은 보조 6개와 검색 1개를 합쳐 7개다", "verdict": "derived", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e50", "e52"], "note": "schema.spanner.sql의 CREATE INDEX를 세었다. 원문에 없는 합계다", "derived_from": ["e50", "e52"]}
+{"id": "c25", "kind": "code", "text": "지문은 내용 해시, 추출기 버전, SCIP 문서 해시로 만든다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e122"]}
+{"id": "c26", "kind": "code", "text": "파일 행은 그 묶음의 데이터가 들어간 뒤에 쓴다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e121"]}
+{"id": "c27", "kind": "code", "text": "신호를 제때 못 남긴 작업은 스스로 멈춘다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e88"]}
+{"id": "c28", "kind": "code", "text": "이어받은 작업은 앞 작업이 남긴 파일 목록을 지우고 다시 올린다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e128"]}
+{"id": "c29", "kind": "code", "text": "자손이 아닌 커밋은 올리기를 거부한다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e89"]}
+{"id": "c30", "kind": "code", "text": "SCIP로 확인된 그래프를 SCIP 없이 덮으면 거부한다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e90"]}
+{"id": "c31", "kind": "numeric", "text": "답 하나에 Spanner를 350번 오갔다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e60"]}
+{"id": "c32", "kind": "numeric", "text": "원격에서 답이 36ms에서 14.7s로 늘었다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e65", "e115"]}
+{"id": "c33", "kind": "code", "text": "고친 뒤의 왕복은 일부로 줄었다고만 적혀 있다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e129"]}
+{"id": "c34", "kind": "code", "text": "묶는 층은 DB 경계 한 곳에 두었고, 부르는 곳을 고치면 문제가 되살아난다고 본다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e111", "e112"]}
+{"id": "c35", "kind": "code", "text": "차례로 기다리는 반복문은 묶는 층이 합치지 못한다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e130"]}
+{"id": "c36", "kind": "numeric", "text": "검색을 Spanner로 바꾸면 한 질문에서 답이 46%만 겹쳤다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e57"]}
+{"id": "c37", "kind": "numeric", "text": "노드 10.9k개 그래프의 검색 색인은 약 1.3s에 만든다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e59"]}
+{"id": "c38", "kind": "code", "text": "테스트 파일은 질문에 test 같은 낱말이 있을 때만 남는다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e117"]}
+{"id": "c39", "kind": "code", "text": "답의 상한은 agent 프로그램의 도구 결과 한도 약 25K자 아래로 잡았다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e72", "e135"]}
+{"id": "c40", "kind": "code", "text": "함수 중간은 자르지 않는다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e73"]}
+{"id": "c41", "kind": "code", "text": "기본으로 보이는 도구는 explore 하나이고, 목록에 있는 것만으로 잘못 고르게 된다고 본다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e69", "e132"]}
+{"id": "c42", "kind": "code", "text": "GQL로 이웃을 당겨 오는 조회는 노드가 많으면 건너뛴다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e62", "e63"]}
+{"id": "c43", "kind": "numeric", "text": "경로를 하나씩 세던 그래프 질의는 엣지 1.6M개 그래프에서 출발점 하나에 8s가 걸렸다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e67", "e68"]}
+{"id": "c44", "kind": "doc", "text": "SpannerCG는 CodeGraph에서 파생됐다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e124"]}
+{"id": "c45", "kind": "derived", "text": "비어 있지 않은 117,848줄 가운데 79.8%가 CodeGraph f6ac7b36에 있던 줄이다", "verdict": "derived", "scope": "직접 계산: notes/tools/provenance.py", "evidence": ["e124"], "note": "두 저장소의 줄을 맞춘 계산이다. 원문에 없다", "derived_from": ["e124"]}
+{"id": "c46", "kind": "absence", "text": "공용 표를 읽는 lookupSymbol을 부르는 제품 코드가 없다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e86"], "search": "git grep -n lookupSymbol e647ecc3732369f3ac5bdcbfcb592a780374b997 -- src"}
+{"id": "c47", "kind": "absence", "text": "블로그와 codelab, 저장소는 Google이 낸 연구나 논문을 인용하지 않는다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e4"], "search": "git grep -n -i -E 'arxiv|research paper' e647ecc3732369f3ac5bdcbfcb592a780374b997 -- '*.md' '*.ts'; grep -n -i -E 'research|paper|study' notes/web/w1.txt notes/web/w3.txt"}
+{"id": "c48", "kind": "doc", "text": "플랫폼 팀이 저장소마다 한 번 색인하고 개발자는 색인하지 않는다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e28", "e29"]}
+{"id": "c49", "kind": "doc", "text": "커밋하는 설정 파일에는 클라우드 주소를 적지 않는다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e30"]}
+{"id": "c50", "kind": "doc", "text": "블로그는 소스 파일을 고객 환경 안에 둔다고 설명한다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e8"]}
+{"id": "c51", "kind": "code", "text": "본문을 올려 둔 채 파일을 고치면 저장된 옛 본문을 고른다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e77", "e78"]}
+{"id": "c52", "kind": "code", "text": "색인 때 안내문은 로컬에서는 늘 디스크의 파일을 읽는다고 말한다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e79"]}
+{"id": "c53", "kind": "doc", "text": "그래프를 쓴 다섯 번 모두 고치기 전 값을 답했다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e25"]}
+{"id": "c54", "kind": "doc", "text": "Google의 내부 A/B 시험에서 토큰은 최대 50%, 도구 호출은 최대 65% 줄었다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e4", "e5"]}
+{"id": "c55", "kind": "derived", "text": "CodeGraph 자체 측정의 일곱 과제는 모두 41~84% 줄고, 독립 측정 두 건의 열두 과제는 하나만 줄었다", "verdict": "derived", "scope": "CodeGraph README 표, Nardit 표, Tadadak 그림을 겹친 비교", "evidence": ["e14", "e21", "e22", "e137"], "derived_from": ["e14", "e21", "e22", "e137"], "note": "원문에 없는 계산이나 비교다. 문서가 그렇게 밝힌다"}
+{"id": "c56", "kind": "doc", "text": "Tadadak의 여섯 질문 모두 그래프 쪽 토큰이 많았고, 한 질문은 도구 호출이 17번에서 8번으로 줄고도 늘었다", "verdict": "confirmed", "scope": "notes/figures.md의 w6-fig-tokens", "evidence": ["e137"]}
+{"id": "c57", "kind": "numeric", "text": "CodeGraph는 Sonnet 5로 세 턴을 이어 물은 자체 측정에서 토큰이 평균 56%, VS Code에서 41% 줄었다", "verdict": "confirmed", "scope": "r2 codegraph 6b9839f docs/benchmarks", "evidence": ["e139", "e140", "e142"]}
+{"id": "c58", "kind": "doc", "text": "그래프를 쓰지 않아도 턴마다 약 1,800토큰이 더 든다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e141"]}
+{"id": "c59", "kind": "doc", "text": "Excalidraw 질문을 그대로 물었더니 43번이던 도구 호출이 7.5번이었다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e138"]}
+{"id": "c60", "kind": "numeric", "text": "CodeGraph는 긴 세션 끝에 탐색 내용이 80%쯤 더 남고 VS Code에서 67k 대 18k였다", "verdict": "confirmed", "scope": "r2 codegraph 6b9839f README", "evidence": ["e17"]}
+{"id": "c61", "kind": "doc", "text": "같은 Django 질문에 CodeGraph 측정은 14번, Opus 5.5는 4번이었다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e109"]}
+{"id": "c62", "kind": "doc", "text": "질문 다섯 개의 중앙값으로 그래프 쪽 토큰이 8~24% 많았다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e108"]}
+{"id": "c63", "kind": "numeric", "text": "Codebase-Memory의 답 품질 점수는 0.83으로 파일을 읽은 agent의 0.92보다 낮았다", "verdict": "confirmed", "scope": "arXiv:2603.27277v1 Head-to-Head Benchmark 표", "evidence": ["e136"]}
+{"id": "c64", "kind": "doc", "text": "두 독립 측정은 로컬 색인에 한 번 묻는 과제였다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e23", "e24"]}
+{"id": "c65", "kind": "behavioral", "text": "서로 다른 두 저장소 이름이 같은 DB 이름이 됐다", "verdict": "confirmed", "scope": "직접 실행: defaultSpannerDatabaseId, run.json experiments", "evidence": ["e81", "e104"], "limits": "이름을 만드는 함수만 돌렸다. 실제 두 저장소를 올려 충돌시키지는 않았다"}
