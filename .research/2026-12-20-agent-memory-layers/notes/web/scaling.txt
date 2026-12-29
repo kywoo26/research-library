@@ -1,0 +1,7 @@
+<title>BEAM-100K: +6.4 pts (67.8 → 74.2)</title>
+<title>BEAM-500K: +4.9 pts (70.2 → 75.1)</title>
+<title>BEAM-1M: +9.9 pts (65.4 → 75.3)</title>
+<title>BEAM-10M: +13.8 pts (53.2 → 67.0)</title>
+<title>LME V1-S: +8.8 pts (85.8 → 94.6)</title>
+<title>LME V1-M: +10.8 pts (81.4 → 92.2)</title>
+<title>DolphinBench: +6.6 pts (87.2 → 93.8)</title>

@@ -1,0 +1,323 @@
+Don't sleep on it: Freehand vs Claude Code on two real bug fixes | Beyond the Happy Path
+Beyond the Happy Path
+Posts
+Tags
+Search
+Archive
+About
+Home
+Posts
+Don't sleep on it: Freehand vs Claude Code on two real bug fixes
+I ran Microsoft's minimal Freehand harness against Claude Code on two real NATS bugs with the same model. Both fixed both bugs in all 12 runs. Freehand took 81% longer and cost 16% more, and $6.68 of its $22.21 went to rewriting a prompt cache that expired while it slept.
+December 9, 2026 · 15 min · 3068 words · Misha Strebkov
+Table of Contents
+The contenders
+Two bugs the model could not have memorized
+How I measured (the short version)
+A tie on correctness, a loss on the clock
+The numbers (USD and minutes, lower is better)
+A nap costs a dollar
+Same instinct, smaller bill
+Capping the nap saved 9%, not 39%
+Waking the model closed the cost gap
+The headline feature never fired
+One bug, six fixes
+What to actually use
+Where this stops being true
+Three things I’m taking away
+Reproduce it
+Microsoft Research open-sourced Freehand
+this month: an agent harness that hands the model one bash tool and a prompt of
+about 200 words. The paper, posted on
+December 1, reports that it outscores Codex, Claude Code and Gemini CLI while
+costing far less. I ran it
+against Claude Code on two real bug fixes with the same model. Both harnesses
+fixed both bugs in every run. The minimal one cost more, and the reason starts
+with commands like sleep 580.
+TL;DR: on two NATS server bugs with Claude Fable 5.2, Freehand and Claude
+Code each resolved 6 of 6 runs. Freehand took 81% more wall time (160.9
+vs 89.0 minutes) and cost 16% more ($22.21 vs $19.18). The prompt cache
+expires after five minutes. Freehand’s model slept through its own test sweeps
+for 7 to 14 minutes at a time, and every call after such a wait paid about $1
+to rewrite the whole conversation. Capping waits at four minutes in the prompt
+removed every miss, and saved 9% where the logs had promised 39%. Changing the
+harness worked better: with a job command that wakes the model and a cache kept
+warm while it waits, Freehand’s bill matched Claude Code’s.
+The contenders#
+Freehand 0.1.4Claude Code 2.1.337
+FromMicrosoft ResearchAnthropic
+Tools the model sees1 (bash)20 (22 by default; I removed two, see below)
+Input tokens to answer “OK”1,33818,814
+Waiting on a long commandthe model picks a timeout per command and blocksblocks too, or runs it in the background and gets notified
+Context managementthe model may edit its own transcriptdone by the harness
+For the token row I asked each harness a one-line question and counted what it
+sent. Claude Code starts 14× heavier before any work happens.
+The paper’s argument is that frontier models no longer need the scaffolding
+that vendor harnesses wrap around them. It reports Freehand ahead of each
+vendor’s own harness in all 11 model and benchmark pairings it tried, by 5.1
+points on average. The cost saving was 49% in the first version of the paper
+and is 45% in the repository’s README today. Its Claude runs used Opus 5.5.
+I couldn’t find anyone who had tried it with Fable 5.2 on a real repository,
+so I did.
+Two bugs the model could not have memorized#
+Both are from NATS server, and both
+fixes were merged after Fable 5.2 shipped on November 9.
+Task 1Task 2
+Upstream fix2f74b65, Dec 109192f9, Dec 2
+What breaksaccount usage updates take the JetStream lock inside a route’s read loop, so holding that lock stalls replicationa stale consumer delete in the meta log removes a recreated consumer on one code path and resurrects a deleted one on another
+Upstream fix size+9/-2 lines, one function+27/-14 lines, one helper and three call sites
+Held-out test1 test1 test, 12 subtests
+Each harness started from the parent of the fix and got a prompt that describes
+the symptom and names no file or function. This is the whole prompt for task 1:
+In a 3-node JetStream cluster, publishes to an R3 stream time out while the
+JetStream lock on the stream leader is held for a few seconds, even though
+they should not need that lock. Find the cause, fix it without changing lock
+ordering, and add a regression test.
+Grading is upstream’s own regression test, which the agent never sees, run
+three times, plus the existing tests around the change (4 for task 1, 26 for
+task 2). A run counts as resolved only if all of it passes.
+Two caveats on task 2. I loosened the timing in upstream’s test: it retries two
+snapshot calls and waits 10 seconds where upstream waits 2, because the
+unmodified test failed against upstream’s own fix on my slow disk. The
+assertions are unchanged. And an existing cluster test counts as failed only if
+it fails three times, since those tests are flaky. No graded run needed that
+retry.
+How I measured (the short version)#
+Same model for both: claude-fable-5-2 at high effort. Freehand
+defaults to high and Claude Code to medium, so I pinned it.
+Same box: one Docker image, a fresh container per run with 4 CPUs and
+8 GB, on a Ryzen 7 7735HS under Docker Desktop and WSL2.
+No way to look the answer up: the container reaches the model API through
+an allowlist proxy and nothing else, and the git history ends at the buggy
+commit. Claude Code ran headless with permission prompts off and without its
+web search and fetch tools, because web search executes on Anthropic’s side
+of the proxy. Its prompt and its remaining 20 tools are the defaults.
+Same information: I removed the repository’s AGENTS.md, since the two
+harnesses load it under different rules.
+Three runs per harness per task, alternating which went first, with a
+60 minute cap that no run reached.
+Cost is each harness’s own meter. Both use the same list prices per
+million tokens ($8 input, $10 cache write, $0.20 cache read, $40 output), and
+recomputing every run from its token counts matches the meter to the cent.
+Three runs per cell is small. I show every run instead of leaning on medians,
+and I make no claim of statistical significance.
+One disclosure, because it bears on trust. I did not write the test rig by
+hand: Claude Fable 5.2, the model under test, built the kit and the analysis
+scripts in a chat session while I pasted commands into WSL and watched the
+bill. It also picked the two bugs and wrote the task prompts. Fable is
+Anthropic’s model and Claude Code is Anthropic’s harness, so treat the rig as
+built by an interested party. That is one more reason the verdicts come from
+upstream’s test suite and every raw file is in the repo.
+A tie on correctness, a loss on the clock#
+Claude Code’s three runs on task 1 landed within one minute of each other.
+Freehand’s fastest run on each task beat Claude Code’s median, and its slowest
+took 3.5× and 2.6× that median.
+FreehandClaude Code
+Runs resolved6 of 66 of 6
+Task 1, median time and cost13.0 min, $2.319.5 min, $2.51
+Task 2, median time and cost36.8 min, $4.4719.9 min, $4.06
+Total wall time160.9 min89.0 min
+Total cost$22.21$19.18
+Neither task separated the harnesses on correctness. Task 2 was chosen to be
+harder, with a test that gives partial credit across 12 subtests, and every run
+still passed all 12. So this experiment cannot confirm or refute the paper’s
+5.1 points. What it can speak to is the cost claim, which did not reproduce
+here. With three runs per cell and overlapping ranges, read the 16% as a
+direction, not an estimate.
+The numbers (USD and minutes, lower is better)#
+TaskHarnessRunTimeCostModel callsWaits over 5 minCost of the cache misses after them
+1Freehandr132.94.524911.10
+1Freehandr28.91.212400
+1Freehandr313.02.313900
+1Claude Coder19.52.514200
+1Claude Coder29.32.273400
+1Claude Coder310.32.654000
+2Freehandr150.86.963143.87
+2Freehandr218.52.752600
+2Freehandr336.84.472621.71
+2Claude Coder113.52.952100
+2Claude Coder219.94.063200
+2Claude Coder326.54.743711.08
+The cheapest run on each task is a Freehand run. So is the most expensive.
+A nap costs a dollar#
+In its slowest run, Freehand’s model had the fix and its tests written within
+eight minutes. Then it decided to check its work against a wide slice of the
+existing cluster tests, started them in the background, and waited with
+commands like this one:
+1
+cd /work/nats && sleep 560; tail -5 /tmp/broad.log
+Nothing in Freehand stops that. The model sets its own timeout per command, and
+here it asked for 600 seconds. Here are the last eight model calls of that run,
+straight from Freehand’s own journal:
+CallWait before itRead from cacheWritten to cacheCost of the call
+24242 s93,3411,106$0.04
+25427 s094,708$0.98
+26113 s94,708839$0.04
+27563 s096,143$0.97
+284 s96,1431,498$0.05
+29583 s098,038$0.99
+30583 s098,361$0.99
+3121 s98,361394$0.06
+The API’s prompt cache
+keeps an entry for five minutes after its last use unless the caller asks for
+longer, and Freehand asks for the default. A wait of 242 seconds reads
+the whole conversation back from the cache for four cents. A wait of 427 seconds finds the cache gone and pays to write
+all 94,708 tokens again. Cache writes cost 50× what cache reads do, so one nap
+turns a four-cent call into a one-dollar call.
+It holds across all 12 runs, for both harnesses. Eight model calls followed a
+wait longer than five minutes, and all eight rewrote the conversation. Seven
+followed a wait between 200 and 300 seconds, and all seven hit. No call missed
+for any other reason. (Claude Code’s one miss still read 11,962 of about
+120,000 tokens from the cache, so part of its prefix outlived the wait. I have
+not traced why.)
+The gray segments are the bill for sleeping. Take them away and five of
+Freehand’s six runs come in under Claude Code’s median for the same task.
+Freehand paid for seven of those misses, $6.68 in all, which is 30% of what it
+spent. Claude Code paid for one. Had all eight calls read the cache instead,
+Freehand would have cost $15.67 to Claude Code’s $18.13, a 14% saving: $0.080
+per model call against $0.088, on 195 calls against 206. That is arithmetic on
+the logs, not a run, and it assumes the model would have done nothing else
+differently. I tested that assumption further down. It does not hold.
+Most of the lost time is waiting too. Freehand’s runs spent 97.7 of their 160.9
+minutes in gaps of more than two minutes between model calls. Claude Code’s
+spent 34.0 of 89.0. Outside those gaps the two took 63.2 and 55.0 minutes.
+Under Freehand the model chose broad sweeps, such as every cluster
+test matching Consumer|Restart|Durable|Ephemeral, and sat through them. I
+have not measured how long each harness’s sweeps ran, so I can’t say whether
+Freehand’s were broader or Claude Code’s model had more to do meanwhile.
+Same instinct, smaller bill#
+Claude Code’s model wanted the same reassurance. On task 2 it started broad
+sweeps in all three runs, as background tasks.
+In one run the sweep took 413 seconds, but the model kept working on other
+things while it ran, and the longest gap between calls was 296 seconds. No
+miss. In another the model had nothing left to do, waited 686 seconds for a
+706-second sweep, and paid $1.08: the same dollar. On task 1 it ran its tests
+in the foreground and never waited longer than 211 seconds.
+So Claude Code is not immune. A background task gives the model something else
+to do while a suite runs, which keeps the cache warm as a side effect, and 296
+seconds is four seconds from a miss. I can’t tell from six runs how much of
+its smaller bill is the harness and how much is luck.
+Capping the nap saved 9%, not 39%#
+The arithmetic says Freehand’s three task 2 runs would have cost $8.71 without
+their six misses, against the $14.18 they did cost. To test it, I ran task 2
+three more times under Freehand with one paragraph added to the prompt: never
+let a command block for more than four minutes, and poll a background job
+instead.
+Task 2, three runs eachFreehand, originalFreehand, 4 minute capClaude Code
+Cache misses601
+Total cost$14.18$12.91$11.76
+Total wall time106.1 min103.2 min59.9 min
+Model calls8312390
+The model obeyed, and no call missed the cache. The saving did not show up,
+because more work took the place of the misses: the capped runs made 48% more
+model calls and wrote 47% more output, some of it polling and some of it the
+model writing more tests. Freehand still cost 10% more than Claude Code on this
+task, and wall time did not move.
+The prompt, the per-run numbers and the cost breakdown are in the
+repo.
+Waking the model closed the cost gap#
+The cap made the model poll, and polling costs model calls. So I changed the
+harness instead of the prompt. My
+fork of Freehand
+adds two things: a job command whose wait returns the moment the job exits,
+and a keep-alive that reads the prompt cache again every four minutes while a
+command runs. Three more runs on task 2, with the original prompt:
+Task 2, three runs eachFreehand, originalFreehand, 4 minute capFreehand forkClaude Code
+Cache misses6001
+Total cost$14.18$12.91$11.85$11.76
+Total wall time106.1 min103.2 min99.2 min59.9 min
+Model calls831239290
+The model picked up the job command from the tool description and never ran
+sleep. It waited up to 18 minutes in one command without a cache miss, and
+the eleven keep-alives cost $0.25 in total. That put Freehand level with Claude
+Code on cost, 16% below its original runs. Wall time still did not move: the
+model chooses broad test sweeps and waits for them, and the fork makes that
+waiting cheap, not short.
+The per-run numbers are in the
+repo.
+The headline feature never fired#
+Freehand’s distinctive idea is that the model manages its own memory by editing
+its transcript. In six runs it made zero edits. The largest context any
+Freehand run reached was 110,297 tokens in a window of one million, so there
+was never pressure to prune. These tasks exercise the small prompt and the
+single tool. They say nothing about self-managed memory.
+One bug, six fixes#
+All 12 patches pass, and they are not the same quality of answer.
+On task 2, one Claude Code run arrived at upstream’s design: pass the consumer
+currently held into removeConsumer, at the same three call sites. The other
+five runs, from both harnesses, staged one removal per consumer incarnation and
+filtered later. Four of them did it with synthetic map keys that are safe only
+because the server already rejects spaces and dots in consumer names. Their source changes ran from
++33/-14 to +92/-25 lines against upstream’s +27/-14, and two runs also edited
+processConsumerRemoval, which is outside the recovery path the bug lives in.
+On task 1, upstream kept the lock and narrowed it to first-seen peers. All six
+agent patches removed the lock from the handler instead, four with an atomic
+mirror of the meta node and two by looking it up in the Raft node registry.
+I have not verified the alternative designs beyond the tests they pass. What I
+can say is that patch style did not split by harness. Both produced the tidy
+fix and the sprawling one.
+What to actually use#
+On these two tasks Claude Code was the safer pick: the same fixes in about half
+the wall time, with less variance. Twelve runs on one repository do not make
+that a general ranking.
+Freehand is the right choice where commands return quickly, since its fixed
+cost per call is lower and its two fastest runs here were the cheapest of all.
+On a slow suite it needs help: a prompt rule that caps waits makes its bill
+predictable, and a harness that keeps the cache warm while the model waits
+brought it level with Claude Code.
+If you are building a harness, the cache lifetime is part of your tool design.
+A tool that lets the model block for ten minutes needs a way to keep the cache
+alive meanwhile. Reading it again every four minutes cost about two cents a
+time here. The API also sells a one-hour lifetime, with cache writes at 2× the
+base input price instead of 1.25×. I have not run that, and every write would
+cost 60% more to insure against the occasional nap.
+Where this stops being true#
+Two bugs, one repository, one model, three runs per cell. This is a lead,
+not a benchmark.
+Both tasks hit the ceiling. A harder task might separate the harnesses on
+correctness, in either direction.
+The paper tested different models on five benchmarks. My runs do not
+refute its numbers. They show the cost result does not carry over to this
+setting.
+Fast suites change the picture. With tests that finish in seconds, none
+of the waiting happens and Freehand’s per-call advantage is what is left.
+The tasks are now spent. The held-out tests are public in the repo, so
+they are useless for any model trained after today.
+Three things I’m taking away#
+The minimal harness matched the heavy one on correctness. Twelve runs,
+twelve fixes, and a prompt one fourteenth the size gave nothing up.
+Waiting is a cost center, and so is not waiting. Seven sleeps cost
+$6.68. Telling the model to poll instead removed every miss and saved 9%.
+Letting the harness keep the cache warm while it waited saved 16%.
+Benchmarks with fast commands will not show this. The failure needs a
+test suite slow enough to outlive the cache, which describes a lot of real
+repositories.
+Reproduce it#
+Everything is in the
+repo: both task kits, all
+18 patches, the grading output, each harness’s event stream, and the script
+that rebuilds every table and chart here from those files.
+1
+2
+3
+4
+5
+6
+7
+git clone https://github.com/kluyg/freehand-vs-claude-code
+cd freehand-vs-claude-code/task-2-stale-consumer-delete
+./scripts/build.sh && ./scripts/verify.sh # free: checks the test, the grader and the network lock
+export ANTHROPIC_API_KEY=...
+./scripts/run_all.sh # six runs; mine cost $25.93
+./scripts/run_waitcap.sh # three Freehand runs with the wait cap; mine cost $12.91
+./scripts/build_wake.sh && ./scripts/run_wake.sh # three runs with the Freehand fork; mine cost $11.85
+To check my arithmetic without spending anything, run
+python3 analysis/summarize.py from the repository root.
+Ai-Agents
+Benchmarking
+Performance
+Caching
+© 2026 Beyond the Happy Path ·
+Powered by
+Hugo &
+PaperMod

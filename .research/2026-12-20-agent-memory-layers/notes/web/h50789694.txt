@@ -1,0 +1,9 @@
+gradienthiker 2026-12-07T00:59:32
+Author here!
+> In the article he says the purpose of memory should be to find information faster.
+There is some nuance here. We argue that the purpose of memory is to maximise the epistemic value of searching an uncompressed event log. This is different from a blanket faster search and indeed a reasoning problem.
+Epistemic value is very closely tied to the current goal and action. With an event log of uncompressed truth, theoretically all of the information that could be found, can be found by spending more compute.
+But just because you can spend compute to find information, doesn’t mean you should. Every action has to be weighed in terms of its cost relative to the rewards from the goal.
+It doesn’t make sense to search when the cost of search outweighs the reward from the goal. There might be other ways to find the truth, like simply asking the user! Especially when they get annoyed when a turn takes too long. Sometimes, it is better to simply fail the goal faster.
+We argue for a tiered view over the event log with pointers to events so that a model can use its reasoning capability to spend more (or less) compute depending on the goal at hand. We predict this ability scales with intelligence.
+Dreaming, compaction etc. detached from the raw event log sets an upper bound on useful compute a model can spend to find the truth, and on the truth itself since they are lossy in nature.

@@ -1,0 +1,5 @@
+nfw2 2026-12-06T21:29:09
+> We almost never specify temporality or scope when we make statements and the agents end up generalizing incorrectly
+This is the reason, not "just because". Better models don't solve this problem because it's a search problem not a reasoning problem. If you got a very intelligent model and told it to be very cautious about spurious conclusions, it still would not have a way to find the information it needs with naive memory.
+The author is close to reaching that conclusion! In the article he says the purpose of memory should be to find information faster. Yes! That's the whole point of the agent memory system he claims are obsolete. Dreaming, semantic compaction, etc. the fundamental purpose is to solve the search problem.
+The methods proposed, like caching common lookups or tagging with location are prima facie insufficient for a robust system, and extending the proposals into something robust would be exactly the system he is saying is no longer necessary.

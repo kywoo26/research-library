@@ -1,0 +1,4 @@
+gmkiv 2026-12-06T18:21:59
+Seems like this "bitter lesson" is popping up in lots of aspects of LLM systems.
+Microsoft Freehand expresses similar ideas in agent harnesses: https://microsoft.github.io/FreeHand/
+Nvidia expresses similar ideas in context management: https://arxiv.org/html/2611.05306v1

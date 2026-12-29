@@ -1,0 +1,199 @@
+longmemeval-v1-s/longmemeval_v1_s_multisession_gpt-6-luna_high_20261124/grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "total": 500,
+  "passed": 429,
+  "accuracy": 0.858,
+  "by_type": {
+    "knowledge-update": {
+      "passed": 66,
+      "total": 78,
+      "accuracy": 0.8461538461538461
+    },
+    "multi-session": {
+      "passed": 96,
+      "total": 133,
+      "accuracy": 0.7218045112781954
+    },
+    "single-session-assistant": {
+      "passed": 56,
+      "total": 56,
+      "accuracy": 1.0
+    },
+    "single-session-preference": {
+      "passed": 23,
+      "total": 30,
+      "accuracy": 0.7666666666666667
+    },
+    "single-session-user": {
+      "passed": 69,
+      "total": 70,
+      "accuracy": 0.9857142857142858
+    },
+    "temporal-reasoning": {
+      "passed": 119,
+      "total": 133,
+      "accuracy": 0.8947368421052632
+    }
+  }
+}
+
+longmemeval-v1-s/longmemeval_v1_s_multisession_gpt-6.1-terra_high_20261124/grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "total": 500,
+  "passed": 467,
+  "accuracy": 0.934,
+  "by_type": {
+    "knowledge-update": {
+      "passed": 74,
+      "total": 78,
+      "accuracy": 0.9487179487179487
+    },
+    "multi-session": {
+      "passed": 117,
+      "total": 133,
+      "accuracy": 0.8796992481203008
+    },
+    "single-session-assistant": {
+      "passed": 56,
+      "total": 56,
+      "accuracy": 1.0
+    },
+    "single-session-preference": {
+      "passed": 26,
+      "total": 30,
+      "accuracy": 0.8666666666666667
+    },
+    "single-session-user": {
+      "passed": 70,
+      "total": 70,
+      "accuracy": 1.0
+    },
+    "temporal-reasoning": {
+      "passed": 124,
+      "total": 133,
+      "accuracy": 0.9323308270676691
+    }
+  }
+}
+
+longmemeval-v1-s/longmemeval_v1_s_multisession_gpt-6.1-sol_high_20261124/grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "total": 500,
+  "passed": 473,
+  "accuracy": 0.946,
+  "by_type": {
+    "knowledge-update": {
+      "passed": 76,
+      "total": 78,
+      "accuracy": 0.9743589743589743
+    },
+    "multi-session": {
+      "passed": 117,
+      "total": 133,
+      "accuracy": 0.8796992481203008
+    },
+    "single-session-assistant": {
+      "passed": 56,
+      "total": 56,
+      "accuracy": 1.0
+    },
+    "single-session-preference": {
+      "passed": 27,
+      "total": 30,
+      "accuracy": 0.9
+    },
+    "single-session-user": {
+      "passed": 70,
+      "total": 70,
+      "accuracy": 1.0
+    },
+    "temporal-reasoning": {
+      "passed": 127,
+      "total": 133,
+      "accuracy": 0.9548872180451128
+    }
+  }
+}
+
+longmemeval-v1-s/longmemeval_v1_icl_gpt-6-luna_high_20261124/grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "total": 500,
+  "passed": 454,
+  "accuracy": 0.908,
+  "by_type": {
+    "knowledge-update": {
+      "passed": 75,
+      "total": 78,
+      "accuracy": 0.9615384615384616
+    },
+    "multi-session": {
+      "passed": 114,
+      "total": 133,
+      "accuracy": 0.8571428571428571
+    },
+    "single-session-assistant": {
+      "passed": 56,
+      "total": 56,
+      "accuracy": 1.0
+    },
+    "single-session-preference": {
+      "passed": 20,
+      "total": 30,
+      "accuracy": 0.6666666666666666
+    },
+    "single-session-user": {
+      "passed": 69,
+      "total": 70,
+      "accuracy": 0.9857142857142858
+    },
+    "temporal-reasoning": {
+      "passed": 120,
+      "total": 133,
+      "accuracy": 0.9022556390977443
+    }
+  }
+}
+
+longmemeval-v1-s/longmemeval_v1_icl_gpt-6.1-terra_high_20261124/grade_summary.json
+{
+  "judge_model": "gpt-4o-2024-08-06",
+  "total": 500,
+  "passed": 469,
+  "accuracy": 0.938,
+  "by_type": {
+    "knowledge-update": {
+      "passed": 77,
+      "total": 78,
+      "accuracy": 0.9871794871794872
+    },
+    "multi-session": {
+      "passed": 118,
+      "total": 133,
+      "accuracy": 0.8872180451127819
+    },
+    "single-session-assistant": {
+      "passed": 56,
+      "total": 56,
+      "accuracy": 1.0
+    },
+    "single-session-preference": {
+      "passed": 24,
+      "total": 30,
+      "accuracy": 0.8
+    },
+    "single-session-user": {
+      "passed": 68,
+      "total": 70,
+      "accuracy": 0.9714285714285714
+    },
+    "temporal-reasoning": {
+      "passed": 126,
+      "total": 133,
+      "accuracy": 0.9473684210526315
+    }
+  }
+}

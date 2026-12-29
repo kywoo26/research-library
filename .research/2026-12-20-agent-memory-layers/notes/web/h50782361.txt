@@ -1,0 +1,3 @@
+visarga 2026-12-06T09:22:04
+Retention period ... L1 updates with every task, and from time to time is recomputed anew from retrospective of L2. Even if we update L1 at every task it doesn't get the overall perspective across the whole project, so it is a local update. Retro is the global update of L1. L2 just appends each user comment, is updated immediately.
+I find it satisfying that it's just 2 plain text files, some hooks and a skill (/retro). They play well with grep, diff and git. I have it at https://github.com/horiacristescu/playbook-harness/

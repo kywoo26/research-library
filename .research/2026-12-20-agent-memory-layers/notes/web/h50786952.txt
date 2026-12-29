@@ -1,0 +1,10 @@
+nfw2 2026-12-06T19:41:35
+As much as I can appreciate the importance of objective quantitative analysis, I think it's important to not be overconfident about how generalizable experimental results are.
+The claim here is that event processing (ie dreaming) has no advantage over raw logs in advanced models. But it seems pretty trivial to come up with a thought experiment that disproves this as universally true.
+Suppose I make a daily log of my activities, and I see a play at a community theater by a local playwright. Suppose I go there regularly, dozens of times per year, and my log is also tracking everything else in my life.
+Say after 10 years with this system, I remember the general plot and there's a line I remember liking. I want to use my agent to recall which play that was and what was said.
+Now suppose two architectures:
+- A knowledge graph that dreams to organize information into hierarchical and categorical buckets, and stories are a node type, and plays a subtype of that.
+- A naive file store with raw logs and some basic indices for recent memories
+Would a smart agent find it eventually from logs? Yeah, maybe. But at what cost? How many millions of tokens need to be parsed when I don't even have summaries of what I did day-by-day? The knowledge graph will be able to pull it up in a few thousand tokens.
+There are often big gaps between real world usage and what you can test in an experimental setting (or an eval run). This is pretty uncontroversial within HCI. Any kind of claim that quantitative experimental results are generalizable is inseparable with an examination of the structure of the study or eval set.
