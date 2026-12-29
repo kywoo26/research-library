@@ -1,0 +1,229 @@
+SpannerCG promises up to 50% fewer tokens. My agent used more | TadadakCodeSkip to content
+
+tadadakcode
+
+Analysis
+
+Guides
+
+Build log
+
+About
+
+Search한국어
+
+Home
+
+Analysis
+
+SpannerCG promises up to 50% fewer tokens. My agent used more
+
+Google says SpannerCG cuts coding-agent tokens by up to 50%. On two repos mine used more. Skip it if you work alone; here's when a team should pay for it.
+
+By Tadadak. Published Dec 20, 2026. Facts checked Dec 20, 2026. 7-minute read.
+
+[image: A print-style drawing of a huge dockside crane with a blue cab, lowering one small yellow folded map onto a little round café table.] /covers/google-spannercg-coding-agent-tokens.jpg
+
+Short answer
+
+SpannerCG is Google's open-source code graph for Claude Code, Codex and Antigravity, announced with up to 50% fewer tokens and 65% fewer tool calls. If you work alone or in a small team, skip it. Across the five questions I ran on Claude Sonnet 5.5, the median run with the graph used 8% to 24% more tokens, although it made fewer tool calls on call-chain questions. The shared version needs a Spanner Enterprise instance, about $898 a month for one node. It makes sense when many people need answers about repos they haven't cloned.
+
+My take: SpannerCG will stick at companies with dozens of repos and a platform team. Solo developers will try it once, and the ones who want a graph will run CodeGraph, the project it was forked from.
+
+Advertisements
+
+If you work alone or in a small team, skip SpannerCG. Google’s new code graph promises to cut your coding agent’s tokens by up to 50%. I ran it on two codebases, and my agent used more tokens with it than without.
+
+It isn’t a bad tool. It’s built for a company where fifty engineers ask about repos they’ve never cloned, and the parts you’d pay for only matter there. Below: what I measured, the mode Google doesn’t mention in the docs, and the point where a team should say yes.
+
+What Google is promising
+
+Ask an agent “how does a payment reach the database?” and it searches, opens a file, searches again. Every file it opens is sent again on each later turn. SpannerCG does that legwork once. It parses the code, stores who calls what in a Spanner database, and gives the agent one tool that answers with the source and the call path together.
+
+“Up to” is doing a lot of work there. The tests were internal, and I found no list of repos, questions or models. So I tried it.
+
+Getting it to run turned out to be easier than the docs suggest.
+
+Advertisements
+
+It runs with no Spanner, no Docker and no Google account
+
+The README gives you two choices: a paid Spanner instance, or Spanner Omni, a local version in Docker. I had neither running. I typed spannercg index in a Django checkout anyway, expecting an error.
+
+$ npm i -g @google-cloud/spannercg $ cd django && spannercg index ◆ Indexed 2,873 files ● 57,957 symbols, 188,112 relationships in 2.7s └ Done  $ spannercg status ℹ No shared instance is configured on this machine … Showing this  checkout's local working state.  DB Size: 145.30 MB  Backend: node:sqlite — built-in (full WAL)
+
+Eighteen seconds in all, and a working graph in a SQLite file. spannercg explore answers from it, and so does the server your agent talks to. I couldn’t find this mode in the docs, so don’t count on it staying.
+
+There’s a reason it’s there. The last lines of the README say SpannerCG is derived from CodeGraph, an MIT project by Colby Mchenry that keeps its graph in a local SQLite file. Google’s version adds the shared Spanner store on top. The local half came with the house.
+
+In version 0.1.19 the local default MCP tool is spannercg_explore. A shared instance also advertises spannercg_list_repos. The source defines eight more under the same prefix. Set SPANNERCG_MCP_TOOLS to a comma-separated list of short names to choose what the agent sees.
+
+To look up code, use search, node and files.
+
+To trace a change, use callers, callees and impact.
+
+To check the index or find another project, use status and list_repos.
+
+I tested the local store. A shared graph can answer a question about a repo I haven’t cloned, which this test can’t measure.
+
+My agent made fewer calls and used more tokens
+
+I gave Claude Code the same questions twice: once with its normal search tools, once with the SpannerCG server added. Each ran three times, and these are the medians. Two questions are about SpannerCG’s own source, which first shipped this month, to reduce the chance of an answer from memory.
+
+Google’s other claim partly held. On the long call-chain question the graph halved the tool calls, and it finished in 25 seconds instead of 32.
+
+The tokens went the wrong way because of what comes back. One explore answer on Django is about 24,000 characters, the cap in the code. It lands in the context and is re-read on every turn after that. Search returned small pieces, and Sonnet 5.5 knew which ones to ask for.
+
+Even unused, the server adds about 1,800 tokens to each turn. In the two easy questions the agent ignored the graph in five runs of six, and paid for it every time.
+
+Maybe I was holding it wrong? Google recommends its plugin, which adds a skill and a rule: use the graph before grep. With both, Sonnet made three tool calls on the Django question instead of six. It also used 87,000 tokens instead of 62,000.
+
+The catch
+
+This is two repos, six questions and two Claude models, on the local store. Google says results vary, and a codebase far bigger than Django’s 2,900 files may well come out differently. Test your own before you believe either of us.
+
+CodeGraph’s author measured 41% fewer tokens on Django in August, with Opus 4.8. In that test, searching took 14 tool calls. Opus 5.5 needed four in mine, for the same question in a different setup. My guess is that the models got better at searching, and the graph’s head start shrank.
+
+His README is also frank about the cost: graph answers leave about 80% more retrieved code sitting in the window at the end of a session. I saw the same direction.
+
+So tokens aren’t the reason to use it. Is accuracy?
+
+Advertisements
+
+Without compiler data, the graph links the wrong functions
+
+Text search can’t tell two functions with the same name apart. A graph should. For nine Django functions with a unique name, it did fine: it listed all 91 callers, and nothing extra. Then again, so would grep.
+
+Names that repeat are the real test. Django has several methods called get_or_create. When a user logs in through a proxy, authenticate ends up in the main one, on QuerySet. The graph sent it somewhere else, and it placed Django’s database router in a test file.
+
+The fix is SCIP, an index that a compiler or type checker writes about your code. SpannerCG reads that file but never makes it. You build it separately for each language, for example with scip-python in CI for Python.
+
+For Django it took 64 seconds, 3.4 GB of memory and a 73 MB file. It removed both wrong links. It didn’t add the right one, since Django assembles those classes while it runs.
+
+SCIP works for TypeScript, JavaScript, Python, Java, Kotlin, C#, Go, Rust, Ruby, C and C++. For Swift, PHP, Dart and the rest, you get name matching. That’s a job with an owner, and that’s the first hint about who this is for.
+
+What the shared version costs
+
+spannercg setup creates a Spanner Enterprise instance that scales between one and three nodes.
+
+You can go smaller. The Terraform template accepts a fixed size from a tenth of a node, about $90 a month at the same rate. I don’t know how it performs there.
+
+Spanner Omni is the free route, with fine print. The announcement says 90 days. The license page says a single server with four vCPUs or fewer doesn’t expire, and that’s the size the README’s command uses. But read what the free edition is for:
+
+Develop, test, prototype, and demonstrate for non-production and non-commercial workloads for personal use to prepare for commercial deployment.
+
+— Spanner Omni editions overview, Developer edition
+
+If you write code for money, that isn’t clearly you. It also wants Docker with host networking, and Google suggests 16 GB of memory at four vCPUs. That’s a lot of machinery for something a SQLite file does.
+
+I didn’t run Omni or Cloud Spanner, so I can’t say how fast either one answers.
+
+What I’d do
+
+For a string in a log message I’d use ripgrep. For references to an overloaded method I’d start with the editor’s language server (LSP), which sees the code I’m editing.
+
+If I saw my coding agent make 30 tool calls to answer one question, I’d try CodeGraph first. It’s local, it updates as you edit, and it’s the same idea without a database to run. SpannerCG’s shared graph only knows the last commit someone indexed, not the change you’re halfway through.
+
+Tap yes or no to follow your own path.
+Start over
+
+For a platform team, I’d ignore the 50% and test the thing search can’t do: one question that crosses three repos, asked by someone who has cloned none of them. If that answer saves an hour, $898 is cheap. If nobody asks such questions, no token discount will make up for it.
+
+Questions people ask
+
+What is SpannerCG? An open-source tool from Google that turns your repos into a graph of functions and calls, and serves it to coding agents over MCP. It works with Claude Code, Codex, Antigravity, Cursor and others. The code is MIT-licensed, and version 0.1.19 came out on December 16, 2026.
+
+Can I use SpannerCG without Google Cloud? Yes, two ways. The documented one is Spanner Omni in Docker. The undocumented one is to run spannercg index with nothing configured: version 0.1.19 then keeps the graph in a local SQLite file.
+
+SpannerCG or CodeGraph? CodeGraph for one person on one machine: it’s the original, it’s local, and it follows your edits. SpannerCG when a team needs one shared graph across many repos, with compiler data from CI.
+
+Does SpannerCG send my code to Google? Parsing happens on your machine or in your CI. The graph goes to your own Spanner instance. Source text goes there too only if you turn on --store-source. Without it, agents asking about a repo they haven’t cloned get signatures and call paths, not code.
+
+Which languages does it support? 34 are listed, from TypeScript and Python to COBOL. Only 11 of them can use SCIP files for verified links. The others rely on matching names.
+
+Advertisements
+
+Sources
+
+Cut AI coding agent token costs with code graphs on SpannerGoogle Cloud, checked Dec 20, 2026. Supports: Up to 50% fewer tokens and up to 65% fewer tool calls in internal A/B tests on open-source repositories; savings varied with codebase structure, language, model reasoning effort and harness output limits; index once in CI, share across the team; local use through Spanner Omni Developer edition for 90 days.
+
+SpannerCG READMEGoogle on GitHub, checked Dec 20, 2026. Supports: Platform team and engineer roles; setup creates an Enterprise instance that autoscales from 1 to 3 nodes; the Spanner Omni command with 4 CPUs and host networking; supported languages and the ones with SCIP; MIT license; derived from CodeGraph by Colby Mchenry.
+
+Use SpannerCG with your AI agentGoogle on GitHub, checked Dec 20, 2026. Supports: Agents get one tool, spannercg_explore, plus spannercg_list_repos; the graph reflects the last indexed commit, not uncommitted changes.
+
+SpannerCG MCP tool definitionsGoogle on GitHub, checked Dec 20, 2026. Supports: Nine tools are defined and only explore is listed by default locally, with list_repos added on a shared instance; an explore answer is capped at 13,000 to 24,000 characters depending on repo size.
+
+Spanner pricingGoogle Cloud, checked Dec 20, 2026. Supports: Enterprise edition costs $1.23 per node-hour in Iowa, all three replicas included; smaller instances are billed in steps of processing units.
+
+Spanner Omni editions overviewGoogle Cloud, checked Dec 20, 2026. Supports: The free Developer edition is for non-production and non-commercial workloads; one server with four vCPUs or fewer doesn't expire; larger deployments stop accepting writes after 90 days.
+
+Spanner Omni system requirementsGoogle Cloud, checked Dec 20, 2026. Supports: macOS is supported for the Developer version on M1, M2 or M3 with Docker; at least 4 GB of memory and 10 GB of disk.
+
+CodeGraphColby Mchenry on GitHub, checked Dec 20, 2026. Supports: MIT, local SQLite, file watcher that keeps the index in step with edits; its own benchmark: 62% fewer tokens on average across seven repos with Claude Opus 4.8, 41% on Django; about 80% more retrieval context left in the window at the end of a session.
+
+PricingAnthropic, checked Dec 20, 2026. Supports: Claude Opus 5.5 cache hits cost $0.20 per million tokens.
+
+Filed under coding agents, mcp, claude code and pricing.
+
+Keep reading
+
+Claude Code MCP events: failed build to passing tests in 61 seconds
+Dec 19, 2026
+
+Gemini 4 caching price: about 14% more for agents, 25% for one-offs
+Dec 14, 2026
+
+Claude Code vs Codex CLI: same fix, very different guardrails
+Dec 23, 2026
+
+The Monday email
+
+Every Monday I send one email with the past week's posts. Nothing else, and you can unsubscribe from any email.
+Subscribe
+You sign up on beehiiv, which sends the email. Privacy policy
+
+I check every claim against the sources above before publishing. My editorial policy explains the process. Spotted a mistake? Tell me.
+
+I'm Tadadak, a developer in Korea who collects AI and developer news, sorts it, writes down what it means, and posts my AI vibe-coding experiments in between. More about me.
+
+In this article
+
+What Google is promising
+
+It runs with no Spanner, no Docker and no Google account
+
+My agent made fewer calls and used more tokens
+
+Without compiler data, the graph links the wrong functions
+
+What the shared version costs
+
+What I’d do
+
+Questions people ask
+
+The Monday email
+
+Every Monday I send one email with the past week's posts. Nothing else, and you can unsubscribe from any email.
+Subscribe
+You sign up on beehiiv, which sends the email. Privacy policy
+
+Advertisements
+
+TadadakCode is written in Korea by Tadadak, a developer who collects AI and developer news, sorts it, writes down what it means and posts AI vibe-coding experiments. How I work.
+
+About
+
+Editorial policy
+
+Corrections
+
+Privacy
+
+Contact
+
+RSS
+
+© 2026 TadadakCode
+
+Owner mode: ads off

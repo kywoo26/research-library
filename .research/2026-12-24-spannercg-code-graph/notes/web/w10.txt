@@ -1,0 +1,53 @@
+Editing a file in a SCIP-indexed local graph drops its compiler-verified callers, and status still says up to date
+
+### Problem
+
+After `index --scip`, any edit to a file removes every SCIP edge into that file from the local graph. A comment is enough. `callers` then returns nothing for methods that still have callers, and `status` prints "Index is up to date".
+
+It happens with a plain `spannercg sync`, and also with no command at all: the file watcher in `spannercg serve --mcp` did the same about a second after I saved the file. So an agent can lose the callers of a function while it is editing it.
+
+`repo-management.md` covers this for a shared instance, where `sync` without `--scip` refuses to publish. I found no equivalent check or warning for the local store.
+
+Version `0.1.19`, Linux, Node v22.22.2, local store only (no Spanner configured). SCIP file from scip-typescript 0.4.0.
+
+### Reproduction
+
+```ts
+// src/user.repository.ts
+export class UserRepository {
+  save(name: string) { return name; }
+}
+
+// src/user.service.ts
+import { UserRepository } from "./user.repository";
+export class UserService {
+  constructor(private _userRepository: UserRepository) {}
+  save(name: string) { return this._userRepository.save(name); }
+}
+
+// src/job.ts
+import { UserService } from "./user.service";
+export function runJob(service: UserService) { return service.save("b"); }
+```
+
+```
+scip-typescript index --output index.scip
+spannercg index . --scip index.scip
+spannercg callers UserService.save     # runJob
+echo "// a comment" >> src/user.service.ts
+spannercg sync .
+spannercg callers UserService.save     # No callers found for "UserService.save"
+spannercg status .                     # Index is up to date
+```
+
+The call out of the edited file also changes. Before the edit, `UserService.save` calls `UserRepository.save`. After it, name matching links `UserService.save` to itself.
+
+### Cause, from reading the code
+
+`getCrossFileIncomingEdgesWithTarget` (`src/db/queries.ts`) leaves `provenance = 'scip'` edges out of the snapshot it uses to restore incoming edges. The comment explains why: the next `sync --scip` recreates them, and matching by name can pick the wrong overload. In local use there is often no next `sync --scip`, so the edges stay gone.
+
+### Possible fixes
+
+- Have `status` and the MCP answers say that a file's SCIP coverage is out of date and its callers may be missing.
+- Restore the SCIP edges when the target is unambiguous, for example when the file has one symbol with that qualified name and kind, and mark them as stale.
+

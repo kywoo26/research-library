@@ -1,0 +1,21 @@
+Repos with long similar names share one graph database and overwrite each other (30-character truncation)
+
+**Version:** 0.1.19, Spanner Omni backend, Windows 11, Node 22
+
+`defaultSpannerDatabaseId()` cuts `cg-<repoId>` to 30 characters without checking whether another repo already uses the result. These two IDs get the same database:
+
+```
+example-org/customer-portal-api            -> cg-example-org-customer-portal
+example-org/customer-portal-api-dashboard  -> cg-example-org-customer-portal
+```
+
+**What happens:** after indexing both, `spannercg status --repo` shows the same graph database and file count for each. The second index replaced the first repo's graph. Both show as `healthy`, with no warning, so queries about the first repo use the second repo's code.
+
+**Expected:** each repo gets its own database, or indexing stops with an error.
+
+**Suggested fix:** when the name is cut, add a short hash of the full `repoId`. Also refuse to index if the registry shows the database belongs to another repo.
+
+**Workaround:** set a `repoId` in `spannercg.json` that differs within the first 27 characters.
+
+I saw this with two of my own repos. The names above are made up, and I've only confirmed that they produce the same database name.
+
