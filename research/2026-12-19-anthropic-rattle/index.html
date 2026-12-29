@@ -474,11 +474,11 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     <figcaption>실선 화살표는 "이 계약을 증명한다", 점선은 "이 정의를 인용한다"이다. 빌드할 때 구현을 고른다. 새 구현도 같은 계약을 지킨다고 증명하면, 그 계약에 의존하는 <code style="white-space:nowrap">round_trip</code>의 증명은 그대로 쓸 수 있다.</figcaption>
     <p class="g-src"><b>자료</b> rattle/examples/zlib/README.md를 읽고 직접 그렸다</p>
   </figure>
-  <p>속도는 따로 측정해야 한다. Anthropic의 예비 측정에서 어셈블리를 쓰지 않은 빠른 구현은 AMD에서 파일 42개를 풀 때 libdeflate의 1.51배 속도를 냈다. 같은 조건에서 어셈블리 버전은 1.56배였다. 반면 4 KiB씩 잘라 매번 새 프로세스에서 풀자 어셈블리 없는 버전은 0.35배에 그쳤다.</p>
+  <p>속도는 따로 측정해야 한다. Anthropic은 AMD에서 평가용 파일 42개를 하나씩 풀며 libdeflate 대비 속도 배수를 쟀다. 이 예비 측정에서 어셈블리를 쓰지 않은 빠른 구현은 같은 출처의 파일을 한 묶음으로 계산했을 때 libdeflate의 1.51배였다. 같은 조건에서 어셈블리 버전은 1.56배였다. 반면 4 KiB씩 잘라 매번 새 프로세스에서 풀자 어셈블리 없는 버전은 0.35배에 그쳤다.</p>
   <figure class="graphic plot">
-    <p class="g-title">압축 해제 속도, libdeflate를 1로 본 배수(Anthropic 자체 예비 측정)</p>
+    <p class="g-title">출처별로 묶어 기하평균한 압축 해제 속도 배수(libdeflate = 1, Anthropic 예비 측정)</p>
     <table class="plot-data" data-kind="bars" data-cat="0" data-y="1" data-emph="AMD, 42개 파일|Intel, 42개 파일">
-      <thead><tr><th>조건</th><th>배</th></tr></thead>
+      <thead><tr><th>조건</th><th>출처별로 묶은 기하평균</th></tr></thead>
       <tbody>
         <tr><td>AMD, 42개 파일</td><td>1.51배</td></tr>
         <tr><td>Intel, 42개 파일</td><td>1.41배</td></tr>
@@ -488,11 +488,11 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
         <tr><td>AMD, 4 KiB 조각, 새 프로세스</td><td>0.35배</td></tr>
       </tbody>
     </table>
-    <figcaption>Rattle의 빠른 변형(어셈블리 없음)을 zlib 형식으로 잰 값이다. 1보다 크면 libdeflate보다 빠르다. 따로 적지 않은 행은 다른 파일을 먼저 처리한 프로세스에서 쟀다. 새 프로세스도 시작 시간은 제외했다.</figcaption>
-    <p class="g-src"><b>자료</b> rattle/examples/zlib/benchmark/README.md 「Results (preliminary)」 표의 "Decoding, over libdeflate" 열</p>
+    <figcaption>Rattle의 빠른 변형(어셈블리 없음)으로 zlib 형식을 풀었다. 집계 코드는 같은 다운로드에서 나온 파일이나 조각의 속도 배수를 먼저 기하평균한다. 이렇게 얻은 출처별 값들을 다시 기하평균한다. 1보다 크면 libdeflate보다 빠르다. 따로 적지 않은 행은 다른 파일을 먼저 처리한 프로세스에서 쟀다. 새 프로세스도 시작 시간은 제외했다.</figcaption>
+    <p class="g-src"><b>자료</b> rattle/examples/zlib/benchmark/README.md 「Results (preliminary)」 표의 "Decoding, over libdeflate" 열과 같은 폴더의 report.js 89–99행</p>
   </figure>
   <p>Anthropic은 AMD Zen 5에서 성능을 조정했다. 평가용 파일은 튜닝에 쓰지 않았다고 밝혔지만, 중간에 이 파일들로 시간을 재고 그 결과를 보고 출력 공간을 마련하는 방식도 바꿨다. 스트리밍과 미리 정한 사전을 쓰는 기능도 빠져 있다. 이 수치로 판단할 수 있는 건 특정 조건에서 검증된 구현도 빠를 수 있다는 점이다.</p>
-  <details class="orig"><summary>원문</summary>
+  <details class="orig"><summary aria-label="원문 · 압축을 풀면 원본이 돌아올까">원문</summary>
     <p>rattle/examples/zlib/README.md 「The Top-Level Theorem」: <span class="q">“We define the correctness of the encoder and decoder by implementing a compact and slow reference decoder, which is about 500 lines of ordinary Rattle code that follows the RFCs.”</span></p>
     <p>같은 파일 「Connecting Rattle to AnTT」: <span class="q">“The twins do not need to be trusted. The contract of `decode` states that it returns `twin.decode`, so a twin that disagreed with the reference on any stream would fail to prove.”</span></p>
     <p>같은 파일 「Three Implementations」: <span class="q">“A caller only sees these contracts, so swapping implementations is a choice in [`BUILD.bazel`](BUILD.bazel), and no proof above them changes.”</span></p>
@@ -587,7 +587,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
   <p>그렇다면 압축 예제의 실행 파일은 무엇을 보장할까? 왕복 예제의 <code style="white-space:nowrap">round_trip</code>은 원본을 돌려준다. 같은 예제의 <code style="white-space:nowrap">main</code>은 그 결과를 비교한다. 이 함수의 계약에 적힌 반환값은 성공을 뜻하는 종료 코드 0이다. 별도 프로그램인 압축 해제 도구는 표준 입력을 읽고 표준 출력에 쓰는 내용까지 계약에 넣었다. 입출력 요청에 응답이 오지 않을 수 있어 이 도구의 종료까지 보장하지는 않는다.</p>
   <p>MIR을 x86 실행 파일로 바꾸는 부분이 백엔드다. 개발용과 최적화용(O3) 백엔드 모두에 대해 변환 전후의 동작이 대응한다는 정리가 있다. 외부 코드 없이 검증한 프로그램에서 각 스레드에 실행 기회가 주어지고 프로세스가 강제로 종료되지 않는 경우를 보자. 실행 파일에서 일어나는 동작은 MIR에서도 가능해야 한다. 런타임 자체의 메모리 관리 등에 필요한 작업을 빼면 운영체제에 요청을 보내고 응답을 받는 순서도 같다. 이 요청을 시스템 콜이라고 한다. 두 실행은 같은 방식으로 끝나며, 메모리 부족으로 중단되는 경우도 허용한다.</p>
   <p>이 비교는 x86과 Linux가 어떻게 동작하는지 수학적으로 적어 둔 모델 안에서 이뤄진다. 파일 쓰기를 요청했다는 사실과 실제 디스크에 무엇이 남았는지는 구분해야 한다.</p>
-  <details class="orig"><summary>원문</summary>
+  <details class="orig"><summary aria-label="원문 · 계약에서 실행 파일까지">원문</summary>
     <p>README.md 「Overview」: <span class="q">“Rattle has fully defined formal semantics on its MIR, the compiler's intermediate representation, and a function's contracts are lifted into proof obligations over its MIR.”</span> <span class="q">“The compiler then lowers MIR into an x86 Linux executable via its verified backends, and each backend has to prove that it preserves the original program's semantics.”</span></p>
     <p>rattle/docs/GUIDE.md 「Operators need proofs」: <span class="q">“Rattle doesn't check for overflows or out of bounds indices at run time. Instead, each of these operators creates a proof obligation.”</span> 표의 한 줄: <span class="q">“| `requires { P }` | Each verified caller must prove `P`. Nothing checks it at run time. |”</span></p>
     <p>rattle/README.md 「How it works」: <span class="q">“The compiler turns each function into proof obligations, discharges the routine ones from the borrow checker, and leaves the rest to a tactic or [handwritten proof](docs/BY_HAND.md).”</span></p>
@@ -631,7 +631,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     <li>x86-64 Linux, glibc 없는 사용자 프로세스 하나만 대상이다.</li>
   </ul>
   <p>Anthropic은 2026년 12월 AI agent에게 Rattle 코드를 검토하게 했다. 외부 코드가 없는 프로그램에서 MIR에 대한 거짓 판정이나 검증된 백엔드의 잘못된 변환은 발견하지 못했다. 반면 프런트엔드에서 버그 약 40개, 외부 코드 지원 부분에서 약 10개가 나왔다. 이 조사에서 AnTT와 x86 모델은 빠졌다.</p>
-  <details class="orig"><summary>원문</summary>
+  <details class="orig"><summary aria-label="원문 · 증명을 믿으려면">원문</summary>
     <p>rattle/docs/THREAT_MODEL_DETAILS.md 「The adversary」: <span class="q">“The adversary is the author of `proofs/`, who may be wrong, lazy or looking for a shortcut within the language.”</span></p>
     <p>rattle/docs/THREAT_MODEL.md 첫 문단: <span class="q">“Given a correct trusted base, Rattle is designed so that you can trust a program without reading its proofs, even if their author is careless or looking for a shortcut.”</span> 「What is trusted」: <span class="q">“- **AnTT**: We trust AnTT's kernel, elaborator and cache, along with our interface to them. Its kernel and elaborator are new, and no person has read the kernel line by line.”</span></p>
     <p>THREAT_MODEL_DETAILS.md 첫 문단: <span class="q">“Rattle defends against a wrong proof. It doesn't defend against a wrong specification, a bug in its own trusted parts, or an attacker on the build machine.”</span></p>
@@ -687,14 +687,14 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
   <p>계약을 읽으려면 표기법도 알아야 한다. 예를 들어 결과를 구분하는 자리에 <code>Some LIMIT</code>이라고 적으면 상수 <code>LIMIT</code>과 같은 값만 고른 것처럼 보인다. AnTT는 여기서 <code>LIMIT</code>을 새 변수로 해석해 값이 들어 있는 모든 <code>Some</code>을 받아들인다. 경고도 없다. 개발진도 AnTT에 익숙하지 않은 사람이 계약을 읽기 어렵다는 점을 과제로 꼽았다.</p>
   <p>컴파일러 자체에도 비슷한 문제가 있었다. 파서 개발자 Modestas Valauskas는 2026년 12월 19일, Rattle이 받아들여야 할 코드 세 가지를 거부한다고 보고했다. 다른 개발자도 직접 빌드해 이를 재현했다. 파서가 문법 명세를 따른다는 증명과 양립하는 결과다. 문법 명세에서 빠진 경우까지 파서가 받아들인다고 약속한 적은 없기 때문이다.</p>
   <p>AI가 쓴 명세도 오답을 넣어 보면 빠진 조건이 드러난다. Anmol Agarwal 등의 <a href="https://arxiv.org/abs/2605.26457v1">Verus-SpecGym 연구</a>에서 GPT-5.3-Codex는 최대공약수가 1인 수끼리 짝지으라는 문제에 ‘둘 중 하나가 홀수’라는 조건을 썼다. 3과 6도 이 조건을 통과하지만 둘 다 3으로 나눠진다.</p>
-  <p>연구진은 프로그래밍 대회 문제를 Rust 검증 도구 Verus용 명세로 옮기게 했다. 이 모델이 만든 명세가 정상 입력과 정답을 받아들이는 시험을 모두 통과한 문제는 76.6%였다. 잘못된 입력과 오답을 거르는 시험까지 통과한 문제는 57.8%였다. Rattle의 성적을 추정할 수는 없지만 명세 리뷰에 어떤 예를 쓸지는 알 수 있다. 압축 도구라면 정상 파일을 잘 푸는지와 함께 손상된 파일을 성공으로 처리해도 계약에 어긋나지 않는지 물어볼 만하다.</p>
+  <p>연구진은 프로그래밍 대회 문제 581개를 Rust 검증 도구 Verus용 명세로 옮기게 했다. 이 모델이 만든 명세가 정상 입력과 정답을 받아들이는 시험을 모두 통과한 문제는 76.6%였다. 잘못된 입력과 오답을 거르는 시험까지 통과한 문제는 57.8%였다. Rattle의 성적을 추정할 수는 없지만 명세 리뷰에 어떤 예를 쓸지는 알 수 있다. 압축 도구라면 정상 파일을 잘 푸는지와 함께 손상된 파일을 성공으로 처리해도 계약에 어긋나지 않는지 물어볼 만하다.</p>
   <p>Rattle 개발진도 명세를 점검하는 방법을 제시한다.</p>
   <ul>
     <li>계약을 쓴 사람을 믿지 않는다면, 원하는 주장을 AnTT로 직접 쓰고 프로그램의 주장과 같다는 것을 증명한다. 다르면 오류가 두 주장이 어디서 갈리는지 보여 준다.</li>
     <li>명세 자체에서 원하는 성질이 따라오는지 확인한다. 빛의 경로를 계산하는 레이 트레이서 예제에서는 벽이 충분히 두꺼운 닫힌 방에 햇빛이나 하늘에서 오는 빛이 새어 들지 않는다는 점을 증명했다.</li>
     <li>함수 구현을 일부러 틀리게 바꾸고 빌드가 거부하는지 본다. 스킬은 agent에게 "게으르거나 적대적인 프로그램이 이 주장을 어떻게 만족할 수 있는지"를 먼저 물으라고 시킨다.</li>
   </ul>
-  <details class="orig"><summary>원문</summary>
+  <details class="orig"><summary aria-label="원문 · 명세를 읽는 사람">원문</summary>
     <p>rattle/examples/zlib/decompress/src/main.rt 54–55행</p>
     <pre class="q"><code>Err(Error::TooSmall) if room &lt; most =&gt; room = room.saturating_mul(2),
 Err(_) =&gt; return None,</code></pre>
@@ -741,7 +741,7 @@ Err(_) =&gt; return None,</code></pre>
   </ul>
   <p>증명 검사기까지 AI가 쓴 데 대해 Hacker News에서는 다른 소프트웨어가 의존하는 토대를 그렇게 만들어도 되느냐는 비판이 나왔다. Driscoll은 증명 보조기 Lean의 커널에서 AI가 사람의 리뷰보다 훨씬 많은 버그를 찾았다고 답했다.</p>
   <p>실제로 Lean 개발진은 AI가 커널의 오류를 찾아낸 사례와 연구자들의 감독 아래 Claude가 새 커널을 작성하고 그 논리가 모순되지 않음을 증명한 사례를 공개했다. 수학자 Thomas Hales는 이런 기초 작업을 AI에 맡길수록 사람이 꼼꼼히 감사해야 한다고 경고했다. 오류를 찾는 능력만으로 검사기 자체가 정확하다고 결론 내릴 수는 없다.</p>
-  <details class="orig"><summary>원문</summary>
+  <details class="orig"><summary aria-label="원문 · AI가 맡은 몫">원문</summary>
     <p>README.md 「Getting Started」: <span class="q">“To work with an AI model, give it [the two skills](skills). They follow the Agent Skills format, so you can copy them into your tool's folder of skills.”</span></p>
     <p>skills/rattle/SKILL.md 「The loop」: <span class="q">“Never get a pass by weakening a contract, strengthening a `requires`, or adding `proved = False`, `unproved` or `axioms`, unless you were asked to.”</span> <span class="q">“Open goals are normal, and most proofs come to a few short lemmas by induction. A missing library lemma is no dead end: state it and prove it. Close goals one at a time, and expect twenty runs or more.”</span></p>
     <p>antt/README.md: <span class="q">“AnTT is designed for large-scale verification projects consisting primarily of agent-authored code.”</span></p>
@@ -784,7 +784,7 @@ Err(_) =&gt; return None,</code></pre>
   <p>어디까지 증명하는지도 비용을 바꾼다. Rust 방언으로 짠 코드는 많은 경우 개발자가 계약이나 증명을 쓰지 않아도 메모리 안전을 확인할 수 있다. 그런 코드도 실행 중 멈추거나 틀린 답을 낼 수 있다. 압축한 데이터를 원본으로 되돌린다는 보장을 원하면 그 성질을 명세에 담는 일부터 해야 한다.</p>
   <p>Anthropic이 밝힌 시간은 작업에 따라 다르다. 작은 코드 묶음을 고치고 다시 검사하는 데는 몇 초가 걸린다. 12코어로 처음 빌드할 때 논리와 표준 라이브러리를 검사하는 데는 약 5분이 걸린다.</p>
   <p>컴파일러를 소스부터 만드는 과정은 12코어와 메모리 32 GiB로 4~6시간이 걸린다. 같은 코어 수에서 테스트와 논리·표준 라이브러리·예제 증명에는 약 90분, 컴파일러 자체의 증명에는 약 45분이 든다. zlib 변경 한 건을 끝내기까지 agent가 몇 번 시도했고 사람이 얼마나 검토했는지는 알 수 없다. 개발비가 줄었는지는 이 기록이 있어야 판단할 수 있다.</p>
-  <details class="orig"><summary>원문</summary>
+  <details class="orig"><summary aria-label="원문 · 증명 비용">원문</summary>
     <p>rattle/docs/GUIDE.md 「Starting without proofs」: <span class="q">“For example, Rattle proves [this function](../tests/first_programs/word_frequency/src/main.rt) safe without any contracts or handwritten proofs.”</span> <span class="q">“This only shows that the program is safe, so it may still panic, run forever or print the wrong answer.”</span></p>
     <p>rattle/README.md 「Getting started」: <span class="q">“The first build checks the logic and standard library, which takes about 5 minutes on 12 cores.”</span> 「Building from source」: <span class="q">“Bootstrapping the compiler takes four to six hours on 12 cores with 32 GiB of memory.”</span></p>
     <p>Klein 외, SOSP 2009: <span class="q">“The overall size of the proof, including framework, libraries, and generated proofs (not shown in the table) is 200,000 lines of Isabelle script.”</span> <span class="q">“The cost of the proof is higher, in total about 20 py.”</span></p>
@@ -801,7 +801,7 @@ Err(_) =&gt; return None,</code></pre>
       <table>
         <thead><tr><th>프로젝트</th><th>무엇을 증명하나</th><th>어디까지</th><th>증명은 누가</th></tr></thead>
         <tbody>
-          <tr><td>seL4(2009)</td><td>OS 커널이 명세대로 동작</td><td>C 코드, 일부 구성은 기계어</td><td>사람, 약 20인년</td></tr>
+          <tr><td>seL4</td><td>OS 커널이 명세대로 동작</td><td>2009년에는 C 코드까지, 이후 일부 구성은 기계어까지</td><td>사람, 2009년 증명에 약 20인년</td></tr>
           <tr><td>CompCert</td><td>C 컴파일러가 프로그램의 의미를 지킨다</td><td>생성된 실행 코드</td><td>사람</td></tr>
           <tr><td>Verus(2024)</td><td>Rust 코드가 명세대로 동작</td><td>Rust 소스(rustc는 믿는다)</td><td>사람</td></tr>
           <tr><td>lean-zip(2026)</td><td>압축 후 해제하면 원래 데이터</td><td>Lean 코드(Lean 런타임과 C 함수 일부는 믿는다)</td><td>느슨하게 감독받은 AI</td></tr>
@@ -811,13 +811,13 @@ Err(_) =&gt; return None,</code></pre>
       </table>
     </div>
     <ul class="g-notes"><li>각 프로젝트가 증명한 범위를 비교했다. 기계어까지 검증한 경우에도 실제 하드웨어가 모델대로 동작한다는 전제가 필요하다.</li></ul>
-    <p class="g-src"><b>자료</b> seL4 Foundation, CompCert 공식 사이트, Verus 논문(SOSP 2024), kim-em/lean-zip README, google/anneal README, Rattle 저장소. 저장소에는 이 비교가 없다</p>
+    <p class="g-src"><b>자료</b> Klein 외(SOSP 2009)의 C 구현 검증 논문과 seL4 Foundation의 기계어 검증 설명, CompCert 공식 사이트, Verus 논문(SOSP 2024), kim-em/lean-zip README, google/anneal README, Rattle 저장소. 저장소에는 이 비교가 없다</p>
   </figure>
   <p>앞선 사례를 보면 증명이 어디에서 끝나는지가 왜 중요한지 알 수 있다. 2011년 Csmith로 여러 C 컴파일러를 시험한 연구진은 CompCert에서 잘못된 코드를 생성하는 버그를 찾았다. 모두 검증을 거치지 않은 부분에서 나왔고, 그중 여섯 개가 프런트엔드에 있었다.</p>
   <p>seL4 재단도 2009년 증명을 마친 뒤 15년 넘게 검증된 코드에서 기능 결함이 나오지 않았다고 밝혔다. 대신 하드웨어와 컴파일러에 대한 가정, 검증하지 않은 부팅 코드에서 결함이 나왔다. Rattle에서 프런트엔드의 정확성과 기계 모델을 따로 살펴야 하는 이유다.</p>
   <p>AI와 함께 증명을 작성하는 모습은 Rattle의 압축 예제에 영감을 준 lean-zip에서 볼 수 있다. 개발진에 따르면 여러 agent가 각자 작업 공간에서 Lean으로 구현과 증명을 작성했다. 변경을 합치려면 압축했다 풀면 원본이 돌아온다는 증명이 계속 통과해야 했다. 사람은 느슨하게 감독했다. Rattle은 이 실험을 반복하면서 검증 범위를 기계어까지 넓혔다.</p>
   <p>Rattle을 만든 Jayakar도 Verus와 RefinedRust에서 큰 영향을 받았다고 설명했다. 호출자가 지킬 조건과 함수가 돌려줄 결과를 짝짓는 방법은 오래전부터 있었다. agent가 구현을 반복해서 바꿀 때도 그 약속을 계속 지키게 하는 데 이 방법을 쓸 수 있다.</p>
-  <details class="orig"><summary>원문</summary>
+  <details class="orig"><summary aria-label="원문 · 선례와 새로운 점">원문</summary>
     <p>seL4 Foundation, 「How Strong are the Proofs?」: <span class="q">“In all this time, there have been no functional correctness defects in verified code since the functional correctness proof completed in 2009 — more than 15 years of tests, use, and deployment.”</span> <span class="q">“even in verified configurations we have detected small defects in every class of unverified code in the kernel in that time — hardware assumptions, compiler assumptions, unverified boot code.”</span></p>
     <p>Yang, Chen, Eide, Regehr, PLDI 2011 「Testing CompCert」: <span class="q">“This bug and five others like it were in CompCert’s unverified front-end code.”</span> <span class="q">“As of early 2011, the under-development version of CompCert is the only compiler we have tested for which Csmith cannot find wrong-code errors.”</span></p>
     <p>kim-em/lean-zip README 「Verification enables performance」: <span class="q">“Astonishingly, both the implementation, and the verification, are written entirely by loosely supervised AIs: coding agents claimed issues, worked in their own git worktrees, and opened pull requests that could not merge unless the round-trip proof still went through.”</span></p>
@@ -866,7 +866,7 @@ Err(_) =&gt; return None,</code></pre>
   </figure>
   <p>Anthropic은 운영 환경이나 신뢰할 수 없는 코드 검증에 쓰지 말라고 경고한다. 일상 개발로 이어질지는 기존 Rust 프로젝트에 조금씩 도입할 수 있는지, 검사기가 외부 감사를 받는지, 같은 기능을 변경할 때 팀의 총 작업 시간이 줄어드는지를 보고 판단할 만하다.</p>
   <p>지금 쓰는 agent에게도 이렇게 요청해 볼 수 있다. “먼저 이 함수가 받아야 할 입력과 거절해야 할 결과를 적어 줘. 그 조건은 그대로 두고 구현을 고쳐 줘. 일부러 틀린 결과를 내게 했을 때 검사에서 걸리는지도 보여 줘.” Rattle의 지침을 테스트에 옮긴 예다. 테스트로 확인한 범위는 고른 사례에 한정된다. 그래도 agent가 문제를 해결했는지, 통과 조건을 바꿨는지 구분하는 데 도움이 된다.</p>
-  <details class="orig"><summary>원문</summary>
+  <details class="orig"><summary aria-label="원문 · agent 시대의 코딩">원문</summary>
     <p>README.md: <span class="q">“We believe formal verification of programs is a critical technology for enabling the correct and secure development of software when LLMs write most code.”</span> <span class="q">“Our design of Rattle is intended to scale to large codebases and with increasing model intelligence, where smarter models can assist with mechanizing the proofs for increasingly complex implementations.”</span></p>
     <p>Martin Kleppmann(2025-12-08): <span class="q">“As the verification process itself becomes automated, the challenge will move to correctly defining the specification: that is, how do you know that the properties that were proved are actually the properties that you cared about?”</span></p>
     <p>Hillel Wayne(2026-03-10): <span class="q">“argue that LLMs will make formal methods go mainstream, but being easily able to write specifications doesn't help with correctness if the specs don't actually verify anything.”</span></p>

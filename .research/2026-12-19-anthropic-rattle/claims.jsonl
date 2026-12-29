@@ -3,9 +3,9 @@
 {"id": "c3", "kind": "doc", "text": "decompress 계약은 TooSmall을 형식이 틀린 입력에도 허용한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e207"]}
 {"id": "c4", "kind": "doc", "text": "세 구현이 같은 계약을 증명하고 BUILD.bazel에서 바꿔도 위의 증명은 바뀌지 않는다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e8", "e98"]}
 {"id": "c5", "kind": "doc", "text": "twin은 믿을 필요가 없다. 어긋나면 증명이 실패한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e56"]}
-{"id": "c6", "kind": "numeric", "text": "빠른 변형의 압축 해제는 AMD 42개 파일에서 libdeflate의 1.51배", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e220", "e226"]}
-{"id": "c7", "kind": "numeric", "text": "Intel에서 1.41배", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e225"]}
-{"id": "c8", "kind": "numeric", "text": "새 프로세스 1.28배, 32 KiB 1.42배, 4 KiB 1.01배, 4 KiB 새 프로세스 0.35배", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e221", "e222", "e223", "e224"]}
+{"id":"c6","kind":"numeric","text":"AMD 평가 파일 42개의 libdeflate 대비 속도 배수를 출처별로 묶어 기하평균하면 빠른 구현 1.51배, 어셈블리 구현 1.56배","verdict":"confirmed","scope":"3237c14 README 표, 집계 방식은 c129","evidence":["e220","e226","e347","e348"]}
+{"id":"c7","kind":"numeric","text":"Intel에서 평가 파일 42개의 속도 배수를 출처별로 묶어 기하평균하면 빠른 구현 1.41배","verdict":"confirmed","scope":"3237c14 README 표, 집계 방식은 c129","evidence":["e225","e226","e347","e348"]}
+{"id":"c8","kind":"numeric","text":"AMD 빠른 구현의 속도 배수를 출처별로 묶어 기하평균하면 42개 파일 새 프로세스 1.28배, 32 KiB 조각 1.42배, 4 KiB 조각 1.01배, 4 KiB 조각 새 프로세스 0.35배","verdict":"confirmed","scope":"3237c14 README 표, 집계 방식은 c129","evidence":["e221","e222","e223","e224","e226","e347","e348","e349"]}
 {"id": "c10", "kind": "doc", "text": "측정은 두 기계에서 했다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e228"]}
 {"id": "c11", "kind": "doc", "text": "Zen 5에서 튜닝했고 평가 파일 42개로 잰 시간도 출력 할당 방식 변경에 영향을 줬다. 스트리밍과 preset dictionary 미지원", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e57", "e58", "e333"]}
 {"id": "c13", "kind": "doc", "text": "계약은 MIR 위의 증명 의무가 되고 증명된 백엔드가 x86 실행 파일까지 의미를 보존한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e4", "e5", "e83", "e345"]}
@@ -69,7 +69,7 @@
 {"id": "c86", "kind": "doc", "text": "Vec 비율은 Vec crate만 셌다. app은 Vec 사용자", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e233"]}
 {"id": "c87", "kind": "doc", "text": "개발진은 기존 Rust 코드에 점진적으로 도입하는 방식을 과제로 꼽았다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e11", "e234", "e203", "e204"]}
 {"id": "c88", "kind": "web", "text": "seL4는 15년 넘게 검증된 코드에서 기능 결함이 없고 가정 쪽에서 결함이 나왔다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e147", "e148"]}
-{"id": "c89", "kind": "web", "text": "seL4는 일부 구성에서 기계어까지 증명한다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e181"]}
+{"id":"c89","kind":"web","text":"seL4는 2009년 C 구현까지 검증했고 이후 일부 구성에서 기계어까지 증명한다","verdict":"confirmed","scope":"Klein 외 SOSP 2009와 seL4 Foundation의 후속 검증 설명","evidence":["e181","e350","e150"]}
 {"id": "c91", "kind": "web", "text": "CompCert 버그는 증명되지 않은 부분, 여섯은 프런트엔드", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e180", "e154"]}
 {"id": "c92", "kind": "web", "text": "lean-zip은 느슨하게 감독받은 AI가 구현과 검증을 썼고 증명이 통과해야 PR이 합쳐졌다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e167", "e169"]}
 {"id": "c93", "kind": "web", "text": "lean-zip은 Lean 런타임과 C 함수 일부를 믿는다", "verdict": "confirmed", "scope": "커밋 3237c14 및 notes/web 고정 사본", "evidence": ["e182"]}
@@ -94,8 +94,8 @@
 {"id": "c116", "kind": "code", "text": "반복 조건은 room이 양수이고 종료 증명은 most와 room의 차이가 줄어드는 데 기댄다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e326", "e324"]}
 {"id": "c117", "kind": "code", "text": "main 보장과 명시한 조건의 동일성을 별도로 검사한다. 둘을 함께 바꾸면 바뀐 조건을 리뷰해야 한다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e327", "e328", "e325"]}
 {"id": "c118", "kind": "doc", "text": "공간을 늘리는 구현 변경과 보장 자체의 변경은 다른 검토가 필요하다. 조건 고정과 오답 시험은 agent에게도 적용할 만하다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e327", "e328", "e70", "e71", "e66"]}
-{"id": "c119", "kind": "doc", "text": "어셈블리 버전의 AMD 평가용 파일 압축 해제 속도는 libdeflate의 1.56배이며 새 프로세스의 시작 시간은 제외했다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e220", "e332", "e336"]}
-{"id": "c120", "kind": "derived", "text": "Verus용 명세에 정상 사례만 검사하면 76.6%, 거부해야 하는 사례까지 검사하면 57.8%의 문제에서 GPT-5.3-Codex 명세가 통과했다", "scope": "Verus-SpecGym arXiv:2605.26457v1", "verdict": "derived", "evidence": ["e310", "e315", "e309", "e314"], "derived_from": ["0.766", "0.578"], "note": "논문 Table 1, gpt5.3-codex의 Pass@1-Comp.와 Pass@1에 각각 100을 곱함"}
+{"id":"c119","kind":"doc","text":"어셈블리 버전은 AMD 평가 파일 42개에서 출처별로 묶은 속도 배수의 기하평균이 1.56배이며 새 프로세스 시작 시간은 제외했다","scope":"3237c14 README 표, 집계 방식은 c129","verdict":"confirmed","evidence":["e220","e332","e336","e348","e226"]}
+{"id":"c120","kind":"derived","text":"581문제 중 GPT-5.3-Codex의 Verus 명세가 정상 사례를 통과한 비율은 76.6%, 거부 사례까지 통과한 비율은 57.8%","scope":"Verus-SpecGym arXiv:2605.26457v1","verdict":"derived","evidence":["e310","e315","e309","e314","e352"],"derived_from":["581","0.766","0.578"],"note":"LaTeX 59행에서 numproblems를 581로 정의한다. Table 1의 Pass@1-Comp.와 Pass@1에 각각 100을 곱했다."}
 {"id": "c121", "kind": "doc", "text": "서로소 조건을 홀수 여부로 단순화해 3과 6을 허용했다", "scope": "Verus-SpecGym arXiv:2605.26457v1", "verdict": "confirmed", "evidence": ["e311", "e312"]}
 {"id": "c122", "kind": "doc", "text": "대회 문제로 모델이 생성한 입력과 출력 조건을 평가했다", "scope": "Verus-SpecGym arXiv:2605.26457v1", "verdict": "confirmed", "evidence": ["e313", "e314"]}
 {"id": "c123", "kind": "doc", "text": "agent는 매 편집 후 증분 검사를 하고 목표와 쓸 수 있는 사실을 읽어 불변식과 보조 정리를 추가한다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e96", "e69", "e319", "e329", "e342"]}
@@ -104,3 +104,4 @@
 {"id": "c126", "kind": "derived", "text": "Vec::at은 약 55줄의 별도 증명이 필요했다", "scope": "anthropics/rattle 3237c14", "verdict": "derived", "evidence": ["e3", "e20", "e340"], "derived_from": ["187", "240"], "note": "rattle/tests/programs/vec/vec/proofs/Methods.antt 187~240행"}
 {"id": "c127", "kind": "doc", "text": "고정된 계약 아래 여러 구현을 바꿀 수 있어서 명세 검토 비용을 다음 최적화에도 활용할 수 있다", "scope": "anthropics/rattle 3237c14", "verdict": "confirmed", "evidence": ["e98", "e8", "e301", "e30"]}
 {"id": "c128", "kind": "derived", "text": "seL4 증명 대 코드 비율은 약 23배다", "scope": "anthropics/rattle 3237c14", "verdict": "derived", "evidence": ["e149", "e151"], "derived_from": ["200000", "8700"], "note": "논문의 Isabelle 증명 줄 수를 C 코드 줄 수로 나눠 정수로 반올림"}
+{"id": "c129", "kind": "code", "text": "압축 해제 속도 배수는 같은 다운로드의 입력별 배수를 먼저 기하평균한 뒤 출처별로 얻은 결과를 다시 기하평균한다", "scope": "3237c14 benchmark/report.js lead", "verdict": "confirmed", "evidence": ["e353", "e354", "e355", "e356"]}
