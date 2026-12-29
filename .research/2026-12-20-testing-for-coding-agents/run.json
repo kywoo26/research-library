@@ -38,8 +38,10 @@
    ]
   }
  ],
- "commitBody": "결제 변경을 코딩 agent에 맡길 개발자를 위해 검증 조건과 테스트 선택, Claude Code E2E 구축, 위임 범위를 설명했다. 오스마니의 도식 일곱 장과 별도 TLA+ 결제 실습을 연결했다. 첫 청구 뒤에 주문을 재배정하면 두 작업자가 모두 유효한 권한으로 청구할 수 있었다. 실제 결제사별 구현은 다루지 않았다.\n\nAddy Osmani의 X 기고문과 공개 사본, Claude Code와 Playwright 공식 가이드, Leslie Lamport와 Hillel Wayne의 TLA+ 설명, Billing.tla를 TLC로 실행한 결과를 근거로 삼았다.",
+ "commitBody": "결제 코드 변경을 코딩 agent에 맡길 개발자를 위해 오스마니의 원문 도식과 할인 계산, 별도 TLA+ 실습을 다시 대조했다. 두 서비스가 할인 후 금액을 저장한다는 가정과 첫 청구 후 완료 기록 전에 재배정하는 조건을 확인했다. 주문별 중복 방지를 끈 모델에서 두 작업자가 각자 유효한 권한으로 청구하는 반례가 재현됐다.\n\nAddy Osmani의 X 기고문과 공개 사본, Claude Code와 Playwright 공식 가이드, Leslie Lamport와 Hillel Wayne의 TLA+ 설명, Billing.tla의 TLC 실행 결과를 근거로 삼았다. 실제 결제사 연동은 검증 범위에서 제외했다.",
  "decided": [
+  "직전 수정본에서 원문 그림과 실습 가정이 구분되고 부록의 반례가 재현돼 본문과 근거 원장을 유지했다.",
+  "부록의 할인 계산과 TLC 네 설정을 다시 실행했다. 같은 v1.8.0 태그의 배포 파일이 바뀌어 이번 실행에 쓴 파일의 식별 정보는 기존 기록과 분리했다.",
   "첫 화면과 차례에 별도 실습의 중복 방지 설정과 재배정 시점을 밝혔다. 반례는 해당 설정에 한정된다.",
   "두 서비스의 저장 금액은 할인 예를 적용한 가정으로 구분했다. 그림은 검사 지점만 제시한다.",
   "원문 이해와 도입 판단을 연결하려고 할인 주문을 공통 예로 삼았다.",
@@ -55,7 +57,23 @@
   "피라미드 대체 텍스트에 lint를 추가하고 CI 분담 표의 반복 설명을 덜었다. 작은 화면에서도 각 반례를 순서대로 읽도록 표의 한 행에 한 경로를 담았다."
  ],
  "needs_owner": [],
- "unfixed": [],
+ "unfixed": [
+  {
+   "item": "TLA+의 정의는 구체적인 상태 그림이 나오는 장에 두었다. 첫 화면은 실습 가정과 결과에 집중했다.",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "모바일에서 작은 타입 그림은 캡션에 따옴표까지 적어 두었고 원본 확대 링크를 제공해 문구를 유지했다.",
+   "meaning": false,
+   "impact": "wording"
+  },
+  {
+   "item": "TLA+ 장 첫 문장에는 작업자 번호를 생략했다. 차례에서도 중복 방지 설정과 재배정 시점을 먼저 읽을 수 있다.",
+   "meaning": false,
+   "impact": "wording"
+  }
+ ],
  "experiments": [
   {
    "command": "cd notes/run && node discount.mjs",
@@ -105,68 +123,135 @@
    "exit": 12,
    "result": "Error: Invariant AtMostOnce is violated.\nError: The behavior up to this point is:\nState 1: <Initial predicate>\n/\\ owner = 1\n/\\ done = FALSE\n/\\ attempted = {}\n/\\ charges = 0\n\nState 2: <Charge(1) line 23, col 3 to line 27, col 30 of module Billing>\n/\\ owner = 1\n/\\ done = FALSE\n/\\ attempted = {1}\n/\\ charges = 1\n\nState 3: <ExpireAndReassign line 15, col 3 to line 18, col 43 of module Billing>\n/\\ owner = 2\n/\\ done = FALSE\n/\\ attempted = {1}\n/\\ charges = 1\n\nState 4: <Charge(2) line 23, col 3 to line 27, col 30 of module Billing>\n/\\ owner = 2\n/\\ done = FALSE\n/\\ attempted = {1, 2}\n/\\ charges = 2",
    "scope": "불변식 위반 메시지부터 마지막 반례 상태까지 발췌. java는 mise where java의 bin/java 사용."
+  },
+  {
+   "runId": "2026-12-29-a204ba",
+   "scope": "직전 수정본 부록의 할인 예제, Billing.tla와 네 설정. 최초 실행 기록과 별도로 공식 릴리스에서 다시 받아 GitHub API digest와 대조했다.",
+   "asset": {
+    "browser_download_url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+    "digest": "sha256:660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+    "id": 949717512,
+    "updated_at": "2026-12-27T01:47:43Z"
+   },
+   "tlc": "TLC2 Version 2026.12.27.014309 (rev: 52a6ba2)",
+   "command": [
+    "node discount.mjs",
+    "java -Xmx256m -XX:+UseParallelGC -jar tla2tools.jar -workers 1 -noGenerateSpecTE Billing.tla"
+   ],
+   "discount": ">= 10000 expected 10000 got 9000 FAIL\n>= 10100 expected 9090 got 9090 PASS\n> 10000 expected 10000 got 10000 PASS\n> 10100 expected 9090 got 9090 PASS\n",
+   "constants": [
+    "RejectStale",
+    "ExpiryAfterCharge",
+    "PerOrder"
+   ],
+   "result": [
+    {
+     "settings": [
+      false,
+      false,
+      false
+     ],
+     "output": [
+      "Error: Invariant AtMostOnce is violated.",
+      "State 1: <Initial predicate>",
+      "/\\ done = FALSE",
+      "/\\ charges = 0",
+      "State 2: <ExpireAndReassign line 15, col 3 to line 18, col 43 of module Billing>",
+      "/\\ done = FALSE",
+      "/\\ charges = 0",
+      "State 3: <Charge(1) line 23, col 3 to line 27, col 30 of module Billing>",
+      "/\\ done = FALSE",
+      "/\\ charges = 1",
+      "State 4: <Charge(2) line 23, col 3 to line 27, col 30 of module Billing>",
+      "/\\ done = FALSE",
+      "/\\ charges = 2"
+     ]
+    },
+    {
+     "settings": [
+      true,
+      false,
+      false
+     ],
+     "output": [
+      "Model checking completed. No error has been found."
+     ]
+    },
+    {
+     "settings": [
+      true,
+      true,
+      false
+     ],
+     "output": [
+      "Error: Invariant AtMostOnce is violated.",
+      "State 1: <Initial predicate>",
+      "/\\ done = FALSE",
+      "/\\ charges = 0",
+      "State 2: <Charge(1) line 23, col 3 to line 27, col 30 of module Billing>",
+      "/\\ done = FALSE",
+      "/\\ charges = 1",
+      "State 3: <ExpireAndReassign line 15, col 3 to line 18, col 43 of module Billing>",
+      "/\\ done = FALSE",
+      "/\\ charges = 1",
+      "State 4: <Charge(2) line 23, col 3 to line 27, col 30 of module Billing>",
+      "/\\ done = FALSE",
+      "/\\ charges = 2"
+     ]
+    },
+    {
+     "settings": [
+      true,
+      true,
+      true
+     ],
+     "output": [
+      "Model checking completed. No error has been found."
+     ]
+    }
+   ]
   }
  ],
- "commitSubject": "결제 사례로 코딩 agent의 검증 방법과 위임 범위를 정리했다",
+ "commitSubject": "결제 테스트와 TLA+ 반례를 재검증해 코딩 agent 문서의 미리보기 기록을 갱신했다",
  "unverified": [
   "X 화면 자체는 JavaScript 안내로 직접 읽지 못해 같은 ID의 FxTwitter 본문 블록을 두 사본과 대조했다.",
   "실제 앱의 Claude Code·Playwright·CI와 결제사 연동은 실행하지 않았다. 주문별 중복 방지는 모델에 둔 가정이다."
  ],
- "rendered": "수정 뒤 headless Chrome에서 1280px와 390px 화면을 직접 확인했다. 페이지 가로 넘침과 배치 경고는 없었다. 부록을 펼친 화면도 확인했다. 긴 코드와 출력은 블록 안에서 가로로 스크롤한다.",
- "shippedAt": "2026-12-19T20:51:37.030Z",
+ "rendered": "headless Chrome에서 1280px와 390px의 첫 화면, 통합 테스트 그림과 TLA+ 장을 직접 봤다. 펼친 부록에서 청구 순서와 마지막 상태도 확인했다. 두 너비 모두 배치 경고와 페이지 가로 넘침이 없었다. 긴 출력은 코드 블록 안에서 가로로 스크롤한다.",
+ "shippedAt": "2026-12-29T19:44:46.769Z",
  "usage": {
-  "tokens": 8555383,
-  "usd": null,
+  "tokens": 3729185,
+  "usd": 3.85,
   "roles": {
    "researcher": {
     "models": [
      "gpt-6.3-astra"
     ],
-    "input": 162013,
+    "input": 100552,
     "cache_write": 0,
-    "cache_read": 5831584,
-    "output": 21272,
-    "usd": null
-   },
-   "plan-review": {
-    "models": [
-     "gpt-6.3-astra"
-    ],
-    "input": 38088,
-    "cache_write": 0,
-    "cache_read": 117321,
-    "output": 796,
-    "usd": null
-   },
-   "lens-reader": {
-    "models": [
-     "gpt-6.3-astra"
-    ],
-    "input": 122170,
-    "cache_write": 0,
-    "cache_read": 960940,
-    "output": 3738,
-    "usd": null
+    "cache_read": 2088642,
+    "output": 7571,
+    "usd": 1.94
    },
    "lens-numbers": {
     "models": [
      "gpt-6.3-astra"
     ],
-    "input": 114199,
+    "input": 72818,
     "cache_write": 0,
-    "cache_read": 845691,
-    "output": 3455,
-    "usd": null
+    "cache_read": 803833,
+    "output": 3384,
+    "usd": 1.04
    },
-   "recheck": {
+   "lens-reader": {
     "models": [
      "gpt-6.3-astra"
     ],
-    "input": 47633,
+    "input": 66240,
     "cache_write": 0,
-    "cache_read": 285427,
-    "output": 1056,
-    "usd": null
+    "cache_read": 583416,
+    "output": 2729,
+    "usd": 0.87
    }
   }
  },
@@ -180,11 +265,11 @@
    "check-prose": true,
    "check-claims": true
   },
-  "docSha": "3855a55685af430149af652e1bd1bf492023bacfe2e2d49d56f254a67afb11be",
+  "docSha": "4bf946f66ce224d3001b57a1ab2c20845edccf2efb1ec6ccb74ed671ba82e27a",
   "unreviewed": false,
   "harness": "codex",
-  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 0/7, lens 일부 없음(Codex 로그의 서버 모델 보고). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다",
-  "runId": "2026-12-19-37b440"
+  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 0/3, lens 일부 없음(Codex 로그의 서버 모델 보고). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다",
+  "runId": "2026-12-29-a204ba"
  },
  "planRun": {
   "runId": "2026-12-19-5277e8",
@@ -197,6 +282,10 @@
   },
   {
    "runId": "2026-12-19-37b440",
+   "hits": []
+  },
+  {
+   "runId": "2026-12-29-a204ba",
    "hits": []
   }
  ]
