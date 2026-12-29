@@ -13,44 +13,44 @@
 {"id": "c13", "kind": "doc", "text": "never나 always는 모델이 정하므로 깨면 안 되는 규칙은 deny rule, hook, CI로 옮기라고 한다", "verdict": "confirmed", "scope": "w1 §Remove unnecessary instructions", "evidence": ["e9"]}
 {"id": "c14", "kind": "history", "text": "2026-06 steering 글은 반드시 일어나면 안 되는 일에 지시는 맞지 않는 도구라고 했다", "verdict": "confirmed", "scope": "w3 §When to use each method", "evidence": ["e90"]}
 {"id": "c15", "kind": "doc", "text": "프롬프트 엔지니어링 글은 NEVER use bullet points 대신 이유를 설명하라고 권한다", "verdict": "confirmed", "scope": "w2 §Provide context and motivation", "evidence": ["e59", "e95"]}
-{"id": "c16", "kind": "doc", "text": "auto mode는 프로젝트 안 읽기·편집 밖의 거의 모든 호출을 두 번째 모델인 classifier에 보이고, 세 번 연속 또는 스무 번 막히면 사람에게 묻는다", "verdict": "confirmed", "scope": "w1 §Let auto mode approve commands", "evidence": ["e11", "e12"]}
-{"id": "c17", "kind": "doc", "text": "8월 발표는 8월 14일부터 Pro, Max, Team 새 세션을 auto mode로 시작한다고 예고하고 10월에 넓힌다고 갱신했다", "verdict": "confirmed", "scope": "w6 도입부", "evidence": ["e83", "e84"]}
+{"id": "c16", "kind": "doc", "text": "auto mode는 프로젝트 안 읽기·편집 외의 거의 모든 호출을 심사하며 대화형에서는 연속 세 번 또는 누적 스무 번 막히면 승인을 묻지만 claude -p --permission-mode auto로 비대화형 실행을 하면 그렇게 멈추지 않는다", "verdict": "confirmed", "scope": "w1 §Let auto mode approve commands, w4 L408,572", "evidence": ["e11", "e12", "e133", "e134"]}
+{"id": "c17", "kind": "doc", "text": "8월 발표는 8월 14일부터 Pro, Max, Team 새 세션을 auto mode로 시작한다고 예고하고 10월에 넓힌다고 갱신했다", "verdict": "confirmed", "scope": "w6 도입부", "evidence": ["e83", "e84", "e10"]}
 {"id": "c18", "kind": "numeric", "text": "8월에 결과를 발표한 1,053명 실험에서 사람은 13.6%(143), auto mode는 89%(937)를 막았다", "verdict": "confirmed", "scope": "w6 §Auto mode outperforms manual permissions on safety", "evidence": ["e70", "e71", "e132"]}
 {"id": "c19", "kind": "numeric", "text": "사람은 세션 초반 약 17%에서 승인 창 50개 이상 뒤 약 5%로 떨어졌다", "verdict": "confirmed", "scope": "w6 §Auto mode outperforms", "evidence": ["e72"]}
 {"id": "c20", "kind": "numeric", "text": "사용자는 승인 창의 97%를 통과시킨다", "verdict": "confirmed", "scope": "w6 §Comparing manual review", "evidence": ["e69"]}
 {"id": "c21", "kind": "doc", "text": "Hallie는 이 숫자가 보통 세션의 빈도를 말해 주지 않는다고 스스로 적는다", "verdict": "confirmed", "scope": "w1 §Know the limits of auto mode", "evidence": ["e14", "e13"]}
-{"id": "c22", "kind": "numeric", "text": "2026-03 글에서 실제 과잉 행동 52건 중 17%를 classifier가 통과시켰고 Anthropic은 honest number라 불렀다", "verdict": "confirmed", "scope": "w8 §Results", "evidence": ["e75", "e79"]}
+{"id": "c22", "kind": "numeric", "text": "2026-03 글에서 실제 과잉 행동 52건 중 17%를 classifier가 통과시켰고 Anthropic은 honest number라 불렀다", "verdict": "confirmed", "scope": "w8 §Results", "evidence": ["e75", "e79", "e135"]}
 {"id": "c23", "kind": "doc", "text": "꼼꼼히 승인하던 사람에게 auto mode는 후퇴일 수 있다", "verdict": "confirmed", "scope": "w8 §Results", "evidence": ["e76"]}
 {"id": "c24", "kind": "history", "text": "2025-04 글과 2026-02 문서는 allowlist로 승인 창을 줄이라고 했다", "verdict": "confirmed", "scope": "w10 §Curate allowed tools, w9 §Configure permissions", "evidence": ["e48", "e52"]}
 {"id": "c25", "kind": "numeric", "text": "2026년 6월 CLI 활성 사용자의 49.5%가 Bash allow rule을 만들었다", "verdict": "confirmed", "scope": "w6 §Comparing manual review", "evidence": ["e73"]}
-{"id": "c26", "kind": "doc", "text": "Bash(git push *)는 git push --force에도 맞아 classifier를 거치지 않는다", "verdict": "confirmed", "scope": "w1 §Remove your old allow rules", "evidence": ["e15"]}
+{"id": "c26", "kind": "doc", "text": "Bash(git push *)는 git push --force에도 맞아 보통 심사를 건너뛰지만 classifyAllShell을 켜면 심사한다", "verdict": "confirmed", "scope": "w1 §Remove your old allow rules", "evidence": ["e15", "e136"]}
 {"id": "c27", "kind": "doc", "text": "autoMode 목록에 $defaults를 남기지 않으면 기본 규칙이 대체된다", "verdict": "confirmed", "scope": "w1 §Tell auto mode what you trust", "evidence": ["e16"]}
 {"id": "c28", "kind": "doc", "text": "결정적 규칙의 기준은 한 번 틀렸을 때 되돌릴 수 있는가이다", "verdict": "confirmed", "scope": "w1 §Decide what needs a rule", "evidence": ["e19"]}
 {"id": "c29", "kind": "doc", "text": "deny rule은 classifier보다 먼저 보이고, 대화 속 지시는 compaction 뒤 사라질 수 있다", "verdict": "confirmed", "scope": "w1 §Set deny rules", "evidence": ["e17", "e18"]}
 {"id": "c30", "kind": "doc", "text": "Bash rule은 글자만 보고, Read rule은 파일 이름을 적은 명령만 덮으며, 루트에서 시작해야 규칙이 적용된다", "verdict": "confirmed", "scope": "w1 §Set deny rules", "evidence": ["e20", "e108", "e107"]}
-{"id": "c31", "kind": "doc", "text": "sandbox는 명령과 자식 프로세스에 적용된다. .env는 deny rule, 외부 쓰기는 임시 폴더 예외, 서버는 허용 여부에 따르며 SSH 키는 일부 Desktop과 구버전 때문에 Read deny를 별도로 둔다. 보안 경계가 아니며 기본적으로 기계 대부분을 읽는다", "verdict": "confirmed", "scope": "w1 §Limit what a command can reach", "evidence": ["e21", "e22", "e23", "e106", "e115", "e116"]}
+{"id": "c31", "kind": "doc", "text": "sandbox는 명령과 자식 프로세스에 적용된다. .env는 deny rule, 외부 쓰기는 임시 폴더 예외, 서버는 허용 여부에 따르며 SSH 키는 일부 Desktop과 구버전 때문에 Read deny를 별도로 둔다. 보안 경계가 아니며 기본적으로 기계 대부분을 읽는다", "verdict": "confirmed", "scope": "w1 §Limit what a command can reach", "evidence": ["e21", "e22", "e23", "e106", "e115", "e116", "e137"]}
 {"id": "c32", "kind": "doc", "text": "sandbox 밖에서 Claude 파일 도구, MCP 서버, hook이 돈다", "verdict": "confirmed", "scope": "w1 §Run long sessions in the cloud", "evidence": ["e24"]}
 {"id": "c33", "kind": "doc", "text": "cloud clone에는 git에 올린 적 없는 로컬 키가 따라가지 않는다. 제공한 키는 권한을 줄이고 push와 메시지는 남으므로 기본 브랜치를 보호한다", "verdict": "confirmed", "scope": "w1 §Limit what can leave the machine", "evidence": ["e25", "e100", "e117", "e118"]}
 {"id": "c34", "kind": "history", "text": "2025-04 글과 2026-02 문서는 skip-permissions를 인터넷 없는 컨테이너에서만 쓰라고 했고 2026-02 문서에는 sandbox와 cloud VM도 있었다", "verdict": "confirmed", "scope": "w10 §Safe YOLO mode, w9", "evidence": ["e49", "e88", "e80"]}
 {"id": "c35", "kind": "doc", "text": "12월에도 컨테이너나 자기 VM은 선택지로 남는다", "verdict": "confirmed", "scope": "w1 §Run long sessions in the cloud, w4", "evidence": ["e82", "e81"]}
 {"id": "c36", "kind": "doc", "text": "같은 프롬프트가 옛 API를 남기거나 새 로그인만 옮기거나 모두 로그아웃시키는 결말에 닿는다", "verdict": "confirmed", "scope": "w1 §Add checks Claude has to pass", "evidence": ["e26"]}
-{"id": "c37", "kind": "doc", "text": "acceptance test 검토는 변경 전체보다 짧고, 커밋 후 Edit deny로 잠근다", "verdict": "confirmed", "scope": "w1 §Write the tests first", "evidence": ["e27", "e96"]}
+{"id": "c37", "kind": "doc", "text": "사람이 검토한 테스트를 커밋하고 Edit 도구의 접근을 막아도 cloud의 스크립트는 바꿀 수 있어 merge 전에 비교한다", "verdict": "confirmed", "scope": "w1 §Write the tests first", "evidence": ["e27", "e96", "e138"]}
 {"id": "c38", "kind": "doc", "text": "verify도 지시라 건너뛸 수 있다", "verdict": "confirmed", "scope": "w1 §Let Claude run your app", "evidence": ["e29"]}
-{"id": "c39", "kind": "doc", "text": "Stop hook exit 1은 hook 고장으로 읽혀 Claude가 그냥 끝난다", "verdict": "confirmed", "scope": "w1 §Run your checks in a hook", "evidence": ["e31"]}
+{"id": "c39", "kind": "doc", "text": "Stop hook exit 1은 hook 고장으로 읽혀 Claude가 그냥 끝난다", "verdict": "confirmed", "scope": "w1 §Run your checks in a hook", "evidence": ["e31", "e139"]}
 {"id": "c40", "kind": "doc", "text": "cloud 전용 hook의 본문 권고는 세 번 시도다. 마지막 예제는 빈 기록에 실패를 더한 뒤 -gt 3을 검사하므로 2 → 2 → 2 → 0으로 끝나 merge 전 재검사가 필요하다", "verdict": "confirmed", "scope": "w1 본문과 마지막 스크립트의 분기 대조", "evidence": ["e97", "e32", "e119", "e120", "e121", "e122"]}
 {"id": "c41", "kind": "doc", "text": "Addy Osmani 글은 세 번째에도 실패하면 사람을 부른다", "verdict": "confirmed", "scope": "w7 §Failing tests require human attention", "evidence": ["e78"]}
 {"id": "c42", "kind": "history", "text": "2025-04 글은 테스트 먼저 흐름을 아끼는 방식으로 소개했고 2026-02 문서는 검증을 가장 효과가 큰 일이라 했다", "verdict": "confirmed", "scope": "w10 §Write tests, commit, w9", "evidence": ["e91", "e51"]}
-{"id": "c43", "kind": "doc", "text": "모든 PR에서 조건 없이 검사한다. 생략한 job도 성공이므로 필수 job의 이름과 GitHub Actions 출처를 고정한다. CODEOWNERS 리뷰는 branch rule로 관리자에게도 요구한다", "verdict": "confirmed", "scope": "w1 §Run the same CI, §Protect your checks", "evidence": ["e33", "e34", "e110", "e124", "e125"]}
+{"id": "c43", "kind": "doc", "text": "모든 PR에서 조건 없이 검사한다. 생략한 job도 성공이므로 필수 job의 이름과 GitHub Actions 출처를 고정한다. CODEOWNERS 리뷰는 branch rule로 관리자에게도 요구한다", "verdict": "confirmed", "scope": "w1 §Run the same CI, §Protect your checks", "evidence": ["e33", "e34", "e110", "e124", "e125", "e140", "e141"]}
 {"id": "c44", "kind": "doc", "text": "리뷰는 다른 세션의 새 맥락이고 별도 agent 무리가 다시 확인한다", "verdict": "confirmed", "scope": "w1 §Let Claude review every PR first", "evidence": ["e35"]}
 {"id": "c45", "kind": "numeric", "text": "스타일과 이름 지적은 합쳐 다섯 개까지다. Code Review는 기본 브랜치 보호 조건을 충족할 때만 완화 규칙을 적용한다. 팀 PR 하나가 밤새 리뷰와 수정을 쉰 번 넘게 오갔다", "verdict": "confirmed", "scope": "w1 §Tell the reviewer what matters", "evidence": ["e36", "e130", "e131"]}
-{"id": "c46", "kind": "doc", "text": "작은 변경은 사람 없이, 보통은 한 명, 위험한 것은 두 명이 본다", "verdict": "confirmed", "scope": "w1 §Decide what you review", "evidence": ["e99"]}
+{"id": "c46", "kind": "doc", "text": "믿을 만한 작성자의 작은 변경은 자동 리뷰와 보안 검사를 통과하면 사람 없이, 보통은 한 명, 가장 위험한 것은 두 명이 본다", "verdict": "confirmed", "scope": "w1 §Decide what you review", "evidence": ["e99", "e142"]}
 {"id": "c47", "kind": "history", "text": "2025-04 글은 한 Claude가 쓰고 다른 Claude가 검증하게 했고 2026-02 문서는 새 맥락 리뷰를 권했다", "verdict": "confirmed", "scope": "w10 §6a, w9", "evidence": ["e92", "e56"]}
 {"id": "c48", "kind": "doc", "text": "main session 하나와 이야기하고 compact나 clear를 고민할 필요가 없다고 한다", "verdict": "confirmed", "scope": "w1 §Let one session start the others", "evidence": ["e38", "e39"]}
-{"id": "c49", "kind": "history", "text": "2026-02 문서는 context를 근본 제약이라 했고 12월 문서는 1M과 자동 compaction을 이유로 뒤집었지만 /clear는 여전히 권한다", "verdict": "confirmed", "scope": "w9, w4", "evidence": ["e54", "e65", "e114"]}
+{"id": "c49", "kind": "history", "text": "2026-02 문서는 context를 근본 제약이라 했고 12월 문서는 1M과 자동 compaction을 이유로 뒤집었지만 /clear는 여전히 권한다", "verdict": "confirmed", "scope": "w9, w4", "evidence": ["e54", "e65", "e114", "e53", "e94"]}
 {"id": "c50", "kind": "doc", "text": "cloud thread는 저장소의 settings.json을 읽지 않고, thread 수 셋은 요청일 뿐이며, thread를 내 기계에서 돌릴 수 있다", "verdict": "confirmed", "scope": "w1 §Check what a thread gets, Good to know", "evidence": ["e40", "e41", "e109", "e103"]}
 {"id": "c51", "kind": "doc", "text": "설정 프롬프트는 문서와 다르면 문서를 따르라 한다", "verdict": "confirmed", "scope": "w1 설정 프롬프트", "evidence": ["e44"]}
 {"id": "c52", "kind": "doc", "text": "같은 달 공식 문서는 첫 1분을 지켜보라고 한다", "verdict": "confirmed", "scope": "w4 §Steer the session", "evidence": ["e67", "e113"]}
-{"id": "c53", "kind": "doc", "text": "설정 프롬프트는 작은 setup과 마지막 deny 일괄 적용을 권하고 새 clone 경로와 원격 플래그를 지정해 정상 0과 실패 2를 확인한다", "verdict": "confirmed", "scope": "w1 설정 프롬프트 §How to work", "evidence": ["e105", "e45", "e122", "e123"]}
+{"id": "c53", "kind": "doc", "text": "Ubuntu에서는 새 clone과 원격 플래그로 정상 0과 실패 2를 확인하고 다른 환경에서는 cloud 시험 프롬프트를 받는다. 가짜 키만 쓰고 실제 외부 작업 없이 시험한 뒤 실패 기록을 정리한다", "verdict": "confirmed", "scope": "w1 설정 프롬프트 §How to work", "evidence": ["e105", "e45", "e122", "e123", "e143"]}
 {"id": "c54", "kind": "doc", "text": "모델을 바꿀 때마다 prompt-audit를 다시 돌린다", "verdict": "confirmed", "scope": "w1 §Remove unnecessary instructions", "evidence": ["e104"]}
 {"id": "c55", "kind": "doc", "text": "cloud 세션은 Pro, Max, Ultra, Team, Enterprise에서만 되고 API key로는 안 되며, 비공개 저장소의 branch rule은 GitHub 유료 요금제가 필요하다", "verdict": "confirmed", "scope": "w1 Good to know", "evidence": ["e101", "e102"]}
 {"id": "c56", "kind": "doc", "text": "12월 문서는 버린 조언이 대부분 모델이 못하던 일을 우회한 것이었다고 설명한다", "verdict": "confirmed", "scope": "w4 §What you can stop doing", "evidence": ["e63"]}
@@ -59,3 +59,29 @@
 {"id": "c59", "kind": "absence", "text": "2025-04 글은 꼭 지킬 규칙을 hook으로 옮기라는 조언이 없다", "verdict": "confirmed", "scope": "w10 전문", "evidence": [], "search": "grep -n -i 'hook' notes/web/w10.txt"}
 {"id": "c60", "text": "댓글로 배포할 수 있는 저장소에서는 사용자 계정으로 답하는 auto-fix와 기본 활성화된 Projects를 피한다", "scope": "w1 CI와 Projects 권고를 함께 적용", "kind": "doc", "verdict": "confirmed", "evidence": ["e127", "e128", "e129"]}
 {"id": "c61", "text": "배포 키는 기본 브랜치 전용 환경에 두고 thread의 키와 호스트는 실행 전에 제한한다. merge 검사는 실행 중 권한을 대신하지 못한다", "scope": "w1 CI와 Projects 권고를 함께 적용", "kind": "doc", "verdict": "confirmed", "evidence": ["e118", "e126", "e129"]}
+{"id": "c62", "kind": "doc", "text": "Hallie는 모델이 의도를 읽고 오래 일할 수 있게 되면서 조언의 중심이 프롬프트에서 setup으로 옮겨 갔다고 설명한다", "verdict": "confirmed", "scope": "w1 도입부", "evidence": ["e1", "e2", "e5"]}
+{"id": "c63", "kind": "doc", "text": "CLAUDE.md에는 코드로 알 수 없는 것을 남긴다", "verdict": "confirmed", "scope": "w1 §Remove unnecessary instructions", "evidence": ["e8"]}
+{"id": "c64", "kind": "history", "text": "6월에는 모델과 effort를 별도로 설명했고 12월 문서에서 think hard는 effort를 높이지 않지만 ultrathink는 해당 턴에서만 더 깊은 추론을 요청한다", "verdict": "confirmed", "scope": "w3, w4의 effort 설명", "evidence": ["e89", "e66", "e144"]}
+{"id": "c65", "kind": "doc", "text": "cloud에서 GitHub 브랜치가 없으면 설정이 빠질 수 있고 GitHub App이 없으면 추적 중인 파일의 미커밋 변경까지 올린다", "verdict": "confirmed", "scope": "w1 §Run long sessions in the cloud", "evidence": ["e145", "e146"]}
+{"id": "c66", "kind": "doc", "text": "Limited의 기본 목록에는 AWS 등도 있으며 비공개 코드에는 필요한 도메인만 추가하라고 권한다. None에도 예외가 있다", "verdict": "confirmed", "scope": "w1 cloud 환경 설정", "evidence": ["e147", "e148", "e149"]}
+{"id": "c67", "kind": "doc", "text": "저장소의 규칙과 hook은 단일 저장소 cloud 세션에 따라가며 Projects cloud thread에는 빠진다", "verdict": "confirmed", "scope": "w1 cloud, Projects 표", "evidence": ["e150", "e40", "e151"]}
+{"id": "c68", "kind": "doc", "text": "테스트와 hook 등은 Edit deny로 보호하고 검사 변경에는 CODEOWNERS 리뷰를 요구한다", "verdict": "confirmed", "scope": "w1 설정 프롬프트", "evidence": ["e28", "e98", "e34", "e152"]}
+{"id": "c69", "kind": "doc", "text": "Claude 리뷰는 자체로 merge를 막지 않는다. 대화 해결을 요구해야 한다", "verdict": "confirmed", "scope": "w1 리뷰 설정", "evidence": ["e153"]}
+{"id": "c70", "kind": "doc", "text": "Code Review와 /code-review는 merge된 REVIEW.md를 자동으로 읽지만 GitHub Action은 자동으로 읽지 않는다", "verdict": "confirmed", "scope": "w1 리뷰 설정", "evidence": ["e154"]}
+{"id": "c71", "kind": "doc", "text": "문제를 찾는 agent, 고치는 agent, merge를 정하는 규칙을 나눈다", "verdict": "confirmed", "scope": "w1 §Decide what you review", "evidence": ["e37", "e155"]}
+{"id": "c72", "kind": "doc", "text": "지시가 남아 있어도 모델이 건너뛸 수 있고 compaction 뒤에는 지시가 사라질 수도 있다", "verdict": "confirmed", "scope": "w1 §Run your checks in a hook", "evidence": ["e30"]}
+{"id": "c73", "kind": "doc", "text": "설정 프롬프트는 열 항목을 읽기 전용으로 점검하고 가장 위험한 빈틈 셋을 고른다", "verdict": "confirmed", "scope": "w1 설정 프롬프트", "evidence": ["e156"]}
+{"id": "c74", "kind": "doc", "text": "변경마다 두 문장으로 설명하고 승인 후 커밋하며 deny rule은 마지막에 넣는다", "verdict": "confirmed", "scope": "w1 설정 프롬프트", "evidence": ["e157", "e105"]}
+{"id": "c75", "kind": "doc", "text": "큰 일을 맡긴 뒤 세션이 멈추는 곳을 찾아 다음에 위임할 일을 고른다", "verdict": "confirmed", "scope": "w1 §Give Claude a bigger task", "evidence": ["e43"]}
+{"id": "c76", "kind": "numeric", "text": "그림 1에 실은 장면은 영상 시작 후 8.6, 11.2초다", "verdict": "confirmed", "scope": "w1 애니메이션 F1와 본문 삽화 대조", "evidence": ["e158"]}
+{"id": "c77", "kind": "numeric", "text": "그림 2에 실은 장면은 영상 시작 후 0, 8초다", "verdict": "confirmed", "scope": "w1 애니메이션 F2와 본문 삽화 대조", "evidence": ["e159"]}
+{"id": "c78", "kind": "numeric", "text": "그림 3에 실은 장면은 영상 시작 후 5.2, 11초다", "verdict": "confirmed", "scope": "w1 애니메이션 F3와 본문 삽화 대조", "evidence": ["e160"]}
+{"id": "c79", "kind": "numeric", "text": "그림 4에 실은 장면은 영상 시작 후 8초다", "verdict": "confirmed", "scope": "w1 애니메이션 F4와 본문 삽화 대조", "evidence": ["e161"]}
+{"id": "c80", "kind": "numeric", "text": "그림 5에 실은 장면은 영상 시작 후 4초다", "verdict": "confirmed", "scope": "w1 애니메이션 F5와 본문 삽화 대조", "evidence": ["e162"]}
+{"id": "c81", "kind": "numeric", "text": "그림 6에 실은 장면은 영상 시작 후 5.2, 12.5초다", "verdict": "confirmed", "scope": "w1 애니메이션 F6와 본문 삽화 대조", "evidence": ["e163"]}
+{"id": "c82", "kind": "numeric", "text": "그림 7에 실은 장면은 영상 시작 후 0, 6초다", "verdict": "confirmed", "scope": "w1 애니메이션 F7와 본문 삽화 대조", "evidence": ["e164"]}
+{"id": "c83", "kind": "numeric", "text": "그림 8에 실은 장면은 영상 시작 후 3.5, 9, 14.2초다", "verdict": "confirmed", "scope": "w1 애니메이션 F8와 본문 삽화 대조", "evidence": ["e165"]}
+{"id": "c84", "kind": "numeric", "text": "그림 9에 실은 장면은 영상 시작 후 6, 11초다", "verdict": "confirmed", "scope": "w1 애니메이션 F9와 본문 삽화 대조", "evidence": ["e166"]}
+{"id": "c85", "kind": "numeric", "text": "그림 10에 실은 장면은 영상 시작 후 6초다", "verdict": "confirmed", "scope": "w1 애니메이션 F10와 본문 삽화 대조", "evidence": ["e167"]}
+{"id": "c86", "kind": "numeric", "text": "그림 11에 실은 장면은 영상 시작 후 5.2, 11.6초다", "verdict": "confirmed", "scope": "w1 애니메이션 F11와 본문 삽화 대조", "evidence": ["e168"]}
+{"id": "c87", "kind": "numeric", "text": "그림 12에 실은 장면은 영상 시작 후 8, 14초다", "verdict": "confirmed", "scope": "w1 애니메이션 F12와 본문 삽화 대조", "evidence": ["e169"]}
