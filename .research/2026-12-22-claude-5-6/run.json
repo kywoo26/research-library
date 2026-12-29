@@ -28,74 +28,57 @@
    ]
   }
  ],
- "commitBody": "Claude를 쓰는 개발자가 큰 작업을 맡길 때 검사 기준과 멈출 조건을 정하는 방법을 다뤘다. @aicoffeechat 연속 글과 Addy Osmani의 사용기, Anthropic 출시 글을 대조하고 첫 요청과 후속 수정, CLAUDE.md, 검토와 승인, 모델별 비용을 설명했다. Claude Code와 모델별 공식 지침을 참고하고 API 설정은 제외했다.",
+ "commitBody": "Claude를 쓰는 개발자가 큰 작업을 맡길 때 검사 기준과 멈출 조건을 정하는 방법을 다뤘다. @aicoffeechat 연속 글과 Addy Osmani의 사용기, Anthropic 출시 글을 대조하고 첫 요청과 후속 수정, CLAUDE.md, 검토와 승인, 모델별 비용을 설명했다. Claude Code와 모델별 공식 지침을 참고하고 API 설정은 제외했다.\n\n팀의 CLAUDE.md 예시에서 수정 중 재검사와 마지막 전체 검사를 구분한 변경을 Threads 7번 글, Osmani의 예시, Claude Code 검증 지침과 대조했다. 기존 본문과 주장 원장을 유지하고 이 판본에 맞춰 검증 기록과 PR 링크를 갱신했다.",
  "decided": [
   "추가 답변에 맞춰 API는 연속 글에서 위치만 밝히고, Claude Code 공식 문서로 팀 지침과 권한의 차이를 보강했다.",
   "계획 검토를 반영해 회의 자료와 상품 카드 예시를 병행하고, 재검사와 승인 대기를 도식으로 나눴다.",
   "API에서 effort를 지정하지 않은 경우의 기본값과 Claude Code의 실험 조건을 혼동하지 않도록 기본값 변경 문장을 뺐다. Claude Code에서 작업별로 강도를 조절하는 예시를 넣었다.",
   "기판 설계와 검사 변경을 구분하고, 작은 수정의 검사 횟수와 이견을 직접 확인하는 이유를 명시했다. 도식의 반복 조건, 안전장치, 모델 비교 대상과 모바일 표 설명도 구체화했다.",
   "실패한 검사는 수정 뒤 다시 돌리고 이미 통과한 검사만 반복을 제한하도록 팀 지침 예시를 고쳤다.",
-  "작은 수정 중 통과한 검사를 반복하는 조건과 마무리에 전체 검사를 한 번 돌리는 지시를 분리했다. Osmani의 예시를 적용한 가상 팀의 명령과 실패 시 재검사는 유지했다."
+  "작은 수정 중 통과한 검사를 반복하는 조건과 마무리에 전체 검사를 한 번 돌리는 지시를 분리했다. Osmani의 예시를 적용한 가상 팀의 명령과 실패 시 재검사는 유지했다.",
+  "수정 중 통과한 검사를 다시 돌릴 조건은 가상 팀의 제안으로 명시돼 있다. 독자와 수치 검토에서 모두 본문과 주장 c36이 일치해 그대로 뒀다."
  ],
  "needs_owner": [],
- "unverified": [],
+ "unverified": [
+  "초안의 계획 파일이 남아 있지 않아 독자 검토에서는 원래 요청과 세 가지 요청 항목을 기준으로 변경부를 확인했다."
+ ],
  "unfixed": [],
- "rendered": true,
- "commitSubject": "Claude 5.6의 업무별 프롬프트와 팀 검증 규칙을 정리했다",
- "shippedAt": "2026-12-22T04:26:03.150Z",
+ "rendered": "1280px와 390px에서 첫 화면, 팀의 CLAUDE.md 예시와 검토·승인 도식을 직접 확인했다.",
+ "commitSubject": "Claude 5.6 팀 검증 규칙을 재검증하고 미리보기와 원본 링크를 갱신했다",
+ "shippedAt": "2026-12-29T19:43:40.828Z",
  "usage": {
-  "tokens": 6568825,
-  "usd": 6.45,
+  "tokens": 1727786,
+  "usd": 2.26,
   "roles": {
    "researcher": {
     "models": [
      "gpt-6.3-astra"
     ],
-    "input": 143450,
+    "input": 79786,
     "cache_write": 0,
-    "cache_read": 4804497,
-    "output": 22164,
-    "usd": 3.96
+    "cache_read": 1107563,
+    "output": 4306,
+    "usd": 1.25
    },
    "lens-numbers": {
     "models": [
      "gpt-6.3-astra"
     ],
-    "input": 67602,
+    "input": 52915,
     "cache_write": 0,
-    "cache_read": 566039,
-    "output": 2042,
-    "usd": 0.85
+    "cache_read": 156066,
+    "output": 888,
+    "usd": 0.52
    },
    "lens-reader": {
     "models": [
      "gpt-6.3-astra"
     ],
-    "input": 47892,
+    "input": 37401,
     "cache_write": 0,
-    "cache_read": 385950,
-    "output": 2552,
-    "usd": 0.64
-   },
-   "recheck": {
-    "models": [
-     "gpt-6.3-astra"
-    ],
-    "input": 56553,
-    "cache_write": 0,
-    "cache_read": 356986,
-    "output": 1903,
-    "usd": 0.67
-   },
-   "plan-review": {
-    "models": [
-     "gpt-6.3-astra"
-    ],
-    "input": 33983,
-    "cache_write": 0,
-    "cache_read": 76477,
-    "output": 735,
-    "usd": 0.33
+    "cache_read": 287084,
+    "output": 1777,
+    "usd": 0.49
    }
   }
  },
@@ -109,11 +92,11 @@
    "check-prose": true,
    "check-claims": true
   },
-  "docSha": "67a96b75fddd80abacd93f8727aa86189518a057e09ea0858a54cb168395c57e",
+  "docSha": "fc0bb56873f660fe707d3129788ef5621ed1f6aa04220588e7741f084b44d1a3",
   "unreviewed": false,
   "harness": "codex",
-  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 0/6, lens 일부 없음(Codex 로그의 서버 모델 보고). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다",
-  "runId": "2026-12-22-7059b0"
+  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 0/3, lens 일부 없음(Codex 로그의 서버 모델 보고). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다",
+  "runId": "2026-12-29-d098a8"
  },
  "planRun": {
   "runId": "2026-12-22-7059b0",
@@ -132,6 +115,10 @@
      "allowed": 0
     }
    ]
+  },
+  {
+   "runId": "2026-12-29-d098a8",
+   "hits": []
   }
  ],
  "auditReview": {
