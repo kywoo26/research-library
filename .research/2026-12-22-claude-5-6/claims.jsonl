@@ -33,7 +33,7 @@
 {"id": "c33", "kind": "web", "text": "사람이 화면을 확인하고 후속 요청에 변경 위치와 이전 조건을 적는다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a302", "a287", "a230"]}
 {"id": "c34", "kind": "behavioral", "text": "매번 필요한 지시는 팀 CLAUDE.md에, 특정 경로용 규칙은 .claude/rules/의 paths로 설정한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["m54", "m46", "b118"], "limits": "공식 문서 기준이며 실제 세션 동작은 별도로 시험하지 않았다."}
 {"id": "c35", "kind": "web", "text": "팀의 여러 단계 절차는 skill로 분리한다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["b128", "m46"]}
-{"id": "c36", "kind": "web", "text": "작은 수정은 관련 검사와 마지막 전체 검사로 제한한다. 실패한 검사는 수정 후, 통과한 검사는 관련 코드가 바뀌면 다시 한다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a372", "a364", "b158", "b152"]}
+{"id": "c36", "kind": "web", "text": "작은 수정 중에는 실패한 검사를 수정 후 다시 하고, 이미 통과한 검사는 관련 코드가 바뀔 때만 다시 한다. 마무리에는 앞서 통과한 검사까지 포함해 전체를 한 번 돌린다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a372", "a364", "b158", "b152"]}
 {"id": "c37", "kind": "web", "text": "어려운 버그나 데이터 이전은 예외로 두고 검사 범위를 넓힌다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a372"]}
 {"id": "c38", "kind": "web", "text": "느린 검사의 진행과 마지막 실행 명령, 결과, 실패, 미확인 항목을 알린다.", "scope": "2026-12-22 공개본 · 자료를 적용한 필자 제안", "verdict": "confirmed", "evidence": ["a390", "b166", "q178"]}
 {"id": "c39", "kind": "web", "text": "낡은 축약 규칙이 Opus 5.6 답을 읽기 어렵게 만들 수 있다.", "scope": "2026-12-22 공개본 · 저자 및 공식 문서 설명 기준", "verdict": "confirmed", "evidence": ["a404", "p133"]}
