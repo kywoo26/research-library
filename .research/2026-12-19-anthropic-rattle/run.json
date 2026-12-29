@@ -51,9 +51,31 @@
   }
  ],
  "decided": [
-  {"what":"독립 검토","choice":"파일 42개의 단순 기하평균이라는 설명을 고쳤다.","why":"report.js의 lead는 같은 다운로드의 입력별 속도 배수를 묶어 먼저 기하평균하고 출처별 값을 다시 기하평균한다."},
-  {"what": "PR 감사", "choice": "seL4의 두 시점과 출처를 구분하고 속도 배수의 집계 단위와 명세 평가 분모를 밝혔다.", "why": "2009년 논문의 검증 범위와 후속 성과, 각 측정의 기준이 다르다."},
-  {"what": "PR 감사", "choice": "원문 접힘 여덟 곳에 장 제목을 넣어 접근성 이름을 구분했다.", "why": "화면 낭독기로 접힘을 구별할 수 있게 했다."},
+  {
+   "what": "재검증",
+   "choice": "속도 배수는 결과표와 집계 코드를 나눠 대조했다. seL4의 C 구현과 기계어 검증 시점을 구분한 기존 수정을 유지했다.",
+   "why": "압축 해제 배수는 출처별로 두 단계에 걸쳐 집계하며, seL4 재단의 기계어 검증은 일부 구성에 해당한다."
+  },
+  {
+   "what": "독자 검토",
+   "choice": "AnTT 커널의 역할과 손상된 파일을 다루는 계약의 검토 질문을 간결하게 바꿨다. 비용 그래프에 seL4의 자동 생성분을 명시하고 값 표의 열 이름을 비율로 바꿨다.",
+   "why": "Rattle은 저장소에 있는 증명만 셌으므로 두 비율을 그대로 비교하면 작성 비용을 오해할 수 있다."
+  },
+  {
+   "what": "독립 검토",
+   "choice": "파일 42개의 단순 기하평균이라는 설명을 고쳤다.",
+   "why": "report.js의 lead는 같은 다운로드의 입력별 속도 배수를 묶어 먼저 기하평균하고 출처별 값을 다시 기하평균한다."
+  },
+  {
+   "what": "PR 감사",
+   "choice": "seL4의 두 시점과 출처를 구분하고 속도 배수의 집계 단위와 명세 평가 분모를 밝혔다.",
+   "why": "2009년 논문의 검증 범위와 후속 성과, 각 측정의 기준이 다르다."
+  },
+  {
+   "what": "PR 감사",
+   "choice": "원문 접힘 여덟 곳에 장 제목을 넣어 접근성 이름을 구분했다.",
+   "why": "화면 낭독기로 접힘을 구별할 수 있게 했다."
+  },
   {
    "what": "개정 범위",
    "choice": "공개본 기준을 유지하고 명세를 평가한 독립 연구와 zlib 실제 코드 분석을 보강한다",
@@ -92,69 +114,65 @@
  ],
  "experiments": [],
  "unverified": [
-  "Rattle을 직접 빌드하거나 성능을 재현하지 않았다.",
+  "Rattle 빌드와 성능 측정은 재현하지 않았다. 고정 커밋에 timings.csv가 없어 원시 측정값으로 배수를 재계산할 수 없었다.",
   "공개 당시 컴파일러와 예제 증명의 AI 작성 비율, 사람의 작업 시간, 전체 증명 목표 중 자동 처리 비율은 알 수 없었다.",
   "LLVM O3 비교 수치는 이 커밋 문서에서 찾지 못했다."
  ],
  "needs_owner": [],
- "commitSubject": "Rattle에서 AI에게 맡길 일과 사람이 검토할 계약을 zlib 예제로 풀어 쓴다",
- "commitBody": "AI 코딩 agent를 쓰지만 Rust와 정형검증에는 익숙하지 않은 개발자를 위한 글이다. Rattle에서는 같은 계약을 지키는 한 구현을 바꿀 수 있다. 사람은 어떤 답을 허용할지와 검증 범위 밖의 변경을 살펴야 한다.\n\n압축과 해제, 기계어까지의 보장, 신뢰 조건, 명세 리뷰, AI의 역할, 비용, 선례와 개발 흐름을 다뤘다. 타입 이론과 커널 내부 설명은 줄였다.\n\nAnthropic Rattle 커밋 3237c14의 zlib 코드와 위협 모델, GeekNews와 Hacker News, Verus-SpecGym(arXiv 2605.26457v1), seL4·CompCert·Verus와 Lean 사례에 근거했다.",
- "rendered": "최종 수정 뒤 Chrome으로 1280px와 390px에서 렌더링했다. 첫 화면, 검증 과정 그림, 신뢰 표, 계약과 반환값, 증명 비용, 변경 요청 예시를 직접 확인했다. 다크 모드에서도 모바일 속도 그래프를 열어 봤다.",
- "unfixed": [],
- "shippedAt": "2026-12-19T21:12:51.313Z",
+ "commitSubject": "Rattle의 속도와 검증 범위를 재검증하고 증명 비용의 집계 기준을 밝혔다",
+ "commitBody": "AI 코딩 agent를 쓰지만 Rust와 정형검증에 익숙하지 않은 개발자를 위해 Rattle의 zlib 예제로 구현을 바꿔도 유지할 계약과 사람이 검토할 조건을 설명했다.\n\nAnthropic Rattle 3237c14의 벤치마크 결과표와 report.js, 위협 모델과 zlib 증명을 대조했다. seL4의 검증 범위와 증명 분량은 Klein 외 SOSP 2009 논문과 재단 자료에서, 명세 평가의 분모와 통과율은 Verus-SpecGym 2605.26457v1에서 확인했다.\n\n이전 수정의 속도 배수와 seL4 검증 시점 구분을 유지했다. 자동 생성분의 포함 여부를 그래프 설명에 밝히고, 손상된 파일을 예로 들어 계약을 검토할 때 할 질문을 다듬었다.",
+ "rendered": "수정 뒤 Chrome에서 1280px와 390px로 밝은 화면과 어두운 화면을 렌더링했다. 첫 화면, 증명 경로, 속도와 증명 비용 그래프, 명세 예문, seL4 비교표를 직접 봤다. 접근성 트리에서 원문 접기 여덟 개의 장 제목과 비용 그래프의 단위도 확인했다.",
+ "unfixed": [
+  {
+   "item": "공통 셸이 만드는 ‘값 표 보기’ 두 개의 이름은 같다. 각 그래프 바로 뒤에 있어 문맥으로 구별되며 공통 셸 변경은 이번 문서 수정 범위에서 뺐다.",
+   "meaning": false,
+   "impact": "wording"
+  }
+ ],
+ "shippedAt": "2026-12-29T19:46:44.561Z",
  "usage": {
-  "tokens": 13482475,
-  "usd": null,
+  "tokens": 7446387,
+  "usd": 6.98,
   "roles": {
    "researcher": {
     "models": [
      "gpt-6.3-astra"
     ],
-    "input": 209432,
+    "input": 144050,
     "cache_write": 0,
-    "cache_read": 9956580,
-    "output": 30392,
-    "usd": null
-   },
-   "plan-review": {
-    "models": [
-     "gpt-6.3-astra"
-    ],
-    "input": 40689,
-    "cache_write": 0,
-    "cache_read": 201372,
-    "output": 1240,
-    "usd": null
+    "cache_read": 4002565,
+    "output": 11178,
+    "usd": 3.2
    },
    "lens-numbers": {
     "models": [
      "gpt-6.3-astra"
     ],
-    "input": 102651,
+    "input": 136268,
     "cache_write": 0,
-    "cache_read": 1239049,
-    "output": 5469,
-    "usd": null
+    "cache_read": 1777548,
+    "output": 5993,
+    "usd": 2.04
    },
    "lens-reader": {
     "models": [
      "gpt-6.3-astra"
     ],
-    "input": 74681,
+    "input": 82995,
     "cache_write": 0,
-    "cache_read": 629306,
-    "output": 3831,
-    "usd": null
+    "cache_read": 818708,
+    "output": 3378,
+    "usd": 1.13
    },
    "recheck": {
     "models": [
      "gpt-6.3-astra"
     ],
-    "input": 73186,
+    "input": 46727,
     "cache_write": 0,
-    "cache_read": 911477,
-    "output": 3120,
-    "usd": null
+    "cache_read": 415070,
+    "output": 1907,
+    "usd": 0.62
    }
   }
  },
@@ -168,11 +186,11 @@
    "check-prose": true,
    "check-claims": true
   },
-  "docSha": "17dafb35832821e0d8f1f3677605c762e2a0f83b84decf0ee48cc3806e03a2b2",
+  "docSha": "3ff9815f29324cb64d283efdd927a3370927f20170f9c64b719570e26fd8b81d",
   "unreviewed": false,
   "harness": "codex",
-  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 0/6, lens 일부 없음(Codex 로그의 서버 모델 보고). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다",
-  "runId": "2026-12-19-e09bdd"
+  "modelCheck": "확인 못 함: 실제 모델을 본 행위자 0/4, lens 일부 없음(Codex 로그의 서버 모델 보고). 보조 관찰이라 빈 것이 전환이 없었다는 뜻은 아니다",
+  "runId": "2026-12-29-899ea0"
  },
  "planRun": {
   "runId": "2026-12-19-7966a9",
@@ -220,6 +238,10 @@
      "allowed": 0
     }
    ]
+  },
+  {
+   "runId": "2026-12-29-899ea0",
+   "hits": []
   }
  ],
  "priorDecisions": [
