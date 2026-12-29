@@ -55,7 +55,13 @@
    ]
   }
  ],
+ "experiments": [{"command":"w1 L1116–1141에서 /tmp/check.* 경로만 임시 디렉터리로 바꾸고 빈 환경에 PATH와 CLAUDE_PROJECT_DIR, CLAUDE_CODE_REMOTE를 지정해 bash on-stop.sh 실행","result":"원격 false이면 0. true에서 scripts/check.sh가 exit 1로 연속 실패하면 빈 기록부터 2 → 2 → 2 → 0, exit 0이면 0. Claude Code 자체는 실행하지 않았다."}],
  "decided": [
+  {"what":"독립 검토","choice":"그림과 적용 목록에서 저장소 규칙이 빠지는 범위를 cloud thread로 한정하고 프롬프트와 겹치는 점검 항목을 구별했다.","why":"로컬 thread에는 규칙을 적용할 수 있고 원문 프롬프트도 CI를 다룬다."},
+  {"what": "PR 감사", "choice": "8월은 발표 시점으로 쓰고 일반 세션 빈도는 실험 범위로 한정했다. 차례의 첫 문장에 복구 기준을 넣었다.", "why": "실험 시점과 전체 공개 여부까지 단정할 수 없다."},
+  {"what": "PR 감사", "choice": "세 번 시도 권고와 네 번째 실패에 종료하는 코드를 나누고 원격 실행 조건을 명시했다.", "why": "종료 허용과 검사 통과가 다르다."},
+  {"what": "PR 감사", "choice": "sandbox 예외와 로컬 키 범위, 실행 중 권한과 merge 전 검사를 나눴다.", "why": "CI가 이미 사용한 권한을 회수할 수 없다."},
+  {"what": "PR 감사", "choice": "댓글 배포 예외와 필수 job의 실행 조건과 출처, 리뷰 완화 조건을 복원했다.", "why": "설정에 따라 보호 효과가 달라진다."},
   {
    "what": "원문 고정",
    "choice": "w1 은 서버가 준 HTML 을 텍스트로 옮긴 것을 고정 사본으로 쓰고, 같은 서버의 .md 판은 대조용으로만 받았다",
