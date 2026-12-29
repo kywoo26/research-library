@@ -1,0 +1,1419 @@
+[story 50953345] Anthropic's Rattle Language by guybedo at 2026-12-18T16:15:01.000Z url=https://github.com/anthropics/rattle
+
+
+[50953370] depth=1 by guybedo at 2026-12-18T16:17:23.000Z
+more info here: https://explainx.ai/blog/anthropic-rattle-verified-rust-like-language-antt-proof-checker-x86-model-research-preview-december-2026
+
+[50953421] depth=1 by m00dy at 2026-12-18T16:22:04.000Z
+This is a very good sign that if you're on Rust, you're on the right path :)
+
+[50953545] depth=2 by rustyhancock at 2026-12-18T16:30:36.000Z
+Why is it every comment / conversation with a Rust fan has the vibe of the guy with the placard outside the subway station shouting. HAVE YOU BEEN SAVED?! at innocent commuters?
+
+[50953611] depth=3 by m00dy at 2026-12-18T16:34:33.000Z
+Just tell me why Anthropic forked Rust instead of C++. They could have added math proofs to C++, but they didn't because they know Rust is way better.
+
+[50953693] depth=4 by unshavedyak at 2026-12-18T16:39:53.000Z
+The question isn't why they forked Rust, it's why some folks feel the need to bring the holy war up in every post.
+I'm not a hater, i've been obsessed with Rust for ~7 years now and it's all i write. But frankly it feels weird to see these posts. I'd be fine with it if it was just humor, eg RIIR memes, but.. it's not. Or doesn't seem so at least.
+
+[50953856] depth=4 by pjmlp at 2026-12-18T16:49:30.000Z
+If they were actually clever they would be using none of them, rather Lean, Dafny, Idris, FStar,...
+But then they would miss the hype.
+
+[50953990] depth=5 by odo1242 at 2026-12-18T16:57:21.000Z
+Those languages aren’t performant. They use bigints for everything, for example
+
+[50954257] depth=6 by pjmlp at 2026-12-18T17:12:16.000Z
+A prof that you don't know them that well, as some of those don't use bigints, some have various integer types, while others generate code in several backends, including C and C++.
+Thus yeah, ridding the Rust wave.
+
+[50954697] depth=7 by odo1242 at 2026-12-18T17:41:03.000Z
+I have used the first three or four of the ones you mentioned, and none of them support all of the things you mentioned well (Dafny’s support of native integer types is relatively hard to use, for example). Nor is their compiled code particularly performant (compared to Rust).
+I do think a future theorem-proving language will fix my woes but I haven’t seen it yet.
+
+[50953670] depth=3 by loufe at 2026-12-18T16:38:57.000Z
+Can anyone clue me in as to why there are so many silly, shallow pro-rust comments on every forum, and why so many comments viscerally upset by them?
+It reminds me of the bots that pop up on any political or money making (like bitcoin) topic.
+It feels more like cheering for your local sports team than those topics. But it's been at least 5 years since I've seen it everywhere. I must be missing something?
+
+[50953802] depth=4 by ModernMech at 2026-12-18T16:46:47.000Z
+I mean, Rust is on topic here the language in question is explicitly positioned against Rust, described in the first sentence as “Rust-like”.
+
+[50953927] depth=4 by everforward at 2026-12-18T16:53:15.000Z
+As a non-Rust person, it seems like Rust has technical value and is difficult to use. So you get some mix of people who believe in the technical merits and some people who are virtue signaling that they are smart.
+It vaguely reminds me of APL or Lisp. Not that either or their devs are bad, but talking about them became a signal you were on the bleeding edge so people did it constantly.
+It’s big now because AI took the hard parts out of Rust, so it’s accessible to more folks. Those folks now want to do their own signaling, it just doesn’t imply the same thing anymore. Rust used to be difficult enough that you had to be a decent programmer to make it work, which implied the software was at least decent. It doesn’t mean that anymore, but some folks are still trying to hitch a ride on the legitimacy train.
+The backlash is mostly a) everyone knows, Rust isn’t new, and b) it’s not much of a signal now that even my grandma can generate Rust.
+
+[50954916] depth=3 by rvz at 2026-12-18T17:58:36.000Z
+They are making the same mistake in making a programming language their entire identity, just like the Python, Ruby, Java and JavaScript and TypeScript fans did.
+
+[50953814] depth=2 by saagarjha at 2026-12-18T16:47:22.000Z
+No, it’s not. It’s a very good sign that Anthropic needs stronger guarantees than what Rust gives them.
+
+[50953564] depth=1 by hunterbrooks at 2026-12-18T16:31:28.000Z
+Kinda funny that they chose "ant" as the name for their dependent type theory and proof assistant:
+https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/README.md#user-content-fn-1-43d9807467c3b6567a5f7f2fa0f77de0
+
+[50953588] depth=1 by entrope at 2026-12-18T16:33:13.000Z
+> Even Lean runs on the model [of an x86 processor running Linux, formalized], where it checks a proof about the model while running on the model.
+Jesus and/or Xzibit wept.
+More seriously, that's pretty impressive as a virtualization approach.  I probably don't want to know how much it costs to run that nested model.
+
+[50954739] depth=2 by NitpickLawyer at 2026-12-18T17:43:53.000Z
+> where it checks a proof about the model while running on the model.
+"Have you ever been in an institution? Cells."
+"Cells."
+"Do you feel that there's a part of you that's missing? Interlinked."
+"Interlinked."
+
+[50955206] depth=2 by agar at 2026-12-18T18:19:49.000Z
+> Xzibit wept.
+Very clever, thank you for that.
+
+[50953609] depth=1 by SilverElfin at 2026-12-18T16:34:29.000Z
+How does Anthropic have time for random things like this? What does it imply about their strategy?
+
+[50953652] depth=2 by abirch at 2026-12-18T16:37:46.000Z
+If Claude doesn't have to wait for the Rust compiler, it can use more tokens and create more code. They don't make money for claude to wait for the compiler.
+
+[50953700] depth=2 by quigly9 at 2026-12-18T16:40:13.000Z
+It's just marketing. The more they can stay in headlines and keep people talking, the longer their stock price will reflect the aspirations of the company rather than the actual value of the company.
+This will be abandoned in two weeks like their C compiler was.
+
+[50954266] depth=3 by supern0va at 2026-12-18T17:12:40.000Z
+Question: do you think just assuming all lab output is marketing is actually useful to you? Like, is there any tangible way in which this is getting you toward any sort of truth about the world?
+The actual answer here is so painfully obvious, that comments like this make it pretty clear that a lot of engineers right now are intentionally closing their eyes, gritting their teeth, and trying to convince themselves that this is all some bullshit.
+The reality is that they're doing the thing you should actually be concerned about: they're making Lean for software. If they can turn RLVR against formal definitions of correct software, and get rid of fuzzy subjective graders, then they can probably push the jagged frontier towards increasingly capable automated software engineering faster.
+This means likely cheaper/smaller models can perform better at software engineering, which is where they make money right now. And then automating more research work better, which speeds up the RSI loop.
+It'd be nice if you adopt it, but I'm guessing they don't actually care if you do right now. If it becomes viable for post-training, that's probably all they care about.
+
+[50954334] depth=3 by adjejmxbdjdn at 2026-12-18T17:16:42.000Z
+What evidence would change your mind that it’s not “just marketing”?
+
+[50953726] depth=2 by theF00l at 2026-12-18T16:41:23.000Z
+Lots of random things came out of Bell Labs too from the goal of making their own work easier (diff, grep etc)
+
+[50953748] depth=2 by skybrian at 2026-12-18T16:43:14.000Z
+This is a consequence of the AI being able to do more work on its own. They can do research projects that a bigger tech company would have a whole team working on.
+
+[50953768] depth=2 by polski-g at 2026-12-18T16:44:54.000Z
+"Mythos 7 make me a Rust-like language that compiles faster. Make no mistakes."
+Come back in 4 days and its done.
+
+[50953834] depth=2 by saagarjha at 2026-12-18T16:48:24.000Z
+This looks like their goal for the future of software development, so I don’t really think this is “random things”.
+
+[50954230] depth=3 by quigly9 at 2026-12-18T17:11:03.000Z
+> Not maintained and not accepting contributions.
+
+[50954290] depth=4 by saagarjha at 2026-12-18T17:14:26.000Z
+Yes, this means they are publishing the code for people to read and not touch.
+
+[50954046] depth=2 by bayarearefugee at 2026-12-18T17:00:07.000Z
+> How does Anthropic have time for random things like this? What does it imply about their strategy?
+Anthropic spends 70-76% of its available compute on internal projects instead of external inference.
+I think their strategy is pretty clear, sell old model inference to the masses who think they can use it to build value, while Anthropic uses their internal models to rapidly eat up as much of the value as they can for themselves (while also using any feedback they get from the masses using the old stuff to train the next generation models).
+People see AI as a democratizing force, but really it is much more likely to hyper-concentrate all value and power into the hands of a very few gatekeepers.
+
+[50954959] depth=3 by vikramkr at 2026-12-18T18:02:43.000Z
+People keep saying this but even with the "old" models and stuff there's this implicit assumption that there's still as much value in some piece of software anyway which makes no sense to me. Why would they bother competing with Adobe? The point is if you push LLMs to the max everyone can just build their own adobe as they wish and the entire category is dead (no value for Anthropic to capture by launching their own) but now people are burning tokens forever building and maintaining their own custom versions. Then you extend that to browser to OS to programming language etc etc. you're still dependent on a source of tokens the incentives check out but they're not going to launch some product that kills rust, people are going to look at this language and go "oh interesting maybe I can make my own language" individual pieces of software just aren't valuable in the way they used to be anymore
+
+[50954155] depth=2 by supern0va at 2026-12-18T17:06:24.000Z
+Look at what Lean and RLVR accomplished in math. The idea is likely that if you can have a language that is practical for an LLM to build with, and verifiable, then you can apply RLVR and presumably become superhuman at writing correct software. There's another story on the home page with plenty of examples of problems with code benchmarks. What if you didn't need elaborate graders for the models to get their reward?
+The labs only care about RSI. If this can push the jagged edge increasingly forward on the software front, they can do better/faster/cheaper automation of software and speed up the RSI loop.
+
+[50955367] depth=2 by eipipuz at 2026-12-18T18:29:58.000Z
+without more content it doesn't say much. companies employ multiple people. the set of people working/have the ability to work on X goal might be disjoint from this.
+
+[50956058] depth=2 by NitpickLawyer at 2026-12-18T19:17:16.000Z
+> have time for random things like this?
+Imagine you have a RL post-training stage that focuses on rust. For each rollout (the more you have, the better effect RL has) you have to wait for the agent to write code, the verifier to compile said code, just so you can decide how much you need to reward the model. If compile time takes 30 seconds at each step, and an agent needs 10-20 steps for each roll-out, that might put you in the territory of waiting more for compilation than generation. That's wall-time that you're not using otherwise, and you need tons of glue for scheduling so that your other resources don't sit unused. It's literally the meme "code is compiling", but now it's the agents going outside to smoke a cigarette or something :)
+Plus, e2e proven programs are like the holy grail of software factories. And ant will be happy to sell your software factory as many tokens as it needs.
+This doesn't feel like a random project. It might have started like a random idea, but there's likely millions of $ in training runs that this can shave off (metaphorically today), if it works. Plus billions in future revenue if it ends up being a thing (tomorrow).
+
+[50953632] depth=1 by gopalv at 2026-12-18T16:36:26.000Z
+> Rattle aims for 10x faster debug builds than Rust and fast incremental builds, with less than 100ms from an edit to a binary in incremental mode.
+Faster compiles is probably not for a standardized software dev cycle.
+Since Feb, my work has been moving into a "disposable software, durable harness" world.
+SQL is the basic workhorse for this sort of "it's not really writing new software when I click on a filter in Tableau", but if you were using Impala back in the day, your click just made some LLVM IR happen somewhere else.
+rust compiling to wasm allows me to to write something, run it once on someone's machine in a browser sandbox and never run it again (eg. Solana contracts, it was rust-ebpf).
+There was a few scenarios where it was cheaper to ship a new compression-lib+data over than to send over all the data over the wire in gzipped JSON (Think Vortex, instead of Parquet).
+A "cheaper to use-once" language will be a good thing, especially if its outputs can be a bespoke plugin to just go do something complex once.
+
+[50954070] depth=2 by hombre_fatal at 2026-12-18T17:01:00.000Z
+> Faster compiles is probably not for a standardized software dev cycle.
+Rust compile times are so bad that when using Rust, agents are bottlenecked by compute just to recompile.
+If these weren't wasm projects, I'd probably use Go.
+
+[50953639] depth=1 by xiaoyu2006 at 2026-12-18T16:36:40.000Z
+Looks like Hoare logic reinvented again. Why can't these companies just continue some existing oss projects with established communities? That would be a win-win.
+
+[50953743] depth=2 by rjknight at 2026-12-18T16:42:47.000Z
+The flip-side would be "why can't these companies leave open-source communities alone instead of trying to override community governance with their corporate objectives".
+
+[50953791] depth=2 by mastax at 2026-12-18T16:46:21.000Z
+I don’t think these existing OSS projects communities particularly want a swarm of 100,000 agents sweeping in and dominating conversations and pull request feeds.
+
+[50953870] depth=2 by pama at 2026-12-18T16:50:13.000Z
+I think the practical win here is the low latency incremental compilation within this formal setting.
+
+[50953938] depth=2 by nullbio at 2026-12-18T16:54:01.000Z
+Because they don't care about communities, or people, for that matter.
+
+[50954081] depth=2 by Daishiman at 2026-12-18T17:01:40.000Z
+Because OSS projects move at their own pace and wouldn't like it if Anthropic took over?
+
+[50954904] depth=2 by vikramkr at 2026-12-18T17:57:29.000Z
+What open source community would welcome being destroyed by a swarm of agents? Even if you're incredibly pro AI why would you ever want the power dynamic of a frontier lab sweeping in with thousands of changes generated by some secret model 7 operating at a level your model can't and also you have to blindly trust them because your agents can't review their PRs because how many tokens do you even have vs the volume they'll generate, its the purest lose lose unless you get bought like bun UV OpenClaw etc.
+
+[50953641] depth=1 by 212wGf at 2026-12-18T16:36:59.000Z
+"this accessor of a Vec has no bounds check, since each caller proves that the index is in bounds."
+Halting problem solved yet again.
+
+[50954026] depth=2 by Philpax at 2026-12-18T16:59:22.000Z
+That has nothing to do with the halting problem.
+
+[50954074] depth=2 by William_BB at 2026-12-18T17:01:12.000Z
+Can someone explain to me how it's possible to prove this for a general case, i.e. any runtime input? Or is this accessor only used when the caller can prove the preconditions at compile time, otherwise falling back on a different accessor?
+
+[50954109] depth=3 by Daishiman at 2026-12-18T17:03:03.000Z
+This isn't a general case.
+
+[50954279] depth=3 by PhilipRoman at 2026-12-18T17:13:56.000Z
+you can always do
+  if(i < len) {
+    use(arr[i]) <-- within this block (i<len) is trivially provable
+  } else {
+    whatever (but you're forced to handle this case)
+  }
+
+So you never actually need a different accessor, though one could be provided for convenience
+Essentially you have to always either provide a compile time proof, or show that you've handled invalid input.
+
+[50954276] depth=2 by math_dandy at 2026-12-18T17:13:40.000Z
+Can `requires { index < length self.now }` be verified statically? If so, how? Is this what dependent types are for? (I don't know what they are, but they seem important.) I couldn't understand the enclosing prose.
+
+[50954633] depth=3 by kccqzy at 2026-12-18T17:36:37.000Z
+In dependently typed languages you can just pass a proof that the index < length self.now. Because index < length self.now is a type. This function doesn’t need to know how the caller constructs such a proof (a term satisfying this type).
+
+[50953664] depth=1 by sethkim at 2026-12-18T16:38:32.000Z
+I've had a theory for a while that the labs would start releasing their own languages. None of them will be created for humans to ever learn
+
+[50953969] depth=2 by jrflo at 2026-12-18T16:56:19.000Z
+Yep, with how good the RL loop is in software (especially since video processing is so good now with skydive and agents can literally drive what they're building for UI testing), and with the prospect of formal verification of compiled binaries, there may truly be no purpose for humans to read the code. All that would matter is that the declared definition of what the software is meant to do is correct, similar to how you only need to read the problem statement of a lean proof to verify it.
+
+[50954226] depth=3 by sethkim at 2026-12-18T17:10:40.000Z
+I'd also add that many language are built around niceties and abstractions for humans so they're easier to read and understand. These are just extra tokens that machines don't need.
+
+[50954939] depth=3 by chasd00 at 2026-12-18T18:01:02.000Z
+That sure didn't take very long. In 12 months we went from "is this a joke?" then to "only the easiest of coding tasks and half of it has to be corrected" then "..but it has no taste" and now "there may truly be no purpose for humans to read the code".
+The bad news is this ultimate vendor lock in from the thought process all the way to infrastructure. Anthropic/OpenAI have you by the short hairs. Don't like the price increase? Everything, even your thinking, is offline until you pay up.
+
+[50955171] depth=4 by jrflo at 2026-12-18T18:17:51.000Z
+How would it be locked in? This langauge is under Apache 2.0
+
+[50954458] depth=2 by snkline at 2026-12-18T17:24:22.000Z
+As I mentioned elsewhere, I started up some agents on a research project for developing a programming language optimized for them, discarding any elements of PL design that is meant to optimize for human preferences that are irrelevant to them, and add features that would be particularly useful to them.
+Their proposals would result in a language that a human wouldn't want to learn, but they actually did think it should remain human readable. So they want to get rid of a lot of syntactic sugar, and have only one way to do things like looping. They want the language to have much higher levels of locality, where it doesn't have to look-elsewhere much to reason about the code (even something like having library imports at the beginning of a source file got flagged as something to avoid). But they also wanted to keep it "human readable" for two reasons: 1. So humans could review it, at least at the contract level. 2. To help them reason about the code. That second point wasn't elaborated on much, but it does make sense when you think about it. Much of the power of these agents has to be coming from the generalized language model training, so they will naturally "think" using language, meaning writing programs consisting of meaningless terse tokens might be possible for them, but it isn't ideal for them any more than it is for us.
+
+[50954678] depth=2 by 9cb14c1ec0 at 2026-12-18T17:39:27.000Z
+Not just the labs, every large tech company will end up with their own language of some kind if they don't have one already.
+
+[50954907] depth=2 by jeffbee at 2026-12-18T17:57:39.000Z
+Well I didn't ever bother to really learn Rust, either. I treat it as a target for agents.
+
+[50953679] depth=1 by nyc_pizzadev at 2026-12-18T16:39:22.000Z
+Interesting. I would say there maybe needs to be a 4th pillar for new languages in this AI paradigm: "human understanding". Maybe this is a combination of the AI writer and the language used, but I think having humans easily comprehend, understand, and even learn from the code might be the sweet spot and reduce the acceptenace friction.
+
+[50953915] depth=2 by adsharma at 2026-12-18T16:52:45.000Z
+The fallacy of a single Goldilocks programming language.
+I've argued here and elsewhere that it's not one language, but probably a pipeline of 3-4 languages where the level of abstraction is gradually lowered.
+Search for my username and the diffusion model of programming.
+
+[50954018] depth=2 by cyanmagenta at 2026-12-18T16:59:03.000Z
+I draw the opposite conclusion.  This analogy is getting tired at this point, but it’s apt here: people used to write assembly that was logical and flowed in a way that humans could understand.  Then, compilers got good enough at writing assembly that people largely stopped doing it and moved to a higher abstraction.  The assembly that modern optimizing compilers generate would fail your “human understanding” pillar since it is often incredibly difficult to follow.  But it doesn’t matter anymore.
+It seems pretty clear that where all this is going is that in a few years we will be writing high-level software specs, and AI will do the actual implementation (including proving that what was generated meets the spec).
+
+[50954125] depth=3 by ProlongCal8 at 2026-12-18T17:04:17.000Z
+Compilers don't "generate assembly".
+
+[50954161] depth=4 by pastel8739 at 2026-12-18T17:06:39.000Z
+What are you going for here? The last stage in a compiler is usually called “codegen”, no? As in “code” (in the target assembler’s language) “gen”eration?
+
+[50954231] depth=5 by ProlongCal8 at 2026-12-18T17:11:04.000Z
+Machine code != assembly. Compilers generate the former.
+
+[50954321] depth=6 by saagarjha at 2026-12-18T17:15:53.000Z
+Many compilers do in fact generate assembly and then their driver invokes the assembler to generate machine code
+
+[50954395] depth=7 by ProlongCal8 at 2026-12-18T17:20:17.000Z
+Then again, there is no 1:1 relationship between assembly code and the machine code an assembler would generate.
+
+[50954417] depth=8 by saagarjha at 2026-12-18T17:22:17.000Z
+Ok, and?
+
+[50956661] depth=6 by preg_match at 2026-12-18T20:07:23.000Z
+Most compilers generate assembly and then an assembler writes machine code. Even in the compilers that generate machine code directly, they almost always invent their own intermediate assembly representation.
+And, not all languages even compile to assembly. Many compile to other languages, C being a popular compilation target. Some people call these transpilers, but they’re still compilers. Compilers are just algorithmic language transformers.
+
+[50954228] depth=4 by keel-control at 2026-12-18T17:10:52.000Z
+if the machine code can be immediately transliterated into assembly isn't it functionally equivalent?
+
+[50954436] depth=5 by ProlongCal8 at 2026-12-18T17:23:27.000Z
+That's a different proposition altogether.
+
+[50954272] depth=3 by nyc_pizzadev at 2026-12-18T17:13:32.000Z
+If what you are saying is true, whats the point of Rattle or any language at this point? Shouldn't AI just write CPU code directly? The instruction sets are dead simple, so its the most efficient path when going from specification to running software. I sense there is a middle ground being targetted here (see Rattle) where the AI writes a technical implementation which is meant for human consumption before moving to the actual CPU. Maybe a better point here is that AI will have a lot more evolutionary success if it brings humans along for the ride.
+
+[50954599] depth=4 by waffletower at 2026-12-18T17:34:17.000Z
+Above the response to a similar question that the point is lowering cost and increasing coding efficiency.  I am surprised more are not discussing provability and its relationship to software security here.
+
+[50954677] depth=4 by adsharma at 2026-12-18T17:39:26.000Z
+90% of the programmers aren't capable of reading a borrow checker based language such as Rust or Rattle.
+I've argued that just like compilers have 3-4 levels of abstract IR representations, human readable languages need to have 3-4 different levels that can be machine translated.
+But someone is busy downvoting this view in the thread without comment.
+
+[50954690] depth=4 by animal_spirits at 2026-12-18T17:40:41.000Z
+You need something in between the language specification and the CPU architecture because different CPUs operate with different architectures. Plain language specifications are not strong enough to define specific logical behaviors for the computer to operate.
+
+[50954303] depth=3 by popkkksidhd at 2026-12-18T17:14:55.000Z
+Surely you can take that a bit further and see how you just end up with programming languages again, right?
+And taking that further, you can easily see how I’d want to structure that language in a way that makes it easy for me to understand?
+
+[50954529] depth=4 by memjay at 2026-12-18T17:29:04.000Z
+Which is what programming languages are. That’s why people are so hyped about spec-driven development. They noticed that a simple English prompt can’t specify in enough detail what they actually want to have. So they build elaborate spec languages to put more rigor behind their English specifications and have actual structure.
+Which, if you go far enough, well, is a programming language.
+More and more I notice at my job that simple prompting is just not enough. There are so many edge cases and details in a system. LLMs are not able to one-shot them. And even if it knew about those cases, does it handle them the way you want? More often than not I am choosing options that are not recommended by the LLM because it just doesn’t have the same intuition of what works and what doesn’t.
+But let’s see where this goes. Would be cool if it works out. But right now, I can’t imagine it working yet.
+
+[50954640] depth=4 by adsharma at 2026-12-18T17:36:58.000Z
+How do you know it's one programming language?
+
+[50954573] depth=3 by Paul-E at 2026-12-18T17:32:18.000Z
+>  Then, compilers got good enough at writing assembly that people largely stopped doing it and moved to a higher abstraction
+The problem is that, despite repeated comparisons to compilers, agents are _not_ a new level of abstraction in the Dijkstraian sense
+> The purpose of abstracting is not to be vague, but to create a new semantic level in which one can be absolutely precise
+When you compare Rust and assembly, in Rust I can declare a "Door" enum and state that it is "Open" or "Closed" with the type system, and the compiler will ensure that it is only in one of those two states. On top of this Door enum I can build a house, and expect it to behave reasonably well.
+In assembly, I can store my door state in a register, but there isn't much in the way of a type system to help me be precise. My house is going to be brittle, and a refactor could cause it to collapse.
+This precision has a cost. When there are gaps or mistakes, the compiler pesters you to fill them in. It can be time consuming, and sometimes you need to re-think your entire domain model. With agents, we aren't being precise. We are telling the agent to do things, and it fills in gaps.
+Rattle looks like an attempt to make using agents precise, like compilers.
+
+[50954978] depth=4 by doug_durham at 2026-12-18T18:04:23.000Z
+Doors can do more than be open or closed.  They can fall off of their hinges if they are not properly maintained, or they can get stuck if the wood swells.  This is the seductive problem with abstractions is that they make you think that you have modeled something when all you have done is modeled an entity that doesn't actually exist.
+I know that you were making a point about the distinction between LLM output and true abstractions.
+
+[50955025] depth=4 by sdenton4 at 2026-12-18T18:07:14.000Z
+Ironically, doors are a never ending source of complexity for game programming.
+https://ganelson.github.io/inform-website/book/WI_3_12.html
+
+[50955123] depth=4 by manoDev at 2026-12-18T18:14:09.000Z
+> The problem is that, despite repeated comparisons to compilers, agents are _not_ a new level of abstraction in the Dijkstraian sense
+IMO making computers finally understand human language is the ultimate abstraction.
+
+[50959483] depth=5 by jasbury at 2026-12-19T00:11:26.000Z
+Computers do now understand natural language. That bridge has been crossed.
+But I don’t think a program will ever be stored as natural language because we want a precise definition of rules that will be deterministic. And interpreting natural language every time will be inefficient and unpredictable.
+I want to use natural language to get the code I want. But then I want that code to run the same way every time. If natural language was descriptive enough to cover every edge case and every precise implementation detail, then it would just be a more verbose programming language and that’s not what anyone actually wants :-)
+
+[50960454] depth=5 by GrollingGrakbor at 2026-12-19T02:04:57.000Z
+But it's not an abstraction... An abstraction is a well-defined mathematical operation and is useful for exactly this reason. When you write a prompt and your agent does random shit because every prompt is, by necessity, underspecifying what the program actually does, that's useful, but not abstraction.
+It would only be an abstraction if you described your program in full logical detail with every prompt. But nobody does that in English, because we already have a tool for this: It's called a programming language.
+
+[50961054] depth=6 by jasbury at 2026-12-19T03:26:50.000Z
+Exactly. This is the point that is missed. The tool to create the program is not the program itself
+
+[50955219] depth=4 by d_tr at 2026-12-18T18:20:35.000Z
+> Rattle looks like an attempt to make using agents precise, like compilers.
+Using natural language as your "programming language" is never going to be as precise as using a formal language though, and if you try hard enough, you might as well use a proper formal language. Rattle is nothing more than just taking Rust's type system to a reasonable "next step", making it able to catch a broader set of errors at compile time.
+
+[50958517] depth=5 by pmg101 at 2026-12-18T22:48:25.000Z
+Non-programmers who wanted software built managed to communicate with programmers throughout the history of software until now using only natural language. They reviewed mockups, and specs, used demos, and programmers made a lot of assumptions about what kinds of broken behaviours should never happen.
+No reason that couldn't continue to be the interface used to create software, only with LLMs taking the role the programmers used to take, is there?
+
+[50958597] depth=4 by raincole at 2026-12-18T22:56:42.000Z
+> The problem is that, despite repeated comparisons to compilers, agents are _not_ a new level of abstraction in the Dijkstraian sense
+Then we should discard this Dijkstraian definition, as agents are working as an abstraction level for many people in real life right now. Then theory doesn't match the reality we should change the theory.
+
+[50959415] depth=5 by jasbury at 2026-12-19T00:06:02.000Z
+I think you’re missing the value of the Dijkstraian definition here.
+LLMs are a higher level of abstraction for creating code. They are a tool to get to a result, not a result itself.
+Over time, the representation of the final program has become less abstract from binary to assembly to higher-level languages. But there’s a reason that the natural language inputs to LLMs are pretty pointless to store, and we still store the results of the agent’s work as code today. At the end of the day, a program needs to be a deterministic set of rules that a computer can execute.
+I don’t store my prompts. I store the code my prompts create because that is the true definition of the program.
+
+[50954694] depth=3 by alembic_fumes at 2026-12-18T17:40:48.000Z
+I do not understand how people keep constantly equating deterministic processes like turning source code into machine instructions with nondeterministic processes like turning loose human language into programs through LLMs.
+These two things are not the same, and trying to pretend that they are doesn't make it true.
+To spell it out: once you check that a deterministic program performed the translation correctly, you have "proved" that it works for all similar cases. Doing the same with a non-deterministic program only proves that for the one case that you checked; there is no guarantee of similar results in the future.
+Surely this should be more obvious than it apparently is?
+
+[50955212] depth=3 by simias at 2026-12-18T18:20:07.000Z
+I don't really agree that assembly is difficult to follow, especially if you have the debugging symbols. It's very verbose, and I would never bother reading through the entire ASM transcript of a program, but I regularly have a look when I'm optimizing Rust or C to make sure that the compiler is doing what I think it's doing, and if not I see if it's because what it's doing is better than what I imagined or if I could change my code a bit to nudge it towards what I want.
+The reason most devs stopped caring about assembly, from my point of view, is 1/ interpreted/very high level languages, where it's usually irrelevant for a variety of reasons and 2/ many programs written nowadays are either IO-bound or not performance critical at all, so whether your function assembles to 10 or 10k opcodes is not a concern when you have 32GB of RAM and a CPU that can execute billions of ops per second.
+Try coding for 8bit controllers and suddenly you'll find yourself reaching for objdump a lot more often...
+
+[50955461] depth=3 by Creamsicle47 at 2026-12-18T18:36:20.000Z
+> This analogy is getting tired at this point
+Yes, because it doesn't actually hold up in practice and everyone understands this except for the people parroting it.
+
+[50956961] depth=3 by jimbokun at 2026-12-18T20:34:02.000Z
+With assembly we still understand the logic the program implements by reading the source code of the high level language.  In the sense that given inputs to a function you should be able to "run the code" in your head and successfully predict what the output will be.  (Code where it's difficult to do that is badly written code.)
+Can we say the same for these "high-level software specs" you envision?
+
+[50957185] depth=3 by cheney_2004 at 2026-12-18T20:54:56.000Z
+Right, but this “spec” language, can this be prompted and created with AI involvement? And once the spec is finalized, is it deterministically compiled with a compiler or AI compiled? How do we know the AI produced the correct result vs a deterministic compiler?
+
+[50953723] depth=1 by chewbacha at 2026-12-18T16:41:21.000Z
+Some might call this a... death rattle.
+
+[50953798] depth=2 by mastax at 2026-12-18T16:46:36.000Z
+Of what?
+
+[50956826] depth=3 by koolala at 2026-12-18T20:22:14.000Z
+Human coding.
+
+[50953759] depth=1 by echelon at 2026-12-18T16:44:13.000Z
+These are decisions that Rust should look at making.
+
+[50953767] depth=1 by throwaw12 at 2026-12-18T16:44:51.000Z
+Opencode made blood-lang, Anthropic is making it's own rattle-lang
+Looks like we have completely gave up on humans reading and writing code ever again.
+
+[50954851] depth=2 by vikramkr at 2026-12-18T17:53:05.000Z
+Broadly yeah but also for the folks not covered by "broadly" - like obviously the labs themselves have not only given up on writing code by hand but are also actively doing everything they can to make everyone else do that too lol it's not something incidental that's the plan
+
+[50953847] depth=1 by radial_symmetry at 2026-12-18T16:49:14.000Z
+I wonder if the motivation was to tighten the round trip in reinforcement learning, so the cached agent prompts don't need to sit there as long while waiting for a program's output.
+
+[50953881] depth=1 by saagarjha at 2026-12-18T16:50:44.000Z
+I strongly suspect Anthropic is very rapidly rewriting all their dependencies and looking for ways to ensure that they are secure (that is, scaling formal verification) using their models. This is probably something coming out of that effort.
+
+[50954020] depth=2 by thatsabadlook at 2026-12-18T16:59:05.000Z
+They should have just used rust.
+
+[50954059] depth=3 by saagarjha at 2026-12-18T17:00:49.000Z
+Rust is too weak for this kind of thing. Memory safety is only one part of safety, and a relatively low bar at that
+
+[50955336] depth=4 by thatsabadlook at 2026-12-18T18:28:33.000Z
+I just find it surprising that they think it's wise to start completely fresh on something like this then build off of an established project that has at least the backbone for memory safety. That back one is nontrivial even if it's not enough.
+
+[50958745] depth=5 by yulaow at 2026-12-18T23:11:02.000Z
+they clearly don't want to deal with maintainers of a very opinionated language and just focus on theirs for obvious reasons
+
+[50958151] depth=4 by pcwalton at 2026-12-18T22:19:00.000Z
+Well, you could potentially extend it. I've long thought that the future for dependently typed programming languages is as extensions to other programming languages, so you can have a verified TCB that exposes a simpler type system to ordinary application developers, who don't have to know about the complex type system that the TCB uses internally. Of course, this might not matter so much in the age of AI.
+
+[50960431] depth=5 by saagarjha at 2026-12-19T02:02:41.000Z
+I’ve been thinking a lot about this recently and I am starting to think that this doesn’t really work as you make your goals more ambitious. Pretty soon you will have more code in the proofs than in the code that is represented by Rust. Like, not just because the proofs are hard to write, but very soon you’ll start to want to build on top of the things the proofs you currently have guarantee, so you’re just going to get ever more dialect-y code that is closer to the representation of the problem you want to work with.
+
+[50959377] depth=4 by tormeh at 2026-12-19T00:02:35.000Z
+Rust has many virtues beyond memory safety.
+
+[50960436] depth=5 by saagarjha at 2026-12-19T02:03:10.000Z
+Yes, but they’re also only a partial solution to writing correct software.
+
+[50955447] depth=3 by le-mark at 2026-12-18T18:35:33.000Z
+Wasn’t google using rust to rewrite their code base? Any googlers here who can comment?
+
+[50954065] depth=2 by platinumrad at 2026-12-18T17:00:57.000Z
+They've outright said they are doing this.
+
+[50954097] depth=2 by daemonologist at 2026-12-18T17:02:25.000Z
+This seems quite plausible - one of the stated main reasons for their current "pause" is improving security (guarding model weights); Voluntary Actions #5 in https://darioamodei.com/post/we-must-pace-the-frontier-part-2
+
+[50956832] depth=2 by andoando at 2026-12-18T20:22:31.000Z
+My belief is its largely incentivized as a bid for more training data.
+When you have AI thst can produce verifiable outputs, training data becomes unlimited.
+Now everything it implements for you is verified, every prompt becomes useful training for the next model
+
+[50953889] depth=1 by dooglius at 2026-12-18T16:51:06.000Z
+I don't understand why one cares about "memory safety" if you are proving it correct anyway, which is obviously a much stronger claim. Is it just for brevity of proofs?
+
+[50955803] depth=2 by sujayakar at 2026-12-18T18:59:43.000Z
+this is a really good question and something we've debated a lot internally. if your programs inputs and outputs are 100% correct, do you care if it had race conditions or buffer overruns internally?
+I think one of the values of having memory safety is that it's a great theorem "out of the box" to prove about programs. it's already very useful to prove programs memory safe, even if the programmer doesn't spend any time thinking about how to formalize their functional correctness specification.
+
+[50956948] depth=3 by dooglius at 2026-12-18T20:33:07.000Z
+You wouldn't have buffer overruns in this scenario, it's just that you'd have a theorem proving your access was okay. But that cost is essentially already sunk because a buffer overrun is going to correspond to a logical error too, so the memory safety is implicit in the correctness.
+
+[50953900] depth=1 by Galanwe at 2026-12-18T16:51:37.000Z
+So if it's an Anthropic language, I expect it will soon require a subscription, a specific IDE, and fallback to Prolog if the source is related to LLM or cryptography.
+
+[50953912] depth=1 by sevkih at 2026-12-18T16:52:32.000Z
+Does this read like Rust with CPP26 contracts to anyone else?
+
+[50953941] depth=1 by iand675 at 2026-12-18T16:54:11.000Z
+Ok, I hadn't planned on announcing this in competition with a language variant announced by Anthropic, but I just announced Cinch as a prerelease language/compiler. I think it aims to solve a number of the same problems, although with a much heavier functional programming leaning, and without the benefit of ~unlimited tokens. Anyhow, shooting my shot: https://www.iankduncan.com/engineering/2026-11-24-introducing-cinch
+
+[50954308] depth=2 by keel-control at 2026-12-18T17:15:11.000Z
+your website is very impressive
+
+[50954358] depth=3 by ch4s3 at 2026-12-18T17:18:10.000Z
+That is a very nice site!
+
+[50954977] depth=3 by vips7L at 2026-12-18T18:04:23.000Z
+It's basically broken on Firefox for me. Can't right click, can't highlight text, half the content I think is missing.
+
+[50955444] depth=4 by Isaackoz at 2026-12-18T18:35:27.000Z
+Same here. Page freezes and can't click or do anything. Same thing happens for the page from this post https://news.ycombinator.com/item?id=50953208.
+
+[50955950] depth=3 by nyc_pizzadev at 2026-12-18T19:10:26.000Z
+I cant even get past the headline unfortunately. The site crashes my browser after about 5 seconds...
+
+[50954513] depth=2 by ch4s3 at 2026-12-18T17:28:00.000Z
+How long have you been working on this?
+
+[50954712] depth=3 by iand675 at 2026-12-18T17:42:11.000Z
+Roughly two months, every waking moment where I'm not at work.
+
+[50955152] depth=4 by ch4s3 at 2026-12-18T18:16:35.000Z
+Good work man! I've been working on https://march-lang.org for almost 9 months, its a real labor of love to build a language.
+
+[50957795] depth=5 by evelant at 2026-12-18T21:47:41.000Z
+March looks very interesting! Seems significantly similar to Cinch, how would you say they differ? It's cool to see so many people working on improvements to programming languages that previously seemed like pipe dreams.
+
+[50958020] depth=6 by ch4s3 at 2026-12-18T22:08:05.000Z
+The main difference is that I’m using HM types and not dependent types, I have a capability system, and I build hot deployment into the compiler. I need to spend more time looking at cinch though, it looks nice at a glance.
+
+[50958360] depth=7 by iand675 at 2026-12-18T22:34:42.000Z
+Hot deployment is also built into Cinch FWIW
+
+[50959935] depth=8 by ch4s3 at 2026-12-19T00:58:12.000Z
+Very cool. Can it migrate state? I found that to be a lot of effort.
+
+[50954524] depth=2 by sjakobi at 2026-12-18T17:28:53.000Z
+Scrolling is very janky in my Firefox on Ubuntu 24.04.
+
+[50954638] depth=3 by loopmonster at 2026-12-18T17:36:53.000Z
+Yeah, not only was this very laggy when scrolling but it fully seized my browser when I attempted to close the tab even for about ten minutes afterwards (which is when I was able to quit out)
+
+[50954944] depth=4 by vitorfblima at 2026-12-18T18:01:41.000Z
+I had to manually close tasks to get it working again.
+
+[50955102] depth=3 by iand675 at 2026-12-18T18:12:35.000Z
+Sorry for that! I was experimenting heavily with using WebGL for dramatic effect, and I don't think it's working as well for everyone as it has for me locally.
+
+[50956170] depth=4 by OlivOnTech at 2026-12-18T19:25:22.000Z
+Couldn't read the page with ff on Android
+
+[50957201] depth=5 by bbkane at 2026-12-18T20:56:35.000Z
+I was able to after waiting several seconds
+
+[50955726] depth=3 by jaen at 2026-12-18T18:54:25.000Z
+Almost froze my browser, had to quickly back out.
+
+[50955738] depth=3 by chubot at 2026-12-18T18:55:15.000Z
+Yup, it locked up my browser, and luckily I managed to close the tab.  I noticed this with a ton of AI web pages, including a few of Anthropic's own.
+It seems like the AI or human author gets excited by using "all the features" on the web (which is now approximately anything a computer can do), and they don't do any basic performance tests.  Bad engineering.
+
+[50961653] depth=3 by Zambyte at 2026-12-19T05:04:29.000Z
+It's cljny now.
+
+[50954681] depth=2 by evelant at 2026-12-18T17:40:02.000Z
+Still reading through it but it looks brilliant! Exactly the sort of language I’ve always dreamt about. Have you considered trying content addressing for code like Unison does?
+
+[50955253] depth=3 by iand675 at 2026-12-18T18:23:00.000Z
+I have considered it, and think there's a pretty clear evolutionary path towards that, but it's not my top priority quite yet. So far, I'm trying to defeat Lean, Go, and Rust. I want proofs for the average programmer to be easier to build than in Lean, binaries to be as easy to deploy as with Go, and to achieve Rust-like performance without having to manually specify as many data structure and algorithm, and sharing choices.
+
+[50956541] depth=4 by bigbadfeline at 2026-12-18T19:58:32.000Z
+> So far, I'm trying to defeat Lean, Go, and Rust.
+I read the marketing materials on your site and I like your goals and direction. I also agree that it's very important to have ergonomic tools made for human use - to replace the mess of Lean, TLA+, upcoming rattle snakes and what not.
+However, defeating Rust is a lost cause, why don't you use Rust - transpile to it with annotations for your replacements of Lean/TLA, which are very important to be available as external tools.
+That kind of modular design will benefit from the large Rust ecosystem and will take the chances for adoption from slim to significant.
+
+[50956670] depth=5 by iand675 at 2026-12-18T20:07:48.000Z
+I don't really agree with your assertion here. The entire premise of the language I'm implementing is tha real-world code is fundamentally enmeshed with (and enriched by) formal verification around it rather than trying to cobble together various safety mechanisms after the fact that vaguely correspond to what you're building. In any case, Verus and similar mechanisms hadn't been announced when I started working on Cinch. While I have massive respect for Rust (having used it a fair bit), I don't want to constrain my dreams of perfmorance and correctness to what it currently provices.
+
+[50957181] depth=6 by bigbadfeline at 2026-12-18T20:54:45.000Z
+> The entire premise of the language I'm implementing is tha real-world code is fundamentally enmeshed with (and enriched by) formal verification around it
+From purely technical and ergonomic viewpoint, this is certainly the better way. I guess, I assign higher weight to social and political factors - I can be wrong here, and in any case, what you're doing is very valuable in the form you like it.
+
+[50956763] depth=5 by nextaccountic at 2026-12-18T20:15:57.000Z
+Transpiling to Rust means you accept slow builds and gigantic target/ dir
+This might be ok as a deployment target, but should probably not be the main target
+
+[50956876] depth=4 by jimbokun at 2026-12-18T20:26:27.000Z
+>  I'm trying to defeat Lean, Go, and Rust. I want proofs for the average programmer to be easier to build than in Lean, binaries to be as easy to deploy as with Go, and to achieve Rust-like performance without having to manually specify as many data structure and algorithm, and sharing choices.
+You should make this the first sentence on the language home page.
+
+[50959992] depth=5 by ksec at 2026-12-19T01:03:56.000Z
+Just want to say the same as well. 10x easier sell.
+
+[50957583] depth=4 by evelant at 2026-12-18T21:30:13.000Z
+Now that I've read all 8 blog posts I'm thoroughly impressed and need to try cinch! The way you've unified so many previously disparate and powerful programming tools/paradigms is super cool. All together seems extremely well thought out, it's evident you've poured a ton of effort/thinking into cinch.
+Now I just need to find a suitable side project to toy with it. I've been contributing to https://github.com/KenAKAFrosty/Prns so maybe I'll try a reticulum impl to see how it compares to rust, it seems like a great fit for that sort of case.
+What level of difficulty/effort do you think would be involved in compiling cinch for embedded targets such as esp32, nrf, stm32? Cinch seems like a great fit for embedded cases.
+
+[50955440] depth=2 by throwaw12 at 2026-12-18T18:35:07.000Z
+Please remove that background kind of parallax effect, making it impossible to focus on your text
+
+[50955458] depth=2 by Kuyawa at 2026-12-18T18:36:10.000Z
+That's a very interesting and ambitious language. I want to see more of it. More competition pushes the boundaries of what we have now. For example, RSI needs live hot updates so it can improve while thinking how to improve even more non-stop
+"Sometimes you write every line by hand..." err, nope, not anymore, and no, don't make your language cater to that particular condition. We may read code (I haven't done that in a whole year) for academic or historic purposes but it definitely is not part of the new AI era. 2027 will be the last year some stubborn human being will be writing code by hand in a cabin in the woods
+
+[50957106] depth=3 by discreteevent at 2026-12-18T20:48:40.000Z
+Will people stop writing mathematics as well? Or is it that, when you say nobody will write code, you mean nobody like yourself - a person who likes to make lots of words.
+
+[50959609] depth=3 by frickeet at 2026-12-19T00:23:53.000Z
+lol
+
+[50955594] depth=2 by SolarNet at 2026-12-18T18:46:02.000Z
+Site is unreadable on my mobile device, crashes the browser.
+
+[50955780] depth=2 by senbrow at 2026-12-18T18:58:28.000Z
+FYI your website crashes my DDG browser v5.307.00 on android
+
+[50955854] depth=3 by aleqs at 2026-12-18T19:03:04.000Z
+This website has many issues especially when it comes to performance, but DDG browser crashing is 100% a DDG browser issue.
+
+[50957902] depth=4 by senbrow at 2026-12-18T21:57:20.000Z
+It's never happened on any other website for me after years of use.
+
+[50958688] depth=5 by aleqs at 2026-12-18T23:05:36.000Z
+Yeah, but a bad website shouldn't be able to crash a good browser.
+
+[50958860] depth=6 by solyin at 2026-12-18T23:20:06.000Z
+That means it's not a good browser.
+
+[50959330] depth=7 by aleqs at 2026-12-18T23:58:29.000Z
+Yes (but most are)
+
+[50955909] depth=2 by cmontella at 2026-12-18T19:06:56.000Z
+I like how you went with kebab case, I made a similar choice in my language project Mech: https://docs.mech-lang.org/guides/mech-in-fifteen-minutes.html#26222977729876424
+One question though, did you decide to disallow underscores? I disallow them in Mech for uniformity, and then I can reserve it for calling methods like foo_length.
+We actually share many design goals, we should get in touch and compare notes - my email is in my profile if you care to reach out :)
+
+[50958619] depth=3 by amelius at 2026-12-18T22:59:08.000Z
+The kebab case breaks my Vim, at least with my current settings.
+
+[50959831] depth=4 by yubblegum at 2026-12-19T00:45:06.000Z
+You should tenderize the meat before firing up the old editor.
+
+[50960311] depth=4 by miffi at 2026-12-19T01:45:54.000Z
+I'm guessing you're talking about word movements like w and b. In case you want to, you _can_ fix them for specific languages by appending - to the `iskeyword` list option in a filetype plugin or autocmd.
+
+[50956193] depth=2 by jakubmazanec at 2026-12-18T19:26:59.000Z
+Your website crashed Chrome on Android. AI or no AI, people just cannot stop creating shitty websites.
+
+[50956282] depth=2 by renehsz at 2026-12-18T19:34:47.000Z
+unfortunately, the website is unusable for me. In Firefox, most of the content doesn't show up, and in Chrome the tab keeps crashing.
+Please just give us plain HTML + CSS that we can read. No need for fancy shenanigans when what really matters is the content itself (which might be impressive, but I have no way of knowing).
+
+[50956554] depth=2 by meowface at 2026-12-18T19:59:36.000Z
+This is maybe a weird question/thought, but:
+I've been looking for a language to use as a live music programming language in a DAW I'm building, and I wasn't quite satisfied with Tidal Cycles or Strudel. Something about this feels more promising. Could you imagine it (or something inspired by it) being used in this way?
+I wonder in particular how metaprogramming could perhaps play an interesting role.
+
+[50956766] depth=3 by iand675 at 2026-12-18T20:16:09.000Z
+Great question! I actually put together a few demos of audio signal processing here as a small proof of concept to show that it would be viable to use Cinch for that sort of thing: https://cinch.systems/playground/
+I haven't used it in anger or anything, but aspirationally it's something I want the language to support.
+
+[50956626] depth=2 by cmrdporcupine at 2026-12-18T20:05:05.000Z
+This is more interesting to me than the headline article. Thanks.
+
+[50956641] depth=2 by schlarpc at 2026-12-18T20:05:59.000Z
+I love the list of wants and the defiant declaration that we CAN have all of them at once. I’ve been feeling the same way for the past few months, like there’s no reason to settle for adequate anymore and the rest of the world just hasn’t caught up to that fact. I’m looking forward to seeing what you can accomplish with this.
+
+[50957507] depth=2 by rawgabbit at 2026-12-18T21:24:15.000Z
+My wish is that Programming languages that support Design by Contract should replace the keywords requires and ensures with pre_constraints and post_constraints.  Similarly invariant should be state_constraints. And 
+modifies should be allowed_changes.
+
+[50957677] depth=2 by gilleain at 2026-12-18T21:37:24.000Z
+Reference to Grover on his mad quest to kill God? Gets my vote.
+(Burial goods has a great rendition of this. Feels very of-the-moment).
+
+[50960787] depth=2 by usrusr at 2026-12-19T02:46:14.000Z
+One question that nags my mind when I see something that appears so far above and beyond everything that the past 70 years came up with is why now, not earlier? A big part must be Rust, for demonstrating that striving for more does not have to inevitably lead into a niche.
+But at some point also a suspicion (it's really not more) on purely technical level sparked up in my mind: is it also because we've reached the point where we just assume that for any codebase, no matter how big we'll be able to find hardware to compile on where it still all fits in RAM? Whereas everything that happened before takes it as a given that there will be situations where the whole can only be on the persistent file system, with only small (but all the more numerous) steps between intermediates on the filesystem
+
+[50953942] depth=1 by snkline at 2026-12-18T16:54:12.000Z
+In a random coincidence, yesterday I had a few agents start a research project to test implementing a programming language optimized for their editing needs rather than humans. Many of the same design considerations came up in their discussion, as we see implemented in Rattle here. In fact they decided to implement it as a variant of Rust, their reasoning being that a completely custom language might have better properties for LLM reasoning, but any such advantage could be swamped by the lack of familiarity from it's training data. The first milestone in their project was adding contracts like this does.
+
+[50953945] depth=1 by onlyrealcuzzo at 2026-12-18T16:54:20.000Z
+This is an impressively bad README.
+From the little I can gather, there is DEFINITELY a need and room for a language like this, and Anthropic obviously has the demand for it and the skills to be able to build it.
+I'm hoping that they deliver on this.
+But they certainly aren't doing much to show off what they have...
+
+[50954194] depth=2 by dnautics at 2026-12-18T17:08:58.000Z
+I think the right thing to do is patch proofs into IR, ideally autogenerated.  I'm working on patching proofs into zig IR (this will enable proving memory safety for example).
+Nice thing about zig (and my proof language) is that they are painfully explicit which reduces the thought depth required of the llm at any given point.  Rust and lean do a lot of crazy things under the hood where the mental model is not necessarily "obvious"
+1) patching into IR: https://github.com/ityonemo/clr
+2) explicit first order proof assistant language
+https://github.com/ityonemo/2b4m
+
+[50955851] depth=2 by tomjakubowski at 2026-12-18T19:02:47.000Z
+Makes sense, "I don't even look at the README" was cool decades before "I don't even look at the code".
+
+[50954001] depth=1 by pastel8739 at 2026-12-18T16:57:59.000Z
+Anyone else feel like they are just not smart enough to be useful in the age of AI when they see stuff like this?
+
+[50954102] depth=2 by dyauspitr at 2026-12-18T17:02:46.000Z
+Everyone isn’t smart enough. That’s kind of what defines a superior artificial intelligence.
+
+[50954359] depth=3 by andriy_koval at 2026-12-18T17:18:11.000Z
+engineers are not replaced yet, so we are still smart enough.
+
+[50954429] depth=3 by thr1owaway9621 at 2026-12-18T17:22:59.000Z
+5 years into the AI revolution, I am still bothered by people calling AI "intelligent". There is no intelligence there /shrug
+This week, from my personal xp:
+1. AI agent tried to erroneously rewrite a part of our auth stack to fix a hallucinated vulnerability.
+2. Tried to stick intermediate/derived data into a database in order to optimize a minor operation that doesn't need to be optimized (made new tables and migrations for existing data and everything)
+3. When prompted to tell me about a TV show I had just watched, got character ages, relationships, and plot details wrong
+LLMs are amazing at automatic code generation, when you specify the problem exactly and give them correct context, but they are not intelligent.
+
+[50954583] depth=4 by dyauspitr at 2026-12-18T17:33:02.000Z
+What model are you using?
+
+[50955912] depth=5 by thr1owaway9621 at 2026-12-18T19:07:15.000Z
+Fable 5.2 on medium/high effort
+
+[50955954] depth=6 by dyauspitr at 2026-12-18T19:10:39.000Z
+That’s very interesting. Anecdotally I genuinely have not seen a hallucination in months and I’m probably using LLMs at the very least eight hours a day. That being said I always use ultra, maybe the lower tier models are more prone to hallucinations. I’m not using fable, I am using Codex, but still I think they’re both on par or at the same level so I can’t say I’ve had the same experience as you.
+
+[50956291] depth=7 by thr1owaway9621 at 2026-12-18T19:35:47.000Z
+Eh, for full disclosure:
+An agent was tasked with optimizing some business logic. As part of its work it noticed what it thought was a security bug in the auth pipeline. It raised a PR to fix the bug.
+The bug was not real. The behavior the LLM added was already part of the vendored auth package. The LLM, when pressed about it directly, read the code of the vendor package and retreated with the normal "You are absolutely right, blah blah".
+So maybe this doesn't count as a hallucination, it did not invent new facts. It was missing relevant facts from its context.
+I generally have not seen coding LLMs invent wrong facts in about a year (if that's how we define "hallucination"). But, as expected, they err if they are not properly aligned and context'ed.
+
+[50957082] depth=8 by bihevi0 at 2026-12-18T20:45:58.000Z
+So even smartest models need a way to validate their work through tests. TDD is alive and well, you should ask it first to add a test case that should fail when addressing a bug and then make it fix it. Also add guardrails so it can’t edit test cases to game it
+
+[50955293] depth=4 by bihevi0 at 2026-12-18T18:25:26.000Z
+Which model?
+
+[50955911] depth=5 by thr1owaway9621 at 2026-12-18T19:07:03.000Z
+Fable 5.2 on medium/high effort
+
+[50955603] depth=2 by taormina at 2026-12-18T18:46:47.000Z
+You are plenty smart enough. This is the definition of a marketing team trying to convince you that intelligence has occurred. You are useful. You are worthwhile. You are not your ability to write code. But also, don’t let the multi-million dollar marketing strategy gaslight you.
+
+[50955915] depth=2 by RagtagJack at 2026-12-18T19:07:26.000Z
+Leaders and executives want AI everywhere, while 90% of society hasn’t moved past the chatbot stage of interacting with AI.
+Yes, you’re smart enough to be useful.
+
+[50954022] depth=1 by franticgecko3 at 2026-12-18T16:59:08.000Z
+I think with the advancement of AI generated math proofs, and general super-human programming ability of LLMs the writing has been on the wall for the past couple of months. Of course Google have done something similar with anneal.
+Provably correct programs written by LLMs will be the future. I strongly believe that reading code will not be necessary once ideas like these take off.
+
+[50954092] depth=1 by jakobtfr at 2026-12-18T17:02:03.000Z
+The idea of using e2e formal verification as one of the main design decisions seems very interesting. It seems like one of the goals is to remove the human in the loop and the need to read code, which is kind of uncanny
+
+[50954094] depth=1 by EGreg at 2026-12-18T17:02:16.000Z
+Interesting, earlier this year I started on a similar task, and came up with this:
+https://ulanguage.org
+It's designed very differently than Rust. And the programs are supposed to be much more efficient. It also comes with a package manager that requires multisig (M of N) signatures to prevent supply chain attacks. The N are the public keys you trust.
+It is also able to transpile codebases from PHP, JS and Python. Anthropic's a Python shop, and this thing speeds up Python codebases sometimes by a factor of ~100x, depending on how much dynamic magic it's able to compile away. It's like pyc but able to actually "understand" your code and flag issues with it.
+
+[50954121] depth=1 by johnbender at 2026-12-18T17:03:47.000Z
+When attempting to evaluate the refinement theorem one gets a few levels deeps in the readmes to this point:
+https://github.com/anthropics/rattle/blob/main/rattle/compiler/backend/refinement/DETAILS.md
+Here I was hoping to get a reasonable description of assumptions (e.g. what actual notion of fairness is assumed, strong, weak?) but instead it just has a pile of one off examples of what’s not supported which makes the applicability of the verification hard to evaluate.
+In their defense other similar project like CompCert have theorems with subtle limitations (trace based properties only, etc) but those have general descriptions and a coherent story that has been set out in literature pretty clearly as a downstream effect of peer review. Notably compcert doesn’t support concurrency because that turns out to be hard to do without making things very complicated.
+I love seeing projects like this but taking it seriously will be some work because the guarantees provided by the compiler verification are afaict not well articulated.
+
+[50954144] depth=2 by pastel8739 at 2026-12-18T17:05:11.000Z
+It’s also interesting how the front page readme is nicely organized and human-written to read well, but as you go deeper the LLM-voice becomes more and more obvious. I wonder if anyone even read the page that you linked.
+
+[50954234] depth=3 by flappy88 at 2026-12-18T17:11:14.000Z
+> Runs may be endless, so this keeps termination and deadlock freedom.
+Yeah, I guess???
+
+[50954483] depth=2 by gr_norm at 2026-12-18T17:25:46.000Z
+Proof assistants and specification languages seem like the one category of software which shouldn't be vibe coded. They're becoming the root of trust for everything else, and are very (very) easy to get wrong if you don't know exactly what you're doing.
+It's a pretty serious safety concern, too, if formal specifications end up being part of the recipe for guaranteeing alignment.
+
+[50956065] depth=3 by sujayakar at 2026-12-18T19:17:33.000Z
+yeah, we'd be really excited to do more research here. will defer to ben driscoll for this one.
+
+[50956476] depth=3 by olalonde at 2026-12-18T19:53:11.000Z
+You can vibe code and review the produced code.
+
+[50957216] depth=4 by Maxatar at 2026-12-18T20:58:30.000Z
+While there is no settled definition of vibe coding, I would say if you're reviewing the produced code itself, as opposed to the functionality, then it's not vibe coding.
+Vibe coding is a subset of LLM assisted coding where you focus entirely on the functionality of the produced program and iterate based on observed behavior rather than reviewing the source code.
+
+[50956858] depth=3 by jopsen at 2026-12-18T20:24:34.000Z
+Well, on the other hand if you can disprove and prove the same thing you have unsoundness.
+So you can throw tokens and fuzzing at the problem until you have eliminated unsoundness.
+Maybe? Granted eliminating unsoundness doesn't mean that the resulting language isn't full of crazy unintuitive behaviour.
+
+[50957057] depth=4 by Aperocky at 2026-12-18T20:42:56.000Z
+Assuming we did eliminate unsoundness. You'd get a language that no one will really understand (everyone will just ask their agents), and that the LLMs will be essentially the only user.
+I guess ultimately it doesn't matter since that's what is happening to assembly/machine code for a long time.
+
+[50958337] depth=3 by bdrisc at 2026-12-18T22:33:20.000Z
+We absolutely agree that the correctness of the proof assistant is of paramount importance! I would, however, challenge the notion that traditional software development paradigms are particularly good at producing airtight proof assistant kernels. In the past few months, a plethora of Lean kernel bugs have been found by agent red teaming, a much greater volume than was found when only humans reviewed the code. I think this indicates both that correct kernels are hard to write---even for skilled humans---and that agent red teaming is very effective at hardening software, proof assistants included.
+For AnTT in particular, there was effort to keep the kernel relatively small and to keep it close to the theory. There was extensive red teaming, and we shipped a second, independent "slow" kernel that was proven correct using Aeneas (though that proof is unreleased). NB: I think a preferable thing in the future would be to bootstrap.
+Finally, I'll note that, on the Rattle/AnTT team, we do have expertise in relevant fields. I spent quite a bit of time working on dependent type theories during my PhD, e.g., implementing various cubical type theories by hand (though my published works are on other programming languages topics). The type theory itself is very much rooted in the literature. Namely, the usual suspects: ABCFHL, AFH (for V-types), Cavallo--Harper (for HITs), etc.
+
+[50955181] depth=2 by m_koster at 2026-12-18T18:18:21.000Z
+Did you find whether it assumes weak or strong fairness anywhere in the source, or only in prose? That distinction changes what the proof guarantees.
+
+[50955235] depth=3 by johnbender at 2026-12-18T18:21:57.000Z
+I looked but no luck and as you say that’s why I was looking. It may well be in there but in the time I spent looking I didn’t find it.
+
+[50956033] depth=3 by rohany at 2026-12-18T19:15:45.000Z
+We assume weak fairness at both the x86 and MIR level, where MIR has to import x86's fairness assumptions. The code for each is at:
+https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/x86-model/x86-user/antt/X86User/Machine/Properties.antt#L37-L58
+https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/logic/semantics/machine/src/Fairness.antt#L70-L88
+
+[50955535] depth=2 by sujayakar at 2026-12-18T18:41:31.000Z
+yeah, in the limit I think there will always be subtle assumptions when proving things about user programs running on linux (e.g. no one is allowed to touch `/proc/self/mem` or set up aliasing page tables), but 100% agreed that minimizing these while still maintaining expressivity is important work.
+> I love seeing projects like this but taking it seriously will be some work because the guarantees provided by the compiler verification are afaict not well articulated.
+and yeah, the goal is to start from an ugly but (hopefully) complete list that we can then mechanically drive down.
+
+[50957618] depth=3 by johnbender at 2026-12-18T21:33:17.000Z
+Thanks for responding, I will continue to watch the project with interest.
+
+[50956285] depth=2 by octoberfranklin at 2026-12-18T19:35:11.000Z
+"proved of" has to be the weirdest Claudish I've seen yet.  I'm not sure that's even valid English.
+
+[50956315] depth=2 by octoberfranklin at 2026-12-18T19:37:45.000Z
+Here I was hoping to get a reasonable description of assumptions (e.g. what actual notion of fairness is assumed, strong, weak?) but instead it just has a pile of one off examples of what’s not supported which makes the applicability of the verification hard to evaluate.
+Every single LLM-generated programming language I've seen (and I've seen lots) is like this after you peel back just one or two layers.
+Sorry folks, new programming languages are not something AI is useful for.  Figuring out if the LLM reward-hacked you is more work than just having a human do it.
+Let the clankers write the formal proofs for the human-written specification.
+
+[50956795] depth=2 by openasocket at 2026-12-18T20:19:12.000Z
+Yeah I was thinking even defining a formal model of a process on a Linux system would be a pretty serious undertaking. I'm not even sure the degree to which that is possible without pinning your model to a specific kernel and hardware configuration.
+
+[50954168] depth=1 by William_BB at 2026-12-18T17:06:59.000Z
+I noticed some of the examples have pre/post conditions similar to C++ contracts. Is this a coincidence? Given recent controversies regarding C++ contracts, do you think this could strengthen the case for them?
+
+[50954243] depth=2 by johnbender at 2026-12-18T17:11:49.000Z
+Pre and post conditions long predate C++ contracts:
+https://en.wikipedia.org/wiki/Hoare_logic
+
+[50955118] depth=2 by MichaelNolan at 2026-12-18T18:13:57.000Z
+I thought the c++ contracts were a runtime feature. The contracts in lean, verus, or this new language are compile time checks. It’s impossible to call the function without a proof that you meet the contract conditions.
+
+[50955292] depth=3 by William_BB at 2026-12-18T18:25:25.000Z
+My understanding is that the MVP of C++ contracts is runtime, but the idea is to eventually empower static analysis. I might be wrong.
+
+[50955638] depth=2 by sujayakar at 2026-12-18T18:48:49.000Z
+we were very influenced by the excellent work from verus and refinedrust, but at the end of the day it's all just hoare triples.
+
+[50954179] depth=1 by lossolo at 2026-12-18T17:07:50.000Z
+> Research preview. Not maintained and not accepting contributions.
+> Rattle is not security audited, so it should not be used for deployment or verification of untrusted or malicious code.
+So basically some slop? at least for now.
+Maybe Anthropic would instead look into doing something about their limits, because they are no longer competitive compared with new Google models and Astra 6.3. 
+Today, on the $200 plan, I used my entire weekly Fable 5.2 limit in just a few hours, while I've been using Astra 6.3 for several days and have used only about 60%.
+
+[50954197] depth=1 by becquerel at 2026-12-18T17:09:07.000Z
+Am I going to be the first person here to say this looks like it might be good? Haven't we wanted languages with stronger guarantees for years...?
+
+[50960738] depth=2 by tyleo at 2026-12-19T02:38:53.000Z
+Good for models, bad for humans. Increasing the power of a TypeSystem tends to decrease the ergonomics of a language. Humans wouldn't want to write preconditions or postconditions and it's unlikely they'd keep them correct anyways as a program evolved. I think without humans having to write the conditions themselves though it's less of an issue.
+
+[50954281] depth=1 by dofm at 2026-12-18T17:14:03.000Z
+"Not maintained and not accepting contributions."
+It's like a fractal.
+
+[50954286] depth=1 by gavinray at 2026-12-18T17:14:14.000Z
+Welp, this is basically exactly what I said was needed:
+  > " Rust with first-class specs, an effect system, refinement types, and integrated formal verification"
+
+https://gavinray97.github.io/blog/optimize-languages-for-verifying-code-not-writing-it
+Syntax is near identical:
+  // "Verified" pure functions that are SMT-provable, with contracts
+  verified fn sort<T: Ord>(items: Vec<T>) -> Vec<T>
+      ensures is_sorted(result)
+      ensures multiset(result) == multiset(old(items))
+  {}
+
+  // Dependent types: m and n can be runtime values.
+  fn read_matrix(src: &mut impl Read, m: usize, n: usize)
+      -> Result<Matrix<f64, m, n>, Error>
+      ! {IO, Alloc};
+
+I will have been wrong about Rust if this gains mainstream adoption though.
+
+[50954314] depth=1 by jacobgold at 2026-12-18T17:15:32.000Z
+> We believe formal verification of programs is a critical technology for enabling the correct and secure development of software when LLMs write most code.
+Isn't formal verification ultimately a bet against AI model progress as far as "correct and secure" go?
+The appeal is obvious, because the language making it easy to check for correctness could be really good for efficiency, especially in the short-term.
+But it seems like we're already pretty close to having coding agents that can reason about code well enough that the choice of programming language won't matter for correctness?
+
+[50954404] depth=2 by timcobb at 2026-12-18T17:21:15.000Z
+I don't think so. In my understanding, "intelligence" should always be computationally more expensive than imperative computation. Even if we build models smart enough that they can perfectly grok a whole system without types or tooling, not using tooling would still be a watt-waster.
+
+[50954425] depth=2 by guipsp at 2026-12-18T17:22:47.000Z
+The choice of pl will always matter because it directly impacts what is or isn't written down
+
+[50954461] depth=2 by empath75 at 2026-12-18T17:24:29.000Z
+You have to think of the whole thing as one intelligence -- the LLM, the harness, the programming language(s), the verification tools -- it's all one big entity.
+
+[50954620] depth=3 by ForHackernews at 2026-12-18T17:35:39.000Z
+Sure, in the same way that a human using a calculator is better than a human or calculator alone.
+But when people hype up the AI future, they gush about how "Claude" proved the Riemann hypothesis, not "Lean proved the hypothesis, by compiling LLM-generated code"
+
+[50954549] depth=2 by fulafel at 2026-12-18T17:30:24.000Z
+Is the "ultimate" milestone that LLM no longer benefit from composable symbolically proven program properties because they're so intrinsically smart at negligible cost of code reasoning, even though there's vast volumes of code? Seems uncertain and at best distant.
+
+[50954559] depth=2 by gr_norm at 2026-12-18T17:31:10.000Z
+> But isn't formal verification ultimately a bet against AI model progress as far as "correct and secure" go?
+Formal verification is about giving you a precise language to state what correctness means, such that your intent is rigorously enforceable. You're the only person who can truly do this.
+In other words, the importance of formal verification scales as models are applied to more complex tasks with greater room and consequences for miscommunicated intent.
+
+[50954575] depth=2 by johnbender at 2026-12-18T17:32:20.000Z
+The specification language will absolutely matter as the new necessity is understanding what was synthesized and proven correct. That means understanding the type system which is part of the language.
+
+[50954810] depth=2 by vikramkr at 2026-12-18T17:50:11.000Z
+I don't think so. Ai still writes a ton of unit tests. Formal verification wasn't feasible at scale before AI got good at math so this only becomes viable to formally verify all code as ai progress advances
+
+[50954844] depth=2 by sobellian at 2026-12-18T17:52:38.000Z
+It's a policy improvement operator. No-rollout go engines are very strong but w/ MCTS they are even stronger.
+
+[50957035] depth=2 by jimbokun at 2026-12-18T20:41:13.000Z
+> But it seems like we're already pretty close to having coding agents that can reason about code well enough that the choice of programming language won't matter for correctness?
+With the mathematical proofs coming out of frontier model, it's the exact opposite.
+Having a tool like Lean to verify a proof was critical for models solving various conjectures, and the same will be true for the models writing programs it can prove to be safe and correct.
+
+[50957227] depth=2 by zmmmmm at 2026-12-18T20:59:32.000Z
+If they are smart enough to ensure correctness they are also probably smart enough to fool you into thinking it is correct when it isn't.
+The point of this (for me) would be to take that part out of the LLM's hands and make it less to lie about what its code does.
+
+[50954317] depth=1 by swingboy at 2026-12-18T17:15:47.000Z
+There's something funny about an Anthropic repo using the CLAUDE.md pointing to @AGENTS.md paradigm.
+
+[50954357] depth=1 by egorelik at 2026-12-18T17:18:07.000Z
+I saw "Rust-like, dependently-typed" and immediately wanted to see how they managed to combine dependent and linear/affine types in an coherent way, which is a personal dream of mine. Unfortunately, from only a skim I have yet to find any dependent types in the guide - statically-checked assertions are not quite the same thing.
+I can't know how this was created, but I have been wondering for a while if people would try to use AI to design programming languages. Despite all the miracles AI has so far produced, I remain skeptical that LLM-based AI could ever truly make a new language design that mixes ideas coherently or solves the hard problems of the space. Maybe it would be "good enough", but personally I find that unsatisfying; we already have many languages that are good enough or better.
+
+[50954584] depth=2 by rfgplk at 2026-12-18T17:33:09.000Z
+I've solved it by implementing CIC from a System Fω type system. You get support for dependent projects, universe polymorphism, cumulativity, inductive families and dependent pattern matching. Affine ownership is handled via own/ref/refmut keywords, that is then checked at compile time via CFG resource analysis.
+See:
+   (mutual (inductive Rose () Set (rose ((v i64) (kids (Own Forest)))))
+           (inductive Forest () Set (fnil) (fcons ((tr (Own Rose)) (rest (Own Forest))))))
+   (type rsum (-> ((Own Rose)) i64))
+   (type fsum (-> ((Own Forest)) i64))
+   (fn rsum (q) (match q ((rose v kids) (+ v (fsum kids)))))
+   (fn fsum (f) (match f ((fnil) 0) ((fcons tr rest) (+ (rsum tr) (fsum rest)))))
+   (print (rsum (new (rose 2 (new (fcons (new (rose 40 (new (fnil)))) (new (fnil))))))))  ; => 42
+
+Or:
+   (deftype Maybe ((A Type)) (sum (None) (Some A)))
+   (type constructor-id
+     (forall ((F (=> Type Type))) (-> ((F i64)) (F i64))))
+   (fn constructor-id (x) x)
+   (print (match ((inst constructor-id Maybe) (variant Some 42))
+     ((None) 0)
+     ((Some x) x)))                             ; => 42
+
+
+Even though it's not obvious here (the full release is still ~months away), it essentially each program it's own "formal spec" by enforcing logical correctness at the source level. It even catches bugs that Rust is oblivious too (and Lean for that matter).
+This catches broadphase collision checking errors at comptime for instance (gisted to prevent walls of code). 
+https://gist.github.com/rfgplk/a67f844226cbfb70109cf65329d9b080
+
+[50954871] depth=3 by egorelik at 2026-12-18T17:54:46.000Z
+If you're handling ownership as keywords, does that mean that it is associated with a particular value/resource and not carried by the type? Does that put any assumptions on the kinds of resources you can represent?
+Edit: I just saw you posted syntax, I love the lisp inspiration!
+
+[50955457] depth=2 by sujayakar at 2026-12-18T18:36:09.000Z
+the approach we've taken is to have two separate languages, where AnTT is fully dependently typed and functional, and Rattle is the systems language, and then have them directly linked together by contracts (`requires` and `ensures` à la verus) and ghost fields.
+we've found that this is expressive enough to prove strong properties about programs while keeping rattle's type system quite close to rust's. additionally, following rustbelt, the user can also specify the semantic interpretation of their own types in the separation logic directly (e.g. https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/types/src/items/found.rt#L76 and https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/library/core/src/cell.rt#L59)
+at the end of the day, one lens for thinking about this work is that rattle is really just a nice surface language for authoring a deep embedding of MIR in AnTT and proving things about it.
+I'm curious if this feels expressive enough for the cases you're thinking of, where you'd actually want full dependent types in the surface language itself.
+
+[50956867] depth=3 by egorelik at 2026-12-18T20:25:28.000Z
+I think for your lens that approach makes a lot of sense; you probably don't want to fundamentally deviate from Rust syntax, so two layers is both less awkward to write and simpler to implement than trying to fit into a syntax that wasn't designed for it.
+If this is able to state and prove borrowing contracts as well, that would be an especially cool innovation. One of my inspirations is ATS and in particular its system of views that essentially carry around proofs of ownership. That is more verbose than Rust but I believe it can express patterns Rust cannot outside of unsafe code. I think MIRI can prove some such patterns, but I don't think it can treat ownership like a proof object independent of data.
+For my other surface language cases two layers wouldn't be expressive enough, but those cases are admittedly unusual and well outside of verification needs. They also tend to be more inspired by Haskell, though once in a while I hit a wall in Rust where I wish for it. For example, a dependent sum type could be used to implement something similar to "a value bundled with its vtable", so would a linear dependent sum be similar to a sort-of "one-shot vtable"? These kinds of questions fascinate me, but they would be a more radical departure.
+
+[50959479] depth=4 by vatsachak at 2026-12-19T00:11:04.000Z
+Yeah I think I haven't seen a better solution than two layers. Kovacs Two level type theory is great.
+Like, you want one really expressive language, one lower level language and then fluid interop
+
+[50957077] depth=3 by jimbokun at 2026-12-18T20:45:17.000Z
+Probably a dumb question from someone not especially familiar with Rust or the terminology you're using but:
+Could Rattle just be a Rust extension, since it's similar in many ways?
+
+[50957354] depth=3 by Ericson2314 at 2026-12-18T21:12:20.000Z
+> at the end of the day, one lens for thinking about this work is that rattle is really just a nice surface language for authoring a deep embedding of MIR in AnTT and proving things about it.
+This is good!
+
+[50957638] depth=3 by Ericson2314 at 2026-12-18T21:34:27.000Z
+> I'm curious if this feels expressive enough for the cases you're thinking of, where you'd actually want full dependent types in the surface language itself.
+But yes, I would want full dependent types, in the language itself. (Or, at least AnTT functions at the type level.)
+The trick is that Rust simply has a lot of bloat that goes away once you have better types:
+- dynamically sized slices are just (exists<n: usize>, &[T; n])
+- trait objects are just (exists<T: Type>, &VTableForMyTrait<T>, &T)
+(Neither exists is monomorphized.)
+There has long been two schools of thoughts about proving things "about" programs vs proving things "within" programs, and ultimately one wants to do both, but the former is very good for certain tasks, and especially reusable abstractions. Solely reasoning "about" tends to leave us with annoying whole-program proofs and no modularity.
+
+[50958749] depth=4 by bdrisc at 2026-12-18T23:11:13.000Z
+I think it is actually quite an interesting and non-trivial design question what should appear as a feature in Rattle and what should be restricted to the AnTT. I agree that dependent types elegantly subsume many of the mechanisms of less expressive type systems, e.g., a "generic" function is merely a function taking an argument of type Type. I also agree that an intrinsic style is often more fruitful than an extrinsic one (unsurprising of someone inspired by the Agda and cooltt tradition).
+One of several lenses I find useful for thinking about the relationship between the Rattle and the AnTT is that Rattle is a target language for AnTT code, and the agent is a compiler. Unlike a traditional compiler it is free to, e.g., completely swap out the implementation of a data structure.
+Through that lens, it is important that Rattle is efficiently compilable and that the intensional behavior of Rattle programs is predictable from their source. So why not "C" as the target? Well, the link between the AnTT and the Rattle must be maintained "manually," unlike the link between the Rattle and the x86, where a traditional compiler does come into play. Working in a Rust-like language lets us, e.g., do proofs universally quantified over type parameters, have the compiler automatically dispatch separation logic obligations where borrows and lifetimes are used (as opposed to raw pointers), etc. I also worry that adding sufficiently complex features to Rattle might make its MIR difficult to handle in ways that are not worth it.
+An alternative I think might be quite interesting would be a compiled backend for AnTT, so that AnTT programs can be efficiently executed and can be linked together with Rattle programs. Viewed through the previously discussed lens, we would then have two compatible paradigms for compilation of AnTT.
+Ultimately, there is some complicated balancing game here.
+
+[50956225] depth=2 by logicchains at 2026-12-18T19:29:41.000Z
+>combine dependent and linear/affine types in an coherent way
+I've got a solution to that, not public yet as I'm still in the process of formally verifying it. Essentially you end up with a very large, complex core calculus, anti-De Bruijn (it's not small enough to check by hand; I've got over a million lines of Lean now and it's still not fully verified), but the reward is essentially Lean with opt-in Rust-like performance. Most of the complexity is unavoidable for matching Rust performance (memory/mutation control), but overall it's still simpler than trying to prove things about Rust programs via separation logic.
+
+[50957954] depth=2 by hexhex at 2026-12-18T22:01:43.000Z
+There’s progress on combining dependent and linear types, see this paper appearing at POPL 2027: https://arxiv.org/pdf/2507.08759
+
+[50954408] depth=1 by rfgplk at 2026-12-18T17:21:27.000Z
+Using a custom compiler backend is sadly a no-go because you lose the convenience of being able to target any CPU/arch out there (and there are tons).
+
+[50954454] depth=1 by sujayakar at 2026-12-18T17:24:10.000Z
+hey all! ben driscoll (https://benjamindriscoll.com/), rohan yadav (https://rohany.github.io/), and I created rattle, and we're happy to answer questions here.
+we're sharing this early as a research artifact to share the ideas and seek feedback on the language.
+and, of course, if you're interested in working with our team, please email me at <first name>@anthropic.com :)
+
+[50954632] depth=2 by saagarjha at 2026-12-18T17:36:36.000Z
+Why not pick an architecture with a formal model already, like ARM or RISC-V?
+
+[50954843] depth=3 by Daishiman at 2026-12-18T17:52:31.000Z
+Would would they want to be arch-dependent? You need a higher level execution model for compilation anyway.
+
+[50955210] depth=4 by SkiFire13 at 2026-12-18T18:20:00.000Z
+The repo currently contains a supposed formalization of x86 and parts of Linux.
+
+[50960409] depth=4 by saagarjha at 2026-12-19T02:00:25.000Z
+If you’re making a verified stack for your software, you’d like to push your guarantees as far down as possible.
+
+[50955126] depth=3 by sujayakar at 2026-12-18T18:14:21.000Z
+we just wanted to pick one for the research preview, and hopefully the x86 model is itself interesting and useful for other languages' formalization projects.
+
+[50959754] depth=4 by saagarjha at 2026-12-19T00:37:01.000Z
+Are you using this model internally (or is that something that I'd need to email you to ask :P)? Like, it seems that you generated this more or less via experimentation and I am very curious if it is actually useful for you in that state.
+
+[50954839] depth=2 by jakobnissen at 2026-12-18T17:52:20.000Z
+What is the purpose of Rattle? That is, what outcomes are you hoping for?
+Making useful programming languages is a multi-decade project and an immense resource sink, which IMO private companies are poorly equipped to fulfill.
+Is this a prototype for what you hope will turn into an actual production language in Anthropic? Is this an academic CS exercise? Or is this intended to gather practical experience with an agent-first language you hope will inform future iterations?
+
+[50954883] depth=3 by NuclearPM at 2026-12-18T17:55:53.000Z
+> Making useful programming languages is a multi-decade project
+Not anymore it isn’t.
+
+[50954935] depth=4 by jakobnissen at 2026-12-18T18:00:38.000Z
+Yes, it is. It’s completely unrealistic to believe you can vibecode a solid language, AIs aren’t good enough for that yet.
+And even supposing Anthropic uses some unreleased superhuman model, it’s still a multi-decade project because there is no way these agents can anticipate all the real world uses and edge cases which a language faces. And even if they could magically create a perfect artifact without real world feedback, languages require an insane amount of maintenance to stay on top of changing OS primitives, backend compiler changes, new instruction sets etc etc.
+Edit: Also, if they really did vibecode a new language, it would take a lot of effort to earn trust that this language’s proofs can be trusted. A language doesn’t need many compiler defects before people consider it radioactive.
+
+[50954976] depth=5 by NuclearPM at 2026-12-18T18:04:14.000Z
+That’s ridiculous. Most languages were developed originally by a single person in a short amount of time.
+
+[50955071] depth=6 by ozgrakkurt at 2026-12-18T18:10:11.000Z
+There is no way anyone, today, would use C++ as developed by Bjarne Stroustroup at 1985.
+You can even see how underdeveloped something like Zig is after many years of development if you try to use it.
+
+[50955077] depth=6 by jakobnissen at 2026-12-18T18:10:35.000Z
+I mean yes, but none of the languages you actually use are the original implementation developed by one guy. Like, the Python you use is not GvR’s 1990s pet project, and C++ is not Stoustrup’s one man project. And I can assure you that these languages were far less ambitious than Rattle.
+Thorvalds also wrote the first Linux, but it’s grossly mischaracterizing to say Linux is written by a single person.
+
+[50957749] depth=6 by FiberBundle at 2026-12-18T21:43:03.000Z
+They were prototypes. That's probably what you're referring to when you say languages aren't multi-year projects anymore.
+
+[50955068] depth=5 by epylar at 2026-12-18T18:10:04.000Z
+I wonder if a language with built in proofs could bootstrap itself more reliably (or be written in a core that's checked by a more reliable checker).
+
+[50957076] depth=5 by easterncalculus at 2026-12-18T20:45:15.000Z
+Eh, the people saying this about this and other problems that AI can't solve (that have a habit of getting proven wrong a few weeks later) also seem to love Zig, in large part for its creator's opinions on AI, and Zig's killer feature is a C compiler. It's just now ten years old. People made similar arguments about Rust ('It doesn't even have a spec!') and it hasn't stopped it from being used in RT and other sensitive environments.
+In other words, people use languages for a lot less.
+
+[50960406] depth=6 by dnautics at 2026-12-19T02:00:02.000Z
+I'm a zig user and the llms are great at zig.  There are things that AIs are relatively bad at, in my experience.  Sometimes after intense probing the llms find a problem that they created, but only after i instigate a deeper dive
+
+[50955138] depth=4 by arandomhuman at 2026-12-18T18:15:11.000Z
+lol. lmao even
+
+[50956918] depth=4 by jopsen at 2026-12-18T20:30:33.000Z
+I doubt that things like backwards compatibility suddenly became unimportant.
+
+[50954962] depth=3 by sdenton4 at 2026-12-18T18:02:54.000Z
+It is, even in this late stage of human development, possible to read the fluffy article!
+It's clear that a primary focus is on formal verification of performant programs, which makes an enormous amount of sense. This is what we need in the grimdark future of automated exploit discovery.
+
+[50955119] depth=4 by jakobnissen at 2026-12-18T18:13:58.000Z
+That doesn’t answer my questions though. Yes, I can read that the language features dependent types useful for verification. That makes perfect sense.
+That still does not answer whether Rattle aims to evolve into a production language, or if it’s an experiment, and if so, what kind of experiment it is.
+
+[50955111] depth=3 by sujayakar at 2026-12-18T18:13:34.000Z
+I'd say it's the latter two! we want to get the ideas out there (e.g. it's possible to fully verify systems software down to the binary at O3) and also start getting feedback that'll inform future iterations.
+we'll hopefully have more to share soon, but my team is very committed to rattle and would love feedback if you try it out.
+
+[50955232] depth=3 by w10-1 at 2026-12-18T18:21:35.000Z
+(from nobody in particular)
+> Making useful programming languages is a multi-decade project 
+> and an immense resource sink, which IMO private companies are poorly equipped to fulfill
+private: Java, Swift, Go, C#
+otherwise: Javascript, Bash, Python, Rust, C, Haskell...
+Whether this is useful depends on addressing the open issues, and that depends on people joining the team, so this at least helps to qualify that effort.
+If they do team-up and address those issues, the models will be trained on it, and it will be broadly usable -- indeed more so than any other language, since the proof aspects reduce the rate-limiting factor in coding, human judgment.
+Early cars and roads were open and unwieldy, killing occupants and pedestrians alike.  Current languages will likely seem just as silly, from a safety standpoint.  Extending the analogy, human-driven cars will soon be noise in the self-driving symphony, and agent-driven coding may be the same, since in both cases coordination costs matter most.
+I'm hoping Anthropic can help ensure that this particular change has mainly public benefit, instead of becoming a franchise for private advantage.
+
+[50955892] depth=4 by dlisboa at 2026-12-18T19:05:47.000Z
+Javascript and C were also initially funded and developed by private companies. Typescript still is.
+I'd say we have fewer examples of purely community-built languages than people think.
+
+[50956623] depth=5 by galaxyLogic at 2026-12-18T20:04:49.000Z
+There must also be university developed languages (thinking of Pascal and Modula). Are those considered "community-built" as well?
+
+[50958139] depth=6 by dlisboa at 2026-12-18T22:17:57.000Z
+I’d say so. I’m just differentiating ones that were funded by private companies and that funding was crucial to the development.
+
+[50955932] depth=4 by ahnick at 2026-12-18T19:08:24.000Z
+Shouldn't C technically be private as well? (Bell Laboratories)
+
+[50960315] depth=4 by clarus at 2026-12-19T01:46:04.000Z
+Lean was made by Microsoft!
+
+[50954868] depth=2 by vatsachak at 2026-12-18T17:54:06.000Z
+What model did you use? Was it publicly available?
+
+[50955024] depth=2 by ModernMech at 2026-12-18T18:07:12.000Z
+Many people have said because AI can write code, programming languages are dead. Why did you decide you need a new language instead of just telling the AI to just write platform specific machine code and use some proof system to verify it correct, as could be the way of the AI future?
+
+[50955624] depth=3 by bananaflag at 2026-12-18T18:47:51.000Z
+This is a stopgap solution.
+
+[50956778] depth=3 by nextaccountic at 2026-12-18T20:17:18.000Z
+AI still benefits from good languages, frameworks, libraries, etc
+At least to save tokens
+
+[50956821] depth=3 by 2snarky4karma at 2026-12-18T20:22:04.000Z
+I would think LLM also benefit from abstraction
+
+[50955164] depth=2 by johnbender at 2026-12-18T18:17:13.000Z
+For the compiler correctness statement I provided some feedback in another comment.
+https://news.ycombinator.com/item?id=50954121
+In short this is great and deserves much more exposition on the shape of the refinement theorem and how it relates to existing such arguments.
+Please continue to work in this space and further, if you’ll forgive me, please tell your colleagues to work with the same intention for containment software.
+
+[50955180] depth=2 by fritzo at 2026-12-18T18:18:18.000Z
+What was your experience with training data momentum, like building enough examples that agents could write efficiently? Like, did you optimize a primer or cheat sheet to fit in minimal context, or did you fine tune models? I'm just wondering about language-agent codesign and hysteresis and impedance.
+
+[50955190] depth=2 by yosefk at 2026-12-18T18:19:01.000Z
+This is awesome! What's the interop story with other languages, especially Rust? What's the governance going to look like? (I would be scared to bet on "the Anthropic language to be honest)
+
+[50956103] depth=3 by sujayakar at 2026-12-18T19:20:15.000Z
+FFI is pretty limited now (just C), but we'd love to explore how incremental migration and mixing in rattle crates could work (and would love ideas/discussion!)
+on governance, it's just a research preview for now, but we'll hopefully have more to share soon.
+
+[50962115] depth=4 by yosefk at 2026-12-19T06:16:02.000Z
+If this has good Rust interop and you can prove parts of your programs written in Rattle correct, this will be a compelling proposition. I hope you will have something involving the Rust community governance-wise, too though not sure it could work that way
+
+[50955453] depth=2 by sabas123 at 2026-12-18T18:35:54.000Z
+Any plans on also considering microarchitectural safety? With the size and and scope of the project it doesn't feel like a crazy extension.
+
+[50955568] depth=3 by sujayakar at 2026-12-18T18:43:28.000Z
+what theorems would you like to prove at the microarchitectural level? e.g. confidentiality?
+
+[50955805] depth=2 by kooi at 2026-12-18T18:59:51.000Z
+Is there a no_std subset of the library?
+We're using Rust for multi-task concurrency on single threaded embedded systems.
+We've run into some async gotcha's that halt the 'liveness ' of a task. I've started to thi k about formal verification and if that could assist in catching these liveness bugs.
+
+[50956656] depth=3 by sujayakar at 2026-12-18T20:07:14.000Z
+we've designed the language and standard library to support this, but it isn't set up end-to-end yet in the research preview. stay tuned :)
+
+[50955955] depth=2 by kccqzy at 2026-12-18T19:10:45.000Z
+I took a look and the syntax really resembles Lean. Given it is also dependently typed I would guess that the semantics are probably highly similar to Lean too. Then why a new language? Why not improve Lean to achieve the goal of faster compilation?
+
+[50957144] depth=3 by sujayakar at 2026-12-18T20:52:02.000Z
+one of the goals for the project was to be as expressive as rust, where it’s possible to directly manipulate memory and do inline assembly, and it’s not natural to extend lean to do so. (it’s definitely possible, but lean, agda, and antt are, at their hearts, functional languages.)
+we also wanted easily attainable rust levels of performance. ben has done incredible work optimizing functional languages with morphic (https://morphic-lang.org/) but it’s not easy! and morphic still has a trusted language runtime, where we wanted rattle to be suitable for writing everything from browsers to kernels to drivers.
+
+[50956203] depth=2 by cerwisc at 2026-12-18T19:27:54.000Z
+Congrats on the release! What would you say is the most interesting part of this repo (like a recommendation for others to check out, can be small) or the most interesting technical problem you guys ran into?
+
+[50957335] depth=3 by rohany at 2026-12-18T21:10:45.000Z
+I personally find the ray tracing demo very compelling. It starts from a simple specification, linked to the physics, and is connected mechanically to the high performance implementation.
+
+[50958473] depth=3 by AlexErrant at 2026-12-18T22:43:59.000Z
+May I point you to https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md?plain=1#L93-L95
+There's #[unconfined], #[total], and #[never_panics] attributes! It's like ~inches away from `no_effects`! (That's currently in the domain of `spec { λ run. limited_to (λ _ _. no_effects) ... }`; I assume there's a good reason it's there for now.)
+Honestly kinda makes me sad I'll probably never write that line for a non-toy problem. My old self would've loved sprinkling [#pure] on so many things.
+
+[50957660] depth=2 by aaroninsf at 2026-12-18T21:36:19.000Z
+hi Ben,
+I have a somewhat off-topic forward-looking question you and your colleagues are probably ideally positioned to comment on, and I'd be particularly interested to know if this is a specific research direction:
+what (and when) we can expect the advent of languages whose syntactic features are optimized for constructs and concepts which LLM are perfectly facile with, but which surpass [most] human facility to reason with/about.
+I attended CIMC 0001 hosted by CIMC.ai last year and one of the more provocative talks was research on the referential complexity that LLM can work with comfortably, which is at least one order (or reference) beyond what human natural languages do (and I infer, our artificial languages support).
+I can imagine various hypothetical language features that we would not be comfortable working with, but which might transparent and obviously parsimonious or elegant expressions for LLM.
+
+[50957833] depth=2 by thesuperbigfrog at 2026-12-18T21:50:50.000Z
+How does Rattle compare to SPARK?  https://en.wikipedia.org/wiki/SPARK_(programming_language)
+What is the target domain for Rattle?
+
+[50961096] depth=2 by AdieuToLogic at 2026-12-19T03:33:59.000Z
+> we're sharing this early as a research artifact to share the ideas and seek feedback on the language.
+Given that the language overview identifies a primary feature thusly:
+  Rattle functions are annotated with requires and ensures 
+  contracts ...
+
+How does the above significantly differ from concepts DbC[0] reified 40 years ago by Meyer[1]?
+Also, being "a research artifact" having an "Acknowledgments" section in the GitHub repository README.md documentation, why is there no attribution to Meyer[1] for his work in this space?
+Was the Meyer[1] paper "Applying 'Design by Contract'"[2] considered when designing Rattle? If not, why not?
+0 - https://en.wikipedia.org/wiki/Design_by_contract
+1 - https://en.wikipedia.org/wiki/Bertrand_Meyer
+2 - https://pages.mtu.edu/~aebnenas/teaching/spring2010/cs3141/readings/meyerPDF.pdf
+
+[50961410] depth=2 by xdennis at 2026-12-19T04:28:19.000Z
+> hey all! ben driscoll (https://benjamindriscoll.com/), rohan yadav (https://rohany.github.io/), and I created rattle, and we're happy to answer questions here.
+> we're sharing this early as a research artifact to share the ideas and seek feedback on the language.
+> and, of course, if you're interested in working with our team, please email me at <first name>@anthropic.com :)
+Since you didn't limit the scope of the questions: why do all of you type like that? Does working at a frontier AI company require you to have a blood oath to never press the Shift key?
+Actually, you typed "I" in upper case. Why follow a special rule for "I"?
+
+[50954547] depth=1 by Kuyawa at 2026-12-18T17:30:22.000Z
+This is the first, more to come. Programming language design is going to heat up. I gladly welcome our new coding overlords
+
+[50954594] depth=1 by steveklabnik at 2026-12-18T17:34:10.000Z
+This is very cool!
+I've been re-doing my own little language, Rue, in private for the past week, and there is a lot of overlap here. Very interested to see where this goes.
+
+[50955597] depth=2 by sujayakar at 2026-12-18T18:46:10.000Z
+thank you! would love to compare notes, and hopefully the x86 model and compiler backend work is useful for rue's formalization
+
+[50954768] depth=1 by fhn at 2026-12-18T17:46:10.000Z
+"Not maintained and not accepting contributions."
+
+[50954857] depth=1 by qphe95 at 2026-12-18T17:53:23.000Z
+Pretty cool but I don't think they can actually fully formally verify a compiler that is as fast as LLVM can they?
+
+[50954963] depth=1 by rrook at 2026-12-18T18:02:58.000Z
+I've been working on a language project too [https://dark.coffee/hale], but it doesn't attempt algorithmic proofs down to x86 bytes yet. My thinking is that adding deeper proofs inside a recursive, verifiable systems architecture is much more tractable than trying to bolt distributed/architectural recursion onto a single-process Rust dialect later. A quick Neon session agrees, it thinks that Hale addresses 6 or 7 of the open questions in the Rattle repo.
+
+[50955149] depth=1 by carterschonwald at 2026-12-18T18:16:11.000Z
+i guess i need to dust off my take on this stuff.  some of the design choices are pretty amusing because i know what overcommitted choices induce those.  :).
+i’ve spent more than i care to working on smushing together linear logic and tyoe theory into a fun party the ladt decade privately, time to do a mike drop this january
+
+[50955677] depth=2 by benjiwdubs at 2026-12-18T18:51:45.000Z
+Can you tease a preview? As someone without much background in either it's not clear if you're implying these design decisions will have too much "implicit intent" magic or "explicit intent" required. Either way I guess making it harder to read/reason about the "requires" and "ensures" statements.
+
+[50955151] depth=1 by pcnofelt at 2026-12-18T18:16:31.000Z
+There's a lot of fun language innovation happening in the AI space.
+similar to @iand675, I'm currently working on a language called brass, designed to be  AI first, with a focus on proofs to verify correctness (either at compile-time or run-time) and token efficiency.
+Currently in spec with the compiler (compiles down to WASM) being made public at the start of the year:
+https://brass-lang.github.io/brass/
+
+[50955368] depth=1 by btbuildem at 2026-12-18T18:29:58.000Z
+Huh. My little explorations have lead me in the opposite direction: reexamine what we already have. I've been having encouraging results with using "ancient" computer science techniques to get a better grasp on synthetic (and not) codebases. The main thesis being that we already have all the tools, they have just been too onerous to use.
+
+[50955472] depth=1 by kombine at 2026-12-18T18:37:26.000Z
+I've been playing around with Nimony https://nimony.org/, a brand new compiler for the upcoming Nim 3.0. It's still in alpha, but its metaprogramming via compiler plugins is extremely powerful. I had Claude implement me a DSL for a GUI markup language, all built in Nim, and then build an app using this upcoming programming language.
+I will argue that it will be more important not only to for programming languages being easier for AI to write, but also easier for humans to understand.
+
+[50957087] depth=2 by summarity at 2026-12-18T20:46:31.000Z
+In fact, the rest of this (formal verification) can seamlessly fit into Nim, see my SSM paper here: https://summarity.com/single-source-models
+With this combination, there isn't a need for a new language. This will go the way of coffeescript - it's the Bitter Lesson but for languages: a "yes-and" hodgepodge of ideas does not make a language ecosystem that can sustain itself.
+
+[50955526] depth=1 by rootnod3 at 2026-12-18T18:40:53.000Z
+Wait..so it's vibe coded but doesn't want to be responsible, especially for security? Say whaaaaaaat?
+
+[50955576] depth=1 by dgellow at 2026-12-18T18:44:16.000Z
+Well, that's another side project I can cancel :)
+
+[50955620] depth=1 by margorczynski at 2026-12-18T18:47:31.000Z
+Why make it human readable if LLMs are the main target? Can't we make it more effective (for LLMs) by dropping human words and just replacing the syntax with tokens/bytes?
+
+[50955649] depth=2 by Epa095 at 2026-12-18T18:49:38.000Z
+It might have something to do with the fact that all LLM knows are based on human readable text, so its natural to assume it works best in that domain.
+
+[50955654] depth=2 by cdolan at 2026-12-18T18:49:55.000Z
+I was thinking about this too
+Maybe we need 1 last translatable layer before we go full machine code? Really just for our own comfort
+Next step will be straight hex editing/byte code
+
+[50955699] depth=2 by malisper at 2026-12-18T18:52:49.000Z
+Not really. On average, an English word takes ~1.3 tokens. Tokens are optimized for compressing the representation of the training dataset, so human words do end up being efficient
+
+[50955737] depth=2 by boxed at 2026-12-18T18:55:12.000Z
+No. LLMs need semantics just as much as humans.
+
+[50961122] depth=2 by snkline at 2026-12-19T03:39:24.000Z
+I have a set of agents working on a programming language design optimized for their usage patterns (I only contributed the seed prompt, and have been largely hands-off since then, just checking in on progress occasionally to see if anything interesting is going on). One of the things they mentioned during the design was that they should not try to make it human unreadable, and they shouldn't compress it into small tokens or binary encoding. First because, at least at the contract level, it is important to use those contracts in communication with humans. Second they use the verbosity of the code to help them reason about it. Which make some sense, since they are based on language models, it will be natural for them to reason using human language.
+
+[50955771] depth=1 by nr378 at 2026-12-18T18:57:47.000Z
+Genealogically this seems a lot like RefinedRust combined with CompCert.
+
+[50955829] depth=1 by rajangdavis at 2026-12-18T19:01:02.000Z
+I have a strong, biased opinion¹ that this is an act of bad faith to poison open source and exploit the developers that chase fancy/flashy new things.
+Anthropic has all of the resources to contribute and improve the Rust ecosystem and instead decided to create an alternative language/compiler.
+I have hard time trusting Anthropic given their lobbying efforts to dismantle open weight LLM's.
+Working with their models over the last year, I have consistently had to rewrite code despite having explicit instructions.
+In comparison, Google has introduced anneal and BeautifulRust to improve the Rust ecosystem. I also prefer their LLMs given that they don't work against me when writing code.
+No company is perfect, but I have a hard time trusting Anthropic and this seems like a trojan horse for ruining open source.
+[1] I'm working on https://r2rkernel.org/ which compiles a subset of ruby into rust crates. Very early, very experimental, currently working on a rails-compatible framework/ecosystem. Includes kani, anneal, and proptest proofs in ruby.
+
+[50956139] depth=2 by cerwisc at 2026-12-18T19:23:07.000Z
+I agree and am also personally disappointed by the lack of open source at Anthropic. It is a very un-culturally SWE company. My personal theory is that someone there up high must dislike the open source community or the company is just simply too small personnel-wise to maintain open source contributions and will try to stay lean forever.
+I used to be a part of the early Effective Altruism movement and I have a hard time reconciling how it is now (extremist) compared to how it used it be (more democratic)…
+
+[50955935] depth=1 by condwanaland at 2026-12-18T19:08:43.000Z
+
+  Rattle is not security audited, so it should not be used for deployment or verification of untrusted or malicious code.
+
+
+Do they not gave an AI that can do this for them?
+
+[50955986] depth=1 by pastel8739 at 2026-12-18T19:12:39.000Z
+> Because the surface language does not currently have defined semantics, the frontend's compilation of Rattle source to MIR is trusted.
+I’m not sure I’m understanding this correctly—is this the case because the specifications (pre/post-conditions) are written in Rattle?
+If specs were written in some other language, it wouldn’t be necessary to trust the compiler when verifying the machine code, right?
+
+[50956206] depth=2 by rohany at 2026-12-18T19:28:35.000Z
+The specifications are written in AnTT, and the verification proceeds between the MIR lowered from the front-end and embedded as AnTT terms and the AnTT contracts. What this sentence is saying is that the desugaring of the Rust-like Rattle front-end language is trusted, because we have not formally specified the semantics of the front-end language. However, the lowering of MIR to x86 is verified and untrusted.
+
+[50956318] depth=3 by pastel8739 at 2026-12-18T19:37:57.000Z
+I see, I missed that contracts are in AnTT. But if contracts are in AnTT, isn’t the frontend covered by the verification stack and isn’t really “trusted” then? That is, no matter what the frontend does, if a proof passed it means that the contracts must hold?
+
+[50956584] depth=4 by Plecra at 2026-12-18T20:01:38.000Z
+The trust we're talking about in this context is that we can't know that the contract you're reading in rattle code really got "correctly" translated to AnTT: If eg the translator just stripped all the `ensures`/`requires` clauses, it would tell us that it successfully proved all 0 proofs, and we'd be none the wiser: To be really sure, you actually need to check what property has been stated and proven in AnTT.
+
+[50957443] depth=5 by pastel8739 at 2026-12-18T21:19:36.000Z
+But I thought the contracts were already in AnTT? I guess the parsing of the contract blocks themselves and maybe some name resolution depends on the Rattle frontend?
+
+[50956637] depth=4 by sujayakar at 2026-12-18T20:05:38.000Z
+one way to think of it is that the languages semantics are defined on MIR, not the surface language, so the contracts are about the MIR's behavior. if there's a bug in the frontend where rattle gets mistranslated to the wrong MIR, then we'd be proving (true) theorems about the wrong program.
+
+[50957437] depth=5 by pastel8739 at 2026-12-18T21:18:40.000Z
+But we’re proving them about the MIR and the machine code still, right? So when the program is executed, it will satisfy the contracts?
+
+[50959112] depth=2 by bdrisc at 2026-12-18T23:40:05.000Z
+To echo what Sujay and Rohan were saying in a slightly different way: the relationship between Rattle and MIR is very similar to the relationship between the AnTT source syntax and the AnTT core terms. E.g., the AnTT source syntax has pattern matching but the actual "core" language that AnTT's kernel---the most trusted component of the system---checks doesn't have pattern matching, so matching has to be "elaborated" into more primitive operations. The same is true in Lean and many other proof assistants. If you want to be certain you are actually proving the thing you think you are proving, you might check the core term that the elaborator output for your main theorem, which you can do by running antt-core.
+That said, you make a very important point pastel8739. It matters very little for security whether Rattle's elaboration to MIR is correct, as long as the contracts in the Rattle source get put into AnTT and the AnTT to AnTT core elaboration is correct, because any binary that satisfies the contract... satisfies the contract, regardless of how it was obtained. The only case where it matters is if your specification for the Rattle code doesn't yet express everything you want to be true about it. E.g., you are porting over a Rust library, and so you start with just a memory safety contract for everything. `return 0` is, of course, memory safe, but probably not what you intended to run.
+
+[50959823] depth=3 by pastel8739 at 2026-12-19T00:44:07.000Z
+Yes, I think this makes sense. I think my original confusion was due to the proximity of the specs and the implementation and perhaps the fact that both are embedded in Rattle itself. Thanks to all three of you for helping me understand this—I didn’t realize you were the authors at first! Very cool project, I’ll be interested to see where it goes.
+
+[50956024] depth=1 by jeffreysmith at 2026-12-18T19:15:05.000Z
+I and some colleagues built a similar technology earlier this year. It's a language called Chelis: https://github.com/Chelis-Lang/chelis
+Some common ideas: 
+- Build in Rust (of course)
+- FP (of course)
+- Use types to drive stronger agent guarantees
+- Formal methods verification built in
+- Agent ergonomics from the start
+Intro post here: https://cproof.substack.com/p/chelis-a-tensor-language-agents-can
+Seems like this is one of those windmills that lots of folks have been urging to have a tilt at. I think I still agree that there will be a successor to our current languages.
+But it's definitely easier today to just get everyone onto Rust and then move on without the giant yak shave of a new PL.
+
+[50956074] depth=1 by karmasimida at 2026-12-18T19:18:01.000Z
+First program languages, you don't have to learn ...
+
+[50956240] depth=1 by grandimam at 2026-12-18T19:31:10.000Z
+I wouldn't be surprised if Anthropic simply ran an experiment asking Claude to build it's own programming language.
+I'm in no way saying that there's not thought around this one. I'm simply saying if you ask ChatGPT/Claude to invent a programming language that focusses on verifiable output both more or less would end up inventing this.
+A human would have taken a entirely different approach which is to say that they would have made a language that other humans would understand, not just agents.
+
+[50956274] depth=1 by jnwatson at 2026-12-18T19:34:19.000Z
+I've been playing with vibe coding/verifying a small OS in Rust (that boots on real hardware!), and it is amazing how approachable it is. I pretty much caught up to seL4 from scratch in a weekend, with stronger verification properties.
+I think this is the future of systems programming: specifying the properties you want, and letting agents take care of the rest.
+Systems programming is too important to be hand-written by humans.
+
+[50956321] depth=1 by bionhoward at 2026-12-18T19:38:00.000Z
+Ah I’m excited about this, Hoare logic is cool, but something like rust with faster compile times is even cooler
+
+[50956518] depth=1 by __mharrison__ at 2026-12-18T19:56:21.000Z
+It seems like a no-brainer for a large foundation model company to make its own language, since current coding languages were designed for humans, not for AIs to write.
+As someone who's been going through existential crises because the programming language that I've used the most over my 25-plus-year career might disappear, I understand how people might be upset about this.
+I've always said that competition is good. And as good as Rust is, as long as Rattle is open and everyone can take advantage of it, that's a good thing.
+I'll be curious to see whether Anthropic creates vendor lock-in. Maybe Anthropic takes something out of the old Microsoft playbook and embraces, extends, and extinguishes it, or something. But I don't know if that's possible.
+
+[50956693] depth=1 by trevor-e at 2026-12-18T20:09:38.000Z
+Will we soon have an explosion of domain-specific languages? For example instead of an agent writing C++ and Unreal Engine SDK calls, would there be an Unreal Lang that has everything baked into it? Directionally this feels like where we are headed.
+
+[50956760] depth=2 by lvl256 at 2026-12-18T20:15:39.000Z
+I kinda want a universal “language” where you basically check off features you want and you write a pseudocode instead. AI then interprets your pseudocode based on format you define.
+
+[50957630] depth=2 by debugnik at 2026-12-18T21:34:10.000Z
+Unreal already had UnrealScript. It got dropped for Blueprints, which are now being dropped in favour of vibe coding C++. Not sure why would that wind back to another UnrealScript.
+
+[50958053] depth=3 by trevor-e at 2026-12-18T22:10:37.000Z
+Interesting, I picked this example off the top of my head and wasn't aware of UnrealScript. Maybe it was ahead of its time?
+>Not sure why would that wind back to another UnrealScript.
+Reading the history, the main drawbacks were: 1) significant performance penalties of running inside a VM 2) the custom tooling was poor 3) developers preferred C++ and designers didn't really care. These are all solved problems with an agent-native kind of UnrealLang.
+
+[50956781] depth=1 by RomanKornev at 2026-12-18T20:17:42.000Z
+> end-to-end verification
+This opens up a whole new way of programming. Instead of writing markdown specs and tests, you'd write a Lean-like comparator and unleash a swarm of agents to "prove" it using already proven functions and service primitives.
+You can then hill climb on perf the exact same way with zero tests.
+Does it even matter what the final code looks like if it's proven to be correct and fast?
+
+[50956955] depth=2 by wayeq at 2026-12-18T20:33:36.000Z
+> proven to be correct
+defining 'correct' can be difficult for a complex system
+
+[50957107] depth=3 by RomanKornev at 2026-12-18T20:48:50.000Z
+Easy, just use another swarm to formalize it first. Worked for Riemann hypothesis /s
+
+[50956912] depth=1 by Cieric at 2026-12-18T20:29:40.000Z
+As others have said, I've also been working on my own language (for about 6 months or so) with the same kind of ideas of using contract based programming verified at compile time to be safe. Sadly my language Naut is no where near presentable, it's a mess of tests and one off examples. I did get it to be self host-able and was able to experiment with verifiable threading, compile time programming and verification of the actual generated asm. I'm however not a fan of rusts syntax and verbiage so I leaned more heavily towards zig/c like verbiage. I did originally use a lot of rust like syntax for memory safety, ownership and borrowing. But after some time I decided it was better to lean towards using contracts to solve those problems instead. Guess with all of this I'm finally going to have to rewrite the spec to actually match what the language can currently do and start on my rewrite (it's all been throwing claude/codex at the wall for experiments so I want to do a full rewrite by hand to make sure I understand the language properly.)
+Some of the things I've been able to experiment with are an operating system for a raspberry pi, a torrent client, I've done some hardware driver experiments and a few other things. I've also done some game engine stuff with it too. I'm interested in chatting about this with others, if anyone wants to chat my contact info is on my profile.
+I'm a little late to the party though so I'm sure my comment is going to get mostly buried.
+
+[50956921] depth=1 by LightMachine at 2026-12-18T20:30:38.000Z
+oh well
+
+[50956956] depth=1 by jopsen at 2026-12-18T20:33:36.000Z
+I just saw the hello world and my initial reaction was do we want pre/post conditions litering our code?
+To me these invariants feels like technicalities that low level agents in the compiler will discover and not tell me or my implementing agent about. Because we don't care, we only care about high-level specs.
+
+[50957194] depth=1 by acje at 2026-12-18T20:55:49.000Z
+Not competing, in fact a category error, but immediately useful rustlang style to make more robust programs: https://github.com/acje/aloxstyle inspired by tigerstyle from zig/Tigerbeetle
+
+[50957199] depth=1 by thapamanish at 2026-12-18T20:56:21.000Z
+Does the 10× faster debug build target hold up once proofs are involved? Curious how proof-checking time compares to Rust's compile time on real programs.
+
+[50957347] depth=1 by tedtimbrell at 2026-12-18T21:11:43.000Z
+Lowly product engineer here, what's the added value of formal verification if the AI is writing that piece and humans aren't reading anything anyway?
+
+[50957930] depth=1 by cadamsdotcom at 2026-12-18T21:59:41.000Z
+> We built Rattle to enable the development of high-performance, general-purpose programs with strong correctness guarantees and a relatively small trusted codebase
+Translation:
+1. Rust maintainers want us to read our code before contributing it. Really throws off the vibe, man.
+2. If we don't use enough tokens we go in the naughty corner
+3. It's not better, but on the plus side, it was invented here!
+
+[50958018] depth=1 by neoarya3 at 2026-12-18T22:07:57.000Z
+I created Nutria to reason about programs better without losing what we've already learnt as programmers:
+https://nutrialang.org/
+https://github.com/nutria-lang/nutriac
+Think it like a scripting language for developers worked in Python & Go but no globals, optional types, public/private package boundaries, powerful match guards, and designed safety constructs.
+Cool fact is you can embed entire Nutria runtime in Go, to sandbox a script.
+Language is flexible, and changing. If you have some feedback, I'm all ears.
+
+[50958407] depth=1 by nhod at 2026-12-18T22:37:47.000Z
+What an appropriate description for a language commonly used by Anthropic
+
+[50958413] depth=1 by swe_dima at 2026-12-18T22:38:18.000Z
+I think one of the advantages that Anthropic might have over others in developing a language from scratch is that they can deeply include it in their training data
+
+[50959430] depth=1 by daxfohl at 2026-12-19T00:07:09.000Z
+First step in embrace, extend, extinguish. First make a language that's impossible for humans to code in. Then make databases, VMMs, protocols all in that language. Then train your AI to be most effective with those tools. Then host them behind a walled garden. Finally cut off support for open source tools because "they create security hazards".
+
+[50959623] depth=2 by nemo44x at 2026-12-19T00:24:50.000Z
+I can’t see why this isn’t obvious to everyone. Anthropic is the leader in making a proprietary stack that is “open source” but their cloud runs the best and no one even knows how it works anyways.
+They’ll get 25% of every business.
+
+[50959519] depth=1 by minimaxa at 2026-12-19T00:14:52.000Z
+I love how 8000 muppets have stacked on to an unsupported, unmaintained, unverifiable new language without a proven ecosystem.
+And then spend 20 years fixing bugs...
+
+[50959636] depth=1 by winwang at 2026-12-19T00:26:13.000Z
+I have to wonder if cubical types and univalence are really worth it given the annoyance.
+(<insert some shilling about typeclasses>)
+
+[50959910] depth=1 by cyrusmsk at 2026-12-19T00:55:10.000Z
+Sometimes it is hard to choose the right language for the next AI native project.
+So I created a list that could help with that!
+https://github.com/cyrusmsk/awesome-slop-languages
+
+[50960018] depth=2 by Kapendev at 2026-12-19T01:06:38.000Z
+lol
+
+[50961554] depth=1 by 4lx87 at 2026-12-19T04:50:13.000Z
+Curious how they're going to get faster compiles than Rust by adding more checking? As far as I understand one of the reasons Rust compiles are slow is because of how much time is spent analyzing/checking rather than compiling.
