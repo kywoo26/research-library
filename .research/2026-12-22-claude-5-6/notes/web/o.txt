@@ -1,0 +1,392 @@
+Cookie settings
+
+We use cookies to deliver and improve our services, analyze site usage, and if you agree, to customize or personalize your experience and market our services to you. You can read our Cookie Policy here.
+
+Customize cookie settings
+Reject all cookies
+Accept all cookies
+Skip to content
+
+Build
+Admin
+Resources
+API reference
+
+
+Log in
+Build
+
+Claude models
+
+Claude Opus 5.6
+Claude Opus 5.6 migration guide
+
+Switch to Claude Opus 5.6 from Claude Opus 5.5, earlier Opus models, or Claude Sonnet 5 or later with this migration guide. The guidance to enable Claude Opus 5.6 includes the new model ID, thinking block rules, request settings that return errors, and a checklist for each starting model.
+
+Migrating from
+Migrating from: Claude Opus 5.5
+Claude Opus 5.5
+
+/claude-api migrate this project to claude-opus-5-6
+
+Migrate an existing project
+
+
+claude.ai/code
+
+
+
+
+This guide covers migrating Messages API code. If you use Claude Managed Agents, follow the steps for moving an agent to a new model.
+
+If you change only the model ID, requests that work on your current model can return a 400 error on Claude Opus 5.6. For background, read What’s new in Claude Opus 5.6.
+
+Claude Opus 5.6 has the same prices as Claude Opus 5.5, and your settings for thinking and tool choice carry over. Check two things first: the data retention requirement, and whether your code edits earlier turns.
+
+Select your model under Migrating from to see its changes and its migration checklist. For an Opus model before Claude Opus 4.1, select Claude Opus 4.1. For a Sonnet model before Claude Sonnet 5, first follow the Claude Sonnet guide in Migration guides.
+
+Update the model ID
+
+Replace your model ID, such as claude-opus-5-5, with the Claude Opus 5.6 ID for your platform:
+
+Platform	Claude Opus 5.6
+Claude API	claude-opus-5-6
+Amazon Bedrock (bedrock-runtime)	global.anthropic.claude-opus-5-6
+Claude Platform on AWS	claude-opus-5-6
+Claude Models on Google Cloud (Anthropic managed)	claude-opus-5-6
+Claude Models on Google Cloud (Google managed)	claude-opus-5-6
+Microsoft Foundry	claude-opus-5-6
+
+claude-opus-5-6 is a fixed model ID with no date suffix and no separate alias. Some setups need another step:
+
+SDK constants: Update to the latest version of your SDK to get the model’s constant. If that’s a new major version, also migrate to API version 2026-10-21.
+Frameworks and gateways: If yours adapts requests by model ID, check that your release recognizes this one. Otherwise, it might reject the ID or send settings that Claude Opus 5.6 rejects.
+Amazon Bedrock endpoints: The ID in the table is for bedrock-runtime (the InvokeModel and Converse APIs). If you call bedrock-mantle, check its supported models. If Claude Opus 5.6 isn’t listed, call bedrock-runtime instead. Before you change endpoints, check support for the features you use, such as token counting.
+Amazon Bedrock regions: The global prefix lets AWS route your requests worldwide. To keep them in one geography, you need that geography’s prefix. Before you switch, check which prefixes Claude Opus 5.6 takes, because it might not take yours.
+Microsoft Foundry: Create a Claude Opus 5.6 deployment, and send its name as the model ID. The model is hosted only on Anthropic. If your current deployment is hosted on Azure, the switch changes where your prompts are processed.
+Request requirements
+
+Whichever model you start from, a request that breaks one of these rules can return a 400 error:
+
+Data retention: Meet the model’s data retention requirement.
+Thinking: Omit thinking or set its type to "adaptive". Either way, adaptive thinking is on.
+History: When you send thinking blocks back, keep earlier turns unchanged.
+Tool choice: Use the tool_choice type auto (the default) or none.
+Sampling parameters: Omit temperature, top_p, and top_k.
+Prefill: Don’t end messages with a prefilled assistant turn.
+Computer use: Declare the computer_toolset_20260801 toolset, not an earlier tool version.
+Advisor tool (beta): Use a supported advisor. The API rejects Sonnet models, Haiku models, and Opus models before Claude Opus 5.
+Fallback models (beta): In a fallbacks list, name only permitted fallback models.
+
+The following request meets these rules. Its effort level controls how much the model thinks: low, medium (the default), high, xhigh, or max.
+
+cURL
+CLI
+Python
+TypeScript
+C#
+Go
+Java
+PHP
+Ruby
+Rust
+
+client = anthropic.Anthropic()
+
+response = client.messages.create(
+    model="claude-opus-5-6",
+    max_tokens=4096,
+    messages=[
+        {
+            "role": "user",
+            "content": "Analyze the trade-offs between microservices and monolithic architectures",
+        }
+    ],
+    output_config={"effort": "medium"},
+)
+
+for block in response.content:
+    if block.type == "text":
+        print(block.text)
+
+Read the response by block type, because thinking blocks can come first. This page’s examples set low output limits, so revisit the limit when you copy one.
+
+Breaking changes
+
+These changes can make a request fail or break the code that handles its response.
+
+30-day data retention is required, except for eligible organizations
+
+Claude Opus 5.6 requires 30-day data retention unless your organization is eligible to use it with zero data retention (ZDR). It’s a Covered Model, and your current model isn’t.
+
+On the Claude API, a request that doesn’t meet the requirement returns a 400 error. What you do depends on your organization’s arrangement:
+
+Standard data retention: Nothing changes.
+Enterprise Frontier Safeguards ZDR: You can use Claude Opus 5.6 under this arrangement.
+Legacy ZDR: This is any other ZDR arrangement. Before you move traffic, check whether you can use the model under Legacy ZDR. Not every organization can, and some need approval or must accept terms first.
+
+If your Legacy ZDR arrangement doesn’t cover Claude Opus 5.6, enable 30-day retention for a workspace and call the model from there. The setting applies to the whole workspace, so keep any workload that needs Legacy ZDR in another workspace, on a model that doesn’t require retention.
+
+The requirement also applies on cloud platforms, where you might need to turn on data retention. On Amazon Bedrock, retention that your account already turned on for another model can also apply to this one. Before you switch, read about data retention on Amazon Bedrock, including who can use the model in AWS GovCloud (US).
+
+On Claude Models on Google Cloud (Google managed), requests return a 403 error until you turn on data sharing. Projects approved to use the model with ZDR are exempt.
+
+Editing earlier turns returns an error by default
+
+On Claude Opus 5.6, conversations need to be append-only. When you send a thinking block back, the API checks that the system prompt, tools, and messages before it haven’t changed. By default, a request that fails this prefix check returns a “bound to a different conversation” 400 error. On your current model, the same request might return no error.
+
+If a product such as the Claude Agent SDK manages your history, find out whether the check affects you.
+
+To prepare your code:
+
+Find the edits. Compare your code with the table of common edits.
+Replace each edit. Use its append-only pattern. These two common patterns also keep your prompt cache hits:
+Instructions: On a supported platform, append a role: "system" message.
+Tools (beta): Add or remove tools in a system message, and send the beta header for your platform.
+Send every thinking block back in its original position. Include empty blocks and progress updates, the thinking blocks that hold text between tool calls.
+Pin MCP tool lists (beta). If you use the MCP connector without a pinned list, a change to a server’s tools can fail the check.
+Test for edits you missed. Run the prefix check test on Claude Opus 5.6. You can start on Claude Opus 5.5, but that run doesn’t cover progress updates or MCP tool lists.
+
+A Message Batches item that fails the check gets no error by default, and the API can drop the failing blocks instead.
+
+If you can’t avoid an edit
+
+A running conversation might already have an edit or need one that this guide asks for, such as a changed tool definition. The check also covers thinking blocks from before the switch. If the check would fail, either finish the conversation on your current model without this guide’s changes, or have the API drop the failing blocks.
+
+To drop them, change each of the conversation’s remaining requests. Send the header anthropic-beta: thinking-binding-controls-2026-08-01, and add block_binding to the thinking field, next to any display setting:
+
+{
+  "thinking": {
+    "type": "adaptive",
+    "block_binding": { "prefix_mismatch_behavior": "drop_block" }
+  }
+}
+
+
+The request then succeeds without the reasoning in those blocks. Treat "drop_block" as a stopgap, because dropping blocks can raise output tokens.
+
+Structured outputs can stop without matching your schema
+
+With structured outputs or strict tool use, Claude Opus 5.6 can fail to match your schema. The response then ends with its output missing or unfinished.
+
+Move to the latest version of your SDK, and update the code that reads responses:
+
+Check the stop reason first: Use a JSON output only at end_turn, and run tool calls only at tool_use.
+Handle schema_enforcement_failed: This stop reason comes with a 200 status. Discard the invalid output, and retry a limited number of times. Amazon Bedrock instead reports the failure as a 400 error, or as an error event if you stream the response.
+Read a JSON output from the last text block: An earlier block can hold unfinished JSON.
+Read values by key: Optional fields, and all fields of a strict tool’s input, can come in any order.
+Catch parse errors: In Python and TypeScript, client.messages.parse() can raise a JSON error.
+
+Then, update your requests:
+
+Allow for missing values: If the schema requires a value that your source text lacks, the model can make one up or fail to match the schema. A retry rarely helps, so make the field optional or allow null. If your prompt asks for null, the schema must allow it.
+Leave room in max_tokens: A response can use more output tokens than it returns. Allow about twice the output that you expect, including thinking.
+Retry 429 and 529 errors: The API can return them when it compiles a JSON output schema.
+
+If you stream, make two more changes:
+
+Raise short idle timeouts: Output arrives in larger pieces, with up to 30 seconds between events.
+Discard unfinished tool calls: If a call has no content_block_stop event, don’t run it or send it back. That stream can end with an error event.
+Most nonstandard schema keywords return an error
+
+With structured outputs or strict tool use, most keywords that aren’t part of JSON Schema return a 400 error. Remove them, and replace nullable with an anyOf that lists the original schema and {"type": "null"}. Changing a tool’s schema counts as an edit, so do it in new conversations if you can.
+
+The other JSON Schema limitations still apply, but the complexity limits are higher than on Claude 5.5 and earlier models. A request can have 256 strict tools instead of 20, and the limits on optional and union-type parameters don’t apply.
+
+Computer use on Amazon Bedrock requires the toolset
+
+On Amazon Bedrock, Claude Opus 5.6 rejects the computer_20251124 tool with a 400 error, although your current model accepts it. To move to the toolset, declare computer_toolset_20260801, drop the earlier version’s beta header, and update your agent loop.
+
+Some MCP server names return an error
+
+With the MCP connector, Claude Opus 5.6 rejects some server names, such as localhost:8080, which contains a colon. Short names made of ASCII letters, digits, hyphens, and underscores, such as example-mcp, need no change.
+
+To check any other name, send a test request. If it fails, the 400 error gives the naming rules. To fix a rejected name:
+
+In new conversations: Rename the server in mcp_servers and tools.
+In a running conversation: Also rename it in the server_name of each mcp_tool_use block that you send back. That edits earlier turns, so you might need to drop the failing blocks.
+Fast mode requests can return an error
+
+If fast mode isn’t available for your Claude Opus 5.6 request, speed: "fast" returns an error. Before you switch, check where fast mode is available. Claude Opus 5.6 has it on Claude Models on Google Cloud (Anthropic managed) and Claude Models on Google Cloud (Google managed).
+
+Where it isn’t available, use Claude Opus 5.5 or move the request to standard speed:
+
+Messages API: Remove speed, and the fast-mode-2026-02-01 beta header if you send it.
+Claude Managed Agents: Remove speed from the agent’s model object.
+
+Before, on Claude Opus 5.5:
+
+{
+  "model": "claude-opus-5-5",
+  "max_tokens": 4096,
+  "speed": "fast",
+  "messages": [{ "role": "user", "content": "..." }]
+}
+
+
+After, on Claude Opus 5.6 at standard speed:
+
+{
+  "model": "claude-opus-5-6",
+  "max_tokens": 4096,
+  "messages": [{ "role": "user", "content": "..." }]
+}
+
+
+On Microsoft Foundry, the deployment sets the speed instead. For standard speed, use a claude-opus-5-6 deployment. For fast mode, keep your claude-opus-5-5-fast deployment.
+
+Extended batch output isn’t available
+
+On Claude Opus 5.6, a batch request with max_tokens above 128,000 returns an error, even with the output-300k-2026-03-24 beta header. On your current model, that header raises the cap to 300,000. Request 128,000 tokens or fewer. If a workload needs longer output in a single turn, keep it on your current model.
+
+Other changes
+
+These changes can affect your application even when every request succeeds:
+
+Thinking summaries: Each summary arrives only after the reasoning ends. If your interface streams summaries, show progress another way or replace the summaries with thinking titles, which are in beta. If you use LiteLLM or a client that waits for text, raise your timeout.
+Model switches: When a conversation changes models, keep sending its full history. The API drops any thinking block that the model can’t read, and doesn’t bill for it.
+To Claude Opus 5.6: Reasoning carries over from Claude Opus 5.5, Claude Sonnet 5.6, Claude Haiku 5.5, and earlier models in those classes. Among Claude Fable and Claude Mythos models, it carries over only from Claude Fable 5.2 and Claude Mythos 5.2.
+From Claude Opus 5.6: Its reasoning doesn’t carry over to any other model, even in a rollback or a refusal fallback. If you switch back, the model reads its own blocks again.
+Accounts: Claude Opus 5.6’s thinking blocks work only in the account that produced them or a linked one, and the API drops them elsewhere. If you use several accounts (organizations, on the Claude API), replay each stored conversation through its original account. To move conversations between your own organizations, ask your account team about linking them.
+Compaction (beta): Claude Opus 5.6 writes long compaction summaries, so a low max_tokens can leave one cut off or missing. On requests that can compact, set the limit to at least 16,000. At xhigh or max effort, set it to at least 64,000.
+Context editing (beta): Claude 5.5 and earlier models get a warning before context editing clears tool results, and Claude Opus 5.6 doesn’t. Check that your agent saves the results it needs in time, for example with the memory tool. If it doesn’t, list the tools that return them in the exclude_tools option.
+System messages: In a system message right after tool results, the model might ignore text such as a decision or a handoff note. Open with a line that introduces the text.
+Responses with no text: If the model answers through a tool, such as one that messages the user, the model’s response to the tool result might have no text block. Check that the block exists before you read it.
+Rate limits: On the Claude API, Claude Opus 5.6 shares its rate limits with Claude Opus 5.5, including any custom limits. It has its own ramp limit, so move heavy traffic gradually.
+Refusals and fallback
+
+Claude Opus 5.6’s safety classifiers can decline a request. The response then has stop_reason: "refusal", and stop_details.category gives the refusal category. Code that already reads a refusal needs no change.
+
+You can retry a refused request on another model. Claude Opus 5.6’s permitted fallback models are claude-opus-5-5, claude-opus-5, and claude-opus-4-8. Choose one of these fallback approaches:
+
+Server-side fallback (beta): On a supported platform, send the server-side-fallback-2026-07-01 beta header. Set fallbacks to a list of permitted models or to "default".
+With "default", the refusal’s category decides the model. If that category has no default model, the refusal stands.
+A general_harms or reasoning_extraction refusal stands even if you name fallback models. For reasoning_extraction, change the prompt instead.
+Client-side fallback: Use the SDK middleware or your own retry. Fallback credit (beta) applies to the permitted models.
+
+In LLM development and in cryptography and math research, Claude Opus 5.6 can decline more requests than Claude Opus 5.5. It might also decline some biology requests that Claude Opus 5.5 answers. Plan for safeguard refusals if you work in these areas:
+
+Biology research: Refusals have the bio category. If they affect your organization’s life sciences work on the Claude API, apply to the Life Sciences Verification Program.
+LLM development: Refusals have the frontier_llm category. For background, see Anthropic’s post on AI research safeguards.
+Cryptography and math research: Refusals have the cryptanalysis category.
+Cybersecurity: If legitimate security work gets cyber refusals, apply to the Cyber Verification Program. The program doesn’t lift cryptography refusals.
+Recommended changes
+
+To tune your application for Claude Opus 5.6, make these changes:
+
+Test several effort levels: A level doesn’t mean the same amount of thinking on every model. Start at medium, and compare quality, cost, and latency on your own tasks.
+Revisit max_tokens: Thinking counts toward it, so a low limit can cut off a long turn. Start at 128,000 for agentic coding or 64,000 for other work at xhigh or max effort. At those limits, stream the response.
+Check your tool loop: Claude Opus 5.6 calls server and client tools together more often than Claude Opus 5.5. Reply to those responses with only tool_result blocks, or the request returns a 400 error.
+Review your prompts: Compared with Claude Opus 5.5, the model writes more concisely and can read more on research tasks. It can also start calling tools before it states a plan. Its time estimates usually assume that it does the work. If people will do the work, say so in the prompt. To steer these behaviors, follow Prompting Claude Opus 5.6.
+Migration checklist
+
+The steps differ by starting model, so select yours under Migrating from.
+
+Where an item changes system or tools, apply it in new conversations. To apply it in a running one, you might need to drop the failing blocks.
+
+To migrate to Claude Opus 5.6, make these changes:
+
+Check that your platform offers Claude Opus 5.6. Then, update the model ID and any SDK, framework, or gateway that needs to recognize it.
+Check your endpoint and regional prefix on Amazon Bedrock.
+Create a deployment hosted on Anthropic if you use Microsoft Foundry.
+Meet the data retention requirement if you have ZDR or use a cloud platform.
+Keep earlier turns unchanged, and send every thinking block back.
+Pin MCP tool lists (beta) if you use the MCP connector.
+Handle output that fails your schema if you use structured outputs or strict tools.
+Remove nonstandard schema keywords, such as nullable, from output schemas and strict tools.
+Replace the computer_20251124 tool with the toolset on Amazon Bedrock.
+Rename any MCP server that the API rejects.
+Check requests that ask for fast mode.
+Limit each batch request to 128,000 output tokens.
+Show progress and avoid timeouts if you stream summaries, use LiteLLM, or have a client that waits for text.
+Keep sending the full history when a conversation changes models.
+Keep each conversation in its original account, or a linked one, if you use several accounts.
+Leave room for long summaries if you use compaction.
+Check that your agent saves tool results if it uses context editing.
+Add an introductory line if you send a decision or a handoff note in a system message after tool results.
+Handle responses with no text if the model answers through a tool.
+Move heavy traffic gradually on the Claude API.
+Plan for refusals, and set up a fallback.
+Test several effort levels.
+Revisit your output token limit.
+Check your tool loop if you use both server and client tools.
+Review your prompts.
+Test in a development environment before you switch production traffic.
+More on Claude Opus 5.6
+
+Claude Opus 5.6
+
+Model IDs, limits, and prices.
+
+
+What’s new in Claude Opus 5.6
+
+Changes from Claude Opus 5.5.
+
+
+Prompting Claude Opus 5.6
+
+What to change in your prompts.
+
+
+Previous
+Prompting Claude Opus 5.6
+
+Next
+Claude Sonnet 5.6
+
+Was this page helpful?
+
+
+
+
+Discuss with Claude
+Open as Markdown
+
+Share page
+Claude Opus 5.6 migration guide
+Claude Platform Docs
+Solutions
+AI agents
+Code modernization
+Coding
+Customer support
+Financial services
+Government
+Higher education
+K-12 teachers
+Life sciences
+Partners
+Claude on AWS
+Claude on Google Cloud
+Company
+Anthropic
+Careers
+Economic Futures
+Research
+News
+Responsible Scaling Policy
+Security and compliance
+Transparency
+Learn
+Blog
+Courses
+Use cases
+Connectors
+Customer stories
+Engineering at Anthropic
+Events
+Powered by Claude
+Service partners
+Startups program
+Help and security
+Availability
+Status
+Support
+Discord
+Terms and policies
+Privacy policy
+Responsible disclosure policy
+Terms of service: Commercial
+Terms of service: Consumer
+Usage policy

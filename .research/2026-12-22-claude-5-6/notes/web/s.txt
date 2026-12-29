@@ -1,0 +1,448 @@
+Cookie settings
+
+We use cookies to deliver and improve our services, analyze site usage, and if you agree, to customize or personalize your experience and market our services to you. You can read our Cookie Policy here.
+
+Customize cookie settings
+Reject all cookies
+Accept all cookies
+Skip to content
+
+Build
+Admin
+Resources
+API reference
+
+
+Log in
+Build
+
+Claude models
+
+Claude Sonnet 5.6
+Claude Sonnet 5.6 migration guide
+
+Switch to Claude Sonnet 5.6 from earlier Sonnet models or a Haiku model with this migration guide. The guidance to enable Claude Sonnet 5.6 includes the new model ID, settings that return errors, thinking changes, and a checklist for each starting model.
+
+Migrating from
+Migrating from: Claude Sonnet 5.5
+Claude Sonnet 5.5
+
+/claude-api migrate this project to claude-sonnet-5-6
+
+Migrate an existing project
+
+
+claude.ai/code
+
+
+
+
+This guide covers migrating Messages API code. If you use Claude Managed Agents, follow the steps for moving an agent to a new model.
+
+The biggest changes from Claude Sonnet 5.5 are that thinking can’t be disabled and that edits to earlier turns return errors by default. The default effort also drops from high to medium. The price per token is the same.
+
+Other starting models need more steps, so select yours under Migrating from. For a Sonnet model before Claude Sonnet 4, select Claude Sonnet 4.
+
+Use the migration checklist to track your changes. To plan the move, read What’s new in Claude Sonnet 5.6 and check how long your model stays available.
+
+Update the model ID
+
+Replace your current model ID, such as claude-sonnet-5-5, with the ID for your platform:
+
+Platform	Claude Sonnet 5.6
+Claude API	claude-sonnet-5-6
+Amazon Bedrock (bedrock-runtime)	global.anthropic.claude-sonnet-5-6
+Claude Platform on AWS	claude-sonnet-5-6
+Claude Models on Google Cloud (Anthropic managed)	claude-sonnet-5-6
+Claude Models on Google Cloud (Google managed)	claude-sonnet-5-6
+Microsoft Foundry	claude-sonnet-5-6
+
+The new ID is fixed, with no date suffix or separate alias. Check that the rest of your setup supports it:
+
+SDK constants: To get the model’s constant, update to the latest version of your SDK.
+Frameworks and gateways: If yours adapts requests by model ID, use a release that recognizes the new one. Otherwise, it might send settings that the model rejects.
+Amazon Bedrock endpoints: The ID is for bedrock-runtime (the InvokeModel and Converse APIs). If you call bedrock-mantle and its supported models don’t include Claude Sonnet 5.6, call bedrock-runtime instead. Before you change endpoints, check support for the features you use, such as token counting.
+Amazon Bedrock regions: The global prefix lets AWS route your requests worldwide. To keep them in one geography, you need that geography’s prefix. Before you switch, check which prefixes Claude Sonnet 5.6 takes, because it might not take yours.
+Microsoft Foundry: Deploy the model with Custom settings, and choose its hosting option, which determines where your prompts are processed. The default, Hosted on Azure, doesn’t support some features and isn’t available to every Azure subscription.
+Request requirements
+
+A request that breaks one of these rules can return a 400 error:
+
+Thinking: Omit thinking, or set its type to "adaptive". You can’t turn thinking off or set a thinking budget.
+Earlier turns: When you send thinking blocks back, keep everything before them unchanged.
+Tool choice: Use auto or none. In place of any or tool, use an alternative to forced tool use.
+Sampling parameters: Omit temperature, top_p, and top_k.
+Prefill: Don’t end messages with a prefilled assistant turn.
+
+This request follows the rules and sets effort, the only request parameter that controls how much the model thinks:
+
+cURL
+CLI
+Python
+TypeScript
+C#
+Go
+Java
+PHP
+Ruby
+Rust
+
+client = anthropic.Anthropic()
+
+response = client.messages.create(
+    model="claude-sonnet-5-6",
+    max_tokens=4096,
+    messages=[
+        {
+            "role": "user",
+            "content": "Analyze the trade-offs between microservices and monolithic architectures",
+        }
+    ],
+    output_config={"effort": "medium"},
+)
+
+print(f"Stop reason: {response.stop_reason}")
+for block in response.content:
+    if block.type == "text":
+        print(block.text)
+Breaking changes
+
+These changes can make a request fail or break the code that handles its response.
+
+Thinking can’t be disabled
+
+Claude Sonnet 5.6 accepts only adaptive thinking, in which the model determines when and how much to think. A request that turns thinking off returns a 400 invalid_request_error:
+
+"thinking.type.between_tools" is not supported for this model. Use "thinking.type.adaptive" and to minimize thinking, set "output_config.effort" to "low".
+
+
+If your code runs without thinking, follow these steps:
+
+Send thinking: {"type": "adaptive"}, or omit the field.
+Start at low effort. At that level, the model thinks less, can skip thinking on simpler requests, and checks its work less.
+Raise max_tokens by the amount for your use case.
+Handle thinking blocks in responses.
+
+Before, on Claude Sonnet 5.5:
+
+cURL
+CLI
+Python
+TypeScript
+C#
+Go
+Java
+PHP
+Ruby
+Rust
+
+client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=4096,
+    thinking={"type": "between_tools"},
+    output_config={"effort": "high"},
+    messages=[{"role": "user", "content": "..."}],
+)
+
+After, on Claude Sonnet 5.6:
+
+cURL
+CLI
+Python
+TypeScript
+C#
+Go
+Java
+PHP
+Ruby
+Rust
+
+client.messages.create(
+    model="claude-sonnet-5-6",
+    max_tokens=20000,
+    thinking={"type": "adaptive"},
+    output_config={"effort": "low"},
+    messages=[{"role": "user", "content": "..."}],
+)
+
+Thinking takes time and uses output tokens. This table shows how much room to add at low effort for code that ran without thinking:
+
+Use case	Recommendation	Raise max_tokens by
+Coding, agents, and documents	Move to Claude Sonnet 5.6.	About 16,000
+Classifiers	Move to Claude Sonnet 5.6.	About 1,024
+Chat and support	Test first, because replies can start later.	About 1,024
+
+If the new limit is greater than 21,333, the SDK requires you to stream the response.
+
+If you need fast responses, try these options in order:
+
+Use low effort.
+If responses are still too slow, prompt the model to think less. This can lower quality, especially on tasks that need reasoning.
+Only if neither is fast enough, stay on Claude Sonnet 5.5 with thinking off.
+Responses can start with thinking blocks
+
+Any response from Claude Sonnet 5.6 can start with thinking blocks. Check that your code handles them:
+
+Read content blocks by type: Code that reads content[0].text breaks when a thinking block comes first.
+Send the blocks back: In tool-use loops, pass each thinking block back unchanged, including empty ones.
+Check the stop reason: Thinking is billed as output and counts toward max_tokens. A response can stop with stop_reason: "max_tokens" before any text.
+Show thinking text or progress updates
+
+By default, a thinking block has a signature and no text. That hides the model’s reasoning and the progress updates that it writes between tool calls. An interface that showed those updates with between_tools stops showing them.
+
+To get the text, set display in your thinking configuration to one of these values:
+
+"updates": Returns only a summary of each progress update. It requires the thinking-display-updates-2026-08-18 beta header.
+"summarized": Returns summaries of the reasoning along with the progress updates.
+
+Then, render text blocks and non-empty thinking blocks in the order that they arrive. You can also ask for progress updates in your prompt.
+
+Editing earlier turns returns an error by default
+
+When you send a thinking block back, the API checks that nothing before it has changed: the system prompt, the tools, and every earlier message. By default, a request that fails this prefix check returns a “bound to a different conversation” 400 error.
+
+Your current model might accept the same request, so code that works there can still fail. Before you switch, make your conversations append-only:
+
+Check your code for edits. If a product such as the Claude Agent SDK manages your history, you might have nothing to change.
+Replace each edit. For example, you can change instructions or tools without an edit.
+If an MCP server’s tool list can change, pin the list.
+Test on Claude Sonnet 5.6, outside a batch. A failing batch item returns no error by default, and the API can drop its failing blocks.
+
+Some steps in this guide change your system prompt or tools. Make those changes in new conversations, because the check also covers your current model’s thinking blocks. If a running conversation needs an edit or already has one, finish it on your current model or drop the failing blocks.
+
+If you can’t avoid an edit
+
+Send the thinking-binding-controls-2026-08-01 beta header, and set prefix_mismatch_behavior to "drop_block" until the conversation ends:
+
+{
+  "model": "claude-sonnet-5-6",
+  "max_tokens": 16000,
+  "thinking": {
+    "type": "adaptive",
+    "block_binding": { "prefix_mismatch_behavior": "drop_block" }
+  },
+  "messages": [{ "role": "user", "content": "..." }]
+}
+
+
+The API drops the failing thinking blocks and lists them in the response’s top-level input_transformations array. Treat "drop_block" as a stopgap, because dropping blocks can raise output tokens.
+
+Structured outputs can stop without matching your schema
+
+With structured outputs or strict tool use, Claude Sonnet 5.6 can fail to match your schema. You then get a 200 response with the schema_enforcement_failed stop reason, and the output is missing or unfinished. Amazon Bedrock instead reports the failure as a 400 error, or as an error event if you stream the response.
+
+Discard the invalid output, and retry a limited number of times. A retry rarely helps when your source text lacks a value that the schema requires.
+
+To make failures less likely, update your requests:
+
+Allow for missing values: If the schema requires a value that your source text lacks, the model can make one up or fail to match the schema. Allow null for that value, such as with a {"type": "null"} branch in anyOf. Asking for null in your prompt isn’t enough.
+Leave room in max_tokens: A response can use more output tokens than it returns. Allow about twice the output that you expect, including thinking.
+
+Then, move to the latest version of your SDK, and update the code that reads responses:
+
+Check the stop reason first: Use a JSON output only at end_turn, and run tool calls only at tool_use.
+Read JSON from the last text block: An earlier block can hold unfinished JSON.
+Read values by key: Fields might not follow your schema’s order.
+Catch parse errors: In Python and TypeScript, client.messages.parse() can raise a JSON error.
+Retry 429 and 529 errors: The API can return them when it compiles a JSON output schema.
+
+If you stream, make two more changes:
+
+Raise short idle timeouts: Output arrives in larger pieces, with up to 30 seconds between events.
+Discard unfinished tool calls: If a call has no content_block_stop event, don’t run it or send it back. That stream can end with an error event.
+Most nonstandard schema keywords return an error
+
+With structured outputs or strict tools, most keywords that aren’t part of JSON Schema return a 400 error. Remove them, and replace nullable with an anyOf that lists the original schema and {"type": "null"}. Changing a tool’s schema in a running conversation counts as an edit.
+
+The other JSON Schema limitations still apply, but the complexity limits are higher than on Claude 5.5 and earlier models. A request can have 256 strict tools instead of 20, and the limits on optional and union-type parameters don’t apply.
+
+Computer use requires the toolset
+
+Claude Sonnet 5.6 supports computer use through the computer_toolset_20260801 toolset and returns a 400 error for every earlier tool version. This affects code on Amazon Bedrock, where your current model accepts computer_20251124.
+
+To move from an earlier version, follow these steps:
+
+Replace the tool with the toolset, and remove the tool’s beta header.
+Update your request and agent loop. With the toolset, Claude can send several actions in one turn.
+Remove any fine-grained-tool-streaming-2025-05-14 beta header, which returns a 400 error with the toolset. Instead, set eager_input_streaming: true on each user-defined tool that needs it.
+The advisor tool accepts fewer advisors
+
+With the advisor tool, which is in beta, Claude Sonnet 5.6 accepts only these advisors:
+
+Claude Mythos 5.2, Claude Mythos 5.1, Claude Mythos 5
+Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5
+Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5
+Claude Sonnet 5.6 itself
+
+Replace any other advisor, such as Claude Sonnet 5.5 or Claude Opus 4.8, or the request returns a 400 error. The advice comes back encrypted in an advisor_redacted_result block, so your code can’t read it.
+
+Some MCP server names return an error
+
+With the MCP connector, Claude Sonnet 5.6 rejects a server name that’s empty, is too long, or contains an unsupported character, such as the colon in localhost:8080. The 400 error gives the limits. Short names made of ASCII letters, digits, hyphens, and underscores, such as example-mcp, need no change. To test other names, send Claude Sonnet 5.6 a request that lists those servers.
+
+To fix a rejected name, rename the server in mcp_servers and tools. In a running conversation, also update the server_name of each mcp_tool_use block that you send back. Because that edits earlier turns, use "drop_block" until the conversation ends.
+
+Extended batch output isn’t available
+
+The output-300k-2026-03-24 beta header doesn’t raise Claude Sonnet 5.6’s output limit. In batch requests, keep max_tokens at 128,000 or less, and split longer output across requests. Otherwise, the API creates the batch, but each request over the limit gets an errored result.
+
+Other changes
+
+These changes can affect your application even when every request succeeds:
+
+Default effort: A request that sets no effort level runs at medium, down from high. Set high to stay at that level, or test several levels.
+Thinking summaries: Each summary arrives only after the reasoning ends. If you stream summaries, show progress another way or replace them with thinking titles, which are in beta. If you use LiteLLM or a client that waits for text, avoid timeouts while Claude thinks.
+Model switches: When a router, rollback, or fallback moves a conversation to another model, keep sending the full history. The API drops the thinking blocks that the target model can’t read, and doesn’t bill for them.
+To Claude Sonnet 5.6: Reasoning carries over only from Claude Sonnet 5.5 or earlier, Claude Opus 5.5 or earlier, and Claude Haiku 5.5 or earlier.
+From Claude Sonnet 5.6: Reasoning carries over only to Claude Opus 5.6. If the conversation returns, Claude Sonnet 5.6 reads its own blocks again.
+Context editing: Unlike Claude 5.5 and earlier models, Claude Sonnet 5.6 gets no warning before clear_tool_uses_20250919 clears old tool results. The model might then fetch them again. Both Claude Sonnet 5.5 and Claude Sonnet 5.6 can make up cleared values. Check that your agent keeps the results it needs.
+Removed tools: Dropping a tool from the request mid-conversation counts as an edit. Even when that returns no error, Claude Sonnet 5.6 might keep calling the tool. Instead, remove the tool with a tool_removal block, which is in beta.
+Token counts: The API can add a different number of tokens for your system prompt and tools, so compare token usage on a few whole requests. The tokenizer is the same as your current model’s.
+Rate limits: On the Claude API, Claude Sonnet 5.6 shares its rate limits with Claude Sonnet 5.5, including any custom limits. It has its own ramp limit, so move heavy traffic gradually.
+Refusals and fallback
+
+Claude Sonnet 5.6’s safety classifiers can refuse requests that your current model answers. Check for stop_reason: "refusal" before you read the content. The response’s stop_details can name one of these refusal categories. If you opt in to default fallback, the category determines which model retries the request:
+
+Category	Meaning	Default fallback
+"cyber"	The request could enable cyber harm, such as malware or exploit development.	Claude Sonnet 5
+"cryptanalysis"	The request could help with research aimed at breaking widely used cryptography. Benign research in math and related fields can also trigger this category.	Claude Sonnet 5.5
+"bio"	The request could enable biological harm, such as dangerous lab methods.	Claude Sonnet 5.5
+"frontier_llm"	The request might involve work that could speed up frontier AI development.	Claude Sonnet 5
+"reasoning_extraction"	The request asks the model to reproduce its internal reasoning in the response text.	None
+"general_harms"	The request falls under another usage-policy area. Benign work can also trigger this category.	None
+
+For background on "frontier_llm" refusals, see Anthropic’s post on AI research safeguards.
+
+Your current model has no "cryptanalysis" category and no default fallback for "bio". If your code branches on the category, add "cryptanalysis".
+
+You can retry a refused request on another model in two ways:
+
+On the server: To use the default fallback, send fallbacks: "default" and the server-side-fallback-2026-07-01 beta header. Server-side fallback is in beta on the platforms that support it. The fallback model must also accept the request. For example, Claude Sonnet 5 doesn’t accept mid-conversation tool changes.
+In your client: Use the SDK middleware or your own retry.
+
+If you name your own fallback models or redeem a fallback credit on your own retry, the permitted models are claude-sonnet-5-5 and claude-sonnet-5. A general_harms or reasoning_extraction refusal stands even if you name fallback models. For reasoning_extraction, change the prompt instead. For costs, see Refusals and fallback pricing.
+
+Some kinds of work need extra care:
+
+Life sciences: The model has a broader biology safeguard than Claude Sonnet 5.5. If your organization’s work gets "bio" refusals on the Claude API, apply to the Life Sciences Verification Program.
+Security: If legitimate security work gets "cyber" refusals, apply to the Cyber Verification Program. The program doesn’t lift cryptography refusals.
+Cryptography and math research: Claude Sonnet 5.6 can refuse research in cryptography, math, and theoretical computer science that might indirectly help break deployed cryptography. This includes some benign research that seems unrelated to cryptography. These refusals have the "cryptanalysis" category, so default fallback retries them on Claude Sonnet 5.5.
+Recommended changes
+
+These changes help you get the best results for your cost:
+
+Test several effort levels: Compare quality and cost on your own tasks, because a level might not produce the same amount of thinking as on other models.
+Start with output_config.effort at medium (the default), or at low if your code ran without thinking.
+Of the five effort levels, try max last. It can use many more tokens without a better result, or reach max_tokens and return no text.
+To change the level mid-conversation, use per-message effort, which is in beta on supported platforms.
+Review your prompts: Instructions that you wrote for another model can work differently on this one.
+Check them against Prompting Claude Sonnet 5.6.
+Remove instructions to write out reasoning, such as in <thinking> tags. They can cause a "reasoning_extraction" refusal.
+Ask for a timeline if you need one, and say who will do the work. When you give the model a task, its time estimates usually assume that it does the work itself.
+Migration checklist
+
+Other starting models need more steps than Claude Sonnet 5.5, so select yours under Migrating from.
+
+If a step changes your system prompt or tools, apply it in new conversations.
+
+To migrate to Claude Sonnet 5.6, make these changes:
+
+Update the model ID, and check that your platform, deployment, region, SDK, and any gateway support it.
+Move code that runs without thinking to adaptive thinking at low effort, and raise its output limit.
+Handle thinking blocks in responses.
+Set the thinking display if you show thinking text or the text between tool calls.
+Keep earlier turns, the system prompt, and tools unchanged if you send thinking blocks back.
+Handle output that fails your schema if you use structured outputs or strict tools.
+Remove nonstandard keywords from those schemas.
+Move to the computer use toolset if you use an earlier version of the tool.
+Replace any advisor that the model rejects, and expect encrypted advice.
+Rename any MCP server that the API rejects.
+Limit batch requests to 128,000 output tokens.
+Show progress and avoid timeouts if you stream thinking summaries, use LiteLLM, or have a client that waits for text.
+Send the full history when a conversation changes models.
+Test agents that clear tool results.
+Use tool_removal blocks if you remove tools mid-conversation.
+Compare token usage on a few whole requests.
+Move heavy traffic gradually on the Claude API.
+Handle refusals in every category, and configure fallback.
+Test several effort levels, set one, and measure your cost.
+Review your prompts.
+Test in a development environment before you switch production traffic.
+More on Claude Sonnet 5.6
+
+Claude Sonnet 5.6
+
+Model IDs, limits, and prices.
+
+
+What’s new in Claude Sonnet 5.6
+
+Changes from Claude Sonnet 5.5.
+
+
+Prompting Claude Sonnet 5.6
+
+What to change in your prompts.
+
+
+Previous
+Prompting Claude Sonnet 5.6
+
+Next
+Claude Haiku 5.5
+
+Was this page helpful?
+
+
+
+
+Discuss with Claude
+Open as Markdown
+
+Share page
+Claude Sonnet 5.6 migration guide
+Claude Platform Docs
+Solutions
+AI agents
+Code modernization
+Coding
+Customer support
+Financial services
+Government
+Higher education
+K-12 teachers
+Life sciences
+Partners
+Claude on AWS
+Claude on Google Cloud
+Company
+Anthropic
+Careers
+Economic Futures
+Research
+News
+Responsible Scaling Policy
+Security and compliance
+Transparency
+Learn
+Blog
+Courses
+Use cases
+Connectors
+Customer stories
+Engineering at Anthropic
+Events
+Powered by Claude
+Service partners
+Startups program
+Help and security
+Availability
+Status
+Support
+Discord
+Terms and policies
+Privacy policy
+Responsible disclosure policy
+Terms of service: Commercial
+Terms of service: Consumer
+Usage policy
