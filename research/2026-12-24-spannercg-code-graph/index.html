@@ -415,7 +415,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
 
 <header class="lede">
   <h1>SpannerCG가 코드를 그래프로 만들어 agent의 질문에 답하는 방법</h1>
-  <p class="standfirst">SpannerCG는 coding agent가 grep과 파일 읽기로 되풀이하던 탐색을 미리 계산해 두는 Google의 오픈소스 도구다. 답을 만드는 엔진은 CodeGraph에서 물려받았고, Google은 컴파일러가 확인한 호출 관계와 팀이 함께 읽는 Spanner DB를 더했다. 원격 DB를 오가는 시간을 줄이려고 색인은 로컬에서 끝내 결과만 복사하고, 검색은 agent 곁에서 하고, 그래프 조회는 묶어서 보낸다. 저장소에서 변경 뒤의 응답 시간은 찾지 못했다. Google이 발표한 토큰 절감 폭은 최대 50%로, 시험 조건을 공개하지 않아 재현하기 어렵다.</p>
+  <p class="standfirst">SpannerCG는 coding agent가 grep과 파일 읽기로 되풀이하던 탐색을 미리 계산해 두는 Google의 오픈소스 도구다. 답을 만드는 엔진은 CodeGraph에서 물려받았고, Google은 컴파일러가 확인한 호출 관계와 팀이 함께 읽는 Spanner DB를 더했다. 원격 DB를 오가는 시간을 줄이려고 색인은 로컬에서 끝내 결과만 복사하고, 검색은 agent 곁에서 하고, 그래프 조회는 묶어서 보낸다. 조회를 묶은 뒤의 응답 시간은 저장소에서 찾지 못했다. Google이 발표한 토큰 절감 폭은 최대 50%로, 시험 조건을 공개하지 않아 재현하기 어렵다.</p>
   <p class="byline"><span data-k="작성"><b>2026년 12월 24일</b></span><span data-k="종류">오픈소스 코드 분석</span><span data-k="자료">Google Spanner 팀의 cloudspannerecosystem/spannercg 저장소(커밋 e647ecc, 2026-12-22)와 Google Cloud 블로그(2026-12-19), Colby Mchenry의 CodeGraph 저장소, 독립 측정 2건, 관련 논문 3편</span><span data-k="출처"><a href="#sources">출처 목록</a></span></p>
   <details class="contents"><summary>이 글의 차례 <span class="count"></span></summary></details>
 </header>
@@ -487,7 +487,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     <div class="g-body">
     <svg viewBox="0 0 360 782" role="img" aria-labelledby="g2-t g2-d">
       <title id="g2-t">SpannerCG의 세 구역</title>
-      <desc id="g2-d">문법 분석 뒤 다른 파일로 향하는 호출과 참조는 SCIP 대상 파일에서 컴파일러 색인으로만 잇고, 대상 밖에서만 이름으로 추측한다. 대상 파일에서 정의를 못 찾으면 연결이 빠질 수 있다. import는 양쪽 모두 규칙으로 잇는다. 로컬 SQLite에서 완성한 그래프 중 바뀐 파일만 Spanner로 복사한다. 아래 구역의 MCP 서버는 시작할 때 노드 전체를, 질문마다 묶은 조회를 Spanner에서 받아 답을 조립하고, agent와 질문과 답을 주고받는다.</desc>
+      <desc id="g2-d">문법 분석 뒤 다른 파일의 정의를 찾을 때 SCIP 대상 파일에서는 컴파일러 색인을 쓴다. 못 푼 참조는 같은 이름으로 대신 잇지 않아 연결이 빠질 수 있다. 대상 밖에서는 이름으로도 추측한다. 양쪽 모두 import는 규칙으로 잇고, 이벤트와 callback은 나중에 따로 짝짓는다. 로컬 SQLite에서 완성한 그래프 중 바뀐 파일만 Spanner로 복사한다. MCP 서버는 시작할 때 Spanner에서 노드 전체를 받는다. agent가 질문하면 서버는 조회 요청을 묶어 Spanner로 보내고, 돌아온 노드와 엣지로 답을 조립해 agent에게 보낸다.</desc>
       <defs><marker id="ar-g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-fill-wire"/></marker></defs>
       <rect class="d-group" x="10" y="10" width="340" height="274"/>
       <text class="d-sub" x="24" y="31">올리는 쪽 (플랫폼 팀의 PC나 CI)</text>
@@ -500,8 +500,8 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
       <text class="d-sub" x="180" y="141" text-anchor="middle">파일 간 연결은 정의를 못 찾으면 빠질 수 있다</text>
       <line class="d-line" x1="180" y1="150" x2="180" y2="162"/>
       <rect class="d-box" x="24" y="162" width="312" height="48"/>
-      <text class="d-label" x="180" y="183" text-anchor="middle">파일 간 호출·참조는 SCIP 밖에서만 추측</text>
-      <text class="d-sub" x="180" y="201" text-anchor="middle">import는 양쪽 모두 규칙으로 잇는다</text>
+      <text class="d-label" x="180" y="183" text-anchor="middle">SCIP 밖에서는 이름으로도 정의 찾기</text>
+      <text class="d-sub" x="180" y="201" text-anchor="middle">양쪽 모두 import와 callback은 따로 잇는다</text>
       <line class="d-line" x1="180" y1="210" x2="180" y2="222"/>
       <rect class="d-box" x="24" y="222" width="312" height="48"/>
       <text class="d-label" x="180" y="243" text-anchor="middle">로컬 SQLite</text>
@@ -520,7 +520,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
       <line class="d-line" x1="80" y1="482" x2="80" y2="532" marker-end="url(#ar-g2)"/>
       <text class="d-sub" x="90" y="511">시작할 때 노드 전체</text>
       <line class="d-line" x1="250" y1="482" x2="250" y2="532" marker-end="url(#ar-g2)"/>
-      <text class="d-sub" x="260" y="511">묶은 조회</text>
+      <text class="d-sub" x="260" y="511">조회 결과</text>
 
       <rect class="d-group" x="10" y="534" width="340" height="154"/>
       <text class="d-sub" x="24" y="555">읽는 쪽 (개발자 PC의 MCP 서버)</text>
@@ -541,7 +541,7 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
       <text class="d-label" x="180" y="756" text-anchor="middle">coding agent</text>
     </svg>
     </div>
-    <p class="g-src"><b>자료</b> 직접 그렸다. src/extraction/scip-adapter.ts, src/db/spanner-push.ts, src/db/search-shim.ts, src/db/batching-store.ts, src/registry/, src/mcp/tools.ts</p>
+    <p class="g-src"><b>자료</b> 직접 그렸다. src/extraction/scip-adapter.ts, src/resolution/callback-synthesizer.ts, src/db/spanner-push.ts, src/db/search-shim.ts, src/db/batching-store.ts, src/registry/, src/mcp/tools.ts</p>
   </figure>
   <p>색인을 로컬에서 끝내면 올리는 단계는 이미 앞뒤가 맞는 그래프를 베끼기만 하면 된다. 이렇게 나누면 Spanner가 맡는 일은 여러 사람에게 같은 그래프를 나눠 주는 것으로 좁아진다. 무거운 계산은 올리는 쪽이 한 번만 하고, 질문마다 달라지는 계산은 읽는 쪽이 한다. 아래 세 장이 이 길을 위에서부터 따라간다.</p>
   <details class="orig"><summary>원문</summary>
@@ -593,16 +593,16 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     <p class="g-src"><b>자료</b> 직접 그렸다. adk-python 커밋 6be386d의 코드 줄. 호출 15개는 직접 세었고 codelab의 그래프 질의 결과와 같다</p>
   </figure>
   <p>196번 줄은 <code>call_llm_async</code> 안에도 있고, 그 안에 정의된 <code>_call_llm_with_tracing</code> 안에도 있다. SpannerCG는 그 줄을 품은 심볼 가운데 범위가 가장 좁은 것을 호출자로 고른다. 이 부분의 함수만 떼어 실제 줄 번호를 넣고 돌려 보니, 호출 세 개가 모두 안쪽 함수에 붙었다.</p>
-  <p>이름이 가리키는 정의를 찾는 길은 둘이다. 하나는 SCIP다. SCIP는 컴파일러나 타입 검사기가 "이 줄의 이 이름은 저 파일의 저 정의"라고 적어 낸 색인 파일의 형식이다. SpannerCG는 이 파일을 직접 만들지 않고, scip-python 같은 도구가 CI에서 만든 것을 받는다. 다른 하나는 추측이다. URL을 처리 함수에 잇는 것처럼 framework마다 정해진 규칙과 import 문을 먼저 보고, 그래도 안 풀리면 이름이 같은 심볼을 찾는다. codelab은 <code>src/</code>만 SCIP로 색인하므로 예제 하나에서 두 길이 모두 나온다.</p>
+  <p>이름이 가리키는 정의를 찾는 길은 둘이다. 하나는 SCIP다. SCIP는 컴파일러나 타입 검사기가 "이 줄의 이 이름은 저 파일의 저 정의"라고 적어 낸 색인 파일의 형식이다. SpannerCG는 이 파일을 직접 만들지 않고, scip-python 같은 도구로 로컬이나 CI에서 만든 색인을 받는다. 다른 하나는 추측이다. URL을 처리 함수에 잇는 것처럼 framework마다 정해진 규칙과 import 문을 먼저 보고, 그래도 안 풀리면 이름이 같은 심볼을 찾는다. codelab은 <code>src/</code>만 SCIP로 색인하므로 예제 하나에서 두 길이 모두 나온다.</p>
   <figure class="graphic wide">
     <p class="g-title">참조 하나가 엣지가 되는 두 갈래</p>
     <div class="g-body">
-    <div class="board" data-cols="부르는 줄|정의를 찾는 방법|엣지" data-lanes="SCIP가 다루는 파일|다루지 않는 파일" data-read="rows" aria-label="trace_call_llm을 부르는 줄 가운데 SCIP가 다루는 src의 3개는 컴파일러가 적은 정의로 이어지고, 다루지 않는 tests의 12개는 framework 규칙과 import와 이름으로 추측해 이어진다.">
+    <div class="board" data-cols="부르는 줄|정의를 찾는 방법|엣지" data-lanes="SCIP가 다루는 파일|다루지 않는 파일" data-read="rows" aria-label="trace_call_llm을 부르는 줄 가운데 SCIP가 다루는 src의 3개는 컴파일러가 적은 정의로 이어지고, 다루지 않는 tests의 12개는 framework 규칙과 import와 이름으로 추측해 이어진다. SCIP 대상 파일에서 다른 파일의 정의를 찾지 못하면 호출이 빠질 수 있다.">
       <div class="card" id="r1" data-col="부르는 줄" data-lane="SCIP가 다루는 파일"><b>src/의 3개</b><p>_model_call.py 196, 278, 298번 줄</p></div>
       <div class="card" id="r6" data-col="부르는 줄" data-lane="다루지 않는 파일"><b>tests/의 12개</b><p>test_spans.py 11개, test_model_call.py 1개</p></div>
-      <div class="card t-key" id="r2" data-col="정의를 찾는 방법" data-lane="SCIP가 다루는 파일"><b>컴파일러가 적은 정의를 쓴다</b><p>이 파일의 호출은 이름으로 추측하지 않는다</p></div>
+      <div class="card t-key" id="r2" data-col="정의를 찾는 방법" data-lane="SCIP가 다루는 파일"><b>컴파일러가 적은 정의를 쓴다</b><p>다른 파일의 정의를 못 찾아도 같은 이름으로 대신 잇지 않는다</p></div>
       <div class="card" id="r3" data-col="정의를 찾는 방법" data-lane="다루지 않는 파일"><b>추측한다</b><p>framework 규칙, import 문, 같은 이름 순서로 본다</p></div>
-      <div class="card" id="r4" data-col="엣지" data-lane="SCIP가 다루는 파일"><b>확인된 엣지</b><p>틀릴 여지가 적다</p></div>
+      <div class="card" id="r4" data-col="엣지" data-lane="SCIP가 다루는 파일"><b>확인된 엣지</b><p>정의를 못 찾으면 연결이 빠질 수 있다</p></div>
       <div class="card" id="r5" data-col="엣지" data-lane="다루지 않는 파일"><b>추측한 엣지</b><p>이름이 겹치면 틀릴 수 있다</p></div>
       <span class="edge" data-from="r1" data-to="r2"></span>
       <span class="edge" data-from="r6" data-to="r3"></span>
@@ -613,14 +613,14 @@ details.vals td, details.vals th { padding:3px 10px 3px 0; }
     <ul class="g-notes"><li>codelab에서 src/만 SCIP로 덮으면 저장소 전체의 호출과 참조 엣지 가운데 확인된 몫이 0%에서 약 22%가 된다. 확인한 범위를 나타내는 수치이고 정확도는 아니다.</li></ul>
     <p class="g-src"><b>자료</b> 직접 그렸다. src/extraction/scip-adapter.ts, src/resolution/index.ts</p>
   </figure>
-  <p>갈림의 단위를 파일로 잡은 것이 이 설계의 요점이다. SCIP가 다루는 파일에서는 다른 파일로 향하는 호출과 참조의 이름 추측을 꺼 버리니, 같은 호출을 두고 확인된 정의와 추측한 정의가 다투지 않는다. 노드는 어느 갈래든 tree-sitter가 만들기 때문에 SCIP를 나중에 더해도 심볼은 그대로 남는다. 대신 두 쪽의 심볼을 맞춰야 해서, 이름이 같고 시작 줄이 두 줄 안쪽으로 가까우면 같은 심볼로 본다. 정의 위치를 세 줄 어긋나게 넣고 돌려 보니 엣지가 하나도 생기지 않았다.</p>
+  <p>갈림의 단위를 파일로 잡은 것이 이 설계의 요점이다. SCIP가 다루는 파일에서 다른 파일로 향하는 호출과 참조를 연결할 때는 미처 풀지 못한 이름을 동명 심볼과 대조하는 단계를 건너뛴다. 그래야 같은 호출을 두고 확인된 정의와 추측한 정의가 다투지 않는다. 노드는 어느 갈래든 tree-sitter가 만들기 때문에 SCIP를 나중에 더해도 심볼은 그대로 남는다. 대신 두 쪽의 심볼을 맞춰야 해서, 이름이 같고 시작 줄이 두 줄 안쪽으로 가까우면 같은 심볼로 본다. 정의 위치를 세 줄 어긋나게 넣고 돌려 보니 엣지가 하나도 생기지 않았다.</p>
   <p><code>trace_call_llm</code>은 저장소에 정의가 하나뿐이라 추측으로도 맞게 이어진다. 추측이 무너지는 곳은 이름이 겹칠 때다. NestJS 프로젝트에서는 service와 repository가 둘 다 <code>save</code>를 갖는 일이 흔한데, SCIP가 없으면 <code>UserService.save</code> 안의 <code>this._userRepository.save()</code>가 자기 자신을 부르는 것으로 이어진다. 반대로 이 호출을 담은 파일이 SCIP 대상이면 저장소 쪽 <code>save</code>를 찾지 못해도 동명 함수로 대신 잇지 않는다. 이때는 호출 자체가 그래프에서 빠질 수 있다. 잘못된 자기 호출을 신고한 사용자가 공개 프로젝트 하나에서 세어 보니, 주입된 service를 부르는 호출 1,105개 가운데 41.9%만 맞게 이어졌고 SCIP를 넣으면 99.9%가 맞았다.</p>
   <p>SCIP를 넣어도 틈은 남는다.</p>
   <ul>
     <li>실행 중에 조립되는 클래스는 컴파일러도 모른다. Django의 <code>get_or_create</code>를 확인한 개발자 Tadadak은 SCIP가 틀린 연결을 지웠지만 맞는 연결을 만들지는 못했다고 적었다.</li>
     <li>import 엣지는 SCIP가 다루는 파일에서도 여전히 규칙으로 잇는다. 그래서 한 파일에서 호출은 고쳐지고 import는 틀린 채 남은 Python 사례가 이슈로 올라와 있다.</li>
     <li>SCIP는 만든 순간의 코드만 안다. 로컬에서 파일을 고치면 그 파일로 들어오던 확인된 엣지가 로컬 그래프에서 모두 사라진다는 이슈가 있다.</li>
-    <li>이벤트에 등록해 두고 나중에 불리는 callback은 호출 줄에 이름이 없다. 그래서 등록하는 곳과 발생시키는 곳을 짝지어 엣지를 더하고, 추정이라는 표시를 붙인다. CodeGraph에서 온 단계다.</li>
+    <li>이벤트에 등록해 두고 나중에 불리는 callback은 호출 줄에 이름이 없다. 그래서 CodeGraph에서 물려받은 후속 단계가 이벤트를 발생시키는 곳과 callback을 등록한 곳을 짝짓는다. SCIP 대상 파일에도 이렇게 추정한 호출 엣지가 생길 수 있다.</li>
   </ul>
   <details class="orig"><summary>원문</summary>
     <p><span class="wl">src/db/spanner-push.ts:15</span> <span class="q">“Pushing is therefore a pure data copy of an already CONSISTENT graph”</span></p>
@@ -801,7 +801,7 @@ telemetry/tracing.py
 <span class="k">Not shown above</span>         <span class="c"># 못 보여 준 파일과 이름</span>
 <span class="k">Explore budget: 2 calls</span> <span class="c"># 이 저장소에 권하는 호출 수</span></pre>
     </div>
-    <figcaption>실제 출력을 찍은 것이 아니라, 출력을 만드는 코드와 예제의 줄 번호로 다시 짠 것이다. 줄은 읽기 쉽게 줄였다. 703번 줄이 질문의 답으로, LLM 응답이 JSON 글로 바뀌어 span 속성이 되는 곳이다. codelab의 호출자 16개는 중복을 뺀 함수와 메서드 13개에 파일 단위의 import와 참조 3개를 더한 수라, 앞에서 센 호출 15개와 세는 법이 다르다. 이름을 댄 심볼 셋 이상이 호출로 이어지면 맨 위에 호출 흐름도 붙는다.</figcaption>
+    <figcaption>실제 출력을 찍은 것이 아니라, 출력을 만드는 코드와 예제의 줄 번호로 다시 짠 것이다. 줄은 읽기 쉽게 줄였다. 703번 줄이 질문의 답으로, LLM 응답이 JSON 글로 바뀌어 span 속성이 되는 곳이다. codelab의 호출자 16개는 중복을 뺀 함수와 메서드 13개에 파일 단위의 import와 참조 3개를 더한 수라, 앞에서 센 호출 15개와 세는 법이 다르다. 질문에 나온 심볼 사이에서 찾은 호출 경로에 노드가 셋 이상이면 호출 흐름도 붙는다. 질문에서 빠진 중간 함수도 노드로 센다.</figcaption>
     <p class="g-src"><b>자료</b> src/mcp/tools.ts, 호출자 16은 codelab의 callers 결과</p>
   </figure>
   <p>목표를 24,000자로, 끊는 선을 25,000자로 잡은 까닭은 MCP 서버를 부르는 agent 프로그램에 있다. 주석에 따르면 도구 결과가 25,000자쯤을 넘으면 대화에 바로 실리지 않고 파일로 빠진다. 어느 프로그램인지는 적혀 있지 않다. 넘치면 되도록 함수 중간이 아니라 파일 경계에서 자른다. 반쪽짜리 함수를 받은 agent는 나머지를 보려고 결국 그 파일을 연다.</p>
@@ -818,7 +818,7 @@ telemetry/tracing.py
 
 <section class="chapter">
   <h2>빌린 것과 만든 것</h2>
-  <p class="opening">답을 만드는 엔진은 CodeGraph의 것이고, Google이 새로 쓴 코드는 저장과 공유 쪽에 몰려 있다.</p>
+  <p class="opening">Google은 CodeGraph의 답 조립 엔진을 이어받고, 그래프를 Spanner에 저장해 공유하는 기능을 더했다.</p>
   <p>CodeGraph는 Colby Mchenry가 2026년 1월에 시작한 MIT 라이선스 도구다. SpannerCG의 README는 여기서 파생했다고 밝히지만 어느 시점에서 갈라졌는지는 적지 않았다. 그래서 SpannerCG 첫 공개본과 닮은 CodeGraph 커밋(f6ac7b36, 2026-08-01)을 비교 기준으로 삼았다. SpannerCG의 분석 대상 117,848줄 가운데 94,000줄(79.8%)이 같은 경로의 CodeGraph 파일과 일치했다. 짧은 괄호 한 줄도 일치할 수 있고 파일을 옮기면 일치에서 빠지므로, 이 비율은 코드를 얼마나 공유하는지 가늠하는 근삿값이다.</p>
   <figure class="graphic chart" id="c-origin" data-height="460" aria-label="같은 경로에서 일치하는 줄과 나머지 줄. 추출기와 이름 연결은 거의 전부 일치하고, 저장 계층은 다른 줄이 두 배 넘게 많다. SCIP 연결과 대시보드, 저장소 목록, 인스턴스 설치는 일치한 줄이 없다.">
     <p class="g-title">SpannerCG와 CodeGraph에서 일치한 줄과 나머지 줄</p>
@@ -850,7 +850,7 @@ telemetry/tracing.py
         <thead><tr><th>기능</th><th>CodeGraph에서 온 것</th><th>Google이 더한 것</th></tr></thead>
         <tbody>
           <tr><td>심볼</td><td>tree-sitter로 뽑는 추출기 전체</td><td>거의 없음</td></tr>
-          <tr><td>호출 관계</td><td>framework 규칙, import, 이름 추측, callback 짝짓기</td><td>SCIP 대상 파일에서는 다른 파일로 향하는 호출·참조를 이름으로 추측하지 않아 연결이 빠질 수 있다. 대상 밖에서는 추측하고 import는 양쪽 모두 규칙으로 잇는다.</td></tr>
+          <tr><td>호출 관계</td><td>framework 규칙, import, 이름 추측, callback 짝짓기</td><td>SCIP 대상 파일에서 다른 파일의 정의를 못 찾으면 같은 이름으로 대신 잇지 않는다. 대상 밖에서는 이름도 대조한다. 양쪽 모두 import 규칙과 callback 짝짓기는 그대로 쓴다.</td></tr>
           <tr><td>저장</td><td>로컬 SQLite</td><td>Spanner 스키마, 지문으로 바뀐 파일만 복사</td></tr>
           <tr><td>조회</td><td>FTS5 검색, 탐색 코드</td><td>조회 묶기, 로컬 검색 색인을 다시 만들기</td></tr>
           <tr><td>답</td><td>도구 하나로 묶은 답, 순위, 글자 상한</td><td>한 걸음씩 묶은 영향 범위 조회</td></tr>
@@ -978,7 +978,7 @@ telemetry/tracing.py
         <thead><tr><th>결정</th><th>푸는 문제</th><th>대가</th><th>맞지 않는 경우</th></tr></thead>
         <tbody>
           <tr><td>로컬에서 색인을 끝내고 결과만 복사</td><td>올리면서 분석하면 처리 순서에 따라 그래프가 어긋날 수 있다</td><td>올리기 전까지 공용 그래프는 옛 코드를 가리킨다</td><td>혼자 쓰는 도구. 복사할 곳이 필요 없다</td></tr>
-          <tr><td>SCIP 대상 파일에서 다른 파일로 향하는 호출·참조의 이름 추측 끄기</td><td>같은 이름의 엉뚱한 함수로 이어진다</td><td>언어마다 SCIP를 만드는 CI가 필요하고, 로컬에서 고친 파일로 들어오던 확인된 엣지는 사라진다</td><td>이름이 거의 겹치지 않는 코드</td></tr>
+          <tr><td>SCIP 대상 파일에서 못 푼 참조를 다른 파일의 동명 심볼과 잇지 않기</td><td>같은 이름의 엉뚱한 함수로 이어진다</td><td>언어에 맞는 도구로 SCIP 색인을 만들어야 한다. 정의를 못 찾으면 호출이 빠질 수 있다</td><td>이름이 거의 겹치지 않는 코드</td></tr>
           <tr><td>내용, 추출기, SCIP를 묶은 지문을 맨 끝에 쓰기</td><td>도구를 바꾸거나 중간에 끊기면 그래프가 어긋난다</td><td>추출기 버전을 올리면 전부 다시 올린다</td><td>매번 통째로 다시 만들어도 되는 크기</td></tr>
           <tr><td>DB에 접근하는 경계 한 곳에서 조회 묶기</td><td>로컬용 코드가 원격에서 수백 번 오간다</td><td>조회마다 몇 밀리초를 기다리고, 차례로 묻는 반복문은 따로 고쳐야 한다</td><td>처음부터 원격을 전제로 짜는 코드</td></tr>
           <tr><td>쓰던 검색 엔진을 agent 곁에 그대로 두기</td><td>DB의 검색으로 바꾸면 답이 달라진다</td><td>시작할 때 노드를 모두 내려받는다</td><td>노드가 너무 많아 내려받기가 부담인 저장소</td></tr>
@@ -991,7 +991,7 @@ telemetry/tracing.py
     <p class="g-src"><b>자료</b> 앞 장들의 코드와 이슈 51</p>
   </figure>
   <p>그대로 가져오면 안 되는 것도 하나 있다. SpannerCG는 저장소 이름으로 DB 이름을 만들면서 30자에서 자르고, 겹치는지 보지 않는다. 함수를 돌려 보니 <code>acme-platform/payments-service-api</code>와 <code>acme-platform/payments-service-worker</code>가 같은 이름이 됐다. 이미 이슈로 올라와 있고, 긴 이름에는 짧은 해시를 붙이면 피할 수 있다.</p>
-  <p>순서를 정한다면 나는 로컬 그래프와 도구 하나로 시작하겠다. 이름이 겹쳐 틀린 연결이 보이면 SCIP를 더하고, 다른 사람이 같은 그래프를 읽어야 할 때 원격 DB와 조회 묶기를 붙인다. 원격은 가장 늦게 필요하고, Google이 새로 쓴 코드도 가장 많이 들어간 부분이다.</p>
+  <p>순서를 정한다면 나는 로컬 그래프와 도구 하나로 시작하겠다. 이름이 겹쳐 틀린 연결이 보이면 SCIP를 더하고, 다른 사람이 같은 그래프를 읽어야 할 때 원격 DB와 조회 묶기를 붙인다. CodeGraph와 일치하지 않는 줄이 가장 많은 곳도 저장 계층이다.</p>
   <details class="orig"><summary>원문</summary>
     <p>이슈 46: <span class="q">“`defaultSpannerDatabaseId()` cuts `cg-&lt;repoId&gt;` to 30 characters without checking whether another repo already uses the result.”</span></p>
   </details>

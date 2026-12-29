@@ -7,7 +7,7 @@
 {"id": "c7", "kind": "doc", "text": "색인은 로컬에서 끝나고 Spanner에는 완성된 그래프를 복사한다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e32", "e33", "e34"]}
 {"id": "c8", "kind": "doc", "text": "adk-python은 파일 2,211개, 노드 63,562개, 엣지 200,068개로 색인된다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e97"]}
 {"id": "c9", "kind": "code", "text": "그래프 읽기는 Spanner로 가고 메모리에 두는 것은 검색 색인뿐이다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e55", "e56"]}
-{"id": "c10", "kind": "code", "text": "tree-sitter가 노드를 만들고 SCIP 대상 파일의 파일 간 호출·참조는 이름으로 추측하지 않아 연결이 빠질 수 있다. 대상 밖에서는 추측하고 import는 양쪽에서 규칙으로 잇는다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e35", "e36", "e133", "e145"]}
+{"id": "c10", "kind": "code", "text": "tree-sitter가 노드를 만든다. SCIP 대상 파일에서 다른 파일의 정의를 찾지 못하면 미해결 참조를 동명 심볼과 대조하지 않는다. 대상 밖에서는 이름도 대조하고 import는 양쪽 모두 규칙으로 잇는다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e35", "e36", "e133", "e145", "e167"]}
 {"id": "c11", "kind": "code", "text": "호출은 줄을 품은 가장 안쪽 심볼에 붙는다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e37", "e38"]}
 {"id": "c12", "kind": "behavioral", "text": "196, 278, 298번 줄의 호출이 모두 안쪽 함수 _call_llm_with_tracing에 붙었고, 정의를 세 줄 어긋나게 넣으면 엣지가 생기지 않았다", "verdict": "confirmed", "scope": "직접 실행: 복사본의 bindScipDoc, run.json experiments", "evidence": ["e37", "e40"], "limits": "함수 하나만 떼어 직접 만든 SCIP 참조로 돌렸다. 전체 색인은 돌리지 않았다"}
 {"id": "c13", "kind": "code", "text": "import와 export 참조는 SCIP가 다루는 파일에서도 규칙으로 푼다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e133"]}
@@ -18,7 +18,7 @@
 {"id": "c18", "kind": "doc", "text": "한 파일에서 호출은 고쳐지고 import는 틀린 채 남은 사례가 있다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e106"]}
 {"id": "c19", "kind": "doc", "text": "SCIP는 Django의 틀린 연결을 지웠지만 맞는 연결은 만들지 못했다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e110"]}
 {"id": "c20", "kind": "doc", "text": "색인 뒤 파일을 고치면 그 파일로 들어오던 SCIP 엣지가 로컬 그래프에서 사라진다", "verdict": "confirmed", "scope": "고정한 웹 사본 기준", "evidence": ["e107"]}
-{"id": "c21", "kind": "code", "text": "callback을 등록한 곳과 부르는 곳을 이어 엣지를 더한다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e46"]}
+{"id": "c21", "kind": "code", "text": "기본 호출을 연결한 뒤 이벤트와 callback을 짝지어 추정한 호출을 추가할 수 있다. SCIP 대상 파일도 포함한다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e46", "e167", "e168", "e169", "e170", "e177"]}
 {"id": "c22", "kind": "code", "text": "엣지는 출발 노드에 interleave되고 도착점은 강제하지 않는 외래 키다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e48", "e49"]}
 {"id": "c23", "kind": "numeric", "text": "DB 색인 19개를 다 걸면 노드 한 행에 약 13번 쓰게 된다", "verdict": "confirmed", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e51"]}
 {"id": "c24", "kind": "derived", "text": "지금 DB 색인은 보조 6개와 검색 1개를 합쳐 7개다", "verdict": "derived", "scope": "r1 spannercg e647ecc 판독", "evidence": ["e50", "e52"], "note": "schema.spanner.sql의 CREATE INDEX를 세었다. 원문에 없는 합계다", "derived_from": ["e50", "e52"]}
@@ -83,3 +83,6 @@
 {"id": "c83", "kind": "derived", "text": "Django filter()에서 그래프 없이 도구 6회, 토큰 변화 약 +16%", "verdict": "derived", "scope": "Tadadak", "evidence": ["e160"], "note": "원문에 없는 근삿값. 반올림한 그림의 (72K − 62K) / 62K × 100을 정수로 반올림했다.", "derived_from": ["e160"]}
 {"id": "c84", "kind": "derived", "text": "Django save_base 호출자에서 그래프 없이 도구 1회, 토큰 변화 약 +24%", "verdict": "derived", "scope": "Tadadak", "evidence": ["e161"], "note": "원문에 없는 근삿값. 반올림한 그림의 (21K − 17K) / 17K × 100을 정수로 반올림했다.", "derived_from": ["e161"]}
 {"id": "c85", "kind": "derived", "text": "Django 기본값 하나에서 그래프 없이 도구 1회, 토큰 변화 약 +27%", "verdict": "derived", "scope": "Tadadak", "evidence": ["e162"], "note": "원문에 없는 근삿값. 반올림한 그림의 (19K − 15K) / 15K × 100을 정수로 반올림했다.", "derived_from": ["e162"]}
+{"id": "c86", "kind": "absence", "text": "조회를 묶은 뒤 explore 한 번에 걸린 시간과 정확한 왕복 횟수는 저장소에서 찾지 못했다", "verdict": "confirmed", "scope": "SpannerCG e647ecc의 src/index.ts에서 연결한 BatchingStore 경로. 별도 MemoryMirrorStore의 측정과 개별 쿼리의 시간은 제외했다.", "evidence": ["e60", "e129", "e178"], "search": "git grep -n -Ei '(explore|350 RPCs|batching).*(ms\\b|[0-9]s\\b|latency|RPCs)|(latency|[0-9]ms\\b|[0-9]s\\b|RPCs).*explore|MemoryMirrorStore.load|BatchingStore.forRequest' e647ecc3732369f3ac5bdcbfcb592a780374b997 -- '*.ts' '*.md' && git show e647ecc3732369f3ac5bdcbfcb592a780374b997:src/index.ts | sed -n '562,574p'"}
+{"id": "c87", "kind": "code", "text": "질문 속 심볼 사이에서 찾은 경로의 노드가 셋 이상이면 호출 흐름을 표시한다. 질문에 없는 중간 함수도 센다", "scope": "SpannerCG e647ecc src/mcp/tools.ts", "verdict": "confirmed", "evidence": ["e171", "e172", "e173", "e174"]}
+{"id": "c88", "kind": "doc", "text": "SCIP 색인은 로컬이나 CI에서 만들 수 있다", "scope": "Google codelab의 scip-python 예시와 CI 권장 사항", "verdict": "confirmed", "evidence": ["e175", "e176"]}
