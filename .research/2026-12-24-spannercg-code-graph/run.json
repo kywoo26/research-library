@@ -102,6 +102,21 @@
    "what": "recheck 3 반영",
    "choice": "효과 수치 장의 네 문장(CodeGraph 세 턴 측정의 범위와 VS Code 41%, Django의 24,000자, 서버를 붙이면 드는 1,800토큰, 평균 80%)을 고쳤다. 이 네 문장은 글쓴이만 다시 읽었다",
    "why": "recheck 세 번을 다 썼다"
+  },
+  {
+   "what": "SCIP 적용 범위와 응답 시간",
+   "choice": "구조도와 비교표에 파일 간 호출·참조, 대상 밖의 추측과 import 예외를 구분하고 동명 save 예를 보완했다. 변경 뒤 응답 시간은 찾지 못했다고 한정했다.",
+   "why": "scip-adapter.ts와 queries.ts의 분기, batching-store.ts의 변경 전 측정만 확인된다."
+  },
+  {
+   "what": "줄 일치율 재검산",
+   "choice": "원래 계산을 다시 실행해 94,000 / 117,848을 재현했다. 양쪽 제품명을 대소문자 무관하게 X로 통일한 뒤 같은 경로에서 줄 순서를 무시하고 각 줄의 양쪽 등장 횟수 중 작은 쪽만 센다.",
+   "why": "줄 일치는 코드의 기원을 확정하지 않으므로 도표도 일치 여부로 표시했다."
+  },
+  {
+   "what": "측정값의 분모와 산점도",
+   "choice": "FastContext 전체 시도와 도구 사용 턴, ID 조회와 응답 줄 중복률, 첫 탐색 상한과 callers 집계를 구분했다. Google의 최대 절감률, Tadadak의 본문 범위와 반올림한 표시값의 계산 결과를 구별했다.",
+   "why": "모든 시도가 성공한 것은 아니다. 과제별 토큰 원시값은 그림에서 알 수 없다. 작은 화면에서 가까운 점은 로그 눈금과 점 크기로 분리했다."
   }
  ],
  "experiments": [
@@ -133,7 +148,7 @@
  "commitSubject": "SpannerCG가 코드를 그래프로 만들어 agent의 질문에 답하는 방법을 코드로 분석한 문서를 추가한다",
  "commitBody": "독자: coding agent와 MCP는 알고 SCIP, Spanner, property graph는 모를 수 있는 개발자. 원리를 이해하고 비슷한 것을 직접 만들 때 참고하려 한다.\n메시지: 답을 만드는 엔진은 CodeGraph에서 물려받았고, Google은 컴파일러가 확인한 호출 관계와 함께 읽는 Spanner 저장소를 더했다. 원격 그래프를 쓸 만하게 만든 결정은 로컬 색인 뒤 복사, agent 곁의 검색, 묶은 조회다.\n장: 탐색 비용, 전체 구조, 코드에서 그래프로, Spanner에 올리기, 질문에서 답으로, 빌린 것과 만든 것, 제공 방식, 효과 수치, 가져갈 결정.\n뺀 것: 설치 절차, 도입 권고와 비용 비교, 다른 code graph 도구 조사, 대시보드와 Terraform 세부.\n\n주제: Google의 SpannerCG\n출처: cloudspannerecosystem/spannercg e647ecc, colbymchenry/codegraph 6b9839f, google/adk-python 6be386d, Google Cloud 블로그, SpannerCG codelab, Threads 글, Max Nardit과 TadadakCode의 독립 측정, SpannerCG 이슈 36·46·51·52, arXiv 2606.14066v3·2601.16746v4·2603.27277v1",
  "rendered": "마지막 수정 뒤 render.mjs로 1280과 390 너비를 다시 찍었고 배치 경고가 없다. 그림이 있는 장을 직접 열어 보았다. 어두운 테마는 보지 않았다",
- "verification": "lens-numbers와 lens-reader를 새 맥락에서 함께 돌리고, 지적을 고친 뒤 recheck 세 번. check-claims(주장 65), check-doc, check-prose 통과",
+ "verification": "lens-numbers와 lens-reader를 새 맥락에서 함께 돌리고, 지적을 고친 뒤 recheck 세 번. check-claims(주장 65), check-doc, check-prose 통과\n감사 반영 후 변경부 독립 검토 및 재검토, check-doc·check-prose·check-claims(85개)·render 통과.",
  "unfixed": [
   {
    "item": "휴대폰 너비에서 다섯 단계 그림은 Spanner 카드 둘이 먼저, 단계 카드가 뒤에 놓인다. 카드마다 단계 이름이 붙어 있다",
@@ -228,5 +243,15 @@
    "runId": "2026-12-23-45c712",
    "hits": []
   }
- ]
+ ],
+ "auditReview": {
+  "rendered": "1280px와 390px에서 변경한 장의 화면을 직접 확인했다.",
+  "checks": [
+   "check-doc",
+   "check-prose",
+   "check-claims",
+   "render"
+  ],
+  "review": "변경부를 독자와 수치 담당자가 독립적으로 검토하고 별도 맥락에서 재검토했다."
+ }
 }
